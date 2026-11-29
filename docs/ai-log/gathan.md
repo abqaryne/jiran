@@ -428,3 +428,4 @@ Guardrails:\
 - **What the human changed or rejected:** TODO (owner)
 - **What the human understands and can explain:** TODO (owner)
 - **Limits:** Gathan approved Subtask 2. Aly's T1.2 comparison/acceptance QA and Ary/Aaron reviews pending. Future Rooms/detail adapters must bind the shared badge. No production deployment or merge; unrelated untracked Gradle paths excluded. CI outcome not verified at submission.
+- **Submission result:** Subtask 2 committed as `bc2a856`; branch pushed to origin. Opened [PR #21](https://github.com/abqaryne/jiran/pull/21) into `main` with `gh pr create`. Existing Git credential supplied to gh only in process memory; no secret printed or stored. Task/master status updated to `inreview`. Ary/Aaron reviews, Aly QA and CI remain pending; no merge or deployment.
