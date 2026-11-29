@@ -62,7 +62,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E2.1](TASKS/E2/E2.1.md) | E2 - Host Listing flow | inprogress | ui / persistence | Gathan | 25 Nov | Pick the building and enter rent and deposit ([PR #15](https://github.com/abqaryne/jiran/pull/15); subtasks 1–5 and 8 local; Item 5 approved for PR; live/QA gaps remain) |
 | [E2.2](TASKS/E2/E2.2.md) | E2 - Host Listing flow | inreview | logic / ui | Gathan | 27 Nov | Rooms and prices with the price rule (PR #19) |
 | [E2.3](TASKS/E2/E2.3.md) | E2 - Host Listing flow | inprogress | ui / rules | Gathan | 29 Nov | My listing: renew, requests and mark occupied |
-| [E2.4](TASKS/E2/E2.4.md) | E2 - Host Listing flow | inprogress | data | Gathan | 29 Nov | Fictional seed listings |
+| [E2.4](TASKS/E2/E2.4.md) | E2 - Host Listing flow | inprogress | data | Gathan | 29 Nov | Fictional seed listings; emulator seed and sample badge ready for owner review |
 | [E3.1](TASKS/E3/E3.1.md) | E3 - Find a Room flow | backlog | ui | Gathan | 2 Dec | Rooms screen; monthly rent and separate one-way commute estimates |
 | [E3.2](TASKS/E3/E3.2.md) | E3 - Find a Room flow | backlog | ui / logic | Gathan | 3 Dec | Filters; Room rent budget and one-way travel time |
 | [E3.3](TASKS/E3/E3.3.md) | E3 - Find a Room flow | inprogress | api / logic | Aaron | start now, due 29 Nov | Per-trip commute modes and basic transit instructions; legacy migration pending |

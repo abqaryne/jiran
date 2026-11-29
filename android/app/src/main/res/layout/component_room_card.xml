@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Figma: Room card. One card per vacant Room. Two per row in search (use a GridLayoutManager with spanCount 2).
-  Shows ONLY: price, title, meta (age, travel time, area) and one-way commute estimate. CO2 never appears on this card.
-  Set the photo with Glide/Coil. Bind: price, title, meta, commute.
+  Shows price, title, meta, one-way commute estimate and sample disclosure. CO2 never appears on this card.
+  Set the photo with Glide/Coil. Bind: price, title, meta, commute, isSample (also false on reuse).
 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -24,6 +24,22 @@
         app:layout_constraintTop_toTopOf="parent"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Jiran.Small" />
 
+    <com.jiran.app.ui.common.BadgeView
+        android:id="@+id/sample_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_8"
+        android:text="@string/listing_sample_data"
+        android:visibility="gone"
+        app:badgeStatus="neutral"
+        app:badgeIcon="@drawable/ic_info"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/photo"
+        tools:visibility="visible" />
+
     <TextView
         android:id="@+id/price"
         android:textAppearance="@style/TextAppearance.Jiran.Label"
@@ -32,7 +48,7 @@
         android:layout_marginTop="@dimen/spacing_8"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/photo"
+        app:layout_constraintTop_toBottomOf="@id/sample_badge"
         tools:text="RM 450" />
 
     <TextView

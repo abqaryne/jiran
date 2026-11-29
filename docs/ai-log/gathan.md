@@ -379,3 +379,52 @@ Guardrails:\
 - **What the human changed or rejected:** TODO (owner)
 - **What the human understands and can explain:** TODO (owner)
 - **Limits:** Gathan explicitly approved the ranges; they are owner-supplied estimates, not newly independently verified advertisement endpoints. Per-range source IDs/sample counts not supplied. Earlier audit limitations retained. Aly's T1.2 QA pending; no live/emulator integration or measured load run. No seed data/script, push or merge. Existing untracked Gradle files excluded.
+
+## 2026-11-30 · E2.4 Subtask 2 emulator seed and sample badge · supporting data
+
+- **Human owner:** Gathan
+- **AI tool and model:** Codex; exact runtime model identifier not recorded.
+- **Task:** Implement only Subtask 2 with emulator-only idempotent fictional data, sample card disclosure and automated checks; stop before staging/committing.
+- **Prompt (exact, rendered without transport escaping):**
+  > Subtask 1 looks great! (If Subtask 1 isn't committed yet on `gathan/e2.4-seed-listings`, please stage and commit it first.)
+  >
+  > Now let's implement **Subtask 2 of E2.4**: Idempotent seed script (`demo-jiran`), 10–15 fictional sample listings, and sample data labeling.
+  >
+  > Please inspect `docs/product/reference-prices-oct-2026.md`, `docs/product/ASSUMPTIONS.md`, `docs/engineering/schema.md`, `firestore.rules`, and existing backend scripts / Android listing UI components.
+  >
+  > ### Instructions for this turn:
+  > 1. **Work strictly on Subtask 2 ONLY**:
+  >   - Write an idempotent seed script (re-runnable without duplicating documents, targeting the Firebase emulator `demo-jiran`) that seeds:
+  >     - `areas`: the approved UM-vicinity areas (`Pantai Dalam`, `Kerinchi`, `Bangsar South`, `Section 17 PJ`) with realistic `name`, `lat`, `lng`, and `nearestStations`.
+  >     - `config/app`: `roomPriceWeights` (`master: 1.3`, `medium: 1.0`, `small: 0.7`) per `ASSUMPTIONS.md`.
+  >     - **10 to 15 fictional listings** (`isSample: true`) and their corresponding `rooms/{roomId}` documents covering a diverse mix of areas, room types (`master`, `medium`, `small`), gender preferences (`any`, `female`, `male`), and amenities.
+  >     - Enforce all constraints strictly:
+  >       1. Every room's `priceSen` must fall strictly inside the approved range for its area and room type in `docs/product/reference-prices-oct-2026.md`.
+  >       2. `sum(room.priceSen) <= listing.totalRentSen` for every unit, and **zero utilities pricing**.
+  >       3. **PDPA 2010 & Anti-Copying**: 100% fictional host names, no phone numbers, no real street/unit addresses, no copied listing descriptions, and no external photo URLs.
+  >   - Verify whether the Android app UI (`Listing` cards / detail screens) already displays a **"Sample data"** label/badge when `isSample == true`; if missing or incomplete, add clean sample-data labeling using Ary's existing design system components.
+  >   - Add automated tests validating the seed dataset (10–15 listings, `isSample: true`, zero real phones/addresses/copied text, every room price within the `reference-prices-oct-2026.md` ranges, total room sum <= unit rent, and script idempotency).
+  > 2. Run all backend/seed tests, Android unit tests, lint, Checkstyle, and debug build checks.
+  > 3. **STOP and present your work and handoff notes for my review before staging or committing.**
+- **Output used:** `backend/scripts/seed-listings-data.cjs`, `seed-listings.cjs`, `seed-listings-smoke.cjs`; seed Jest tests and package commands; `RoomCardView`, shared card XML, XML attribute, sample string, gallery and instrumentation test; schema estimate metadata; E2.4 task/master tracking and `docs/team/gathan/e2.4-seeding.md`. Subtask 1 already committed as `2d65c85`; no new commit/staging/push/PR. Java/JavaScript stack and existing Rules preserved.
+- **Sources/skills:** Official [firebase-firestore](https://github.com/firebase/agent-skills/blob/main/skills/firebase-firestore/SKILL.md), its Standard Android SDK reference, [firebase-auth-basics](https://github.com/firebase/agent-skills/blob/main/skills/firebase-auth-basics/SKILL.md), and [Firestore emulator guidance](https://firebase.google.com/docs/emulator-suite/connect_firestore). Standard edition established by repository evidence and confirmed in emulator startup. No dependencies changed. Geography source links/attribution and limits are in the handoff; no scraped listings or copied source prose/photos. Price ranges come from the owner's approved sheet.
+- **How it was tested or checked:** Backend 18 suites / 403 Jest tests passed (26 new seed cases), syntax checks and 7 load-contract tests passed; Worker feasibility 75 tests passed. Real Auth/Firestore `demo-jiran` emulator integration passed: 12 Listings, 36 Rooms, 4 Areas, 12 disabled Auth Hosts; repeat-run document/timestamp equality with changed clock; owned-price repair; non-sample ID collision rejection; unrelated document preservation; verified UM public reads, anonymous read denial and unconnected private-name denial. Android 165 JVM tests, lint (0 errors / 102 warnings), Checkstyle and debug assembly passed; API 37 SampleRoomCardTest passed 1 test, 0 failures/errors/skips, covering XML binding, visible text/icon, false-on-reuse and default hidden state. No screenshot/visual QA claimed.
+- **Failures and resolution:** Initial seed integration failed `firestore/invalid-credential` because the installed Admin SDK rejects the older fixture's custom credential object; supported emulator initialization fixed it. Successful run emitted a nonfatal `MetadataLookupWarning` (ETIMEDOUT/ENOTFOUND); no live project writes. Initial lint failed with 317 MissingTranslation errors after adding a Malay-only badge resource to an English-only app; removed the incomplete locale file rather than suppressing project-wide checks. Sandbox adb access was denied; permitted local device access worked. Existing unrelated Gradle paths untouched.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Needs human review of implementation. Aly's T1.2 comparison and acceptance QA pending. Geography points are area estimates; station selection is limited to three documented reference stops and straight-line estimates, not walking/transit coverage. Seeded Auth accounts are disabled; their private names remain protected. Reruns preserve expiry and only restore owned document IDs; they do not prune arbitrary extra documents or renew expired samples. Auth and Firestore writes are not jointly atomic. Rooms tab remains a placeholder and no detail screen exists on main: later E3.1/E4.1 must bind the shared sample badge. No E2.3 branch work, live deployment, measured load, production seed or full UI/device/accessibility QA. Privacy tests enforce restricted fields/generated text, not a universal plagiarism detector.
+
+## 2026-11-30 · E2.4 commit and PR submission · supporting data
+
+- **Human owner:** Gathan
+- **AI tool and model:** Codex; exact runtime model identifier not recorded.
+- **Task:** Commit approved Subtask 2, push the E2.4 branch and open a PR into main covering both subtasks and pending reviews.
+- **Prompt (exact, rendered without transport escaping):**
+  > Subtask 2 looks great! Please stage and commit all Subtask 2 changes (the idempotent `demo-jiran` seed script, 12 fictional sample listings, 36 rooms, areas/config seeding, `RoomCardView` Sample data badge, and automated tests) to `gathan/e2.4-seed-listings`.
+  >
+  > Once committed, please push the branch `gathan/e2.4-seed-listings` to origin and open a Pull Request into `main` using `gh pr create` summarizing Epic E2.4 (Subtask 1 reference prices sheet and Subtask 2 idempotent emulator seeding + Sample data UI badge, noting pending Aly QA check against T1.2 and Ary/Aaron reviews).
+- **Output used:** Approved Subtask 2 implementation, automated tests, schema metadata, handoff and task tracking; PR submission details recorded after creation. Subtask 1 is already commit `2d65c85`.
+- **How it was tested or checked:** Reviewed branch, changed-file scope and whitespace. Implementation unchanged since recorded passing checks: 403 backend tests, 7 load-contract tests, 75 Worker tests, seed emulator integration, 165 Android unit tests, lint (0 errors / 102 warnings), Checkstyle, debug assembly and 1 API 37 sample-badge instrumentation test. Full suites not rerun for this commit/documentation-only turn. Staged scope checked before commit.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Gathan approved Subtask 2. Aly's T1.2 comparison/acceptance QA and Ary/Aaron reviews pending. Future Rooms/detail adapters must bind the shared badge. No production deployment or merge; unrelated untracked Gradle paths excluded. CI outcome not verified at submission.
