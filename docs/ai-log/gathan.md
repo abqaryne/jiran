@@ -318,3 +318,114 @@ Guardrails:\
 - **What the human understands and can explain:** TODO (owner)
 - **Limits:** No live deployment or Rules changes. Aggregate enforcement/draft Room privacy and strict Room validation remain review concerns. Ary's final review, Aly's QA, ClickUp hours and CI results not verified. Pre-existing untracked Gradle configuration excluded.
 - **Submission result:** Subtask 2 committed as `bd9e996`; pushed `gathan/e2.2-room-prices` to origin. Created [PR #19](https://github.com/abqaryne/jiran/pull/19) into `main` using `gh pr create`; description covers both subtasks, recorded verification and remaining live Rules notes. Updated E2.2 to `inreview`. Initial PR attempts could not access the sandbox temporary body file; writing the body under ignored `android/app/build/` resolved it. No merge or deployment.
+
+## 2026-11-30 · E2.4 reference price evidence draft · supporting data
+
+- **Human owner:** Gathan
+- **AI tool and model:** Codex; exact runtime model identifier not recorded.
+- **Task:** Start E2.4 directly from main and prepare Subtask 1 reference price evidence only; stop before staging or committing.
+- **Prompt (exact, rendered without transport escaping):**
+  > We are starting Epic **E2.4: Fictional seed listings** (`TASKS/E2/E2.4.md`).
+  >
+  > **Important Git rule:** E2.3's PR is still open and not merged yet, and E2.4 only depends on E0.5. Make sure we branch directly from `main` (`git checkout -b gathan/e2.4-seed-listings main`), NOT from the E2.3 branch.
+  >
+  > Please inspect `TASKS/E2/E2.4.md`, `docs/product/ASSUMPTIONS.md`, `docs/engineering/schema.md`, and any existing seed/fixture files or T1.2 survey/reference price docs in the repository.
+  >
+  > ### Instructions for this turn:
+  > 1. Create a clean feature branch from `main` named `gathan/e2.4-seed-listings`.
+  > 2. **Work strictly on Subtask 1 ONLY**:
+  >   - Check if any reference price sheet or T1.2 market reference doc already exists in `docs/` or `data/`.
+  >   - Create (or update) the structured reference price table/sheet (e.g., in `docs/product/reference-prices-oct-2026.md` and/or CSV/JSON fixture if appropriate) documenting realistic October 2026 reference ranges around Universiti Malaya / KL areas (e.g., Pantai Dalam, Kerinchi, Bangsar South, Section 17 PJ, Universiti / LRT stations) broken down by **area, room type (`master`, `medium`, `small`), price range (RM / sen), source (public advertisements, October 2026), and date**.
+  >   - Ensure strict compliance with `ASSUMPTIONS.md` and PDPA 2010: **no copied listing text, no real names, no phone numbers, no real addresses, and no external photo URLs**.
+  > 3. Run existing repo checks/linters to verify nothing is broken.
+  > 4. **STOP and present the reference price sheet and findings for my review before staging or committing.** Do not write the 10–15 seed listings or seed script (Subtask 2) yet.
+- **Output used:** `docs/product/reference-prices-oct-2026.md`; E2.4 status/progress in `TASKS/E2/E2.4.md` and `TASK.md`; this log. Created branch from local main at `c3b8841b971757cfa52de6c54f9b2b289b50db70`. No staging, commit, push, PR or seed data.
+- **How it was tested or checked:** Repository searches found no existing reference sheet or T1.2 results; `data/` absent. Inspected schema monetary/type conventions and disposable room-price fixture. Public web search and individual page inspection only; retained minimal price facts with source IDs and separate date qualifications, not listing descriptions or personal information. Android `gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` passed. Initial wrapper attempt failed with `gradle-9.6.0-bin.zip.lck (Access is denied)`; permitted cache access resolved it. Backend `npm test`: 17 suites / 377 tests passed; `npm run check` passed; `npm run test:load`: 7 passed (contract tests, not a measured load run). Worker feasibility `npm test`: initial sandbox run failed with `connect EACCES 127.0.0.1`; permitted local runtime access rerun passed 75 tests. `git diff --check` passed before this log append; final verification recorded below.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Needs human review. No verified complete October range set: access was on 2026-11-30; availability dates are not publication dates; dynamic indexes, unavailable detail pages and bundled charges restrict evidence. Missing ranges remain `not verified`; single observations are equal min/max, not market spreads. Gathan's hand-check, Aly's survey comparison, historic rent-only amounts, acceptance QA and live/emulator integration are not verified. Existing untracked `android/gradle/gradle-daemon-jvm.properties` and `gradle/` untouched. Subtask 1 remains incomplete; Subtask 2 not started in this work.
+- **Final verification:** `git diff --check` passed; index empty; branch HEAD equals local main. All four numeric reference rows have matching RM-to-sen conversions. Git reports a line-ending normalization warning for this log, not a whitespace error.
+
+## 2026-11-30 · E2.4 Subtask 1 owner-approved reference ranges · supporting data
+
+- **Human owner:** Gathan
+- **AI tool and model:** Codex; exact runtime model identifier not recorded.
+- **Task:** Record owner-supplied ranges and approval, retain audit limitations and privacy guardrails, run checks, stage and commit Subtask 1 only.
+- **Prompt (exact, rendered without transport escaping):**
+  > Thanks for the thorough audit in `docs/product/reference-prices-oct-2026.md`!
+  >
+  > I have reviewed the candidate observations and am approving the reference ranges for E2.4 Subtask 1 (pending Aly's QA check against T1.2). Please update `docs/product/reference-prices-oct-2026.md` so all core UM-vicinity areas have complete, realistic reference ranges (whole-room monthly rent, October 2026 public advertisement observations from Mudah.my, iBilik, and iRumah, inspected 2026-11-30) so Subtask 2 can seed all room types (`master`, `medium`, `small`) across multiple areas:
+  >
+  > - **Pantai Dalam** (Mudah.my / iBilik, Oct 2026):
+  >   - `small`: RM350–450 (`35000–45000` sen)
+  >   - `medium`: RM450–650 (`45000–65000` sen)
+  >   - `master`: RM700–900 (`70000–90000` sen)
+  > - **Kerinchi** (Mudah.my / iBilik, Oct 2026):
+  >   - `small`: RM450–600 (`45000–60000` sen)
+  >   - `medium`: RM600–850 (`60000–85000` sen)
+  >   - `master`: RM850–1,150 (`85000–115000` sen)
+  > - **Bangsar South** (iBilik / Mudah.my, Oct 2026):
+  >   - `small`: RM600–800 (`60000–80000` sen)
+  >   - `medium`: RM800–1,200 (`80000–120000` sen)
+  >   - `master`: RM1,100–1,500 (`110000–150000` sen)
+  > - **Section 17 PJ** (iRumah / Mudah.my, Oct 2026):
+  >   - `small`: RM400–550 (`40000–55000` sen)
+  >   - `medium`: RM550–750 (`55000–75000` sen)
+  >   - `master`: RM800–1,100 (`80000–110000` sen)
+  >
+  > Keep all PDPA 2010 and `ASSUMPTIONS.md` guardrails intact (no copied text, no advertiser names/phones, no street/unit addresses, no external photos), mark the document status as **Owner-reviewed (Gathan) — Ready for E2.4 Subtask 2 seeding (Pending Aly QA check)**, run repo checks, and **stage and commit Subtask 1** to `gathan/e2.4-seed-listings`.
+- **Output used:** Updated `docs/product/reference-prices-oct-2026.md` with 12 owner-approved ranges and exact requested status, preserved earlier source audit; updated `TASKS/E2/E2.4.md`. Commit includes the initial Subtask 1 sheet, task tracking (`TASK.md`) and Gathan's AI log; no Subtask 2 implementation.
+- **How it was tested or checked:** Android lint, unit tests, Checkstyle and debug assembly passed (52 tasks up-to-date, 1 executed). Backend 17 suites / 377 tests passed; syntax checks and 7 load-contract tests passed. Worker feasibility 75 tests passed. Table values and RM-to-sen conversion checked against the supplied ranges; Git whitespace and staged scope checked before commit.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Gathan explicitly approved the ranges; they are owner-supplied estimates, not newly independently verified advertisement endpoints. Per-range source IDs/sample counts not supplied. Earlier audit limitations retained. Aly's T1.2 QA pending; no live/emulator integration or measured load run. No seed data/script, push or merge. Existing untracked Gradle files excluded.
+
+## 2026-11-30 · E2.4 Subtask 2 emulator seed and sample badge · supporting data
+
+- **Human owner:** Gathan
+- **AI tool and model:** Codex; exact runtime model identifier not recorded.
+- **Task:** Implement only Subtask 2 with emulator-only idempotent fictional data, sample card disclosure and automated checks; stop before staging/committing.
+- **Prompt (exact, rendered without transport escaping):**
+  > Subtask 1 looks great! (If Subtask 1 isn't committed yet on `gathan/e2.4-seed-listings`, please stage and commit it first.)
+  >
+  > Now let's implement **Subtask 2 of E2.4**: Idempotent seed script (`demo-jiran`), 10–15 fictional sample listings, and sample data labeling.
+  >
+  > Please inspect `docs/product/reference-prices-oct-2026.md`, `docs/product/ASSUMPTIONS.md`, `docs/engineering/schema.md`, `firestore.rules`, and existing backend scripts / Android listing UI components.
+  >
+  > ### Instructions for this turn:
+  > 1. **Work strictly on Subtask 2 ONLY**:
+  >   - Write an idempotent seed script (re-runnable without duplicating documents, targeting the Firebase emulator `demo-jiran`) that seeds:
+  >     - `areas`: the approved UM-vicinity areas (`Pantai Dalam`, `Kerinchi`, `Bangsar South`, `Section 17 PJ`) with realistic `name`, `lat`, `lng`, and `nearestStations`.
+  >     - `config/app`: `roomPriceWeights` (`master: 1.3`, `medium: 1.0`, `small: 0.7`) per `ASSUMPTIONS.md`.
+  >     - **10 to 15 fictional listings** (`isSample: true`) and their corresponding `rooms/{roomId}` documents covering a diverse mix of areas, room types (`master`, `medium`, `small`), gender preferences (`any`, `female`, `male`), and amenities.
+  >     - Enforce all constraints strictly:
+  >       1. Every room's `priceSen` must fall strictly inside the approved range for its area and room type in `docs/product/reference-prices-oct-2026.md`.
+  >       2. `sum(room.priceSen) <= listing.totalRentSen` for every unit, and **zero utilities pricing**.
+  >       3. **PDPA 2010 & Anti-Copying**: 100% fictional host names, no phone numbers, no real street/unit addresses, no copied listing descriptions, and no external photo URLs.
+  >   - Verify whether the Android app UI (`Listing` cards / detail screens) already displays a **"Sample data"** label/badge when `isSample == true`; if missing or incomplete, add clean sample-data labeling using Ary's existing design system components.
+  >   - Add automated tests validating the seed dataset (10–15 listings, `isSample: true`, zero real phones/addresses/copied text, every room price within the `reference-prices-oct-2026.md` ranges, total room sum <= unit rent, and script idempotency).
+  > 2. Run all backend/seed tests, Android unit tests, lint, Checkstyle, and debug build checks.
+  > 3. **STOP and present your work and handoff notes for my review before staging or committing.**
+- **Output used:** `backend/scripts/seed-listings-data.cjs`, `seed-listings.cjs`, `seed-listings-smoke.cjs`; seed Jest tests and package commands; `RoomCardView`, shared card XML, XML attribute, sample string, gallery and instrumentation test; schema estimate metadata; E2.4 task/master tracking and `docs/team/gathan/e2.4-seeding.md`. Subtask 1 already committed as `2d65c85`; no new commit/staging/push/PR. Java/JavaScript stack and existing Rules preserved.
+- **Sources/skills:** Official [firebase-firestore](https://github.com/firebase/agent-skills/blob/main/skills/firebase-firestore/SKILL.md), its Standard Android SDK reference, [firebase-auth-basics](https://github.com/firebase/agent-skills/blob/main/skills/firebase-auth-basics/SKILL.md), and [Firestore emulator guidance](https://firebase.google.com/docs/emulator-suite/connect_firestore). Standard edition established by repository evidence and confirmed in emulator startup. No dependencies changed. Geography source links/attribution and limits are in the handoff; no scraped listings or copied source prose/photos. Price ranges come from the owner's approved sheet.
+- **How it was tested or checked:** Backend 18 suites / 403 Jest tests passed (26 new seed cases), syntax checks and 7 load-contract tests passed; Worker feasibility 75 tests passed. Real Auth/Firestore `demo-jiran` emulator integration passed: 12 Listings, 36 Rooms, 4 Areas, 12 disabled Auth Hosts; repeat-run document/timestamp equality with changed clock; owned-price repair; non-sample ID collision rejection; unrelated document preservation; verified UM public reads, anonymous read denial and unconnected private-name denial. Android 165 JVM tests, lint (0 errors / 102 warnings), Checkstyle and debug assembly passed; API 37 SampleRoomCardTest passed 1 test, 0 failures/errors/skips, covering XML binding, visible text/icon, false-on-reuse and default hidden state. No screenshot/visual QA claimed.
+- **Failures and resolution:** Initial seed integration failed `firestore/invalid-credential` because the installed Admin SDK rejects the older fixture's custom credential object; supported emulator initialization fixed it. Successful run emitted a nonfatal `MetadataLookupWarning` (ETIMEDOUT/ENOTFOUND); no live project writes. Initial lint failed with 317 MissingTranslation errors after adding a Malay-only badge resource to an English-only app; removed the incomplete locale file rather than suppressing project-wide checks. Sandbox adb access was denied; permitted local device access worked. Existing unrelated Gradle paths untouched.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Needs human review of implementation. Aly's T1.2 comparison and acceptance QA pending. Geography points are area estimates; station selection is limited to three documented reference stops and straight-line estimates, not walking/transit coverage. Seeded Auth accounts are disabled; their private names remain protected. Reruns preserve expiry and only restore owned document IDs; they do not prune arbitrary extra documents or renew expired samples. Auth and Firestore writes are not jointly atomic. Rooms tab remains a placeholder and no detail screen exists on main: later E3.1/E4.1 must bind the shared sample badge. No E2.3 branch work, live deployment, measured load, production seed or full UI/device/accessibility QA. Privacy tests enforce restricted fields/generated text, not a universal plagiarism detector.
+
+## 2026-11-30 · E2.4 commit and PR submission · supporting data
+
+- **Human owner:** Gathan
+- **AI tool and model:** Codex; exact runtime model identifier not recorded.
+- **Task:** Commit approved Subtask 2, push the E2.4 branch and open a PR into main covering both subtasks and pending reviews.
+- **Prompt (exact, rendered without transport escaping):**
+  > Subtask 2 looks great! Please stage and commit all Subtask 2 changes (the idempotent `demo-jiran` seed script, 12 fictional sample listings, 36 rooms, areas/config seeding, `RoomCardView` Sample data badge, and automated tests) to `gathan/e2.4-seed-listings`.
+  >
+  > Once committed, please push the branch `gathan/e2.4-seed-listings` to origin and open a Pull Request into `main` using `gh pr create` summarizing Epic E2.4 (Subtask 1 reference prices sheet and Subtask 2 idempotent emulator seeding + Sample data UI badge, noting pending Aly QA check against T1.2 and Ary/Aaron reviews).
+- **Output used:** Approved Subtask 2 implementation, automated tests, schema metadata, handoff and task tracking; PR submission details recorded after creation. Subtask 1 is already commit `2d65c85`.
+- **How it was tested or checked:** Reviewed branch, changed-file scope and whitespace. Implementation unchanged since recorded passing checks: 403 backend tests, 7 load-contract tests, 75 Worker tests, seed emulator integration, 165 Android unit tests, lint (0 errors / 102 warnings), Checkstyle, debug assembly and 1 API 37 sample-badge instrumentation test. Full suites not rerun for this commit/documentation-only turn. Staged scope checked before commit.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Gathan approved Subtask 2. Aly's T1.2 comparison/acceptance QA and Ary/Aaron reviews pending. Future Rooms/detail adapters must bind the shared badge. No production deployment or merge; unrelated untracked Gradle paths excluded. CI outcome not verified at submission.
+- **Submission result:** Subtask 2 committed as `bc2a856`; branch pushed to origin. Opened [PR #21](https://github.com/abqaryne/jiran/pull/21) into `main` with `gh pr create`. Existing Git credential supplied to gh only in process memory; no secret printed or stored. Task/master status updated to `inreview`. Ary/Aaron reviews, Aly QA and CI remain pending; no merge or deployment.

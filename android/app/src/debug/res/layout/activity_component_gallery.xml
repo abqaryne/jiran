@@ -448,6 +448,8 @@
                 android:orientation="horizontal">
 
                 <com.jiran.app.ui.common.RoomCardView
+                    android:id="@+id/gallery_sample_room"
+                    app:roomIsSample="true"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -456,6 +458,7 @@
                     app:roomTitle="Small room · Residensi Pantai Dalam"
                     app:roomCommute="One-way fare unavailable" />
                 <com.jiran.app.ui.common.RoomCardView
+                    app:roomIsSample="true"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_8"
