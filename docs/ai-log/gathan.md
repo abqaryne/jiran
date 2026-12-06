@@ -318,3 +318,60 @@ Guardrails:\
 - **What the human understands and can explain:** TODO (owner)
 - **Limits:** No live deployment or Rules changes. Aggregate enforcement/draft Room privacy and strict Room validation remain review concerns. Ary's final review, Aly's QA, ClickUp hours and CI results not verified. Pre-existing untracked Gradle configuration excluded.
 - **Submission result:** Subtask 2 committed as `bd9e996`; pushed `gathan/e2.2-room-prices` to origin. Created [PR #19](https://github.com/abqaryne/jiran/pull/19) into `main` using `gh pr create`; description covers both subtasks, recorded verification and remaining live Rules notes. Updated E2.2 to `inreview`. Initial PR attempts could not access the sandbox temporary body file; writing the body under ignored `android/app/build/` resolved it. No merge or deployment.
+
+
+## 2026-12-06 · E7.2 Household data, Rules and retention · FR5.1 / NFR2
+
+- **Human owner:** Gathan
+- **AI tool and model:** Codex (GPT-6; exact runtime variant not recorded).
+- **Task:** Implement only E7.2 Row 1 and present unstaged work for review.
+- **Prompt (exact, rendered without transport escaping):**
+  > We are starting **E7.2: Household data and rules** (`TASKS/E7/E7.2.md`).
+  >
+  > Please read `TASKS/E7/E7.2.md` carefully, specifically the **"Who does what"** table and **"Where it stands"** notes:
+  > - **Gathan (Row 1 — our scope):** `households`, `expenses`, and `chores` data models/repositories, the `inviteCode` field, Firestore Security Rules (members-only, solo student Household creation, single-household membership constraint, closed read-only retention, leaver read-only balance history access) with emulator tests (including the missing `chores` tests and all denied cases), and the 6-month closed-household cleanup query for the Worker.
+  > - **Explicitly out of scope:** Dafi's Row 2 (creating a Household from a Group or joining via invite code in E5.3), Aaron's Worker Cron Trigger scheduling setup, and UI screens (E7.3).
+  >
+  > Please inspect `TASKS/E7/E7.2.md`, `docs/engineering/schema.md`, `docs/engineering/api-contracts.md`, `firestore.rules`, existing E0.5 Security Rules tests, and any existing Worker cleanup/query modules.
+  >
+  > ### Instructions for this turn:
+  > 1. Create a clean feature branch directly from `main` named `gathan/e7.2-household-data`.
+  > 2. **Part A — Schema & Data Layer (`households`, `expenses`, `chores`):**
+  >    - Check `docs/engineering/schema.md` (the agreed hand-over contract for Dafi) and document/align the `households` (`memberUids`, `hostUid`, `listingId`, `inviteCode`, `rules`, `status`, `closedAt`), `expenses`, and `chores` fields cleanly without inventing conflicting names.
+  >    - Implement/update the data models and repository operations for `households`, `expenses`, and `chores`, including standalone Household creation (Unit name, optional `areaId`, no `listingId`, creator = `hostUid`, generated `inviteCode`) and closing a Household (`status: 'closed'`, `closedAt`).
+  > 3. **Part B — Firestore Security Rules & Emulator Tests:**
+  >    - Update `firestore.rules` to enforce:
+  >      - One student can create a Household alone (and cannot belong to multiple active households simultaneously).
+  >      - Only current household members can read/write `households`, `expenses`, and `chores`.
+  >      - When `status == 'closed'`, the household and its subcollections become strictly **read-only** (writes denied).
+  >      - A leaver retains read-only access to their own balance history.
+  >    - Add thorough emulator/Security Rules tests covering all allowed and **denied** cases—explicitly including `chores` (currently untested), non-member read/write denials, solo student Household creation, closed-household write denials, and leaver read-only balance access.
+  > 4. **Part C — 6-Month Retention Cleanup Query:**
+  >    - Implement and unit-test the admin query/service function on the backend/Worker that finds closed households past the 6-month retention period (`closedAt <= now - 6 months`) and deletes them along with their subcollections (`expenses`, `chores`, etc.), ready for Aaron's Cron Trigger.
+  > 5. Run all backend/rules emulator tests, Android unit tests, lint, Checkstyle, and debug build checks.
+  > 6. **STOP and present your work, schema hand-over notes for Dafi/Aaron, and verification results for my review before staging or committing.**
+
+- **Clarification shown:** The schema has no leaver balance-history path. May I add `households/{householdId}/balanceHistory/{uid}` as a server-written snapshot readable only by that verified student, retained until Household cleanup? This needs your decision because E7.2 prohibits inventing unagreed field names.
+- **Human reply (exact):** `Approve this snapshot contract`
+- **Output used:** Unstaged Java models/data mapper/Firestore repository and unit tests; `backend/firestore.rules` and index; Household Rules/emulator suite and existing E0.5 fixture updates; Worker cleanup service and Jest tests; schema/API hand-over, E7.2 task/master row and `docs/team/gathan/e7.2-review.md`. Branch `gathan/e7.2-household-data` created directly from local `main`; no commit/PR/push/deployment.
+- **How it was tested or checked:** Android `gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (168 unit tests, zero failures/errors/skips). Backend `npm test`: 388 passed / 18 suites. Full demo-jiran Auth/Firestore/Functions/Storage emulator smoke passed: E7.2 40 allowed / 122 denied plus concurrent claim and recursive cleanup checks; existing E0.5 product suite 50 allowed / 98 denied. Backend syntax check passed; load-fixture contract 7/7 passed (not a live load run). Worker feasibility 75/75 passed. `git diff --check` passed. Used official Firebase firestore/rules-creation skills; no live operations.
+- **Failures and corrections:** Initial Android cache access denied and Firebase rejected default JDK 16; reran with allowed cache access and Studio JBR 25. Rules test exposed expression budget pressure and test-helper timestamp reset on partial updates; simplified validation and fixed helper. Emulator cleanup failed with `Household cleanup Firestore HTTP 400` / stored-version precondition mismatch; conditional delete now uses commit writes and integration passes. Worker Miniflare initially failed `connect EACCES 127.0.0.1`; authorized local-network rerun passed. A documentation write encoding error was repaired from the original Git content with explicit UTF-8; final schema diff reviewed.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Needs human review. Local Node 26 differs from target Node 22; CI not run. No Android device integration, live deployment/index/cleanup, Cron/credentials/free-plan capacity, Dafi Group/join/leave workflow or Aly Acceptance verified. Snapshot tests use admin fixtures; E7.1 calculation not implemented here. FR5.3 rule editing remains locked pending its validated protocol. Pre-existing untracked Gradle files untouched. Hours not recorded.
+
+
+## 2026-12-07 · E7.2 Row 1 submission · FR5.1 / NFR2
+
+- **Human owner:** Gathan
+- **AI tool and model:** Codex (GPT-6; exact runtime variant not recorded).
+- **Task:** Stage and commit approved E7.2 Row 1, push its branch and open a draft PR into main using gh.
+- **Prompt (exact, rendered without transport escaping):**
+  > Everything in E7.2 Row 1 looks solid! Please stage and commit all E7.2 changes (schema contract in `docs/engineering/schema.md`, cleanup API contract in `docs/engineering/api-contracts.md`, `backend/firestore.rules`, E7.2 emulator/rules tests including `chores`, Android/backend household persistence models & repositories, `cleanupClosedHouseholds` query, and `docs/team/gathan/` handoff notes) to `gathan/e7.2-household-data`.
+  >
+  > Once committed, please push the branch `gathan/e7.2-household-data` to origin and open a Pull Request into `main` using `gh pr create` summarizing Epic E7.2 Row 1 (household/expense/chore schema & Security Rules, solo student household creation, closed read-only retention & leaver balance snapshot rules, and 6-month Worker cleanup query—noting hand-offs to Dafi for Row 2 and Aaron for Cron Trigger deployment).
+- **Output used:** Approved Row 1 code/tests/contracts and hand-over notes; task/master row updated to record submission approval while whole-story status remains inprogress because Row 2/Cron work remains. Submission result is recorded in this chat and Git/PR history.
+- **How it was tested or checked:** Branch and diff scope inspected; `git diff --check` passed. Prior turn's checks passed: Android 168 unit tests, lint/Checkstyle/debug build; backend 388 tests; full emulator suite including E7.2 40 allowed / 122 denied; Worker 75 tests; load-fixture contracts 7 tests. No implementation changes or test rerun in this submission turn.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Ary review, Aly QA, CI and live deployment not verified. Dafi Row 2 and Aaron Cron integration remain pending. Unrelated untracked Gradle configuration excluded. No merge or live deployment authorized.
