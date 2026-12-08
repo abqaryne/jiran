@@ -26,6 +26,7 @@
         <attr name="roomTitle" format="string" />
         <attr name="roomMeta" format="string" />
         <attr name="roomCommute" format="string" />
+        <attr name="roomIsSample" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="ListRowView">

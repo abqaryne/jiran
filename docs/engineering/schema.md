@@ -153,6 +153,8 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 | `lat` | number | Yes | Seed / Admin | Latitude of area center. `FR4.1` |
 | `lng` | number | Yes | Seed / Admin | Longitude of area center. `FR4.1` |
 | `nearestStations` | array<map> | Yes | Seed / Admin | `[{ stationName: string, mode: string ("LRT"/"MRT"/"Bus"), distanceMeters: number }]`. `FR4.1` |
+| `coordinateSource` | string | Sample seed | Seed / Admin | `area_center_estimate` in E2.4: approximate area reference point, never a Unit location. |
+| `stationDistanceBasis` | string | Sample seed | Seed / Admin | `straight_line_estimate` in E2.4: distances to selected reference stops, not walking routes or proof of globally nearest stations. |
 
 ---
 
