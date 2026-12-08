@@ -1,5 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:paddingTop="@dimen/spacing_12" android:paddingBottom="@dimen/spacing_12"
-    android:drawablePadding="@dimen/spacing_8" android:textAppearance="@style/TextAppearance.Jiran.Body" />
+<!-- One Room on My listing (Figma "My listing" rooms): type dot, name, status badge, monthly price. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_divider_bottom"
+    android:gravity="center_vertical"
+    android:minHeight="60dp"
+    android:orientation="horizontal">
+
+    <View
+        android:id="@+id/my_listing_room_dot"
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/my_listing_room_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_8"
+        android:layout_weight="1"
+        android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+    <com.jiran.app.ui.common.BadgeView
+        android:id="@+id/my_listing_room_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_8" />
+
+    <TextView
+        android:id="@+id/my_listing_room_price"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_12"
+        android:minWidth="64dp"
+        android:gravity="end"
+        android:textAppearance="@style/TextAppearance.Jiran.Label" />
+</LinearLayout>

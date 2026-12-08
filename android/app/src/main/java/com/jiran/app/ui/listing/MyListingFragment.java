@@ -1,22 +1,26 @@
 package com.jiran.app.ui.listing;
 
 import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -28,7 +32,9 @@ import com.jiran.app.data.RoomRepository;
 import com.jiran.app.databinding.FragmentMyListingBinding;
 import com.jiran.app.domain.auth.VerifiedHostPolicy;
 import com.jiran.app.ui.auth.LauncherActivity;
+import com.jiran.app.ui.common.BadgeView;
 import com.jiran.app.ui.common.InfoBannerView;
+import com.jiran.app.ui.common.ListRowView;
 import java.math.BigInteger;
 
 /** Host listing management; request details use only the message and status, never private profiles. */
@@ -72,7 +78,15 @@ public class MyListingFragment extends Fragment {
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         binding.myListingBack.setOnClickListener(button -> closeScreen());
         binding.myListingRenew.setOnClickListener(button -> model.renew());
-        binding.myListingRefresh.setOnClickListener(button -> model.reload());
+        binding.myListingRefresh.setOnClickListener(button -> {
+            PopupMenu menu = new PopupMenu(requireContext(), button);
+            menu.getMenu().add(R.string.my_listing_refresh).setEnabled(binding.myListingRefresh.isEnabled());
+            menu.setOnMenuItemClickListener(item -> {
+                model.reload();
+                return true;
+            });
+            menu.show();
+        });
         binding.myListingSample.setVisibility(allowsSampleData() ? View.VISIBLE : View.GONE);
         binding.myListingSample.setText(getString(R.string.my_listing_sample));
         ViewCompat.setOnApplyWindowInsetsListener(view, (target, insets) -> {
@@ -126,42 +140,75 @@ public class MyListingFragment extends Fragment {
         }
         binding.myListingBuilding.setText(listing.buildingName);
         String status = model.status();
-        binding.myListingStatus.setKind("active".equals(status) ? InfoBannerView.Kind.SUCCESS : InfoBannerView.Kind.WARNING);
-        binding.myListingStatus.setText("active".equals(status) ? getString(R.string.my_listing_active, model.daysRemaining())
-                : getString("expired".equals(status) ? R.string.my_listing_expired
-                : listing.vacantRooms() == 0 ? R.string.my_listing_full : R.string.my_listing_closed));
-        binding.myListingRenew.setVisibility(listing.vacantRooms() > 0 ? View.VISIBLE : View.GONE);
+        boolean active = "active".equals(status);
+        boolean expired = "expired".equals(status);
+        boolean full = listing.vacantRooms() == 0;
+        binding.myListingBadge.setStatus(active ? BadgeView.Status.SUCCESS
+                : expired ? BadgeView.Status.WARNING : BadgeView.Status.NEUTRAL);
+        binding.myListingBadge.setIcon(active ? R.drawable.ic_check : expired ? R.drawable.ic_schedule : R.drawable.ic_close);
+        binding.myListingBadge.setText(active ? R.string.my_listing_badge_live
+                : expired ? R.string.my_listing_badge_expired : R.string.my_listing_badge_closed);
+        binding.myListingMeta.setVisibility(listing.totalRentSen < 0 ? View.GONE : View.VISIBLE);
+        if (listing.totalRentSen >= 0) {
+            binding.myListingMeta.setText(getString(R.string.my_listing_meta,
+                    RoomPricesViewModel.display(BigInteger.valueOf(listing.totalRentSen)),
+                    listing.depositSen < 0 ? "-" : RoomPricesViewModel.display(BigInteger.valueOf(listing.depositSen))));
+        }
+        binding.myListingStatus.setText(active ? getString(R.string.my_listing_active, model.daysRemaining())
+                : getString(expired ? R.string.my_listing_expired_title
+                : full ? R.string.my_listing_full : R.string.my_listing_closed));
+        binding.myListingStatusBody.setText(active ? R.string.my_listing_active_body
+                : expired ? R.string.my_listing_expired : full ? R.string.my_listing_full_body : R.string.my_listing_closed_body);
+        binding.myListingStatusIcon.setImageResource(active || expired ? R.drawable.ic_schedule : R.drawable.ic_info);
+        binding.myListingRenew.setVisibility(full ? View.GONE : View.VISIBLE);
         if (rendered == listing && renderedEnabled == model.canAct()) { return; }
         rendered = listing;
         renderedEnabled = model.canAct();
         binding.myListingRooms.removeAllViews();
         for (RoomAllocation room : listing.rooms) {
-            TextView row = textRow(binding.myListingRooms);
+            View row = getLayoutInflater().inflate(R.layout.item_my_listing_room, binding.myListingRooms, false);
             int type = "master".equals(room.type) ? R.string.room_prices_master
                     : "medium".equals(room.type) ? R.string.room_prices_medium : R.string.room_prices_small;
-            row.setText(getString(R.string.my_listing_room, getString(type),
-                    RoomPricesViewModel.display(BigInteger.valueOf(room.priceSen)),
-                    getString(room.occupied ? R.string.room_prices_occupied : R.string.room_prices_vacant)));
-            row.setCompoundDrawablesRelativeWithIntrinsicBounds(room.occupied ? R.drawable.ic_person : R.drawable.ic_door_front,
-                    0, 0, 0);
+            ((TextView) row.findViewById(R.id.my_listing_room_name)).setText(type);
+            ((TextView) row.findViewById(R.id.my_listing_room_price)).setText(getString(R.string.my_listing_price,
+                    RoomPricesViewModel.display(BigInteger.valueOf(room.priceSen))));
+            BadgeView badge = row.findViewById(R.id.my_listing_room_badge);
+            badge.setStatus(room.occupied ? BadgeView.Status.NEUTRAL : BadgeView.Status.BRAND);
+            badge.setIcon(room.occupied ? R.drawable.ic_person : R.drawable.ic_door_front);
+            badge.setText(room.occupied ? R.string.room_prices_occupied : R.string.room_prices_vacant);
+            GradientDrawable dot = new GradientDrawable();
+            dot.setCornerRadius(getResources().getDisplayMetrics().density * 2);
+            dot.setColor(ContextCompat.getColor(requireContext(), "master".equals(room.type) ? R.color.color_brand_primary
+                    : "medium".equals(room.type) ? R.color.brand_300 : R.color.brand_100));
+            row.findViewById(R.id.my_listing_room_dot).setBackground(dot);
+            binding.myListingRooms.addView(row);
         }
         if (listing.rooms.isEmpty()) { textRow(binding.myListingRooms).setText(R.string.my_listing_no_rooms); }
         binding.myListingRequests.removeAllViews();
         int index = 0;
         for (MyListingRepository.Request request : listing.requests) {
             String title = getString(R.string.my_listing_request, ++index, getString(requestStatus(request.status)));
-            MaterialButton button = (MaterialButton) getLayoutInflater().inflate(R.layout.item_my_listing_request,
-                    binding.myListingRequests, false);
-            button.setText(title);
-            button.setIconResource("pending".equals(request.status) ? R.drawable.ic_person : R.drawable.ic_info);
-            button.setEnabled(model.canAct());
-            button.setOnClickListener(view -> openRequest(request, title));
-            binding.myListingRequests.addView(button);
+            ListRowView row = new ListRowView(requireContext());
+            row.setTitle(title);
+            row.setSubtitle(request.message);
+            row.setIcon("pending".equals(request.status) ? R.drawable.ic_mail : R.drawable.ic_info);
+            row.setShowChevron(true);
+            row.setDividerVisible(index < listing.requests.size());
+            row.setMinimumHeight(getResources().getDimensionPixelSize(R.dimen.touch_target_min));
+            TypedValue ripple = new TypedValue();
+            requireContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+            row.setForeground(ContextCompat.getDrawable(requireContext(), ripple.resourceId));
+            row.setEnabled(model.canAct());
+            row.setOnClickListener(view -> openRequest(request, title));
+            binding.myListingRequests.addView(row);
         }
         if (listing.requests.isEmpty()) { textRow(binding.myListingRequests).setText(R.string.my_listing_no_requests); }
     }
     private TextView textRow(ViewGroup parent) {
-        TextView row = (TextView) getLayoutInflater().inflate(R.layout.item_my_listing_room, parent, false);
+        TextView row = new TextView(requireContext());
+        TextViewCompat.setTextAppearance(row, R.style.TextAppearance_Jiran_Meta);
+        int pad = getResources().getDimensionPixelSize(R.dimen.spacing_12);
+        row.setPadding(0, pad, 0, pad);
         parent.addView(row);
         return row;
     }
@@ -178,8 +225,14 @@ public class MyListingFragment extends Fragment {
                 .setMessage(getString(R.string.my_listing_request_body, getString(requestStatus(request.status)), request.message))
                 .setNeutralButton(R.string.my_listing_dismiss, null);
         if ("pending".equals(request.status)) {
-            dialog.setPositiveButton(R.string.my_listing_accept, (target, which) -> model.decide(request.requesterUid, "accepted"))
-                    .setNegativeButton(R.string.my_listing_reject, (target, which) -> model.decide(request.requesterUid, "rejected"));
+            if (model.canAccept()) {
+                dialog.setPositiveButton(R.string.my_listing_accept,
+                        (target, which) -> model.decide(request.requesterUid, "accepted"));
+            } else {
+                dialog.setMessage(getString(R.string.my_listing_request_body, getString(requestStatus(request.status)),
+                        request.message) + "\n\n" + getString(R.string.my_listing_accept_inactive));
+            }
+            dialog.setNegativeButton(R.string.my_listing_reject, (target, which) -> model.decide(request.requesterUid, "rejected"));
         }
         requestDialog = dialog.show();
     }

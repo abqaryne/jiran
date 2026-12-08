@@ -104,6 +104,18 @@ public final class MyListingViewModelTest {
         }
         assertEquals(0, repository.writes);
     }
+    @Test public void expiredOrFullListingCanRejectButNotAccept() {
+        MyListingViewModel model = model();
+        repository.load.success(listing("active", 999, false, "pending"));
+        assertFalse(model.canAccept());
+        model.decide("student", "accepted");
+        assertEquals(0, repository.writes);
+        model.decide("student", "rejected");
+        assertEquals("rejected", repository.decision);
+        MyListingViewModel full = model();
+        repository.load.success(listing("active", 2000, true, "pending"));
+        assertFalse(full.canAccept());
+    }
     @Test public void conflictPreservesOldRequestUntilReload() {
         MyListingViewModel model = model();
         repository.load.success(listing("active", 2000, false, "pending"));

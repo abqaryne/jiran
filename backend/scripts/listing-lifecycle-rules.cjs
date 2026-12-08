@@ -194,6 +194,13 @@ async function checkListingLifecycleRules(ctx) {
   await assertDenied(requester.get(`${path}/private/location`), 'Rejected request cannot read address');
   await seedRequest();
   await assertPermitted(update(requester, requestPath, {status: 'cancelled'}), 'Requester cancels pending request');
+  for (const [status, expiry] of [['expired', expires()], ['closed', expires()], ['active', new Date(Date.now() - 1)]]) {
+    await seedListing(status, expiry);
+    await seedRequest();
+    await assertDenied(update(host, requestPath, {status: 'accepted'}), `Host cannot accept on ${status}/${expiry}`);
+    await assertPermitted(update(host, requestPath, {status: 'rejected'}), `Host can still reject on ${status}/${expiry}`);
+  }
+  await seedListing();
   for (const terminal of ['accepted', 'rejected', 'cancelled']) {
     await seedRequest(terminal);
     for (const next of ['pending', 'accepted', 'rejected', 'cancelled']) {

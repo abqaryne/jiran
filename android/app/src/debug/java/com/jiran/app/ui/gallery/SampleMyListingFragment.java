@@ -18,7 +18,7 @@ public final class SampleMyListingFragment extends MyListingFragment {
             private long expiresAt = System.currentTimeMillis() - 1;
             private String requestStatus = "pending";
             @Override public void load(String id, RoomRepository.Callback<Listing> callback) {
-                callback.success(new Listing("sample-my-listing", "Sample UM student listing", status, expiresAt,
+                callback.success(new Listing("sample-my-listing", "Fictional Sample Residence", status, expiresAt, 150000, 300000,
                         Arrays.asList(new RoomAllocation("sample-master", "master", 65000, true, null),
                                 new RoomAllocation("sample-medium", "medium", 50000, false, null),
                                 new RoomAllocation("sample-small", "small", 35000, false, null)),

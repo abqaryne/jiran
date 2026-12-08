@@ -27,7 +27,7 @@ Only UM students may use Jiran (PRD FR1.1 and NFR2, decided 30 Oct 2026). Every 
 
 When Rules read `users/{targetUid}/private/contact` they know only the two UIDs, not which listing the Connection came from, so they cannot build the path `listingRequests/{listingId}_{uid}` there. Every Connection, student to student or student to Host, is therefore also recorded as one `connections/{pairId}` document. Its ID is the two UIDs sorted and joined with `_`, so Rules can build it from `request.auth.uid` and `targetUid` without a query (`pairId = request.auth.uid < targetUid ? request.auth.uid + "_" + targetUid : targetUid + "_" + request.auth.uid`).
 
-1. **Student and Host:** the Host sets `listingRequests/{listingId}_{requesterUid}` to `"accepted"`, then a `connections/{pairId}` document is created with `source: "listingRequest"`. The `listingRequests` document stays the proof for the exact address, because the address document's path contains the `listingId`.
+1. **Student and Host:** the Host sets `listingRequests/{listingId}_{requesterUid}` to `"accepted"` (only while the Listing is `active` and `expiresAt` is in the future, because accepting unlocks the exact address; rejecting is always allowed, Ary 8 Dec 2026), then a `connections/{pairId}` document is created with `source: "listingRequest"`. The `listingRequests` document stays the proof for the exact address, because the address document's path contains the `listingId`.
 2. **Student and student:** both sides are `"accepted"` in `matches/{matchId}`, then a `connections/{pairId}` document is created with `source: "match"`.
 3. **Active co-household members:** `users/{uid}/private/membership` document where `householdId` matches `households/{householdId}.memberUids`.
 

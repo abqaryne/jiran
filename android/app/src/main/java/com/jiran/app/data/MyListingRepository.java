@@ -29,9 +29,18 @@ public interface MyListingRepository {
         public final long expiresAt;
         public final List<RoomAllocation> rooms;
         public final List<Request> requests;
+        /** Unit rent and deposit for the header line; -1 when not provided. Display only. */
+        public final long totalRentSen;
+        public final long depositSen;
         public Listing(String id, String buildingName, String storedStatus, long expiresAt,
                 List<RoomAllocation> rooms, List<Request> requests) {
+            this(id, buildingName, storedStatus, expiresAt, -1, -1, rooms, requests);
+        }
+        public Listing(String id, String buildingName, String storedStatus, long expiresAt, long totalRentSen,
+                long depositSen, List<RoomAllocation> rooms, List<Request> requests) {
             ListingLifecycle.status(storedStatus, expiresAt, 0, 0);
+            this.totalRentSen = totalRentSen;
+            this.depositSen = depositSen;
             this.id = id;
             this.buildingName = buildingName;
             this.storedStatus = storedStatus;

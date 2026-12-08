@@ -325,8 +325,11 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && (
           (request.auth.uid == resource.data.requesterUid && request.resource.data.status == 'cancelled')
-          || (request.auth.uid == resource.data.hostUid
-            && request.resource.data.status in ['accepted', 'rejected'])
+          || (request.auth.uid == resource.data.hostUid && request.resource.data.status == 'rejected')
+          // Accepting unlocks the exact Unit address, so the Listing must still be active and unexpired.
+          || (request.auth.uid == resource.data.hostUid && request.resource.data.status == 'accepted'
+            && get(/databases/$(database)/documents/listings/$(resource.data.listingId)).data.status == 'active'
+            && get(/databases/$(database)/documents/listings/$(resource.data.listingId)).data.expiresAt > request.time)
         );
       allow delete: if false;
     }

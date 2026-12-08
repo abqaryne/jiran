@@ -38,6 +38,8 @@ public final class MyListingViewModel extends ViewModel {
     }
     public boolean canAct() { return !ended && listing != null && state == State.READY; }
     public boolean canRenew() { return canAct() && listing.vacantRooms() > 0; }
+    /** Accepting shares the exact Unit address, so only an active (unexpired, vacant) listing may accept. */
+    public boolean canAccept() { return canAct() && "active".equals(status()); }
     public void tick() { if (!ended) { changed(); } }
 
     public void reload() {
@@ -78,7 +80,7 @@ public final class MyListingViewModel extends ViewModel {
         repository.renew(listingId, mutationCallback());
     }
     public void decide(String requesterUid, String decision) {
-        if (!canAct()) { return; }
+        if (!canAct() || ("accepted".equals(decision) && !canAccept())) { return; }
         for (MyListingRepository.Request request : listing.requests) {
             if (request.requesterUid.equals(requesterUid)) {
                 try { ListingLifecycle.decide(request.status, decision); }

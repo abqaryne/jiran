@@ -98,8 +98,11 @@ public final class FirestoreMyListingRepository implements MyListingRepository {
                                         }
                                         Timestamp expires = listing.getTimestamp("expiresAt");
                                         if (expires == null) { throw new IllegalArgumentException("Missing expiry"); }
+                                        Long rent = listing.get("totalRentSen") instanceof Long ? listing.getLong("totalRentSen") : null;
+                                        Long deposit = listing.get("depositSen") instanceof Long ? listing.getLong("depositSen") : null;
                                         callback.success(new Listing(id, listing.getString("buildingName"),
-                                                listing.getString("status"), expires.toDate().getTime(), rows, incoming));
+                                                listing.getString("status"), expires.toDate().getTime(),
+                                                rent == null ? -1 : rent, deposit == null ? -1 : deposit, rows, incoming));
                                     } catch (IllegalArgumentException | ClassCastException error) {
                                         callback.failure(RoomRepository.Problem.INVALID);
                                     }
