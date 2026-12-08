@@ -75,6 +75,7 @@ The brief requires **significant and original human contribution** and a real un
 - When you finish or change a task, update its file (status, resolution) and its row in `TASK.md` in the same PR. The status follows
   what is in the repository (rules at the top of `TASK.md`), not ClickUp; hours are logged in ClickUp. A task goes to `qa` when the code is right; running the *Acceptance* tests is QA's job (Aly), so do not keep a task `inprogress` only because those tests are not run yet, and write what you did not try as `not verified`.
 - Never invent task detail: write `not recorded` or `not verified`, like in the AI log.
+- Before you code a story and before you open its PR, go through the **Task file checklist** at the top of `TASK.md`: the Figma frames in the header (match them and put screenshots next to the frames in the PR), every state, an *Access table* with an emulator test per row for Rules or persistence work, what unlocks private data, and what Rules cannot check. If the task file lacks one of these, add it first (ask the owner for anything you cannot find; never invent it).
 
 ## 5. Firebase and backend
 

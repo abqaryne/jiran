@@ -17,6 +17,30 @@ Master task list for Jiran. Full detail for each task lives in `TASKS/<milestone
 
 Waiting for another task is shown in *Depends on*, not as a status. ClickUp is used for planning (This week, Blocked) and for logged hours, so its status may differ; when it does, this file follows the repository. Definition of Done: merged by Ary after review, CI green, Aly's QA passed (the *Acceptance* checks ticked), hours logged in ClickUp.
 
+## Task file checklist
+
+Added by Ary on 8 Dec 2026. Reviews of PR #19, #20 and #22 kept finding the same gaps: screens that did not follow their Figma frame, Rules that allowed an action in a state the PRD does not allow (accepting a request on an expired Listing, any member closing a Household), and totals that Rules cannot check. Every task file and every PR now covers these points before review:
+
+| Part | What the task file holds | What the PR shows |
+|---|---|---|
+| **Figma** | A `- **Figma:**` line in the header with every frame of the task (name and node ID) | A screenshot of each screen next to its frame, and a list of every difference with the reason |
+| **States** | The states each screen has: loading, empty, error, and the data states (for example draft, active, expired, closed, full) | A screenshot or a test of each state |
+| **Access table** (tasks that touch Rules or persistence) | Before the Rules are written: one row per actor × action × state of the parent document, with allow or deny (see the example below) | Every row has an emulator test, and the PR lists the results |
+| **Private data** | Which action unlocks private data (exact Unit address, phone, contact) and in which states only | A deny test for each blocked state |
+| **What Rules cannot check** | Checks across documents (sums, counts, one per student) and where they run instead (app transaction, Worker) | A test of that check where it runs |
+| **Not verified** | What the author could not run (device, live provider, QA) | The same list in the PR body |
+
+Example *Access table* (E2.3 request decisions, as merged on 8 Dec 2026):
+
+| Actor | Action | Listing state | Result |
+|---|---|---|---|
+| Host | Accept a pending request | active, unexpired | allow |
+| Host | Accept a pending request | expired, closed, or past `expiresAt` | deny |
+| Host | Reject a pending request | any | allow |
+| Requester | Cancel own pending request | any | allow |
+| Requester | Accept or reject own request | any | deny |
+| Another verified student, unverified or non-UM account | Read or change the request | any | deny |
+
 IDs are assigned once and never reused: `E<epic>.<n>` for the flows built in order, `T<n>.<n>` for the tracks that run in parallel. Commit messages use them (`[E1.2] Add Log in`). Work with no task uses `[Docs]`, `[Infra]` or `[Design]`.
 
 Decisions that are hard to reverse go in [ADR.md](ADR.md) (append-only). The shape of the product is in [docs/product/PRD.md](docs/product/PRD.md), the data in [docs/engineering/schema.md](docs/engineering/schema.md) (Gathan, merged with PR #8 on 10 Nov 2026), and the engineering notes in [docs/engineering/architecture.md](docs/engineering/architecture.md).
