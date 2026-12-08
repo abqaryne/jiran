@@ -54,3 +54,15 @@ May Ilham change it to "Gemini API free tier (ADR-0011)" in the E8.1 PR, or will
 Ilham sends only team-written sample data to Gemini, and no AI request carries names, phone numbers or exact addresses.
 Nothing is deployed and no real user data is sent. Please reply with the option for each question; Ilham writes the answers
 into ADR-0011 (as an update) and the task files E3.5, E6.3, E8.2 and E8.3.
+
+## Answers (Ary, 8 Dec 2026)
+
+| # | Answer |
+|---|---|
+| Q1 | **A.** Contract check sends only team-written sample agreements with fictional people; the app tells users not to upload a real agreement while Jiran runs on the free tier. |
+| Q2 | **Agreed.** Search goes as typed, with the "Do not type names, phone numbers or addresses" note on the screen; match reasons send only the score breakdown from `match.js`. |
+| Q3 | **B.** Accept the risk for a course project; no age question at sign-up. Note the limit in the report. |
+| Q4 | **Agreed.** Course project and demo; write it as a limitation in report section 6. |
+| Q5 | **Ilham changes the PRD** to "Gemini API free tier (ADR-0011)" in the E8.1 PR. |
+
+Ilham: write these into ADR-0011 (as an update) and the task files E3.5, E6.3, E8.2 and E8.3, as planned above.

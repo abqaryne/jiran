@@ -1472,3 +1472,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary asked for the fix. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why Rules cannot check the sum over all Rooms and where that check will live.
 - **Limits:** the total over all Rooms is still only checked by the app (server check is E2.2 subtask 3, with publication). The footer says "Save Rooms", not "Publish listing". Large fonts and TalkBack not checked. Gathan has not read these changes (needs human review).
+
+## 2026-12-08 · Answer Ilham's Gemini free-tier questions (E8.1)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** summarise Ilham's five questions on the Gemini free-tier terms and record Ary's answers.
+- **Prompts (exact):**
+  > ilham ada buat update?
+  >
+  > ikut rekomendasi kamu aja, Q3 pilih B
+- **Output used:** an "Answers" section in `docs/team/ilham/2026-12-06-gemini-free-tier-questions.md` on `feature/e8.1-ai-provider`: Q1 A, Q2 agreed, Q3 B (Ary's choice), Q4 agreed, Q5 Ilham edits the PRD. Claude recommended Q1, Q2, Q4 and Q5; Ary decided Q3.
+- **How it was tested or checked:** documentation only; no tests run. The Gemini terms quoted by Ilham were not re-read by Claude (not verified).
+- **What the human changed or rejected:** Ary chose B for Q3 instead of the recommended A. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the contract check uses sample agreements only.
+- **Limits:** the ADR, PRD and task-file updates are Ilham's work and are not done here.
