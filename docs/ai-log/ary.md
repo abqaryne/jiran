@@ -1502,3 +1502,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary asked for the fix. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why accepting needs an active listing but rejecting does not.
 - **Limits:** the photo is a placeholder (no image loading yet); one row per request instead of Figma's single summary row; the Room badge cannot be changed here (E5.3). Large fonts and TalkBack not checked. Gathan has not read these changes (needs human review).
+
+## 2026-12-08 · Task file checklist: Figma frames, states and Access tables
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** reviews kept finding the same gaps (screens not following Figma, Rules allowing actions in states the PRD does not allow). Make the tasks and their Acceptance detailed enough to prevent this.
+- **Prompts (exact):**
+  > oke push setelah itu juga kenapa kamu selalu nemu masalah dh, coba dibuat lebih detail lagi task dan acceptancenya biar ga nemu masalah lagi kamu nya. buat pr #20 dan 22 di perbaiki setelah itu merge 3 3nya
+- **Output used:** a "Task file checklist" section in `TASK.md` (Figma, states, Access table, private data, what Rules cannot check, not verified) with an example Access table; one rule in `AGENTS.md` section 4; a `- **Figma:**` header line (frame names and node IDs read from the Figma file) and new Acceptance items in 21 open task files (E3.1 to E10.1). Frames were matched to tasks by their names and by each task's *Work needed*; the mapping was not checked by the task owners.
+- **How it was tested or checked:** documentation only; the frame names and IDs were listed from the Figma file with a read-only script.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the Access tables themselves are not written; each owner writes theirs before coding the Rules. E2.1 to E2.3, E7.2 and finished tasks were not changed.
