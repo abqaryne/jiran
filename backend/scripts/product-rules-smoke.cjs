@@ -62,6 +62,9 @@ function makeClient(base, token, project) {
         fields: encodeFields(data),
       };
       const write = {update};
+      if (/^expenses\/[^/]+$/.test(path) && !data.createdAt && !maskFields) {
+        write.updateTransforms = [{fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME'}];
+      }
       if (/^listings\/[^/]+$/.test(path)) {
         write.updateTransforms = [{fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME'}];
         delete update.fields.updatedAt;
@@ -514,12 +517,12 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   const householdId = `hh_${nonce}`;
   const setHhRes = await admin.set(`households/${householdId}`, {
     householdId,
-    memberUids: [studentA.uid, studentB.uid],
+    memberUids: [studentA.uid, studentB.uid], status: "active",
   });
   assert.equal(setHhRes.status, 200, 'Admin setup household must succeed');
 
   await assertPermitted(
-    clientA.set(`expenses/exp_${nonce}`, {householdId, description: 'Wi-Fi', amountSen: 10000}),
+    clientA.set(`expenses/exp_${nonce}`, {expenseId: `exp_${nonce}`, householdId, description: 'Wi-Fi', amountSen: 10000, paidByUid: studentA.uid, splitAmong: [{uid: studentA.uid, shareSen: 10000}], date: new Date(), settled: false}),
     'Household member A adds shared expense'
   );
   await assertPermitted(clientB.get(`expenses/exp_${nonce}`), 'Household member B reads shared expense');
@@ -542,7 +545,7 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   console.log(`========================================================\n`);
 }
 
-module.exports = {checkProductRules};
+module.exports = {checkProductRules, makeClient, encodeFields, createAuthUser};
 
 if (require.main === module) {
   const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';

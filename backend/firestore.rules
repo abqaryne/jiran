@@ -73,7 +73,10 @@ service cloud.firestore {
         && exists(userMembershipPath(targetUid))
         && exists(userMembershipPath(request.auth.uid))
         && get(userMembershipPath(targetUid)).data.householdId != null
-        && get(userMembershipPath(targetUid)).data.householdId == get(userMembershipPath(request.auth.uid)).data.householdId;
+        && get(userMembershipPath(targetUid)).data.householdId == get(userMembershipPath(request.auth.uid)).data.householdId
+        && isHouseholdMember(get(userMembershipPath(targetUid)).data.householdId)
+        && targetUid in get(householdPath(get(userMembershipPath(targetUid)).data.householdId)).data.memberUids
+        && get(householdPath(get(userMembershipPath(targetUid)).data.householdId)).data.status == 'active';
     }
 
     function targetAllowsPhoneToConnections(targetUid) {
@@ -127,9 +130,10 @@ service cloud.firestore {
       }
 
       match /private/membership {
-        // Membership: owner can read; writable only by server (Worker)
+        // Only the atomic solo-create claim is client writable; roster changes stay server-only.
         allow read: if isOwner(uid);
-        allow write: if false;
+        allow create, update: if isOwner(uid) && validSoloClaim(uid);
+        allow delete: if false;
       }
 
       match /private/timetable {
@@ -431,29 +435,141 @@ service cloud.firestore {
       allow update, delete: if isVerifiedUmUser() && resource.data.createdByUid == request.auth.uid;
     }
 
-    // --- 2.11 Households ---
+    // E7.2 schema: top-level households, expenses and chores (schema.md 2.11-2.13).
+    // Household identity, roster, invite code and creation time are immutable to clients.
+    // balanceHistory/{uid}: server-written, owner-only balanceSen/capturedAt snapshot.
+    function householdPath(id) {
+      return /databases/$(database)/documents/households/$(id);
+    }
+
+    function availableMembership(uid) {
+      return !exists(userMembershipPath(uid))
+        || get(userMembershipPath(uid)).data.get('householdId', null) == null
+        || (exists(householdPath(get(userMembershipPath(uid)).data.householdId))
+          && (get(householdPath(get(userMembershipPath(uid)).data.householdId)).data.status == 'closed'
+            || !(uid in get(householdPath(get(userMembershipPath(uid)).data.householdId)).data.memberUids)));
+    }
+
+    function validSoloClaim(uid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['householdId', 'updatedAt'])
+        && d.householdId is string && d.householdId.size() > 0 && d.householdId.size() <= 128
+        && d.updatedAt == request.time && availableMembership(uid)
+        && !exists(householdPath(d.householdId))
+        && getAfter(householdPath(d.householdId)).data.memberUids == [uid]
+        && getAfter(householdPath(d.householdId)).data.hostUid == uid;
+    }
+
+    function writableHousehold(id) {
+      return isHouseholdMember(id)
+        && get(householdPath(id)).data.status == 'active'
+        && getAfter(householdPath(id)).data.status == 'active';
+    }
+
+    function validHousehold(d, id) {
+      return d.keys().hasAll(['householdId', 'memberUids', 'hostUid', 'inviteCode', 'rules',
+          'status', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['householdId', 'memberUids', 'hostUid', 'name', 'areaId', 'listingId',
+          'inviteCode', 'rules', 'status', 'closedAt', 'createdAt', 'updatedAt'])
+        && d.householdId == id && d.hostUid in d.memberUids
+        && d.memberUids is list && d.memberUids.size() >= 1 && d.memberUids.size() <= 8
+        && d.inviteCode is string && d.inviteCode.matches('^[A-Z0-9]{6}$')
+        && (!('name' in d) || (d.name is string && d.name.size() > 0 && d.name.size() <= 100))
+        && (!('areaId' in d) || (d.areaId is string && d.areaId.size() > 0 && d.areaId.size() <= 128))
+        && (!('listingId' in d) || (d.listingId is string && d.listingId.size() > 0 && d.listingId.size() <= 128))
+        && d.rules is list && d.rules.size() <= 20
+        && d.createdAt is timestamp && d.updatedAt == request.time
+        && ((d.status == 'active' && !('closedAt' in d))
+          || (d.status == 'closed' && d.closedAt == request.time));
+    }
+
     match /households/{householdId} {
-      // Household members only
       allow read: if isVerifiedUmUser() && request.auth.uid in resource.data.memberUids;
-      allow create: if isVerifiedUmUser() && request.auth.uid in request.resource.data.memberUids;
-      allow update: if isVerifiedUmUser() && request.auth.uid in resource.data.memberUids;
+      allow create: if isVerifiedUmUser() && validHousehold(request.resource.data, householdId)
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.status == 'active' && request.resource.data.rules == []
+        && request.resource.data.createdAt == request.time
+        && 'name' in request.resource.data && !('listingId' in request.resource.data)
+        && availableMembership(request.auth.uid)
+        && getAfter(userMembershipPath(request.auth.uid)).data.householdId == householdId
+        && getAfter(userMembershipPath(request.auth.uid)).data.updatedAt == request.time;
+      allow update: if isHouseholdMember(householdId) && resource.data.status == 'active'
+        && validHousehold(request.resource.data, householdId)
+        // Rule editing/acceptance is FR5.3. Until its validated protocol exists, preserve rules.
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'areaId',
+          'status', 'closedAt', 'updatedAt'])
+        // PRD: closed when the tenancy ends (the Host) or the last member leaves (server).
+        && (request.resource.data.status == resource.data.status || request.auth.uid == resource.data.hostUid);
       allow delete: if false;
+      match /balanceHistory/{uid} {
+        allow read: if isOwner(uid) && exists(householdPath(householdId));
+        allow write: if false;
+      }
     }
 
-    // --- 2.12 Expenses ---
+    function validSplit(s, members) {
+      return s is map && s.keys().hasOnly(['uid', 'shareSen'])
+        && s.uid in members && s.shareSen is int && s.shareSen >= 0 && s.shareSen <= 9007199254740991;
+    }
+    function shareAt(s, i) { return s.size() > i ? s[i].shareSen : 0; }
+    function uidAt(s, i) { return s.size() > i ? s[i].uid : ''; }
+    function validExpense(d, id) {
+      let m = get(householdPath(d.householdId)).data.memberUids;
+      let s = d.splitAmong;
+      return d.keys().hasAll(['expenseId', 'householdId', 'description', 'amountSen', 'paidByUid',
+          'splitAmong', 'date', 'settled', 'createdAt'])
+        && d.keys().hasOnly(['expenseId', 'householdId', 'description', 'amountSen', 'paidByUid',
+          'splitAmong', 'date', 'settled', 'createdAt'])
+        && d.expenseId == id && d.description is string && d.description.size() > 0
+        && d.description.size() <= 200 && d.amountSen is int && d.amountSen > 0
+        && d.amountSen <= 9007199254740991 && d.paidByUid in m
+        && d.date is timestamp && d.createdAt is timestamp && d.settled is bool
+        && s is list && s.size() >= 1 && s.size() <= 8
+        && (s.size() <= 0 || (validSplit(s[0], m)))
+        && (s.size() <= 1 || (validSplit(s[1], m)))
+        && (s.size() <= 2 || (validSplit(s[2], m)))
+        && (s.size() <= 3 || (validSplit(s[3], m)))
+        && (s.size() <= 4 || (validSplit(s[4], m)))
+        && (s.size() <= 5 || (validSplit(s[5], m)))
+        && (s.size() <= 6 || (validSplit(s[6], m)))
+        && (s.size() <= 7 || (validSplit(s[7], m)))
+        && [uidAt(s, 0), uidAt(s, 1), uidAt(s, 2), uidAt(s, 3), uidAt(s, 4), uidAt(s, 5), uidAt(s, 6), uidAt(s, 7)].toSet().size() == s.size() + (s.size() < 8 ? 1 : 0)
+        && d.amountSen == shareAt(s, 0) + shareAt(s, 1) + shareAt(s, 2) + shareAt(s, 3) + shareAt(s, 4) + shareAt(s, 5) + shareAt(s, 6) + shareAt(s, 7);
+    }
     match /expenses/{expenseId} {
-      // Shared household expenses: household members only
       allow read: if isHouseholdMember(resource.data.householdId);
-      allow create: if isHouseholdMember(request.resource.data.householdId);
-      allow update, delete: if isHouseholdMember(resource.data.householdId);
+      allow create: if writableHousehold(request.resource.data.householdId)
+        && validExpense(request.resource.data, expenseId) && request.resource.data.createdAt == request.time;
+      allow update: if writableHousehold(resource.data.householdId)
+        && request.resource.data.householdId == resource.data.householdId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settled'])
+            && request.resource.data.settled is bool) || validExpense(request.resource.data, expenseId));
+      allow delete: if writableHousehold(resource.data.householdId);
     }
 
-    // --- 2.13 Chores ---
+    function validChore(d, id) {
+      let m = get(householdPath(d.householdId)).data.memberUids;
+      return d.keys().hasAll(['choreId', 'householdId', 'task', 'frequency', 'rotation', 'currentUid',
+          'dueDate', 'done', 'createdAt', 'updatedAt'])
+        && d.keys().hasOnly(['choreId', 'householdId', 'task', 'frequency', 'rotation', 'currentUid',
+          'dueDate', 'done', 'createdAt', 'updatedAt'])
+        && d.choreId == id && d.task is string && d.task.size() > 0 && d.task.size() <= 200
+        && d.frequency in ['daily', 'weekly', 'biweekly'] && d.rotation is list
+        && d.rotation.size() >= 1 && d.rotation.size() <= 8 && d.rotation.toSet().size() == d.rotation.size()
+        && d.rotation.hasOnly(m) && d.currentUid in d.rotation
+        && d.dueDate is timestamp && d.done is bool && d.createdAt is timestamp && d.updatedAt == request.time;
+    }
     match /chores/{choreId} {
-      // Chores: household members only
       allow read: if isHouseholdMember(resource.data.householdId);
-      allow create: if isHouseholdMember(request.resource.data.householdId);
-      allow update, delete: if isHouseholdMember(resource.data.householdId);
+      allow create: if writableHousehold(request.resource.data.householdId)
+        && validChore(request.resource.data, choreId) && request.resource.data.createdAt == request.time;
+      allow update: if writableHousehold(resource.data.householdId)
+        && request.resource.data.householdId == resource.data.householdId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validChore(request.resource.data, choreId);
+      allow delete: if writableHousehold(resource.data.householdId);
     }
 
     // --- 2.14 Contract Checks ---

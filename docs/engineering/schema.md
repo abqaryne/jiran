@@ -110,12 +110,12 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 - **Source:** PRD Section 5 Stage Table (Household stage permissions) and Security Rules lookup requirements.
 - **Purpose:** Links user to their active household ID for Security Rules lookups without collection queries.
 - **Document ID:** `membership` (single document).
-- **Access Rule:** Readable strictly by the owner (`uid == request.auth.uid`). Written strictly by the server. Note: Backend Firestore Security Rules evaluating `get()` on target membership documents still operate with rule evaluation privileges to verify household membership during cross-user permission checks.
+- **Access Rule:** Readable strictly by the owner (`uid == request.auth.uid`). Written by the server, except an atomic solo Household creation may claim the owner pointer (E7.2). Note: Backend Firestore Security Rules evaluating `get()` on target membership documents still operate with rule evaluation privileges to verify household membership during cross-user permission checks.
 
 | Field Name | Type | Required | Who May Write | Notes |
 |---|---|---|---|---|
-| `householdId` | string | No | Server | Foreign key to `households/{householdId}` when user is an active household member; `null` otherwise. `[PROPOSED]` |
-| `updatedAt` | timestamp | Yes | Server | Last update timestamp. `[PROPOSED]` |
+| `householdId` | string | No | Server / atomic solo creator | Active Household pointer. Solo creation atomically writes the new Household and this document. Replacement requires the old Household to be closed or the student removed by the server. No standalone client reassignment or deletion. |
+| `updatedAt` | timestamp | Yes | Server / atomic solo creator | Server timestamp of membership update. |
 
 #### Subcollection: `users/{uid}/private/timetable` (removed 10 Nov 2026)
 - **Status:** the app no longer writes this document: Ary removed the class timetable from the product on 10 Nov 2026 (campus-day collection was also removed from the target product on 11 Nov 2026; existing code migration pending). The Security Rules for it are still in `backend/firestore.rules` and can be deleted with E7.2.
@@ -412,19 +412,39 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
 | `householdId` | string | Yes | Member (on create) | Unique household ID. `PRD Section 8` |
-| `memberUids` | array<string> | Yes | Member | Auth UIDs of active household members. `FR5.1`, `E7.2` |
-| `hostUid` | string | Yes | Member | Auth UID of designated Host / tenancy holder; the creator when the Household is created directly. `[PROPOSED]` |
+| `memberUids` | array<string> | Yes | Solo creator / Server | 1-8 distinct student UIDs; solo create is exactly `[auth.uid]`. Later roster changes are server-only. Frozen on closure for retained reads. `FR5.1`, `E7.2` |
+| `hostUid` | string | Yes | Solo creator / Server | Designated Host; creator for standalone Household. Later client Host changes denied. |
 | `name` | string | No | Member | Unit name typed by the creator when the Household is created directly (up to 100 characters). `FR5.1` `[PROPOSED]`, 11 Nov 2026 |
 | `areaId` | string | No | Member | Optional area, only for the commute to the faculty in the Unit tab. `FR5.1` `[PROPOSED]`, 11 Nov 2026 |
 | `listingId` | string | No | Member | Associated listing ID (if converted from a Jiran listing). `PRD Section 8` |
-| `inviteCode` | string | Yes | Member / Server | Secret invite code to join household. `FR5.1` `[PROPOSED]` |
-| `rules` | array<map> | Yes | Member | `[{ text: string, acceptedBy: array<string> }]`. Modifying resets `acceptedBy`. `FR5.3`, `E7.2` |
-| `status` | string | Yes | Member | Status: `"active"`, `"closed"`. `FR5.1` `[PROPOSED]` |
-| `closedAt` | timestamp | No | Member / Server | Closure timestamp (retained read-only for 6 months). `PRD Section 8` `[PROPOSED]` |
+| `inviteCode` | string | Yes | Solo creator / Server | Six uppercase letters/digits generated securely. Immutable to clients. Initial validity is 7 days from `createdAt` (PRD FR5.1); redemption/collision handling are Dafi E5.3 work. |
+| `rules` | array<map> | Yes | Server until FR5.3 | `[{ text: string, acceptedBy: array<string> }]`. Solo create initializes `[]`. Future editing must reset acceptance; client mutation currently denied. `FR5.3`, `E7.2` |
+| `status` | string | Yes | Host / Server | Status: `"active"`, `"closed"`. Only the Host closes from the app (tenancy ends); the server closes when the last member leaves (Ary, 8 Dec 2026). `FR5.1` |
+| `closedAt` | timestamp | Closed only | Host / Server | Server timestamp on active-to-closed transition; absent while active, immutable once closed. Six UTC calendar months retention (month-end clamped). |
 | `createdAt` | timestamp | Yes | Member (on create) | Creation timestamp. `PRD Section 8` |
 | `updatedAt` | timestamp | Yes | Member | Last update timestamp. `[PROPOSED]` |
 
 ---
+
+#### E7.2 write and retention contract (6 December 2026; needs human review)
+
+- Standalone creation requires `name` (1-100 characters), optional nonempty `areaId`, no `listingId`, `hostUid == auth.uid`, `memberUids == [auth.uid]`, `rules == []`, and server `createdAt` / `updatedAt`. Atomically claim `users/{uid}/private/membership`; either write alone is denied. Concurrent creates cannot both claim membership.
+- Roster/Host, identity, invite code and `createdAt` are immutable to clients. Members can update name/area; only the Host can close (Ary, 8 Dec 2026). Rule editing/acceptance stays locked until FR5.3 has its validated protocol; no trusted client `acceptedBy` writes.
+- Closure preserves the roster for retained reads. All client writes to the parent, linked expenses/chores and nested documents are denied. Private co-resident sharing requires an active Household and both UIDs in its roster, not just matching pointers.
+- `expenses` and `chores` remain **top-level collections**, queried by `householdId == id`. Immutable IDs, `householdId` and `createdAt`; member CRUD while active; no reparenting. Unknown fields denied.
+- Expense descriptions/chore tasks: 1-200 characters. Amount: positive safe integer sen; 1-8 distinct splits, nonnegative integer shares, exact sum. Payer/splits reference current members on financial edits. Settled-only edits preserve historical splits after someone leaves. Rotations: 1-8 distinct current members, `currentUid` in rotation; `daily`/`weekly`/`biweekly`; server `updatedAt`.
+- Dafi's admin flow must transactionally enforce one active Household for **every** joining/Group member, maintain pointers, and never mutate closed records. Admin bypasses Rules. Code redemption requires an unambiguous active code, age <7 days, and rate limiting; client code queries are denied.
+
+#### Subcollection: `households/{householdId}/balanceHistory/{uid}`
+
+Approved by Gathan in this chat on 6 December 2026. Server-written snapshot, readable **only by that verified UM student** while the parent exists. No other member's identity, expenses or balance. Clients cannot create, edit or delete snapshots; leaving does not revoke own snapshot access.
+
+| Field | Type | Writer | Meaning |
+|---|---|---|---|
+| `balanceSen` | safe signed integer | Server | Student's deterministic E7.1 net balance at departure; positive = owed to student, negative = student owes. |
+| `capturedAt` | timestamp | Server | Snapshot time. |
+
+The server leave workflow must capture this snapshot atomically with roster removal using E7.1's verified calculation. That workflow is not implemented here; tests use admin fixtures, not an E5.3 completion claim. Cleanup deletes the nested tree, including snapshots, after retention.
 
 ### 2.12 Collection: `expenses`
 - **Source:** PRD Section 8 (`expenses` collection) and PRD Module 5 (FR5.1).
@@ -555,7 +575,7 @@ In compliance with the **Retention Principle of PDPA 2010** (personal data must 
 | `contractChecks` | **30 days** (PRD FR6.2 / Section 8, ASSUMPTIONS #8) | **30 days** | `[OPEN QUESTION for Aaron]` | Analysis result is temporary. Tenancy agreements contain highly confidential terms; 30 days allows sufficient time for student review before permanent purge. |
 | Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | `[OPEN QUESTION for Aaron]` | Evaluations not linked to an active Group expire after 90 days as market prices change and search intent ends. |
 | Closed `listings` | **30 days** (PRD FR2.2 acceptance criteria: listing closes after 30 days if not renewed; ASSUMPTIONS #8) | **30 days** after closing/expiry | `[OPEN QUESTION for Aaron]` | Inactive/closed listings are purged 30 days after closing unless renewed by Host, preventing stale search results. |
-| Closed `households` | **6 months** (PRD FR5.1 acceptance criteria, ASSUMPTIONS #8) | **6 months** after closure | `[OPEN QUESTION for Aaron]` | Retained read-only for 6 months after household dissolution so former housemates can verify and settle lingering debt balances before complete purge. |
+| Closed `households` | **6 months** (PRD FR5.1 acceptance criteria, ASSUMPTIONS #8) | **6 calendar months** after closure | Gathan: query/service; Aaron: Cron/admin token | Retained read-only for 6 months after household dissolution so former housemates can verify and settle lingering debt balances before complete purge. |
 | `chats` & messages | *Not explicitly specified in PRD* | **Duration of Connection + 30 days** (counted from `connections.endedAt`) | `[OPEN QUESTION for Aaron]` | Chat channels and messages are retained for 30 days after a Connection is closed/terminated to allow users to resolve pending viewing arrangements, deposit queries, or safety concerns before permanent purge in compliance with the PDPA 2010 Retention Principle. |
 
 > **Retention Deletion Mechanism Open Question:** Scheduled Cloud Functions are unavailable on the free Firebase tier. Options for Aaron/Gathan to evaluate:
