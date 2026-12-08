@@ -1487,3 +1487,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary asked for the fix. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why a single member must not close everyone's Household.
 - **Limits:** any member can still edit or delete any expense (not changed). Gathan has not read this change (needs human review).
+
+## 2026-12-08 · Review Gathan's PR #20: My listing after Figma, accept only on an active listing
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** the review of PR #20 found that My listing did not match the Figma frame "My listing" (35:688) and that a Host could accept a request on an expired or closed listing (which unlocks the exact address). Ary asked to fix both and merge.
+- **Prompts (exact):**
+  > coba kamu cek semua pr sekarang ya
+  >
+  > oke push setelah itu juga kenapa kamu selalu nemu masalah dh, coba dibuat lebih detail lagi task dan acceptancenya biar ga nemu masalah lagi kamu nya. buat pr #20 dan 22 di perbaiki setelah itu merge 3 3nya
+- **Output used:** `fragment_my_listing.xml` and `item_my_listing_room.xml` rewritten (top bar, photo placeholder, name with status badge, rent and deposit, lifecycle card, Room rows, request rows with `ListRowView`); `bg_card_ground.xml` added; `item_my_listing_request.xml` removed; `MyListingFragment` render rewritten; `MyListingRepository.Listing` carries rent and deposit; `MyListingViewModel.canAccept`; Rules: accept only on an active, unexpired listing; 6 emulator cases in `listing-lifecycle-rules.cjs`; 1 new unit test. `TASKS/E2/E2.3.md` and `docs/engineering/schema.md` updated. Committed on `gathan/e2.3-my-listing`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (180 unit tests); full emulator smoke passed; the offline preview checked on the Pixel 9 emulator before and after Renew and compared with the Figma frame by Claude.
+- **What the human changed or rejected:** Ary asked for the fix. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why accepting needs an active listing but rejecting does not.
+- **Limits:** the photo is a placeholder (no image loading yet); one row per request instead of Figma's single summary row; the Room badge cannot be changed here (E5.3). Large fonts and TalkBack not checked. Gathan has not read these changes (needs human review).

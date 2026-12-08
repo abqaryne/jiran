@@ -28,6 +28,11 @@
                 style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:text="@string/gallery_room_prices_preview" />
 
+            <com.google.android.material.button.MaterialButton android:id="@+id/preview_my_listing"
+                style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min"
+                android:text="@string/gallery_my_listing_preview" />
+
             <ImageView
                 android:layout_width="64dp"
                 android:layout_height="64dp"
@@ -448,6 +453,8 @@
                 android:orientation="horizontal">
 
                 <com.jiran.app.ui.common.RoomCardView
+                    android:id="@+id/gallery_sample_room"
+                    app:roomIsSample="true"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -456,6 +463,7 @@
                     app:roomTitle="Small room · Residensi Pantai Dalam"
                     app:roomCommute="One-way fare unavailable" />
                 <com.jiran.app.ui.common.RoomCardView
+                    app:roomIsSample="true"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_8"

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
@@ -35,6 +36,7 @@ public class RoomCardView extends FrameLayout {
             setTitle(array.getString(R.styleable.RoomCardView_roomTitle));
             setMeta(array.getString(R.styleable.RoomCardView_roomMeta));
             setCommute(array.getString(R.styleable.RoomCardView_roomCommute));
+            setSampleData(array.getBoolean(R.styleable.RoomCardView_roomIsSample, false));
             array.recycle();
         }
     }
@@ -58,5 +60,10 @@ public class RoomCardView extends FrameLayout {
 
     public ImageView getPhotoView() {
         return binding.photo;
+    }
+
+    /** Bind Listing.isSample on every card bind, including false when a view is recycled. */
+    public void setSampleData(boolean isSample) {
+        binding.sampleBadge.setVisibility(isSample ? View.VISIBLE : View.GONE);
     }
 }
