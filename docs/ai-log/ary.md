@@ -1472,3 +1472,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary asked for the fix. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why Rules cannot check the sum over all Rooms and where that check will live.
 - **Limits:** the total over all Rooms is still only checked by the app (server check is E2.2 subtask 3, with publication). The footer says "Save Rooms", not "Publish listing". Large fonts and TalkBack not checked. Gathan has not read these changes (needs human review).
+
+## 2026-12-08 · Review Gathan's PR #22: only the Host closes a Household
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** the review of PR #22 found that any member could close the Household; Ary asked to fix it and merge.
+- **Prompts (exact):**
+  > coba kamu cek semua pr sekarang ya
+  >
+  > oke push setelah itu juga kenapa kamu selalu nemu masalah dh, coba dibuat lebih detail lagi task dan acceptancenya biar ga nemu masalah lagi kamu nya. buat pr #20 dan 22 di perbaiki setelah itu merge 3 3nya
+- **Output used:** `backend/firestore.rules` Household update now allows a status change only by `hostUid`; two cases in `backend/scripts/household-rules-smoke.cjs` (non-Host member cannot close, can still rename). `docs/engineering/schema.md` and `TASKS/E7/E7.2.md` updated. Committed on `gathan/e7.2-household-data`.
+- **How it was tested or checked:** full emulator smoke passed (E7.2: 41 allowed, 123 denied).
+- **What the human changed or rejected:** Ary asked for the fix. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why a single member must not close everyone's Household.
+- **Limits:** any member can still edit or delete any expense (not changed). Gathan has not read this change (needs human review).

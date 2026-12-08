@@ -454,7 +454,9 @@ service cloud.firestore {
         && validHousehold(request.resource.data, householdId)
         // Rule editing/acceptance is FR5.3. Until its validated protocol exists, preserve rules.
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'areaId',
-          'status', 'closedAt', 'updatedAt']);
+          'status', 'closedAt', 'updatedAt'])
+        // PRD: closed when the tenancy ends (the Host) or the last member leaves (server).
+        && (request.resource.data.status == resource.data.status || request.auth.uid == resource.data.hostUid);
       allow delete: if false;
       match /balanceHistory/{uid} {
         allow read: if isOwner(uid) && exists(householdPath(householdId));

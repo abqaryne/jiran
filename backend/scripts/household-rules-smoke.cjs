@@ -99,6 +99,10 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     await no(A.commit([write(`households/${h}`, patch, ['updatedAt'], Object.keys(patch))]), 'immutable Household fields');
   }
   await no(A.delete(`households/${h}`), 'client deletes household');
+  await no(B.commit([write(`households/${h}`, {status: 'closed'}, ['closedAt', 'updatedAt'], ['status'])]),
+    'non-Host member closes household');
+  await ok(B.commit([write(`households/${h}`, {name: 'Renamed fictional unit'}, ['updatedAt'], ['name'])]),
+    'non-Host member renames household');
   await no(A.set(`expenses/${expId}`, {householdId: 'other'}, ['householdId']), 'expense reparent');
   await no(A.commit([write(`chores/${choreId}`, {householdId: 'other'}, ['updatedAt'], ['householdId'])]), 'chore reparent');
   await ok(B.set(`expenses/${expId}`, {settled: true}, ['settled']), 'member updates expense');

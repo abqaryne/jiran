@@ -394,8 +394,8 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `listingId` | string | No | Member | Associated listing ID (if converted from a Jiran listing). `PRD Section 8` |
 | `inviteCode` | string | Yes | Solo creator / Server | Six uppercase letters/digits generated securely. Immutable to clients. Initial validity is 7 days from `createdAt` (PRD FR5.1); redemption/collision handling are Dafi E5.3 work. |
 | `rules` | array<map> | Yes | Server until FR5.3 | `[{ text: string, acceptedBy: array<string> }]`. Solo create initializes `[]`. Future editing must reset acceptance; client mutation currently denied. `FR5.3`, `E7.2` |
-| `status` | string | Yes | Member | Status: `"active"`, `"closed"`. `FR5.1` `[PROPOSED]` |
-| `closedAt` | timestamp | Closed only | Member / Server | Server timestamp on active-to-closed transition; absent while active, immutable once closed. Six UTC calendar months retention (month-end clamped). |
+| `status` | string | Yes | Host / Server | Status: `"active"`, `"closed"`. Only the Host closes from the app (tenancy ends); the server closes when the last member leaves (Ary, 8 Dec 2026). `FR5.1` |
+| `closedAt` | timestamp | Closed only | Host / Server | Server timestamp on active-to-closed transition; absent while active, immutable once closed. Six UTC calendar months retention (month-end clamped). |
 | `createdAt` | timestamp | Yes | Member (on create) | Creation timestamp. `PRD Section 8` |
 | `updatedAt` | timestamp | Yes | Member | Last update timestamp. `[PROPOSED]` |
 
@@ -404,7 +404,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 #### E7.2 write and retention contract (6 December 2026; needs human review)
 
 - Standalone creation requires `name` (1-100 characters), optional nonempty `areaId`, no `listingId`, `hostUid == auth.uid`, `memberUids == [auth.uid]`, `rules == []`, and server `createdAt` / `updatedAt`. Atomically claim `users/{uid}/private/membership`; either write alone is denied. Concurrent creates cannot both claim membership.
-- Roster/Host, identity, invite code and `createdAt` are immutable to clients. Members can update name/area or close. Rule editing/acceptance stays locked until FR5.3 has its validated protocol; no trusted client `acceptedBy` writes.
+- Roster/Host, identity, invite code and `createdAt` are immutable to clients. Members can update name/area; only the Host can close (Ary, 8 Dec 2026). Rule editing/acceptance stays locked until FR5.3 has its validated protocol; no trusted client `acceptedBy` writes.
 - Closure preserves the roster for retained reads. All client writes to the parent, linked expenses/chores and nested documents are denied. Private co-resident sharing requires an active Household and both UIDs in its roster, not just matching pointers.
 - `expenses` and `chores` remain **top-level collections**, queried by `householdId == id`. Immutable IDs, `householdId` and `createdAt`; member CRUD while active; no reparenting. Unknown fields denied.
 - Expense descriptions/chore tasks: 1-200 characters. Amount: positive safe integer sen; 1-8 distinct splits, nonnegative integer shares, exact sum. Payer/splits reference current members on financial edits. Settled-only edits preserve historical splits after someone leaves. Rotations: 1-8 distinct current members, `currentUid` in rotation; `daily`/`weekly`/`biweekly`; server `updatedAt`.
