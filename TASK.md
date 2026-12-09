@@ -86,7 +86,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E7.4](TASKS/E7/E7.4.md) | E7 - Household flow (Unit tab) | backlog | ui / logic | Dafi | 13 Dec | Move out |
 | [E7.5](TASKS/E7/E7.5.md) | E7 - Household flow (Unit tab) | backlog | logic / ui | Aly | 13 Dec | Recurring chores |
 | [E7.6](TASKS/E7/E7.6.md) | E7 - Household flow (Unit tab) | backlog | logic / ui | Aly | 13 Dec | House rules |
-| [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | backlog | ai / process | Ilham | 8 Nov | Choose and set up the AI provider |
+| [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | inprogress | ai / process | Ilham | 8 Nov | Choose and set up the AI provider |
 | [E8.2](TASKS/E8/E8.2.md) | E8 - Private Contract Check flow | backlog | ai | Ilham | 13 Dec | Sample agreements and the contract function |
 | [E8.3](TASKS/E8/E8.3.md) | E8 - Private Contract Check flow | inprogress | ui / rules | Ilham | 20 Dec | Upload and result screens |
 | [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | backlog | ai / ui | Ilham | 20 Dec | AI labels and reporting a wrong result |

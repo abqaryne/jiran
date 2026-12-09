@@ -216,3 +216,37 @@ Ary clarified that a student evaluating an apartment wants to know how to reach 
 ### Consequences
 
 E1.3 removes campus-day collection; E0.5 coordinates schema compatibility. Aaron migrates legacy monthly/class-time code, fixtures and DTO in E3.3; E3.4/Gathan update Room summaries; Ary updates E4.1/E4.2. Existing private campus-day values remain unused until any reviewed migration. Existing code/tests and historical records are not retroactively relabelled as the new implementation. See the [file handoff](docs/plans/2026-11-11-commute-per-trip.md). Java Android / JavaScript backend and the free-only budget remain in place. No deployment, provider activation or source-file move is made by this documentation decision.
+
+## ADR-0011: AI runs on the Gemini API free tier, from the Worker
+
+- **Status:** Accepted (Ilham; confirmed by Ary on 2026-12-08)
+- **Date:** 2026-12-06
+- **Decided by:** Ilham (AI owner), in a Claude Code chat
+
+### Context
+
+Three features use AI: plain-language search (FR6.1), match reasons (FR3.2) and the contract check (FR6.2). ADR-0002 allows
+free plans only. The Claude API has no free plan. The Gemini API has a free tier for its Flash and Flash-Lite models and is
+available in Malaysia. Evidence is in [docs/research/ai-provider.md](docs/research/ai-provider.md).
+
+### Decision
+
+Jiran uses the Gemini API free tier with model `gemini-3.5-flash-lite` (a setting, not code). Only the Cloudflare Worker
+calls it, through `backend/functions/src/gemini-client.js`. The key is the Worker secret `GEMINI_API_KEY`. Every call
+returns `{ok, data, aiGenerated: true}` or `{ok: false, reason}` so each feature falls back.
+
+### Consequences
+
+On the free tier Google uses input and output to improve its products, and human reviewers may read it. Its terms also say
+not to send sensitive, confidential or personal information, require users aged 18 or older, and describe the API as not for
+consumer use. This conflicts with ADR-0005 (private contract check) and possibly with ADR-0006 (any UM student may register).
+Until Ary decides, only team-written sample agreements with fictional people are sent, and no AI request carries names, phone
+numbers or exact addresses. The Claude API lost because it needs billing. Leaving the free tier would need a new ADR.
+
+**Update 2026-12-08 (Ary):** Ary answered the questions in
+[docs/team/ilham/2026-12-06-gemini-free-tier-questions.md](docs/team/ilham/2026-12-06-gemini-free-tier-questions.md).
+(1) The contract check sends only team-written sample agreements with fictional people, and the app tells users not to upload
+a real agreement while Jiran runs on the free tier. (2) Search is sent as typed, with "Do not type names, phone numbers or
+addresses" on the screen; match reasons send only the score breakdown from `match.js`. (3) No age question at sign-up; the
+team accepts the 18+ rule as a risk for a course project and notes it in the report. (4) "Not for consumer use" is written as a
+limitation in report section 6. (5) The PRD names the Gemini API free tier.

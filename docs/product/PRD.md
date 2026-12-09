@@ -270,7 +270,7 @@ Additional constraints taken from the proposal:
 - All AI and routing calls run on the server (a Cloudflare Worker, see section 9); API keys never ship in the app.
 - AI output is advice; the user always confirms.
 - Failure of the AI service must degrade gracefully (manual filters, rule-based reasons, "try again" for the contract check).
-- Provider: Gemini API or Claude API (decision pending, see Open questions).
+- Provider: Gemini API free tier, called only from the Worker ([ADR-0011](../../ADR.md)). Google may use and review free-tier content, so the contract check sends only team-written sample agreements and the app tells users not to upload a real one (Ary, 8 Dec 2026, ADR-0011).
 
 ---
 
@@ -389,7 +389,7 @@ Android app (Java)
 | Server logic | Cloudflare Workers Free, JavaScript (Firebase Cloud Functions need a paid plan) **[DRAFT until Aaron's spike passes]** |
 | Map in the app | MapLibre Native with free OpenStreetMap-based tiles |
 | Routes | openrouteservice (walking, road), Prasarana GTFS (bus, rail), UM shuttle seed data |
-| AI | Gemini API (or Claude API) |
+| AI | Gemini API free tier (ADR-0011) |
 | Notifications | Firebase Cloud Messaging |
 | Design | Figma |
 | Code and tasks | GitHub, ClickUp |
@@ -466,7 +466,7 @@ Every FR has at least one test case; both NFRs have a measured test.
 
 1. ~~SDG choice~~ **Decided:** SDG 11 (main target 11.1, supporting 11.2); the team has confirmed the brief allows any SDG, not only 6 or 13.
 2. ~~Platform~~ **Decided:** native Android in Java, because the team learned Java in earlier semesters and the brief itself talks about "activities". 
-3. Which AI provider: Gemini or Claude? (Cost, quota, Malay language quality.)
+3. ~~Which AI provider~~ **Decided:** Gemini API free tier, because the Claude API has no free plan (Ary, 8 Dec 2026, ADR-0011).
 4. Which published emission factor source for each travel mode?
 5. ~~Firestore collections~~ **Decided 29 Oct 2026:** the list in section 8 stands, including `listingRequests` (the proof of a Connection between a student and a Host), `chats` and `config`. `reports` and `notifications` stay optional (P2) and are not in section 8 yet. Gathan keeps `schema.md` in line with this table.
 6. Evidence is from 2022 news; the 2026 survey must confirm the current situation before requirements freeze.
