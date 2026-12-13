@@ -32,6 +32,14 @@
         android:name="com.jiran.app.ui.match.MatchFragment"
         android:label="@string/match_title"
         tools:layout="@layout/fragment_placeholder" />
+    <fragment android:id="@+id/messagesFragment"
+        android:name="com.jiran.app.ui.messages.MessagesFragment"
+        android:label="@string/messages_title" />
+    <fragment android:id="@+id/requestDetailFragment"
+        android:name="com.jiran.app.ui.messages.RequestDetailFragment"
+        android:label="@string/request_title">
+        <argument android:name="requestId" app:argType="string" />
+    </fragment>
     <fragment
         android:id="@+id/unitFragment"
         android:name="com.jiran.app.ui.unit.UnitFragment"

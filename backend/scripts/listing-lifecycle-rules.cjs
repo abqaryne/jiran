@@ -162,6 +162,16 @@ async function checkListingLifecycleRules(ctx) {
   await assertPermitted(requester.get(requestPath), 'Requester reads own request');
   await assertPermitted(host.query('listingRequests', [['hostUid', hostUid], ['listingId', id]]), 'Exact Android inbox query');
   await assertDenied(stranger.query('listingRequests', [['listingId', id]]), 'Stranger cannot query listing inbox');
+  // E5.1 Messages inbox: received (hostUid) and sent (requesterUid) queries.
+  await assertPermitted(host.query('listingRequests', [['hostUid', hostUid]]), 'E5.1 received requests query');
+  await assertPermitted(requester.query('listingRequests', [['requesterUid', requesterUid]]), 'E5.1 sent requests query');
+  await assertDenied(stranger.query('listingRequests', [['hostUid', hostUid]]), 'E5.1 stranger queries a Host inbox');
+  await assertDenied(stranger.query('listingRequests', [['requesterUid', requesterUid]]), 'E5.1 stranger queries sent requests');
+  await assertPermitted(admin.set(`users/${requesterUid}`, {uid: requesterUid, initials: 'SA', faculty: 'FSKTM', year: 2,
+    lifestyleTags: ['Tidy']}), 'Seed requester public profile fixture');
+  await assertPermitted(host.get(`users/${requesterUid}`), 'E5.1 Host reads requester public profile');
+  await assertDenied(host.get(`users/${requesterUid}/private/contact`), 'E5.1 Host cannot read requester first name before a Connection');
+  await assertDenied(host.get(`users/${requesterUid}/private/profile`), 'E5.1 Host cannot read requester budget or phone');
   for (const [client, label] of [[stranger, 'Stranger'], ...blocked]) {
     await assertDenied(client.get(requestPath), `${label} reads private request`);
     for (const status of ['accepted', 'rejected', 'cancelled']) {

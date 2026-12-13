@@ -26,6 +26,8 @@ public class HomeFragment extends Fragment {
         binding = FragmentHomeBinding.inflate(inflater, container, false);
         binding.myListing.setOnClickListener(button -> androidx.navigation.fragment.NavHostFragment
                 .findNavController(this).navigate(com.jiran.app.R.id.myListingFragment));
+        binding.messages.setOnClickListener(button -> androidx.navigation.fragment.NavHostFragment
+                .findNavController(this).navigate(com.jiran.app.R.id.messagesFragment));
         binding.logOut.setOnClickListener(button -> {
             new FirebaseAccountService().signOut();
             // Start again from the front door and drop every screen of the signed-in session.
