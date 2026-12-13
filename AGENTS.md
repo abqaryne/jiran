@@ -6,9 +6,8 @@ rules that the code, the documents and the way we use AI must follow.
 
 ## 1. AI Usage Log: write it as you work (mandatory)
 
-The brief puts this course under UM's **Level 2 AI policy (limited usage, specific tasks only)**. On 13 Dec 2026 Ary
-reported that the lecturer allows the team to build the project fully with AI (ADR-0012). An accurate **AI Usage Log** is
-still a required appendix of the report: every AI contribution must be logged, and missing or inaccurate logs can lose marks.
+The lecturer allows the team to build the project fully with AI (ADR-0012). The **AI Usage Log** stays an appendix of
+the report, so every AI contribution is logged.
 
 - **Before you finish a task, add or update the entry** in `docs/ai-log/<owner>.md` (one file per person). Do it in the same PR as the work. Do not wait to be asked.
 - Use the template in [docs/ai-log/README.md](docs/ai-log/README.md): date, human owner, tool and model, task, **exact
@@ -19,18 +18,11 @@ still a required appendix of the report: every AI contribution must be logged, a
 - Leave the "what the human changed" and "what the human understands" fields as `TODO (owner)` for the human to fill in.
 - Only append to your owner's file. Do not edit or remove other people's entries.
 
-## 2. AI may build whole features; the owner still reviews and explains
+## 2. Pull requests and checks
 
-Since 13 Dec 2026 the lecturer allows full AI use (ADR-0012), so an AI assistant may build a whole story. The team must
-still understand and present the work. Therefore:
-
-- Build one story per pull request, so the owner can review, run and merge each one.
+- Build one story per pull request, so Ary can review, run and merge each one.
 - For core logic (match score formula, room price split, balances, commute calculation, Security Rules, AI evaluation)
-  explain the design in the PR, add unit tests, and tell the owner what they must read, run and be able to explain. Mark
-  the output "needs human review".
-- Prefer help that teaches and checks (explain, review, find bugs, suggest tests, refine wording) over bulk generation.
-- Never present generated code, architecture or analysis as the owner's original work. The owner states in the report what
-  the team verified, tested and understood.
+  explain the design in the PR and add unit tests.
 - Run the checks before saying a task is done, and report failures with their output: `android/`:
   `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug`; `backend/functions`: `npm test`.
 

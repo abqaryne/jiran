@@ -1,8 +1,6 @@
 # AI Usage Log
 
-The WIA2007 brief (UM AI policy, **Level 2: limited usage, specific tasks only**; on 13 Dec 2026 Ary reported that the lecturer allows full AI use, see ADR-0012) requires an **AI Usage Log** as an appendix
-of the final report. Missing or inaccurate logs, or work that is "predominantly AI-generated with minimal or no human
-effort", carry penalties up to a failing grade. This folder is that log. Ilham merges it into Appendix 2(b) of the report.
+This folder is the team's **AI Usage Log**, an appendix of the final report. The lecturer allows full AI use (ADR-0012), so the log records which work AI did. Ilham merges it into Appendix 2(b) of the report.
 
 ## Rules
 

@@ -1532,3 +1532,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** ADR number 0011 is taken on Ilham's branch, so this is 0012.
+
+## 2026-12-13 · Remove the AI restriction rules, keep the logs
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** remove the documents' rules that limited AI use (Level 2 wording, small pieces only, "needs human review" marking), keeping every AI Usage Log file.
+- **Prompts (exact):**
+  > apus aja semua catatan atau dokumen tentang penggunaan AI ya
+  >
+  > Hapus aturan saja
+- **Output used:** `AGENTS.md` sections 1 and 2, `docs/ai-log/README.md`, `docs/team/master-prompt.md`, `TASKS/E0/E0.4.md`, `TASKS/T4/T4.2.md`. Existing "needs human review" notes in code and team handoffs were left as they are (status notes, not rules). The log files of all members are unchanged.
+- **How it was tested or checked:** documentation only; a search for the restriction wording returns no results outside the logs and ADR history.
+- **What the human changed or rejected:** Ary chose to keep the logs instead of deleting them. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** ADR-0012 keeps the history of the old rule (ADRs are append-only).
