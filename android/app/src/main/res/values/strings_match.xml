@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E6.1 Housemates start and the seven questions (Figma "Housemates · Start", "Questions · Sleep", "Questions · Cleanliness"). -->
+<resources>
+    <string name="match_create_group">Create a group</string>
+    <string name="match_create_group_body">Up to 8 people</string>
+    <string name="match_join_code">Join with a code</string>
+    <string name="match_join_code_body">Use a code or link</string>
+    <string name="match_groups_later">Groups are not available yet.</string>
+    <string name="match_questions_title">Find housemates who fit how you live</string>
+    <string name="match_questions_body">Answer 7 quick questions about sleep, cleanliness, noise, cooking, smoking, pets and budget. It takes 2 minutes.</string>
+    <string name="match_questions_draft">You answered %1$d of 7 questions. Continue where you left off.</string>
+    <string name="match_questions_done">Your answers are saved. Retake them any time; new answers replace the old ones.</string>
+    <string name="match_start_questions">Start questions</string>
+    <string name="match_continue_questions">Continue questions</string>
+    <string name="match_retake_questions">Retake questions</string>
+    <string name="match_fact_formula">The score is a formula</string>
+    <string name="match_fact_formula_body">Weighted answers, not AI. AI only explains the reasons.</string>
+    <string name="match_fact_initials">Others see initials only</string>
+    <string name="match_fact_initials_body">Until you both accept a connection.</string>
+
+    <string name="match_counter">Question %1$d of %2$d</string>
+    <string name="match_questions_close">Close and keep your answers</string>
+    <string name="match_questions_back">Previous question</string>
+    <string name="match_next">Next</string>
+    <string name="match_finish">Save answers</string>
+    <string name="match_questions_retry">Try again</string>
+    <string name="match_answers_loading">Loading your answers…</string>
+    <string name="match_saving">Saving your answers…</string>
+    <string name="match_load_error">Could not load your answers. Check your connection and try again.</string>
+    <string name="match_save_error">Your answer was not saved. Check your connection and tap Next again.</string>
+    <string name="match_saved">Answers saved</string>
+    <string name="match_note_honest">There are no right answers. Honest answers give better matches.</string>
+    <string name="match_selected">Selected</string>
+
+    <string name="match_q_sleep">When do you usually sleep?</string>
+    <string name="match_q_sleep_hint">Pick the one that fits most weeknights.</string>
+    <string name="match_sleep_early">Before 11 pm</string>
+    <string name="match_sleep_early_hint">Early sleeper</string>
+    <string name="match_sleep_average">11 pm to 1 am</string>
+    <string name="match_sleep_average_hint">Average</string>
+    <string name="match_sleep_late">After 1 am</string>
+    <string name="match_sleep_late_hint">Night owl</string>
+
+    <string name="match_q_cleanliness">How tidy do you keep shared areas?</string>
+    <string name="match_q_cleanliness_hint">Kitchen, living room and bathroom.</string>
+    <string name="match_cleanliness_low">Relaxed about mess</string>
+    <string name="match_cleanliness_high">Very tidy</string>
+
+    <string name="match_q_noise">How quiet do you like home to be?</string>
+    <string name="match_q_noise_hint">Music, calls and guests, especially at night.</string>
+    <string name="match_noise_low">Lively is fine</string>
+    <string name="match_noise_high">Very quiet</string>
+
+    <string name="match_q_cooking">How often do you cook at home?</string>
+    <string name="match_q_cooking_hint">Using the shared kitchen.</string>
+    <string name="match_cooking_low">Rarely</string>
+    <string name="match_cooking_high">Most days</string>
+
+    <string name="match_q_smoking">Do you smoke or vape?</string>
+    <string name="match_q_smoking_hint">Inside or around the Unit.</string>
+    <string name="match_q_pets">Do you have a pet, or plan to keep one?</string>
+    <string name="match_q_pets_hint">In the Unit.</string>
+    <string name="match_yes">Yes</string>
+    <string name="match_no">No</string>
+
+    <string name="match_q_budget">What is your monthly Room budget?</string>
+    <string name="match_q_budget_hint">Rent for your Room only. If your profile has a budget, it is filled in here; you can change it.</string>
+    <string name="match_budget_min">From</string>
+    <string name="match_budget_max">Up to</string>
+    <string name="match_budget_error">The first amount must be zero or more, and not above the second.</string>
+    <string name="match_scale_value">%1$d of 5, from %2$s to %3$s</string>
+    <string name="gallery_housemates_preview">Housemates questions preview (offline)</string>
+</resources>

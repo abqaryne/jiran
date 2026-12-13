@@ -1547,3 +1547,20 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary chose to keep the logs instead of deleting them. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** ADR-0012 keeps the history of the old rule (ADRs are append-only).
+
+## 2026-12-14 · E6.1 Compatibility questions
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** build E6.1 (Housemates start, the seven questions, saving to `matchProfiles`, owner-only Rules) in PR #24.
+- **Prompts (exact):**
+  > ternyata gapapa pake full ai kata dosen aku, tolong update ya dan kerjakan satu task per pr
+  >
+  > e6 masukin ke pr #24 aja ya
+  >
+  > nama pr nya ganti jadi task E6.1 aja ya
+- **Output used:** `MatchAnswers`, `MatchProfileRepository`, `FirestoreMatchProfileRepository`, `MatchFragment` (Housemates start), `MatchQuestionsFragment` and `MatchQuestionsViewModel`, layouts `fragment_match.xml`, `fragment_match_questions.xml`, `item_match_option.xml`, drawables `bg_card_outline`, `bg_card_brand_tint`, `bg_icon_circle`, `bg_option`, `strings_match.xml`, dimen `tab_content_bottom`, navigation and tab bar hiding, debug preview "Housemates questions preview (offline)"; `matchProfiles` Rules (owner-only read, `validMatchAnswers`) with 26 emulator cases; `TASKS/E6/E6.1.md` (Access table, status `inreview`), `TASK.md`, `docs/engineering/schema.md`. Question wording for questions 3 to 7 and the sleep bedtimes (22:30, 00:00, 02:00) were chosen by Claude because Figma and the survey do not give them.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (194 unit tests, 11 new; one new test first failed and found a real bug: the profile budget default made a draft look complete, fixed). Full emulator smoke passed (406 denials, 121 permissions). The offline preview was walked through all seven questions on the Pixel 9 emulator and compared with the Figma frames by Claude. Not verified: the Firestore path with a signed-in account on a device, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** Create a group and Join with a code only show a notice until E9.2. The score is replaced when the server recomputes (E6.2).

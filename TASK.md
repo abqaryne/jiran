@@ -100,7 +100,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | inprogress | ui / persistence | Ary | 9 Dec | Chat and viewing |
 | [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | backlog | ui / logic | Ary | 9 Dec | Move-in confirmation |
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | backlog | notification | Gathan | 13 Dec | Notifications |
-| [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | inprogress | ui / persistence | Ary | 8 Dec | Compatibility questions |
+| [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | inreview | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
 | [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function |
 | [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | backlog | ai | Ilham | 10 Dec | Match reasons |
 | [E6.4](TASKS/E6/E6.4.md) | E6 - Match flow | backlog | ui | Ary | 11 Dec | Match list, match profile and connect |

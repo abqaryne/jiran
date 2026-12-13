@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soft brand card (Figma Housemates "Find housemates who fit how you live"). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/color_brand_tint" />
+    <corners android:radius="@dimen/radius_16" />
+</shape>

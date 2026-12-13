@@ -307,6 +307,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 - **Purpose:** Roommate compatibility questionnaire answers using 7 standardized factors (`sleep`, `cleanliness`, `noise`, `cooking`, `smoking`, `pets`, `budget`).
 - **Document ID:** `{uid}` (Firebase Auth UID).
 - **Used by:** Module 3 (FR3.1, FR3.2).
+- **Access Rule (E6.1, 14 Dec 2026):** readable and writable only by its owner; the server reads every profile with admin access to compute scores. Writes hold exactly `uid`, `answers` and `updatedAt` (= request time). Any answer may be missing (a draft); a present answer must be in range (sleep 0 to 1439, cleanliness / noise / cooking 0 to 4, smoking and pets yes/no, budget `minSen` 0 or more and not above `maxSen`, `maxSen` above 0). The app maps the three sleep choices to 22:30 (1350), 00:00 (0) and 02:00 (120).
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
