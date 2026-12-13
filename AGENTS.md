@@ -6,9 +6,9 @@ rules that the code, the documents and the way we use AI must follow.
 
 ## 1. AI Usage Log: write it as you work (mandatory)
 
-The brief puts this course under UM's **Level 2 AI policy (limited usage, specific tasks only)**. An accurate **AI Usage
-Log** is a required appendix of the report. Missing or inaccurate logs, or work that is "predominantly AI-generated with
-minimal or no human effort", can lose marks, lower the grade or fail the course.
+The brief puts this course under UM's **Level 2 AI policy (limited usage, specific tasks only)**. On 13 Dec 2026 Ary
+reported that the lecturer allows the team to build the project fully with AI (ADR-0012). An accurate **AI Usage Log** is
+still a required appendix of the report: every AI contribution must be logged, and missing or inaccurate logs can lose marks.
 
 - **Before you finish a task, add or update the entry** in `docs/ai-log/<owner>.md` (one file per person). Do it in the same PR as the work. Do not wait to be asked.
 - Use the template in [docs/ai-log/README.md](docs/ai-log/README.md): date, human owner, tool and model, task, **exact
@@ -19,13 +19,15 @@ minimal or no human effort", can lose marks, lower the grade or fail the course.
 - Leave the "what the human changed" and "what the human understands" fields as `TODO (owner)` for the human to fill in.
 - Only append to your owner's file. Do not edit or remove other people's entries.
 
-## 2. Human contribution comes first
+## 2. AI may build whole features; the owner still reviews and explains
 
-The brief requires **significant and original human contribution** and a real understanding of the code. Therefore:
+Since 13 Dec 2026 the lecturer allows full AI use (ADR-0012), so an AI assistant may build a whole story. The team must
+still understand and present the work. Therefore:
 
-- Do not write the whole feature silently. For core logic (match score formula, room price split, balances, commute
-  calculation, Security Rules, AI evaluation) explain the design, write small pieces, add unit tests, and tell the owner
-  what they must read, run and be able to explain. Mark the output "needs human review".
+- Build one story per pull request, so the owner can review, run and merge each one.
+- For core logic (match score formula, room price split, balances, commute calculation, Security Rules, AI evaluation)
+  explain the design in the PR, add unit tests, and tell the owner what they must read, run and be able to explain. Mark
+  the output "needs human review".
 - Prefer help that teaches and checks (explain, review, find bugs, suggest tests, refine wording) over bulk generation.
 - Never present generated code, architecture or analysis as the owner's original work. The owner states in the report what
   the team verified, tested and understood.

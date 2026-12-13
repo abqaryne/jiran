@@ -1515,3 +1515,20 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the Access tables themselves are not written; each owner writes theirs before coding the Rules. E2.1 to E2.3, E7.2 and finished tasks were not changed.
+
+## 2026-12-13 · Record the lecturer's full-AI permission; tidy E1.3 and E1.4
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** Ary reported that the lecturer allows full AI use; update the repository rules. Also set E1.3 and E1.4 to `qa` (PR #17 merged).
+- **Prompts (exact):**
+  > task aku yang blm aku kerjain apa ya?
+  >
+  > ya intinya kerjain dah yang bisa kita kerjain, aku pengen kamu pickup semuany klo bisa ya
+  >
+  > ternyata gapapa pake full ai kata dosen aku, tolong update ya dan kerjakan satu task per pr
+- **Output used:** ADR-0012; `AGENTS.md` sections 1 and 2 (whole stories allowed, one story per PR, core logic still "needs human review", AI log still mandatory); `docs/ai-log/README.md`; `TASKS/T4/T4.2.md`; E1.3 and E1.4 status `qa` in their task files and `TASK.md`.
+- **How it was tested or checked:** documentation only. The lecturer's permission is Ary's report; no written copy is in the repository (not verified).
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** ADR number 0011 is taken on Ilham's branch, so this is 0012.
