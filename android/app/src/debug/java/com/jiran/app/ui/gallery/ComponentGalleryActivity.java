@@ -23,6 +23,8 @@ public class ComponentGalleryActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         binding.previewMessages.setOnClickListener(button -> startActivity(
                 new android.content.Intent(this, MessagesPreviewActivity.class)));
+        binding.previewHousemates.setOnClickListener(button -> startActivity(
+                new android.content.Intent(this, HousematesPreviewActivity.class)));
         binding.previewMyListing.setOnClickListener(button -> startActivity(
                 new android.content.Intent(this, MyListingPreviewActivity.class)));
         binding.previewRoomPrices.setOnClickListener(button -> startActivity(
