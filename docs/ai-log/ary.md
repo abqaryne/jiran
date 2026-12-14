@@ -1592,3 +1592,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the sheet opens only from the preview until Room details (E4.1) exists; one request per Listing, ever.
+
+## 2026-12-14 · E6.4 Match list, Match profile and Connect
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** build E6.4 with fake scores (the E6.2 server does not write `matches` yet): the ranked Housemates list, the Match profile, Connect through the E5.1 request flow, and Rules for each side of a Match.
+- **Prompts (exact):**
+  > merge dlu aja nanti aja lanjut E6.4
+  >
+  > lanjut
+- **Output used:** `MatchCandidate`, `MatchRanking`, `ConnectionRequest.fromMatch`, `MatchListRepository`, `FirestoreMatchListRepository`, Match requests in `FirestoreRequestsRepository`, `MatchFragment` list section, `MatchProfileFragment`, `MatchConnectSheet`, `MatchListViewModel`, `MatchText`, `MatchUi`, five layouts, `strings_match_list.xml`, navigation and tab bar hiding, the offline preview "Housemates list preview (offline)" with fictional Matches; `matchSideUpdate` Rules in `backend/firestore.rules` and `backend/scripts/match-rules.cjs`; `TASKS/E6/E6.4.md` (constraints, states, Access table, what unlocks private data, what Rules cannot check, status `qa`), `TASK.md`, `docs/engineering/schema.md` (a connection is one side requested and the other accepted). Claude chose the reason wording ("You are alike on …", "Talk about: …"), the two-reasons rule for cards, and left out the Figma area and budget line because the PRD hides budget at the Match stage.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (225 unit tests, 14 new); `backend/functions` `npm test` passed (414); full emulator smoke passed (444 denials, 139 permissions; 32 new denials and 14 new permissions in section 5e). Walked through the offline preview on the Pixel 9 emulator; this found and fixed a crash in the sample data (static order), a badge gap and a double dot in the TalkBack label. Not verified: signed-in Firestore paths, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no Connection is created until Aaron's Worker endpoint exists; the Group parts of "Housemates · Your group" wait for E9.2; reasons are rule text until E6.3.

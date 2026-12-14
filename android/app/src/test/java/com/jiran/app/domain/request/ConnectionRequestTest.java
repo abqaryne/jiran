@@ -5,6 +5,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.jiran.app.domain.match.MatchCandidate;
+import com.jiran.app.domain.match.MatchCandidate.Side;
 import org.junit.Test;
 
 public final class ConnectionRequestTest {
@@ -49,5 +51,30 @@ public final class ConnectionRequestTest {
         assertEquals("", match.faculty);
         assertTrue(match.lifestyleTags.isEmpty());
         assertNull(request(ConnectionRequest.Direction.SENT, ConnectionRequest.Status.PENDING, 0).scorePercent());
+    }
+
+    private static MatchCandidate match(Side mine, Side theirs) {
+        return new MatchCandidate("a_b", "b", "NK", "Business", 3, null, 7800, null, null, mine, theirs,
+                "Hi from the Match", 1000L);
+    }
+
+    @Test public void matchRequestsJoinTheInboxWithTheirDirectionAndStatus() {
+        assertNull(ConnectionRequest.fromMatch(match(Side.NONE, Side.NONE)));
+        assertNull(ConnectionRequest.fromMatch(match(Side.REJECTED, Side.NONE)));
+        ConnectionRequest received = ConnectionRequest.fromMatch(match(Side.NONE, Side.REQUESTED));
+        assertEquals(ConnectionRequest.Source.MATCH, received.source);
+        assertEquals(ConnectionRequest.Direction.RECEIVED, received.direction);
+        assertEquals(ConnectionRequest.Status.PENDING, received.status(1000L));
+        assertEquals("Hi from the Match", received.message);
+        assertEquals(Integer.valueOf(78), received.scorePercent());
+        assertTrue(received.canDecide(1000L));
+        ConnectionRequest sent = ConnectionRequest.fromMatch(match(Side.REQUESTED, Side.NONE));
+        assertEquals(ConnectionRequest.Direction.SENT, sent.direction);
+        assertEquals("", sent.message);
+        assertEquals(ConnectionRequest.Status.ACCEPTED,
+                ConnectionRequest.fromMatch(match(Side.REQUESTED, Side.ACCEPTED)).status(1000L));
+        assertEquals(ConnectionRequest.Status.DECLINED,
+                ConnectionRequest.fromMatch(match(Side.REJECTED, Side.REQUESTED)).status(1000L));
+        assertFalse(ConnectionRequest.fromMatch(match(Side.REJECTED, Side.REQUESTED)).canDecide(1000L));
     }
 }

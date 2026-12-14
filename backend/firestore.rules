@@ -425,14 +425,32 @@ service cloud.firestore {
         request.auth.uid == resource.data.uidA
         || request.auth.uid == resource.data.uidB
       );
-      // Participants update their own status (statusA / statusB)
+      // Participants update only their own side (E6.4, FR3.3): connect, pass, accept or decline.
       allow update: if isVerifiedUmUser() && (
-        (request.auth.uid == resource.data.uidA
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statusA', 'messageA', 'updatedAt']))
-        ||
-        (request.auth.uid == resource.data.uidB
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statusB', 'messageB', 'updatedAt']))
+        (request.auth.uid == resource.data.uidA && matchSideUpdate('statusA', 'messageA', 'statusB'))
+        || (request.auth.uid == resource.data.uidB && matchSideUpdate('statusB', 'messageB', 'statusA'))
       );
+    }
+
+    // E6.4 one side of a Match. "none" -> "requested" (Connect, with a 1-300 character message) only while
+    // the other side is "none"; "accepted" only answers the other side's request; "rejected" passes or
+    // declines from "none" or "requested". Nothing reopens after "accepted" or "rejected".
+    function matchSideUpdate(mine, message, other) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let next = after[mine];
+      let current = before.get(mine, 'none');
+      let theirs = before.get(other, 'none');
+      return after.diff(before).affectedKeys().hasOnly([mine, message, 'updatedAt'])
+        && after.updatedAt == request.time
+        && (
+          (next == 'requested' && current == 'none' && theirs == 'none'
+            && after[message] is string && after[message].size() >= 1 && after[message].size() <= 300)
+          || (next == 'accepted' && current == 'none' && theirs == 'requested'
+            && !after.diff(before).affectedKeys().hasAny([message]))
+          || (next == 'rejected' && current in ['none', 'requested'] && theirs != 'accepted'
+            && !after.diff(before).affectedKeys().hasAny([message]))
+        );
     }
 
     // --- 2.9 Groups ---

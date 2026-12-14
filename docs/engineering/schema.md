@@ -28,7 +28,7 @@ Only UM students may use Jiran (PRD FR1.1 and NFR2, decided 30 Oct 2026). Every 
 When Rules read `users/{targetUid}/private/contact` they know only the two UIDs, not which listing the Connection came from, so they cannot build the path `listingRequests/{listingId}_{uid}` there. Every Connection, student to student or student to Host, is therefore also recorded as one `connections/{pairId}` document. Its ID is the two UIDs sorted and joined with `_`, so Rules can build it from `request.auth.uid` and `targetUid` without a query (`pairId = request.auth.uid < targetUid ? request.auth.uid + "_" + targetUid : targetUid + "_" + request.auth.uid`).
 
 1. **Student and Host:** the Host sets `listingRequests/{listingId}_{requesterUid}` to `"accepted"` (only while the Listing is `active` and `expiresAt` is in the future, because accepting unlocks the exact address; rejecting is always allowed, Ary 8 Dec 2026), then a `connections/{pairId}` document is created with `source: "listingRequest"`. The `listingRequests` document stays the proof for the exact address, because the address document's path contains the `listingId`.
-2. **Student and student:** both sides are `"accepted"` in `matches/{matchId}`, then a `connections/{pairId}` document is created with `source: "match"`.
+2. **Student and student:** one side is `"requested"` and the other `"accepted"` in `matches/{matchId}` (E6.4: the student who connects first requests, the other accepts), then a `connections/{pairId}` document is created with `source: "match"`.
 3. **Active co-household members:** `users/{uid}/private/membership` document where `householdId` matches `households/{householdId}.memberUids`.
 
 Contact and phone checks use `connections/{pairId}.status == "active"` for 1 and 2, in both directions, because the document is the same for both people.
@@ -342,10 +342,10 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `aiGenerated` | boolean | Yes | Server | `true` if `aiReasons` are AI-generated; `false` if rule fallback was used. `FR3.2`, `FR6.3` |
 | `fallbackUsed` | boolean | Yes | Server | `true` if rule-generated fallback reasons were used. `FR3.2` |
 | `overlappingClassDays` | array<number> \| null | No | Server | Always `null` since 10 Nov 2026: there is no class timetable. Kept only because `match.js` still returns it. `FR3.2` |
-| `statusA` | string | Yes | User A | User A response: `"none"`, `"requested"`, `"accepted"`, `"rejected"`. `FR3.3`, `E5.1` |
-| `statusB` | string | Yes | User B | User B response: `"none"`, `"requested"`, `"accepted"`, `"rejected"`. `FR3.3`, `E5.1` |
-| `messageA` | string | No | User A | Optional introduction message from User A when sending request. `FR3.3` |
-| `messageB` | string | No | User B | Optional introduction message from User B when sending request. `FR3.3` |
+| `statusA` | string | Yes | User A | User A side: `"none"`, `"requested"`, `"accepted"`, `"rejected"`. Rules (E6.4): `"requested"` only from `"none"` while the other side is `"none"`; `"accepted"` only from `"none"` when the other side is `"requested"`; `"rejected"` (Pass, decline or withdraw) only from `"none"` or `"requested"` while the other side has not accepted. Nothing reopens. `FR3.3`, `E5.1`, `E6.4` |
+| `statusB` | string | Yes | User B | User B side, same rules as `statusA`. `FR3.3`, `E5.1`, `E6.4` |
+| `messageA` | string | No | User A | Request message, 1 to 300 characters, written only together with `statusA: "requested"`. `FR3.3`, `E6.4` |
+| `messageB` | string | No | User B | Request message, 1 to 300 characters, written only together with `statusB: "requested"`. `FR3.3`, `E6.4` |
 | `createdAt` | timestamp | Yes | Server / User | Creation timestamp. `PRD Section 8` |
 | `updatedAt` | timestamp | Yes | Server / User | Last state change timestamp. `[PROPOSED]` |
 

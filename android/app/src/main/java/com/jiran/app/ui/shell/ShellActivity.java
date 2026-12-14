@@ -122,7 +122,7 @@ public class ShellActivity extends AppCompatActivity {
             if (binding.navHost.getVisibility() == View.VISIBLE) {
                 binding.tabBar.setVisibility(id == R.id.postListingFragment || id == R.id.roomPricesFragment
                         || id == R.id.myListingFragment || id == R.id.messagesFragment || id == R.id.requestDetailFragment
-                        || id == R.id.matchQuestionsFragment
+                        || id == R.id.matchQuestionsFragment || id == R.id.matchProfileFragment
                         ? View.GONE : View.VISIBLE);
             }
             if (id == R.id.homeFragment) {

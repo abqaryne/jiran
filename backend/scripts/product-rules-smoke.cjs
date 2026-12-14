@@ -458,6 +458,12 @@ async function checkProductRules({authBase, firestoreHost, project}) {
       [clientStaff, staff.uid, 'Staff'], [clientOutsider, outsider.uid, 'Non-UM']],
     encodeFields, assertDenied, assertPermitted, nonce,
   });
+  await require('./match-rules.cjs').checkMatchRules({
+    prefix, admin, host: clientA, requester: clientB, stranger: clientC,
+    blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],
+    hostUid: studentA.uid, requesterUid: studentB.uid, strangerUid: studentC.uid,
+    encodeFields, assertDenied, assertPermitted, nonce,
+  });
 
   console.log('5c. Testing verified UM Host through the real Worker handler and emulator Rules...');
   const {createListingWorker} = require('../worker/listings');
