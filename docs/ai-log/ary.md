@@ -1579,3 +1579,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** no Connection is created until Aaron's Worker endpoint exists; requests from a Match arrive with E6.4; E5.1 stays `inprogress`.
+
+## 2026-12-14 · E4.3 Send a request to the Host
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** merge PR #24 and #25, then build E4.3 (the Send request sheet).
+- **Prompts (exact):**
+  > Merge, lanjut E4.3
+- **Output used:** merged PR #24 and #25 (conflicts in the debug gallery, navigation, `ShellActivity` and this log resolved by keeping both sides). E4.3: `RequestMessage`, `SendRequestRepository`, `FirestoreSendRequestRepository`, `SendRequestSheet`, `SendRequestViewModel`, `sheet_send_request.xml`, `strings_send_request.xml`, offline preview, 2 emulator cases, `TASKS/E4/E4.3.md` (Access table, constraints), `TASK.md`. Also removed `android/gradle/gradle-daemon-jvm.properties` from git and added it to `.gitignore`: Claude committed it by mistake in the PR #25 merge commit with `git add -A android`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (211 unit tests, 7 new); full emulator smoke passed (412 denials, 125 permissions). Not verified: on an emulator (too little free disk), with a signed-in account, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the sheet opens only from the preview until Room details (E4.1) exists; one request per Listing, ever.

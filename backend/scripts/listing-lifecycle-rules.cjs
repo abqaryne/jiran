@@ -204,6 +204,9 @@ async function checkListingLifecycleRules(ctx) {
   await assertDenied(requester.get(`${path}/private/location`), 'Rejected request cannot read address');
   await seedRequest();
   await assertPermitted(update(requester, requestPath, {status: 'cancelled'}), 'Requester cancels pending request');
+  // E4.3: one request per Listing. A cancelled request cannot be sent again or reopened.
+  await assertDenied(update(requester, requestPath, request()), 'E4.3 cancelled request cannot be sent again (app overwrite)');
+  await assertDenied(update(requester, requestPath, {status: 'pending'}), 'E4.3 cancelled request cannot be reopened');
   for (const [status, expiry] of [['expired', expires()], ['closed', expires()], ['active', new Date(Date.now() - 1)]]) {
     await seedListing(status, expiry);
     await seedRequest();

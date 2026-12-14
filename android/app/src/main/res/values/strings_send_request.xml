@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E4.3 Send request (Figma "Send request"). The Host's name stays hidden until a Connection. -->
+<resources>
+    <string name="send_request_title">Message the Host</string>
+    <string name="send_request_close">Close</string>
+    <string name="send_request_message">Your message</string>
+    <string name="send_request_send">Send request</string>
+    <string name="send_request_sending">Sending…</string>
+    <string name="send_request_cancel">Cancel request</string>
+    <string name="send_request_cancelling">Cancelling…</string>
+    <string name="send_request_no_rooms">No rooms free</string>
+    <string name="send_request_quick_available">Is it still available?</string>
+    <string name="send_request_quick_viewing">Can I view this week?</string>
+    <string name="send_request_quick_deposit">How much is the deposit?</string>
+    <string name="send_request_private">Your address and phone stay private until the Host accepts. Then you can chat.</string>
+    <string name="send_request_pending">Request sent. The Host sees your initials, faculty, year, tags and your message, not your name or phone. You can cancel while it waits.</string>
+    <string name="send_request_closed">You already sent a request for this Listing. Each student can send one request per Listing.</string>
+    <string name="send_request_no_rooms_note">Every Room in this Listing is taken, so it cannot receive requests.</string>
+    <string name="send_request_loading">Checking for your earlier request…</string>
+    <string name="send_request_load_error">Could not check your earlier request. Close and try again.</string>
+    <string name="send_request_sent">Request sent</string>
+    <string name="send_request_cancelled">Request cancelled</string>
+    <string name="send_request_failed">The request was not sent. Check your connection and try again.</string>
+    <string name="send_request_not_accepting">This Listing is not taking requests now (it may have expired or closed).</string>
+    <string name="send_request_room_meta">RM %1$s/mo</string>
+    <string name="gallery_send_request_preview">Send request preview (offline)</string>
+</resources>
