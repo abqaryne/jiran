@@ -32,6 +32,9 @@
         android:name="com.jiran.app.ui.match.MatchFragment"
         android:label="@string/match_title"
         tools:layout="@layout/fragment_placeholder" />
+    <fragment android:id="@+id/matchQuestionsFragment"
+        android:name="com.jiran.app.ui.match.MatchQuestionsFragment"
+        android:label="@string/match_questions_title" />
     <fragment
         android:id="@+id/unitFragment"
         android:name="com.jiran.app.ui.unit.UnitFragment"

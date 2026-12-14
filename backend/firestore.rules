@@ -388,10 +388,32 @@ service cloud.firestore {
     }
 
     // --- 2.7 Match Profiles ---
+    // E6.1: answers in the shape match.js reads. Any answer may be missing (a draft); present ones are in range.
+    function validMatchScale(a, key) {
+      return !(key in a) || (a[key] is int && a[key] >= 0 && a[key] <= 4);
+    }
+    function validMatchAnswers(a) {
+      return a is map
+        && a.keys().hasOnly(['sleep', 'cleanliness', 'noise', 'cooking', 'smoking', 'pets', 'budget'])
+        && (!('sleep' in a) || (a.sleep is int && a.sleep >= 0 && a.sleep <= 1439))
+        && validMatchScale(a, 'cleanliness') && validMatchScale(a, 'noise') && validMatchScale(a, 'cooking')
+        && (!('smoking' in a) || a.smoking is bool)
+        && (!('pets' in a) || a.pets is bool)
+        && (!('budget' in a) || (a.budget is map && a.budget.keys().hasOnly(['minSen', 'maxSen'])
+          && a.budget.keys().hasAll(['minSen', 'maxSen'])
+          && a.budget.minSen is int && a.budget.maxSen is int && a.budget.minSen >= 0 && a.budget.maxSen > 0
+          && a.budget.minSen <= a.budget.maxSen && a.budget.maxSen <= 9007199254740991));
+    }
+
     match /matchProfiles/{uid} {
-      // Match questionnaire answers: readable by verified UM students; writable by owner
-      allow read: if isVerifiedUmUser();
-      allow create, update: if isOwner(uid) && request.resource.data.uid == uid;
+      // Owner only; the server reads every profile with admin access to compute scores (E6.2).
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'answers', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['uid', 'answers', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && validMatchAnswers(request.resource.data.answers)
+        && request.resource.data.updatedAt == request.time;
       allow delete: if isOwner(uid);
     }
 

@@ -216,3 +216,22 @@ Ary clarified that a student evaluating an apartment wants to know how to reach 
 ### Consequences
 
 E1.3 removes campus-day collection; E0.5 coordinates schema compatibility. Aaron migrates legacy monthly/class-time code, fixtures and DTO in E3.3; E3.4/Gathan update Room summaries; Ary updates E4.1/E4.2. Existing private campus-day values remain unused until any reviewed migration. Existing code/tests and historical records are not retroactively relabelled as the new implementation. See the [file handoff](docs/plans/2026-11-11-commute-per-trip.md). Java Android / JavaScript backend and the free-only budget remain in place. No deployment, provider activation or source-file move is made by this documentation decision.
+
+## ADR-0012: The lecturer allows the project to be built fully with AI
+
+- **Status:** Accepted
+- **Date:** 2026-12-13
+- **Decided by:** Ary, reporting the lecturer's answer, in this Claude Code chat
+
+### Context
+
+The brief places WIA2007 under UM's Level 2 AI policy (limited usage, specific tasks only), so `AGENTS.md` asked AI assistants to write small pieces and leave whole features to the owner. Ary asked the lecturer, who said on or before 13 Dec 2026 that the team may build the project fully with AI. The answer is not recorded in writing in the repository (not verified).
+
+### Decision
+
+AI assistants may build whole stories. Each story still goes in its own pull request, reviewed and merged by Ary, and core logic still carries "needs human review" with an explanation of what the owner must be able to explain. The AI Usage Log stays mandatory and must show which work AI did.
+
+### Consequences
+
+`AGENTS.md` sections 1 and 2, `docs/ai-log/README.md` and T4.2 are updated. The report states the lecturer's permission; if the lecturer gives it in writing (email or announcement), keep a copy for the report. If the permission is withdrawn, this ADR is superseded and section 2 returns to the earlier rule.
+

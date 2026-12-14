@@ -81,8 +81,8 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E0.6](TASKS/E0/E0.6.md) | E0 - Foundations and setup | inprogress | api / docs | Aaron | 15 Nov | Function contracts (stubs) |
 | [E1.1](TASKS/E1/E1.1.md) | E1 - Starting and Profile Setup flows | qa | auth / ui | Ary | 19 Nov | Sign up with a UM email and verify it |
 | [E1.2](TASKS/E1/E1.2.md) | E1 - Starting and Profile Setup flows | qa | auth / ui | Ary | 20 Nov | Log in, log out and reset password |
-| [E1.3](TASKS/E1/E1.3.md) | E1 - Starting and Profile Setup flows | inreview | ui / persistence | Ary | 22 Nov | Profile setup and privacy; all code built, gate fails closed ([PR #17](https://github.com/abqaryne/jiran/pull/17)); QA checks remain |
-| [E1.4](TASKS/E1/E1.4.md) | E1 - Starting and Profile Setup flows | inreview | ui | Ary | 22 Nov | Home and the four tabs after sign-in; the profile gate waits for [PR #17](https://github.com/abqaryne/jiran/pull/17) |
+| [E1.3](TASKS/E1/E1.3.md) | E1 - Starting and Profile Setup flows | qa | ui / persistence | Ary | 22 Nov | Profile setup and privacy; merged with [PR #17](https://github.com/abqaryne/jiran/pull/17) on 12 Nov 2026, QA checks remain |
+| [E1.4](TASKS/E1/E1.4.md) | E1 - Starting and Profile Setup flows | qa | ui | Ary | 22 Nov | Home and the four tabs after sign-in; merged with [PR #17](https://github.com/abqaryne/jiran/pull/17), QA checks remain |
 | [E2.1](TASKS/E2/E2.1.md) | E2 - Host Listing flow | inprogress | ui / persistence | Gathan | 25 Nov | Pick the building and enter rent and deposit ([PR #15](https://github.com/abqaryne/jiran/pull/15); subtasks 1–5 and 8 local; Item 5 approved for PR; live/QA gaps remain) |
 | [E2.2](TASKS/E2/E2.2.md) | E2 - Host Listing flow | inreview | logic / ui | Gathan | 27 Nov | Rooms and prices with the price rule (PR #19) |
 | [E2.3](TASKS/E2/E2.3.md) | E2 - Host Listing flow | inprogress | ui / rules | Gathan | 29 Nov | My listing: renew, requests and mark occupied; Subtasks 1, 3 and 4 merged with [PR #20](https://github.com/abqaryne/jiran/pull/20) (8 Dec 2026); mark occupied is E5.3 |
@@ -100,7 +100,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | inprogress | ui / persistence | Ary | 9 Dec | Chat and viewing |
 | [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | backlog | ui / logic | Ary | 9 Dec | Move-in confirmation |
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | backlog | notification | Gathan | 13 Dec | Notifications |
-| [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | inprogress | ui / persistence | Ary | 8 Dec | Compatibility questions |
+| [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | inreview | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
 | [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function |
 | [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | backlog | ai | Ilham | 10 Dec | Match reasons |
 | [E6.4](TASKS/E6/E6.4.md) | E6 - Match flow | backlog | ui | Ary | 11 Dec | Match list, match profile and connect |

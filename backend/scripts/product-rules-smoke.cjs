@@ -513,6 +513,33 @@ async function checkProductRules({authBase, firestoreHost, project}) {
     'Verified Host uploads through a stub provider and real Rules');
   assert.equal(providerCalls, 1);
 
+  console.log('5d. Testing E6.1 matchProfiles (owner only, validated answers)...');
+  const profileWrite = (uid, answers, extra = {}) => ({
+    update: {name: `${prefix}/matchProfiles/${uid}`, fields: encodeFields({uid, answers, ...extra})},
+    updateTransforms: [{fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME'}],
+  });
+  const fullAnswers = {sleep: 0, cleanliness: 3, noise: 1, cooking: 4, smoking: false, pets: true,
+    budget: {minSen: 40000, maxSen: 60000}};
+  await assertPermitted(clientA.commit([profileWrite(studentA.uid, {sleep: 1350})]), 'Owner saves a one-answer draft');
+  await assertPermitted(clientA.commit([profileWrite(studentA.uid, fullAnswers)]), 'Owner saves all seven answers');
+  await assertPermitted(clientA.get(`matchProfiles/${studentA.uid}`), 'Owner reads own answers');
+  for (const [client, label] of [[clientB, 'Another student'], [anon, 'Anonymous'], [clientUnverified, 'Unverified'],
+    [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']]) {
+    await assertDenied(client.get(`matchProfiles/${studentA.uid}`), `${label} reads someone's answers`);
+  }
+  await assertDenied(clientB.commit([profileWrite(studentA.uid, fullAnswers)]), 'Student writes another student\'s answers');
+  await assertDenied(clientB.delete(`matchProfiles/${studentA.uid}`), 'Student deletes another student\'s answers');
+  for (const change of [{sleep: 1440}, {sleep: -1}, {sleep: 1.5}, {cleanliness: 5}, {noise: -1}, {cooking: '4'},
+    {smoking: 'no'}, {pets: 1}, {budget: {minSen: 70000, maxSen: 60000}}, {budget: {minSen: 0, maxSen: 0}},
+    {budget: {minSen: 40000}}, {budget: {minSen: 40000, maxSen: 60000, extra: 1}}, {gender: 'male'}]) {
+    await assertDenied(clientA.commit([profileWrite(studentA.uid, {...fullAnswers, ...change})]),
+      `Invalid answer ${Object.keys(change)[0]} ${JSON.stringify(Object.values(change)[0])}`);
+  }
+  await assertDenied(clientA.commit([profileWrite(studentA.uid, fullAnswers, {score: 99})]), 'Extra top-level field');
+  await assertDenied(clientA.commit([{update: {name: `${prefix}/matchProfiles/${studentA.uid}`,
+    fields: encodeFields({uid: studentB.uid, answers: fullAnswers, updatedAt: new Date()})}}]), 'Forged uid and time');
+  await assertPermitted(clientA.delete(`matchProfiles/${studentA.uid}`), 'Owner deletes own answers');
+
   console.log('6. Testing Household & Co-household Data Isolation (Module 5)...');
   const householdId = `hh_${nonce}`;
   const setHhRes = await admin.set(`households/${householdId}`, {
