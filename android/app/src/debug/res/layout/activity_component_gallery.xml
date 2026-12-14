@@ -37,6 +37,11 @@
                 android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min"
                 android:text="@string/gallery_housemates_preview" />
 
+            <com.google.android.material.button.MaterialButton android:id="@+id/preview_send_request"
+                style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min"
+                android:text="@string/gallery_send_request_preview" />
+
             <com.google.android.material.button.MaterialButton android:id="@+id/preview_my_listing"
                 style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min"
