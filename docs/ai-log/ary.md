@@ -1564,3 +1564,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** Create a group and Join with a code only show a notice until E9.2. The score is replaced when the server recomputes (E6.2).
+
+## 2026-12-14 · E5.1 Requests inbox (UI with sample data and the listing request path)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** build the E5.1 screens while the Connection endpoint (Aaron) is missing: Messages with Chats and Requests, the request detail, accept and decline.
+- **Prompts (exact):**
+  > tapi kalau ui nya buat tampilan aja juga gabisa kah?
+  >
+  > Ya, mulai E5.1
+- **Output used:** `domain/request/ConnectionRequest.java`, `data/RequestsRepository.java`, `data/FirestoreRequestsRepository.java`, `data/ConnectionGateway.java` (with `Unavailable`), `ui/messages/MessagesFragment.java`, `RequestDetailFragment.java`, `MessagesViewModel.java`, `RequestText.java`, four layouts, `bg_tab_underline.xml`, `bg_card_outline.xml`, `strings_messages.xml`, navigation, tab bar hiding, a Messages button on Home, the offline preview "Messages and requests preview"; 7 emulator cases in `listing-lifecycle-rules.cjs`; `TASKS/E5/E5.1.md` (Access table, notes). Figma shows first names and a budget row before a Connection; Claude followed the PRD stage table (initials only, no budget) and listed the difference.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (193 unit tests on this branch, 10 new); full emulator smoke passed (388 denials, 121 permissions). Not verified: the screens on an emulator (the Android emulator could not start because the Mac had 1.8 GB of free disk), the Firestore path with two signed-in accounts, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no Connection is created until Aaron's Worker endpoint exists; requests from a Match arrive with E6.4; E5.1 stays `inprogress`.

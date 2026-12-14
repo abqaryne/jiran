@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E5.1 Messages, Requests and the request detail (Figma "Messages · Requests", "Request · Host view"). -->
+<resources>
+    <string name="messages_title">Messages</string>
+    <string name="messages_open">Messages</string>
+    <string name="messages_back">Back</string>
+    <string name="messages_tab_chats">Chats</string>
+    <string name="messages_tab_requests">Requests</string>
+    <string name="messages_tab_requests_count">Requests (%1$d)</string>
+    <string name="messages_received">Received</string>
+    <string name="messages_sent">Sent</string>
+    <string name="messages_none_received">No requests waiting for you.</string>
+    <string name="messages_none_sent">You have not sent a request yet.</string>
+    <string name="messages_chats_empty">No chats yet</string>
+    <string name="messages_chats_empty_body">A chat opens when you and another student both accept a request.</string>
+    <string name="messages_decline">Decline</string>
+    <string name="messages_accept">Accept</string>
+    <string name="messages_retry">Try again</string>
+    <string name="messages_loading">Loading your requests…</string>
+    <string name="messages_load_error">Could not load your requests. Check your connection and try again.</string>
+    <string name="messages_deciding">Saving your answer…</string>
+    <string name="messages_accepted_later">Request accepted. The chat opens once Connections are switched on in Jiran.</string>
+    <string name="messages_accepted_open">Request accepted. Your chat is ready.</string>
+    <string name="messages_declined">Request declined. The sender sees that it was not accepted.</string>
+    <string name="messages_failed">Your answer was not saved. Check your connection and try again.</string>
+    <string name="messages_changed">This request changed or the Listing is no longer active. The list is refreshed.</string>
+
+    <string name="request_title">Request</string>
+    <string name="request_message">Message</string>
+    <string name="request_match_score">%1$s · %2$d%% match</string>
+    <string name="request_for_room">%1$s · %2$s</string>
+    <string name="request_meta_received">%1$s · wants to connect</string>
+    <string name="request_meta_detail">%1$s · for the %2$s</string>
+    <string name="request_faculty_year">%1$s Year %2$d</string>
+    <string name="request_faculty_year_detail">%1$s · Year %2$d</string>
+    <string name="request_quote">“%1$s”</string>
+    <string name="request_score_title">%1$d%% match</string>
+    <string name="request_score_body">Score from weighted answers, not AI.</string>
+    <string name="request_note_listing">If you accept, the chat opens and they can see the Unit address for a viewing. Their phone stays private unless they share it.</string>
+    <string name="request_note_match">If you accept, the chat opens and you see each other\'s first name. Phones stay private unless you share them.</string>
+    <string name="request_sent_meta">%1$s · %2$s</string>
+    <string name="request_sent_ago_today">sent today</string>
+    <string name="request_sent_ago_days">sent %1$d days ago</string>
+    <string name="request_status_pending">Pending</string>
+    <string name="request_status_accepted">Accepted</string>
+    <string name="request_status_declined">Declined</string>
+    <string name="request_status_cancelled">Cancelled</string>
+    <string name="request_status_expired">Expired</string>
+    <string name="request_closed">This request is %1$s.</string>
+    <string name="gallery_messages_preview">Messages and requests preview (offline)</string>
+</resources>

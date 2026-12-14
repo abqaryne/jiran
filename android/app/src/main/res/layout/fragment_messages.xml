@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  E5.1, Figma "Messages · Requests": top bar with back and the centred title, Chats and Requests tabs,
+  Received request cards (Decline, Accept) and the Sent list with a status badge.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/messages_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg_surface"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/top_bar_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin">
+
+        <FrameLayout
+            android:layout_width="104dp"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/messages_back"
+                style="@style/Widget.Jiran.IconButton.Soft"
+                android:layout_width="@dimen/icon_button_size"
+                android:layout_height="@dimen/icon_button_size"
+                android:contentDescription="@string/messages_back"
+                app:icon="@drawable/ic_arrow_back" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/messages_title"
+            android:textAppearance="@style/TextAppearance.Jiran.Title" />
+
+        <Space
+            android:layout_width="104dp"
+            android:layout_height="1dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_divider_bottom"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin">
+
+        <TextView
+            android:id="@+id/messages_tab_chats"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="@drawable/bg_tab_underline"
+            android:gravity="center"
+            android:paddingStart="0dp"
+            android:paddingEnd="@dimen/spacing_8"
+            android:text="@string/messages_tab_chats"
+            android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+        <TextView
+            android:id="@+id/messages_tab_requests"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_target_min"
+            android:layout_marginStart="@dimen/spacing_16"
+            android:background="@drawable/bg_tab_underline"
+            android:gravity="center"
+            android:paddingStart="@dimen/spacing_8"
+            android:paddingEnd="@dimen/spacing_8"
+            android:textAppearance="@style/TextAppearance.Jiran.Label" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingTop="@dimen/spacing_8"
+            android:paddingEnd="@dimen/screen_margin"
+            android:paddingBottom="@dimen/spacing_24">
+
+            <com.jiran.app.ui.common.InfoBannerView
+                android:id="@+id/messages_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/messages_retry"
+                style="@style/Widget.Jiran.Button.Soft"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:text="@string/messages_retry"
+                android:visibility="gone" />
+
+            <com.jiran.app.ui.common.EmptyStateView
+                android:id="@+id/messages_chats_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_24"
+                android:visibility="gone"
+                app:emptyIcon="@drawable/ic_chat_bubble"
+                app:emptyMessage="@string/messages_chats_empty_body"
+                app:emptyTitle="@string/messages_chats_empty" />
+
+            <LinearLayout
+                android:id="@+id/messages_requests"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    android:accessibilityHeading="true"
+                    android:text="@string/messages_received"
+                    android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+                <LinearLayout
+                    android:id="@+id/messages_received"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_24"
+                    android:accessibilityHeading="true"
+                    android:text="@string/messages_sent"
+                    android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+                <LinearLayout
+                    android:id="@+id/messages_sent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

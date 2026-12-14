@@ -28,6 +28,10 @@
                 style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:text="@string/gallery_room_prices_preview" />
 
+            <com.google.android.material.button.MaterialButton android:id="@+id/preview_messages"
+                style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min"
+                android:text="@string/gallery_messages_preview" />
             <com.google.android.material.button.MaterialButton android:id="@+id/preview_housemates"
                 style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min"
