@@ -1607,3 +1607,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** no Connection is created until Aaron's Worker endpoint exists; the Group parts of "Housemates · Your group" wait for E9.2; reasons are rule text until E6.3.
+
+## 2026-12-16 · E5.2 Chat and viewing
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** merge PR #27 (E6.4), then build E5.2: Messages · Chats, the chat screen, viewing proposals, "Add to this chat", Arrange a viewing, and the `chats` Security Rules.
+- **Prompts (exact):**
+  > lanjut task yang bisa kita kerjain apalagi
+  >
+  > merge #27 dlu, trus lanjut E5.2
+- **Output used:** merged PR #27 on Ary's request; `domain/chat/*` (`ChatMessage`, `ChatDraft`, `ChatText`, `Viewing`, `ChatSummary`), `ChatRepository`, `FirestoreChatRepository`, `ChatPhotoGateway`, `ui/chat/*` (`ChatFragment`, `ChatAdapter`, `ChatAddSheet`, `ChatViewingSheet`, `ChatViewModel`, `ChatListViewModel`, `ChatRows`, `ChatFormat`), the Chats tab in `MessagesFragment` (now the default tab), layouts, `strings_chat.xml`, navigation, the offline chats in "Messages and requests preview (offline)"; `chats` Rules in `backend/firestore.rules`, `backend/scripts/chat-rules.cjs`, updated section 4 of `product-rules-smoke.cjs`; `TASKS/E5/E5.2.md` (constraints, states, Access table, status `qa`), `TASK.md`, `docs/engineering/schema.md` (chat ID is the pair ID; message `kind`, `viewingAt`, `replyTo`). Claude chose: one chat per Connection with the pair ID, immutable messages with "suggest another time" as a new proposal pointing at the old one, read-only chats after the Connection ends, photos as an "Open photo" button, and leaving the private agreement card out because the task's constraints forbid contract files in a chat.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (242 unit tests, 17 new); `backend/functions` `npm test` passed (414); emulator smoke passed (483 denials, 153 permissions; section 4b adds 33 denials and 14 permissions). Walked through the offline preview on the Pixel 9 emulator (chats list, chat, confirm, send, add drawer, date and time pickers, proposal, ended chat); this found and fixed a cut-off "Suggest another time" button and the send button touching the field border. Not verified: signed-in Firestore paths, photos, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no chat opens for real until Aaron's Worker writes `connections`; photos need a Worker upload route; the agreement card waits for Ary's decision; chat deletion after 30 days has no job on the free plan.
