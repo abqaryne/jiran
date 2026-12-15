@@ -2,6 +2,7 @@
 <!--
   E5.1, Figma "Messages · Requests": top bar with back and the centred title, Chats and Requests tabs,
   Received request cards (Decline, Accept) and the Sent list with a status badge.
+  E5.2, Figma "Messages · Chats": one row per Connection with the latest message.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -118,6 +119,13 @@
                 app:emptyIcon="@drawable/ic_chat_bubble"
                 app:emptyMessage="@string/messages_chats_empty_body"
                 app:emptyTitle="@string/messages_chats_empty" />
+
+            <LinearLayout
+                android:id="@+id/messages_chats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/messages_requests"

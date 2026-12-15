@@ -40,6 +40,11 @@
         android:label="@string/request_title">
         <argument android:name="requestId" app:argType="string" />
     </fragment>
+    <fragment android:id="@+id/chatFragment"
+        android:name="com.jiran.app.ui.chat.ChatFragment"
+        android:label="@string/chat_title_fallback">
+        <argument android:name="chatId" app:argType="string" />
+    </fragment>
     <fragment android:id="@+id/matchQuestionsFragment"
         android:name="com.jiran.app.ui.match.MatchQuestionsFragment"
         android:label="@string/match_questions_title" />

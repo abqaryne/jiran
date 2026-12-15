@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E5.2 a text message (Figma "Chat · Connection"): brand bubble on the right for own, grey on the left. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/chat_text_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/spacing_4"
+    android:paddingBottom="@dimen/spacing_4">
+
+    <TextView
+        android:id="@+id/chat_text_bubble"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxWidth="296dp"
+        android:paddingStart="@dimen/spacing_16"
+        android:paddingTop="@dimen/spacing_12"
+        android:paddingEnd="@dimen/spacing_16"
+        android:paddingBottom="@dimen/spacing_12"
+        android:textAppearance="@style/TextAppearance.Jiran.Body"
+        android:textIsSelectable="true" />
+
+    <TextView
+        android:id="@+id/chat_text_meta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_4"
+        android:text="@string/chat_pending"
+        android:textAppearance="@style/TextAppearance.Jiran.Caption"
+        android:visibility="gone" />
+</LinearLayout>

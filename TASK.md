@@ -97,7 +97,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | inreview | ui / rules | Ary | 7 Dec | Send a request to the Host; sheet built, opens from Room details (E4.1) |
 | [E4.4](TASKS/E4/E4.4.md) | E4 - Room Details flow | backlog | api / ui | Aaron | 14 Dec | Full transit map/timeline (P1) |
 | [E5.1](TASKS/E5/E5.1.md) | E5 - Request and Chat flow | inprogress | ui / rules | Ary | 7 Dec | Requests inbox and Connection |
-| [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | inprogress | ui / persistence | Ary | 9 Dec | Chat and viewing |
+| [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | qa | ui / persistence | Ary | 9 Dec | Chat and viewing; agreement card open (Ary), photos wait for the Worker route |
 | [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | backlog | ui / logic | Ary | 9 Dec | Move-in confirmation |
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | backlog | notification | Gathan | 13 Dec | Notifications |
 | [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | inreview | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |

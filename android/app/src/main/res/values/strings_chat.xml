@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E5.2 Chat and viewing (Figma "Messages · Chats", "Chat · Connection", "Chat · Add to chat", "Chat · Arrange a viewing"). -->
+<resources>
+    <string name="chat_back">Back</string>
+    <string name="chat_title_fallback">Chat</string>
+    <string name="chat_row_title_place">%1$s · %2$s</string>
+    <string name="chat_row_no_messages">No messages yet. Say hello.</string>
+    <string name="chat_row_ended">Connection ended</string>
+    <string name="chat_row_open">Opens the chat</string>
+    <string name="chat_preview_photo">Photo</string>
+    <string name="chat_preview_viewing">Viewing · %1$s</string>
+    <string name="chat_preview_confirmed">Viewing confirmed</string>
+    <string name="chat_preview_you">You: %1$s</string>
+    <string name="chats_loading">Loading your chats…</string>
+    <string name="chats_load_error">Could not load your chats. Check your connection and try again.</string>
+
+    <string name="chat_connected">You are connected. You can see each other\'s first name. A phone number is shared only if its owner turns it on.</string>
+    <string name="chat_ended">This Connection ended. You can still read the chat, but not send new messages.</string>
+    <string name="chat_loading">Loading the chat…</string>
+    <string name="chat_load_error">Could not load the chat. Check your connection and try again.</string>
+    <string name="chat_gone">This chat is not available. The Connection may have been removed.</string>
+    <string name="chat_empty">No messages yet. Say hello and arrange a viewing.</string>
+    <string name="chat_message_hint">Message</string>
+    <string name="chat_send">Send message</string>
+    <string name="chat_add">Add to this chat</string>
+    <string name="chat_sending">Sending…</string>
+    <string name="chat_failed">Your message was not sent. Check your connection and try again.</string>
+    <string name="chat_closed">The chat changed. It is shown again as it is now.</string>
+    <string name="chat_photo_unavailable">Photos in chat are not switched on yet. Send a message instead.</string>
+    <string name="chat_photo_failed">The photo could not be sent. Use a JPEG or PNG and try again.</string>
+    <string name="chat_photo_open">Open photo</string>
+    <string name="chat_photo_mine">Your photo. Opens the photo.</string>
+    <string name="chat_photo_from">Photo from %1$s. Opens the photo.</string>
+    <string name="chat_mine_label">You said: %1$s</string>
+    <string name="chat_theirs_label">%1$s said: %2$s</string>
+    <string name="chat_pending">Sending</string>
+
+    <string name="chat_viewing_title">Viewing · %1$s</string>
+    <string name="chat_viewing_suggest">Suggest another time</string>
+    <string name="chat_viewing_confirm">Confirm</string>
+    <string name="chat_viewing_waiting">Waiting for %1$s</string>
+    <string name="chat_viewing_confirmed">Confirmed</string>
+    <string name="chat_viewing_changed">Changed</string>
+    <string name="chat_viewing_past">Time has passed</string>
+    <string name="chat_viewing_by_you">You proposed this time</string>
+    <string name="chat_viewing_by_them">%1$s proposed this time</string>
+    <string name="chat_confirmed_you">You confirmed the viewing.</string>
+    <string name="chat_confirmed_them">%1$s confirmed the viewing.</string>
+
+    <string name="chat_add_title">Add to this chat</string>
+    <string name="chat_add_close">Close</string>
+    <string name="chat_add_viewing">Arrange a viewing</string>
+    <string name="chat_add_viewing_body">Suggest a day and time to see the Unit</string>
+    <string name="chat_add_photo">Send a photo</string>
+    <string name="chat_add_photo_body">A JPEG or PNG, made smaller on your phone</string>
+    <string name="chat_add_contract">Upload a contract</string>
+    <string name="chat_add_contract_body">Check it privately. Only you see the result</string>
+    <string name="chat_add_group">Form a group</string>
+    <string name="chat_add_group_body">Rent a Unit together with 2 to 4 people</string>
+    <string name="chat_contract_later">The contract check is not available yet.</string>
+    <string name="chat_group_later">Groups are not available yet.</string>
+
+    <string name="chat_viewing_sheet_title">Arrange a viewing</string>
+    <string name="chat_viewing_sheet_change">Suggest another time</string>
+    <string name="chat_viewing_date">Date</string>
+    <string name="chat_viewing_time">Time</string>
+    <string name="chat_viewing_pick_date">Pick a date</string>
+    <string name="chat_viewing_pick_time">Pick a time</string>
+    <string name="chat_viewing_help">Pick a day and time that suit you. %1$s can confirm or suggest another time.</string>
+    <string name="chat_viewing_send">Send proposal</string>
+    <string name="chat_viewing_past_time">Pick a time later than now.</string>
+</resources>
