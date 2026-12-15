@@ -1,5 +1,6 @@
 package com.jiran.app.domain.request;
 
+import com.jiran.app.domain.match.MatchCandidate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -78,6 +79,22 @@ public final class ConnectionRequest {
     /** Whole-percent score for the label ("86% match"), or null. */
     public Integer scorePercent() {
         return scoreBasisPoints == null ? null : Math.round(scoreBasisPoints / 100f);
+    }
+
+    /**
+     * A request from a Match (E6.4) as the inbox shows it, or null when neither side has asked. The sender's
+     * side is "requested"; the receiver's side "accepted" connects and "rejected" declines.
+     */
+    public static ConnectionRequest fromMatch(MatchCandidate match) {
+        boolean received = match.theirs == MatchCandidate.Side.REQUESTED;
+        if (!received && match.mine != MatchCandidate.Side.REQUESTED) { return null; }
+        MatchCandidate.Side answer = received ? match.mine : match.theirs;
+        Status status = answer == MatchCandidate.Side.ACCEPTED ? Status.ACCEPTED
+                : answer == MatchCandidate.Side.REJECTED ? Status.DECLINED : Status.PENDING;
+        return new ConnectionRequest(match.matchId, Source.MATCH, received ? Direction.RECEIVED : Direction.SENT,
+                match.otherUid, match.initials, match.faculty, match.year, match.lifestyleTags,
+                match.scoreBasisPoints, null, null, received ? match.theirMessage : "", status,
+                match.updatedAtMillis);
     }
 
     /** Stored status names: listingRequests uses "rejected" for a decline. */

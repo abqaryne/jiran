@@ -7,6 +7,8 @@
             android:theme="@style/Theme.Jiran" />
         <activity android:name=".ui.gallery.HousematesPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.gallery.MatchListPreviewActivity" android:exported="false"
+            android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.gallery.SendRequestPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.gallery.MyListingPreviewActivity" android:exported="false"

@@ -10,6 +10,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.jiran.app.domain.match.MatchCandidate;
 import com.jiran.app.domain.request.ConnectionRequest;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,13 +19,14 @@ import java.util.Map;
 
 /**
  * Reads {@code listingRequests} sent to and by the signed-in student, and the other person's public profile
- * ({@code users/{uid}}: initials, faculty, year, tags). Requests from a Match arrive with E6.4; until then the
- * inbox holds only requests about a Listing. Never reads private profiles, contacts or the exact address.
+ * ({@code users/{uid}}: initials, faculty, year, tags), plus requests from a Match ({@code matches}, E6.4).
+ * Never reads private profiles, contacts or the exact address.
  */
 public final class FirestoreRequestsRepository implements RequestsRepository {
     private static final int LIMIT = 100;
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
+    private final MatchListRepository matches = new FirestoreMatchListRepository();
 
     @Override public void load(Callback<Inbox> callback) {
         FirebaseUser user = auth.getCurrentUser();
@@ -61,9 +63,29 @@ public final class FirestoreRequestsRepository implements RequestsRepository {
                 for (DocumentSnapshot doc : out) {
                     add(sentRequests, doc, ConnectionRequest.Direction.SENT, doc.getString("hostUid"), byUid, byListing);
                 }
-                callback.success(new Inbox(receivedRequests, sentRequests));
+                addMatchRequests(receivedRequests, sentRequests, callback);
             });
         }).addOnFailureListener(error -> callback.failure(problem(error)));
+    }
+
+    /** Requests from a Match (E6.4) join the same inbox, so both kinds use one accept and decline path. */
+    private void addMatchRequests(List<ConnectionRequest> received, List<ConnectionRequest> sent,
+            Callback<Inbox> callback) {
+        matches.load(new MatchListRepository.Callback<MatchListRepository.Loaded>() {
+            @Override public void success(MatchListRepository.Loaded value) {
+                for (MatchCandidate match : value.matches) {
+                    ConnectionRequest request = ConnectionRequest.fromMatch(match);
+                    if (request == null) { continue; }
+                    (request.direction == ConnectionRequest.Direction.RECEIVED ? received : sent).add(request);
+                }
+                callback.success(new Inbox(received, sent));
+            }
+            @Override public void failure(MatchListRepository.Problem problem) { callback.failure(convert(problem)); }
+        });
+    }
+
+    private static Problem convert(MatchListRepository.Problem problem) {
+        return Problem.valueOf(problem.name());
     }
 
     private void profile(Map<String, Task<DocumentSnapshot>> byUid, List<Task<DocumentSnapshot>> all, String uid) {
@@ -108,9 +130,16 @@ public final class FirestoreRequestsRepository implements RequestsRepository {
             callback.failure(Problem.SIGN_IN_REQUIRED);
             return;
         }
-        if (request.source != ConnectionRequest.Source.LISTING) {
-            // Requests from a Match are decided on matches/{id} with E6.4.
-            callback.failure(Problem.CHANGED);
+        if (request.source == ConnectionRequest.Source.MATCH) {
+            // A request from a Match is answered on my side of matches/{id}; Rules allow it only while pending.
+            FirestoreMatchListRepository.writeSide(db, auth.getCurrentUser().getUid(), request.id,
+                    accept ? MatchCandidate.Side.ACCEPTED : MatchCandidate.Side.REJECTED, null,
+                    new MatchListRepository.Callback<Void>() {
+                        @Override public void success(Void value) { callback.success(null); }
+                        @Override public void failure(MatchListRepository.Problem problem) {
+                            callback.failure(convert(problem));
+                        }
+                    });
             return;
         }
         Map<String, Object> change = new HashMap<>();

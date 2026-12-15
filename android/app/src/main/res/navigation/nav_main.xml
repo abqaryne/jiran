@@ -43,6 +43,11 @@
     <fragment android:id="@+id/matchQuestionsFragment"
         android:name="com.jiran.app.ui.match.MatchQuestionsFragment"
         android:label="@string/match_questions_title" />
+    <fragment android:id="@+id/matchProfileFragment"
+        android:name="com.jiran.app.ui.match.MatchProfileFragment"
+        android:label="@string/match_list_title">
+        <argument android:name="matchId" app:argType="string" />
+    </fragment>
     <fragment
         android:id="@+id/unitFragment"
         android:name="com.jiran.app.ui.unit.UnitFragment"

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E6.4 Match list, Match profile and Connect (Figma "Match · Results", "Match · Profile", "Match · Connect request"). -->
+<resources>
+    <string name="match_list_title">Housemates for you</string>
+    <string name="match_filter_all">All</string>
+    <string name="match_filter_faculty">Same faculty</string>
+    <string name="match_filter_budget">Similar budget</string>
+    <string name="match_list_loading">Finding your matches…</string>
+    <string name="match_list_empty_title">No matches yet</string>
+    <string name="match_list_empty_body">Matches appear when other UM students answer the same questions. Check again later.</string>
+    <string name="match_list_filtered_title">No matches for this filter</string>
+    <string name="match_list_filtered_body">Tap All to see every match.</string>
+    <string name="match_list_error">Could not load your matches. Check your connection and try again.</string>
+    <string name="match_list_auth">Sign in again to see your matches.</string>
+    <string name="match_list_retry">Try again</string>
+    <string name="match_list_retake">Retake questions</string>
+    <string name="match_list_rule_note">Reasons come from both sets of answers. The score is a formula, not AI.</string>
+
+    <string name="match_score_percent">%1$d%%</string>
+    <string name="match_score_label">match</string>
+    <string name="match_score_none">Not enough data</string>
+    <string name="match_score_none_hint">One of you skipped a question, so there is no score yet.</string>
+    <string name="match_card_open">Opens the profile</string>
+    <string name="match_score_a11y">%1$s, %2$d%% match</string>
+    <string name="match_score_none_a11y">%1$s, not enough data for a score</string>
+
+    <string name="match_connect">Connect</string>
+    <string name="match_pass">Pass</string>
+    <string name="match_pass_a11y">Pass on %1$s</string>
+    <string name="match_answer_request">Answer request</string>
+    <string name="match_state_requested">Request sent</string>
+    <string name="match_state_incoming">Wants to connect</string>
+    <string name="match_state_connected">Connected</string>
+    <string name="match_withdraw">Withdraw request</string>
+
+    <string name="match_factor_sleep">sleep time</string>
+    <string name="match_factor_cleanliness">cleanliness</string>
+    <string name="match_factor_noise">noise</string>
+    <string name="match_factor_cooking">cooking</string>
+    <string name="match_factor_smoking">smoking</string>
+    <string name="match_factor_pets">pets</string>
+    <string name="match_factor_budget">budget</string>
+    <string name="match_factor_sleep_title">Sleep time</string>
+    <string name="match_factor_cleanliness_title">Cleanliness</string>
+    <string name="match_factor_noise_title">Noise</string>
+    <string name="match_factor_cooking_title">Cooking</string>
+    <string name="match_factor_smoking_title">Smoking</string>
+    <string name="match_factor_pets_title">Pets</string>
+    <string name="match_factor_budget_title">Budget overlap</string>
+    <string name="match_reason_similar">You are alike on %1$s</string>
+    <string name="match_reason_partial">You are close on %1$s</string>
+    <string name="match_reason_different">Talk about: %1$s</string>
+    <string name="match_reason_similar_a11y">Good fit</string>
+    <string name="match_reason_different_a11y">To talk about</string>
+
+    <string name="match_profile_back">Back</string>
+    <string name="match_profile_why">Why you fit</string>
+    <string name="match_profile_rule_label">From your answers</string>
+    <string name="match_profile_breakdown">How the score adds up</string>
+    <string name="match_profile_not_answered">Not answered</string>
+    <string name="match_profile_missing">This match is no longer available.</string>
+    <string name="match_profile_privacy">You see initials, faculty, year and tags only. Name and contact details stay hidden until you both accept.</string>
+
+    <string name="match_connect_title">Connect with %1$s</string>
+    <string name="match_connect_message">Short message</string>
+    <string name="match_connect_hint">Hi! We seem to fit. Want to chat?</string>
+    <string name="match_connect_info">They see your initials, faculty, year and tags. Chat opens only if they accept.</string>
+    <string name="match_connect_send">Send request</string>
+    <string name="match_connect_close">Close</string>
+    <string name="match_connect_count">%1$d characters left</string>
+
+    <string name="match_notice_sent">Request sent</string>
+    <string name="match_notice_passed">Match hidden</string>
+    <string name="match_notice_failed">Not saved. Check your connection and try again.</string>
+    <string name="match_notice_changed">This match changed. The list is up to date now.</string>
+
+    <string name="gallery_match_list_preview">Housemates list preview (offline)</string>
+</resources>
