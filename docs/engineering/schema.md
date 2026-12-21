@@ -138,6 +138,18 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 |---|---|---|---|---|
 | `photoUrl` | string | No | Owner | Cloudinary image URL `[DRAFT]`. `[PROPOSED]` |
 
+#### Subcollection: `users/{uid}/savedRooms/{roomId}`
+- **Source:** PRD FR2.2, E3.1 (Saved rooms).
+- **Purpose:** Stores a student's bookmarked vacant rooms for quick access on the Saved rooms screen.
+- **Document ID:** `{roomId}` (matches `rooms/{roomId}`).
+- **Access Rule:** Readable and writable strictly by the owner (`isOwner(uid)`).
+
+| Field Name | Type | Required | Who May Write | Notes |
+|---|---|---|---|---|
+| `roomId` | string | Yes | Owner | Foreign key to `rooms/{roomId}`. `E3.1` |
+| `listingId` | string | Yes | Owner | Foreign key to `listings/{listingId}`. `E3.1` |
+| `savedAt` | timestamp | Yes | Owner | Server timestamp when saved. `E3.1` |
+
 ---
 
 ### 2.2 Collection: `areas`

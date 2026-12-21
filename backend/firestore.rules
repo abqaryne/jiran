@@ -149,6 +149,20 @@ service cloud.firestore {
         allow create, update: if isOwner(uid);
         allow delete: if false;
       }
+
+      match /savedRooms/{roomId} {
+        // E3.1: Saved vacant rooms are strictly private to the signed-in UM student.
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasAll(['roomId', 'listingId', 'savedAt'])
+          && request.resource.data.keys().hasOnly(['roomId', 'listingId', 'savedAt'])
+          && request.resource.data.roomId == roomId
+          && roomId.matches('[A-Za-z0-9_-]{1,128}')
+          && request.resource.data.listingId is string
+          && request.resource.data.listingId.matches('[A-Za-z0-9_-]{1,128}')
+          && request.resource.data.savedAt == request.time;
+        allow delete: if isOwner(uid);
+      }
     }
 
     // --- 2.2 Areas ---

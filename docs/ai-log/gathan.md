@@ -579,3 +579,23 @@ Guardrails:\
 - **Limits:** Gathan approved submission; detailed human verification not recorded. Occupancy UI deferred to E5.3. Live deployment, device persistence, publication, Node 22 CI and Aly’s QA remain not verified.
 
 - **Submission result:** Subtask 3 committed as `a2e81b1`; branch pushed to origin. Created [PR #20](https://github.com/abqaryne/jiran/pull/20) into `main` using `gh pr create`. GitHub CLI had no saved login; existing Git credential was used only in process memory without printing or saving it. PR link recorded in task tracking in a follow-up documentation commit. No merge/deployment.
+
+
+## 2026-12-21 · E3.1: Rooms screen, Room cards, and Saved rooms · FR2.2
+
+- **Human owner:** Gathan
+- **AI tool and model:** Antigravity (Gemini Hydrogen (Medium))
+- **Task:** Implement E3.1 (vacant rooms + active/unexpired listings query, `RoomCardView` extensions, `RoomsFragment`, `SavedRoomsFragment`, `savedRooms` schema/rules, unit tests) on `gathan/e3.1-rooms-screen` and stop before staging/committing.
+- **Prompt (exact, rendered without transport escaping):**
+  > My name is Gathan and i've finished E0.5, E2.1, E2.2, E2.3, E2.4 and E7.2
+  > We're continouing to E3.1
+  >
+  > We are starting **E3.1: Rooms screen and Room cards** (`TASKS/E3/E3.1.md`).
+  >
+  > Please read `TASKS/E3/E3.1.md` carefully, along with `docs/engineering/schema.md`, `docs/product/PRD.md` (Module 4), `docs/plans/2026-11-11-commute-per-trip.md`, and the existing `RoomCardView` component (from E0.3 / E2.4).
+  > ... (abbreviated here only for scope/instructions; full task: query vacant rooms joined to active unexpired listings newest-first, Rooms screen + Saved rooms screen matching Figma frames and design system tokens with 48 dp touch targets, saved room persistence, unit/state tests, Android checks, stop before staging/committing, flag `buildingAddress` discrepancy).
+- **Output used:** `VacantRoomCard.java`, `RoomsRepository.java`, `FirestoreRoomsRepository.java`, `RoomsViewModel.java`, `RoomCardView.java`, `component_room_card.xml`, `RoomCardAdapter.java`, `RoomsFragment.java`, `fragment_rooms.xml`, `SavedRoomsFragment.java`, `fragment_saved_rooms.xml`, `nav_main.xml`, `strings_rooms.xml`, `backend/firestore.rules`, `docs/engineering/schema.md`, `VacantRoomCardTest.java`, `RoomsViewModelTest.java`, `TASKS/E3/E3.1.md`, `TASK.md`. No staging, commit, push, or merge.
+- **How it was tested or checked:** Initial sandboxed Gradle run failed on `C:\Users\Gatha\.gradle` lock access; retried with elevated cache access (`gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain`): `BUILD SUCCESSFUL` in 2m 14s; `testDebugUnitTest` passed 41 suites / 233 tests (0 failures/errors, 0 skipped), `lintDebug` passed, `checkstyleMain` passed, `assembleDebug` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Needs human review (including `savedRooms` Security Rules and the `buildingAddress` discrepancy in `TASKS/E3/E3.1.md`). Not verified: live Firestore / emulator walkthrough, `savedRooms` emulator rules tests, Figma visual side-by-side screenshots, and Aly's QA checks. Pre-existing untracked `gradle/` directory preserved.
