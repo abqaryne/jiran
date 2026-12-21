@@ -25,6 +25,8 @@ public final class VacantRoomCard {
     public final boolean isSample;
     public final long listedAtMillis;
     public final boolean saved;
+    public final String genderPref;
+    public final List<String> amenities;
     public final String faculty;
     public final Integer commuteDurationMin;
     public final Integer commuteDistanceMeters;
@@ -44,6 +46,28 @@ public final class VacantRoomCard {
             String faculty,
             Integer commuteDurationMin,
             Integer commuteDistanceMeters) {
+        this(roomId, listingId, roomType, priceSen, buildingName, areaId, areaName, photoUrl,
+                isSample, listedAtMillis, saved, "any", Collections.emptyList(),
+                faculty, commuteDurationMin, commuteDistanceMeters);
+    }
+
+    public VacantRoomCard(
+            String roomId,
+            String listingId,
+            String roomType,
+            long priceSen,
+            String buildingName,
+            String areaId,
+            String areaName,
+            String photoUrl,
+            boolean isSample,
+            long listedAtMillis,
+            boolean saved,
+            String genderPref,
+            List<String> amenities,
+            String faculty,
+            Integer commuteDurationMin,
+            Integer commuteDistanceMeters) {
         this.roomId = roomId;
         this.listingId = listingId;
         this.roomType = roomType;
@@ -55,6 +79,10 @@ public final class VacantRoomCard {
         this.isSample = isSample;
         this.listedAtMillis = listedAtMillis;
         this.saved = saved;
+        this.genderPref = genderPref == null ? "any" : genderPref;
+        this.amenities = amenities == null
+                ? Collections.emptyList()
+                : Collections.unmodifiableList(new ArrayList<>(amenities));
         this.faculty = faculty;
         this.commuteDurationMin = commuteDurationMin;
         this.commuteDistanceMeters = commuteDistanceMeters;
@@ -73,9 +101,31 @@ public final class VacantRoomCard {
                 isSample,
                 listedAtMillis,
                 nextSaved,
+                genderPref,
+                amenities,
                 faculty,
                 commuteDurationMin,
                 commuteDistanceMeters);
+    }
+
+    public VacantRoomCard withCommute(Integer durationMin, Integer distanceMeters) {
+        return new VacantRoomCard(
+                roomId,
+                listingId,
+                roomType,
+                priceSen,
+                buildingName,
+                areaId,
+                areaName,
+                photoUrl,
+                isSample,
+                listedAtMillis,
+                saved,
+                genderPref,
+                amenities,
+                faculty,
+                durationMin,
+                distanceMeters);
     }
 
     public boolean hasCommuteEstimate() {

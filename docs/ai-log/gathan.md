@@ -599,3 +599,20 @@ Guardrails:\
 - **What the human changed or rejected:** TODO (Gathan)
 - **What the human understands and can explain:** TODO (Gathan)
 - **Limits:** Needs human review (including `savedRooms` Security Rules and the `buildingAddress` discrepancy in `TASKS/E3/E3.1.md`). Not verified: live Firestore / emulator walkthrough, `savedRooms` emulator rules tests, Figma visual side-by-side screenshots, and Aly's QA checks. Pre-existing untracked `gradle/` directory preserved.
+
+
+## 2026-12-21 · E3.2: Filters · FR2.2
+
+- **Human owner:** Gathan
+- **AI tool and model:** Antigravity (Gemini Hydrogen (Medium))
+- **Task:** Implement E3.2 (`RoomFilter`, Firestore vs. client-side filtering split, `CommuteLookup` / `CardCommuteLookup` E3.3 bridge, `FiltersBottomSheet` matching Figma `31:378`, `RoomsViewModel` & `RoomsFragment` wiring, unit tests) on `gathan/e3.2-filters` (branched from `gathan/e3.1-rooms-screen`) and stop before staging/committing.
+- **Prompt (exact, rendered without transport escaping):**
+  > We are starting **E3.2: Filters** (`TASKS/E3/E3.2.md`).
+  >
+  > **Important Git note:** E3.1 (`gathan/e3.1-rooms-screen`) is pushed on GitHub but NOT merged to `main` yet. Please create our new branch `gathan/e3.2-filters` directly from `gathan/e3.1-rooms-screen` (NOT from `main`). We will hold off on opening the PR until E3.1 is merged.
+  > ... (abbreviated here only for scope/instructions; full task: immutable `RoomFilter` in sen with AND logic, Firestore vs. client-side split, E3.3 travel-time filter integration, Filters bottom sheet matching Figma `31:378` with 48 dp touch targets, active filter count, clear/reset, empty/error states, unit tests, Android checks, stop before staging/committing).
+- **Output used:** `RoomFilter.java`, `VacantRoomCard.java`, `FirestoreRoomsRepository.java`, `CommuteLookup.java`, `CardCommuteLookup.java`, `RoomsViewModel.java`, `FiltersBottomSheet.java`, `sheet_room_filters.xml`, `RoomsFragment.java`, `fragment_rooms.xml`, `strings_rooms.xml`, `RoomFilterTest.java`, `RoomsViewModelTest.java`, `TASKS/E3/E3.2.md`, `TASK.md`. No staging, commit, push, or PR.
+- **How it was tested or checked:** `.\gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` (run with elevated Gradle cache access): `BUILD SUCCESSFUL` in 1m 12s; `testDebugUnitTest` passed 42 suites / 240 tests (0 failures/errors, 0 skipped); `lintDebug`, `checkstyleMain`, and `assembleDebug` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Needs human review. Live E3.3 Worker commute endpoint is not yet deployed for Android (`CommuteRepository` only has fixture preview; `CardCommuteLookup` avoids inventing travel times by returning `UNAVAILABLE` unless durations are already present). Not verified: live device/emulator walkthrough, Figma `31:378` side-by-side screenshots, live E3.3/E3.4 commute integration, and Aly's QA checks. Pre-existing untracked `gradle/` directory preserved.
