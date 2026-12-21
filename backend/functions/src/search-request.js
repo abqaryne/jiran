@@ -23,6 +23,11 @@ const LANGUAGES = ['en', 'ms'];
 const MAX_TEXT_LENGTH = 300;
 const MAX_UNMATCHED = 10;
 const MAX_UNMATCHED_LENGTH = 80;
+// E3.5 subtask 4: a student waits on this screen, so each try stops after 6 s (the client
+// default is 15 s; one smoke-test call took 13.7 s) and a 503 is tried once more. Longest wait
+// about 12 s, then the manual filters. Proposed by the AI assistant; Ilham to confirm.
+const SEARCH_TIMEOUT_MS = 6000;
+const SEARCH_RETRIES = 1;
 
 // Mock vocabulary until the app loads the real `areas` collection and E3.2's amenity list.
 const DEFAULT_VOCABULARY = {
@@ -124,7 +129,8 @@ function normalizeFilters(data, vocabulary = DEFAULT_VOCABULARY) {
 /**
  * parseSearchRequest (E0.6 contract name). Never throws.
  * Success: {ok: true, filters, unmatched, requiresConfirmation: true, aiGenerated: true}.
- * Failure: {ok: false, reason, aiGenerated: false}; the app falls back to the manual filters.
+ * Failure: {ok: false, reason, aiGenerated: false}, plus `status` after an HTTP error;
+ * the app falls back to the manual filters.
  * Reasons: invalid-input, plus every reason gemini-client returns.
  * The text is sent to Gemini as typed and is never logged (ADR-0011).
  */
@@ -139,13 +145,17 @@ async function parseSearchRequest({text, language, apiKey, model,
   }
   const options = {apiKey, model, system: buildSystemText(vocabulary),
     prompt: `Language: ${language}\nRequest: ${request}`,
-    schema: buildResponseSchema(vocabulary)};
+    schema: buildResponseSchema(vocabulary), timeoutMs: SEARCH_TIMEOUT_MS, retries: SEARCH_RETRIES};
   if (fetchImpl) options.fetchImpl = fetchImpl;
   const reply = await generateJson(options);
-  if (!reply.ok) return {ok: false, reason: reply.reason, aiGenerated: false};
+  if (!reply.ok) {
+    const failure = {ok: false, reason: reply.reason, aiGenerated: false};
+    if (reply.status !== undefined) failure.status = reply.status;
+    return failure;
+  }
   const {filters, unmatched} = normalizeFilters(reply.data, vocabulary);
   return {ok: true, filters, unmatched, requiresConfirmation: true, aiGenerated: true};
 }
 
 module.exports = {parseSearchRequest, normalizeFilters, emptyFilters, buildSystemText,
-  buildResponseSchema, DEFAULT_VOCABULARY, MAX_TEXT_LENGTH};
+  buildResponseSchema, DEFAULT_VOCABULARY, MAX_TEXT_LENGTH, SEARCH_TIMEOUT_MS};

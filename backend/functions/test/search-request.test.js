@@ -2,7 +2,7 @@
 // E3.5: tests use a fake fetch, so they need no key and send nothing to Google.
 // Requests are fictional and hold no personal data.
 const {parseSearchRequest, normalizeFilters, emptyFilters, buildResponseSchema,
-  DEFAULT_VOCABULARY, MAX_TEXT_LENGTH} = require('../src/search-request');
+  DEFAULT_VOCABULARY, MAX_TEXT_LENGTH, SEARCH_TIMEOUT_MS} = require('../src/search-request');
 
 const aiReply = data => () => new Response(JSON.stringify({
   candidates: [{content: {parts: [{text: JSON.stringify(data)}]}}]}), {status: 200});
@@ -96,12 +96,31 @@ test.each([
   expect(fetchImpl).not.toHaveBeenCalled();
 });
 
-test.each([
-  [429, 'quota'],
-  [503, 'provider-error'],
-])('AI failure (HTTP %i) returns %s so the app shows manual filters', async (status, reason) => {
-  const {result} = run('room in Kerinchi', 'en', () => new Response('{}', {status}));
-  expect(await result).toEqual({ok: false, reason, aiGenerated: false});
+test('AI failure (HTTP 429) returns quota and its status so the app shows manual filters', async () => {
+  const {fetchImpl, result} = run('room in Kerinchi', 'en', () => new Response('{}', {status: 429}));
+  expect(await result).toEqual({ok: false, reason: 'quota', status: 429, aiGenerated: false});
+  expect(fetchImpl).toHaveBeenCalledTimes(1);
+});
+
+test('a 503 is tried once more; two 503s fall back with the status', async () => {
+  const {fetchImpl, result} = run('room in Kerinchi', 'en', () => new Response('{}', {status: 503}));
+  expect(await result).toEqual({ok: false, reason: 'provider-error', status: 503, aiGenerated: false});
+  expect(fetchImpl).toHaveBeenCalledTimes(2);
+});
+
+test('each try has a timeout shorter than the 15 s client default', async () => {
+  expect(SEARCH_TIMEOUT_MS).toBeLessThan(15000);
+  const timeout = jest.spyOn(AbortSignal, 'timeout');
+  await run('room in Kerinchi', 'en', aiReply({})).result;
+  expect(timeout).toHaveBeenCalledWith(SEARCH_TIMEOUT_MS);
+  timeout.mockRestore();
+});
+
+test('a timeout falls back without a retry', async () => {
+  const {fetchImpl, result} = run('room in Kerinchi', 'en',
+    () => Promise.reject(Object.assign(new Error('t'), {name: 'TimeoutError'})));
+  expect(await result).toEqual({ok: false, reason: 'timeout', aiGenerated: false});
+  expect(fetchImpl).toHaveBeenCalledTimes(1);
 });
 
 test('missing key is not-configured and makes no request', async () => {
