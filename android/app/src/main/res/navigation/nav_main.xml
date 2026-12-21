@@ -6,6 +6,9 @@
     android:id="@+id/nav_main"
     app:startDestination="@id/homeFragment">
 
+    <fragment android:id="@+id/myListingFragment"
+        android:name="com.jiran.app.ui.listing.MyListingFragment"
+        android:label="@string/my_listing_title" />
     <fragment android:id="@+id/postListingFragment"
         android:name="com.jiran.app.ui.listing.PostListingFragment"
         android:label="@string/post_title" />
@@ -29,6 +32,22 @@
         android:name="com.jiran.app.ui.match.MatchFragment"
         android:label="@string/match_title"
         tools:layout="@layout/fragment_placeholder" />
+    <fragment android:id="@+id/messagesFragment"
+        android:name="com.jiran.app.ui.messages.MessagesFragment"
+        android:label="@string/messages_title" />
+    <fragment android:id="@+id/requestDetailFragment"
+        android:name="com.jiran.app.ui.messages.RequestDetailFragment"
+        android:label="@string/request_title">
+        <argument android:name="requestId" app:argType="string" />
+    </fragment>
+    <fragment android:id="@+id/matchQuestionsFragment"
+        android:name="com.jiran.app.ui.match.MatchQuestionsFragment"
+        android:label="@string/match_questions_title" />
+    <fragment android:id="@+id/matchProfileFragment"
+        android:name="com.jiran.app.ui.match.MatchProfileFragment"
+        android:label="@string/match_list_title">
+        <argument android:name="matchId" app:argType="string" />
+    </fragment>
     <fragment
         android:id="@+id/unitFragment"
         android:name="com.jiran.app.ui.unit.UnitFragment"

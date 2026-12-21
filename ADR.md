@@ -250,3 +250,22 @@ a real agreement while Jiran runs on the free tier. (2) Search is sent as typed,
 addresses" on the screen; match reasons send only the score breakdown from `match.js`. (3) No age question at sign-up; the
 team accepts the 18+ rule as a risk for a course project and notes it in the report. (4) "Not for consumer use" is written as a
 limitation in report section 6. (5) The PRD names the Gemini API free tier.
+
+## ADR-0012: The lecturer allows the project to be built fully with AI
+
+- **Status:** Accepted
+- **Date:** 2026-12-13
+- **Decided by:** Ary, reporting the lecturer's answer, in this Claude Code chat
+
+### Context
+
+The brief places WIA2007 under UM's Level 2 AI policy (limited usage, specific tasks only), so `AGENTS.md` asked AI assistants to write small pieces and leave whole features to the owner. Ary asked the lecturer, who said on or before 13 Dec 2026 that the team may build the project fully with AI. The answer is not recorded in writing in the repository (not verified).
+
+### Decision
+
+AI assistants may build whole stories. Each story still goes in its own pull request, reviewed and merged by Ary, and core logic still carries "needs human review" with an explanation of what the owner must be able to explain. The AI Usage Log stays mandatory and must show which work AI did.
+
+### Consequences
+
+`AGENTS.md` sections 1 and 2, `docs/ai-log/README.md` and T4.2 are updated. The report states the lecturer's permission; if the lecturer gives it in writing (email or announcement), keep a copy for the report. If the permission is withdrawn, this ADR is superseded and section 2 returns to the earlier rule.
+

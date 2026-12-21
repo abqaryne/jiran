@@ -6,9 +6,8 @@ rules that the code, the documents and the way we use AI must follow.
 
 ## 1. AI Usage Log: write it as you work (mandatory)
 
-The brief puts this course under UM's **Level 2 AI policy (limited usage, specific tasks only)**. An accurate **AI Usage
-Log** is a required appendix of the report. Missing or inaccurate logs, or work that is "predominantly AI-generated with
-minimal or no human effort", can lose marks, lower the grade or fail the course.
+The lecturer allows the team to build the project fully with AI (ADR-0012). The **AI Usage Log** stays an appendix of
+the report, so every AI contribution is logged.
 
 - **Before you finish a task, add or update the entry** in `docs/ai-log/<owner>.md` (one file per person). Do it in the same PR as the work. Do not wait to be asked.
 - Use the template in [docs/ai-log/README.md](docs/ai-log/README.md): date, human owner, tool and model, task, **exact
@@ -19,16 +18,11 @@ minimal or no human effort", can lose marks, lower the grade or fail the course.
 - Leave the "what the human changed" and "what the human understands" fields as `TODO (owner)` for the human to fill in.
 - Only append to your owner's file. Do not edit or remove other people's entries.
 
-## 2. Human contribution comes first
+## 2. Pull requests and checks
 
-The brief requires **significant and original human contribution** and a real understanding of the code. Therefore:
-
-- Do not write the whole feature silently. For core logic (match score formula, room price split, balances, commute
-  calculation, Security Rules, AI evaluation) explain the design, write small pieces, add unit tests, and tell the owner
-  what they must read, run and be able to explain. Mark the output "needs human review".
-- Prefer help that teaches and checks (explain, review, find bugs, suggest tests, refine wording) over bulk generation.
-- Never present generated code, architecture or analysis as the owner's original work. The owner states in the report what
-  the team verified, tested and understood.
+- Build one story per pull request, so Ary can review, run and merge each one.
+- For core logic (match score formula, room price split, balances, commute calculation, Security Rules, AI evaluation)
+  explain the design in the PR and add unit tests.
 - Run the checks before saying a task is done, and report failures with their output: `android/`:
   `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug`; `backend/functions`: `npm test`.
 
@@ -75,6 +69,7 @@ The brief requires **significant and original human contribution** and a real un
 - When you finish or change a task, update its file (status, resolution) and its row in `TASK.md` in the same PR. The status follows
   what is in the repository (rules at the top of `TASK.md`), not ClickUp; hours are logged in ClickUp. A task goes to `qa` when the code is right; running the *Acceptance* tests is QA's job (Aly), so do not keep a task `inprogress` only because those tests are not run yet, and write what you did not try as `not verified`.
 - Never invent task detail: write `not recorded` or `not verified`, like in the AI log.
+- Before you code a story and before you open its PR, go through the **Task file checklist** at the top of `TASK.md`: the Figma frames in the header (match them and put screenshots next to the frames in the PR), every state, an *Access table* with an emulator test per row for Rules or persistence work, what unlocks private data, and what Rules cannot check. If the task file lacks one of these, add it first (ask the owner for anything you cannot find; never invent it).
 
 ## 5. Firebase and backend
 

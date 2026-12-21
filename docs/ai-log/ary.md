@@ -1487,3 +1487,138 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary chose B for Q3 instead of the recommended A. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why the contract check uses sample agreements only.
 - **Limits:** the ADR, PRD and task-file updates are Ilham's work and are not done here.
+
+## 2026-12-08 · Review Gathan's PR #22: only the Host closes a Household
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** the review of PR #22 found that any member could close the Household; Ary asked to fix it and merge.
+- **Prompts (exact):**
+  > coba kamu cek semua pr sekarang ya
+  >
+  > oke push setelah itu juga kenapa kamu selalu nemu masalah dh, coba dibuat lebih detail lagi task dan acceptancenya biar ga nemu masalah lagi kamu nya. buat pr #20 dan 22 di perbaiki setelah itu merge 3 3nya
+- **Output used:** `backend/firestore.rules` Household update now allows a status change only by `hostUid`; two cases in `backend/scripts/household-rules-smoke.cjs` (non-Host member cannot close, can still rename). `docs/engineering/schema.md` and `TASKS/E7/E7.2.md` updated. Committed on `gathan/e7.2-household-data`.
+- **How it was tested or checked:** full emulator smoke passed (E7.2: 41 allowed, 123 denied).
+- **What the human changed or rejected:** Ary asked for the fix. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why a single member must not close everyone's Household.
+- **Limits:** any member can still edit or delete any expense (not changed). Gathan has not read this change (needs human review).
+
+## 2026-12-08 · Review Gathan's PR #20: My listing after Figma, accept only on an active listing
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** the review of PR #20 found that My listing did not match the Figma frame "My listing" (35:688) and that a Host could accept a request on an expired or closed listing (which unlocks the exact address). Ary asked to fix both and merge.
+- **Prompts (exact):**
+  > coba kamu cek semua pr sekarang ya
+  >
+  > oke push setelah itu juga kenapa kamu selalu nemu masalah dh, coba dibuat lebih detail lagi task dan acceptancenya biar ga nemu masalah lagi kamu nya. buat pr #20 dan 22 di perbaiki setelah itu merge 3 3nya
+- **Output used:** `fragment_my_listing.xml` and `item_my_listing_room.xml` rewritten (top bar, photo placeholder, name with status badge, rent and deposit, lifecycle card, Room rows, request rows with `ListRowView`); `bg_card_ground.xml` added; `item_my_listing_request.xml` removed; `MyListingFragment` render rewritten; `MyListingRepository.Listing` carries rent and deposit; `MyListingViewModel.canAccept`; Rules: accept only on an active, unexpired listing; 6 emulator cases in `listing-lifecycle-rules.cjs`; 1 new unit test. `TASKS/E2/E2.3.md` and `docs/engineering/schema.md` updated. Committed on `gathan/e2.3-my-listing`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (180 unit tests); full emulator smoke passed; the offline preview checked on the Pixel 9 emulator before and after Renew and compared with the Figma frame by Claude.
+- **What the human changed or rejected:** Ary asked for the fix. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why accepting needs an active listing but rejecting does not.
+- **Limits:** the photo is a placeholder (no image loading yet); one row per request instead of Figma's single summary row; the Room badge cannot be changed here (E5.3). Large fonts and TalkBack not checked. Gathan has not read these changes (needs human review).
+
+## 2026-12-08 · Task file checklist: Figma frames, states and Access tables
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** reviews kept finding the same gaps (screens not following Figma, Rules allowing actions in states the PRD does not allow). Make the tasks and their Acceptance detailed enough to prevent this.
+- **Prompts (exact):**
+  > oke push setelah itu juga kenapa kamu selalu nemu masalah dh, coba dibuat lebih detail lagi task dan acceptancenya biar ga nemu masalah lagi kamu nya. buat pr #20 dan 22 di perbaiki setelah itu merge 3 3nya
+- **Output used:** a "Task file checklist" section in `TASK.md` (Figma, states, Access table, private data, what Rules cannot check, not verified) with an example Access table; one rule in `AGENTS.md` section 4; a `- **Figma:**` header line (frame names and node IDs read from the Figma file) and new Acceptance items in 21 open task files (E3.1 to E10.1). Frames were matched to tasks by their names and by each task's *Work needed*; the mapping was not checked by the task owners.
+- **How it was tested or checked:** documentation only; the frame names and IDs were listed from the Figma file with a read-only script.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the Access tables themselves are not written; each owner writes theirs before coding the Rules. E2.1 to E2.3, E7.2 and finished tasks were not changed.
+
+## 2026-12-13 · Record the lecturer's full-AI permission; tidy E1.3 and E1.4
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** Ary reported that the lecturer allows full AI use; update the repository rules. Also set E1.3 and E1.4 to `qa` (PR #17 merged).
+- **Prompts (exact):**
+  > task aku yang blm aku kerjain apa ya?
+  >
+  > ya intinya kerjain dah yang bisa kita kerjain, aku pengen kamu pickup semuany klo bisa ya
+  >
+  > ternyata gapapa pake full ai kata dosen aku, tolong update ya dan kerjakan satu task per pr
+- **Output used:** ADR-0012; `AGENTS.md` sections 1 and 2 (whole stories allowed, one story per PR, core logic still "needs human review", AI log still mandatory); `docs/ai-log/README.md`; `TASKS/T4/T4.2.md`; E1.3 and E1.4 status `qa` in their task files and `TASK.md`.
+- **How it was tested or checked:** documentation only. The lecturer's permission is Ary's report; no written copy is in the repository (not verified).
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** ADR number 0011 is taken on Ilham's branch, so this is 0012.
+
+## 2026-12-13 · Remove the AI restriction rules, keep the logs
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** remove the documents' rules that limited AI use (Level 2 wording, small pieces only, "needs human review" marking), keeping every AI Usage Log file.
+- **Prompts (exact):**
+  > apus aja semua catatan atau dokumen tentang penggunaan AI ya
+  >
+  > Hapus aturan saja
+- **Output used:** `AGENTS.md` sections 1 and 2, `docs/ai-log/README.md`, `docs/team/master-prompt.md`, `TASKS/E0/E0.4.md`, `TASKS/T4/T4.2.md`. Existing "needs human review" notes in code and team handoffs were left as they are (status notes, not rules). The log files of all members are unchanged.
+- **How it was tested or checked:** documentation only; a search for the restriction wording returns no results outside the logs and ADR history.
+- **What the human changed or rejected:** Ary chose to keep the logs instead of deleting them. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** ADR-0012 keeps the history of the old rule (ADRs are append-only).
+
+## 2026-12-14 · E6.1 Compatibility questions
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** build E6.1 (Housemates start, the seven questions, saving to `matchProfiles`, owner-only Rules) in PR #24.
+- **Prompts (exact):**
+  > ternyata gapapa pake full ai kata dosen aku, tolong update ya dan kerjakan satu task per pr
+  >
+  > e6 masukin ke pr #24 aja ya
+  >
+  > nama pr nya ganti jadi task E6.1 aja ya
+- **Output used:** `MatchAnswers`, `MatchProfileRepository`, `FirestoreMatchProfileRepository`, `MatchFragment` (Housemates start), `MatchQuestionsFragment` and `MatchQuestionsViewModel`, layouts `fragment_match.xml`, `fragment_match_questions.xml`, `item_match_option.xml`, drawables `bg_card_outline`, `bg_card_brand_tint`, `bg_icon_circle`, `bg_option`, `strings_match.xml`, dimen `tab_content_bottom`, navigation and tab bar hiding, debug preview "Housemates questions preview (offline)"; `matchProfiles` Rules (owner-only read, `validMatchAnswers`) with 26 emulator cases; `TASKS/E6/E6.1.md` (Access table, status `inreview`), `TASK.md`, `docs/engineering/schema.md`. Question wording for questions 3 to 7 and the sleep bedtimes (22:30, 00:00, 02:00) were chosen by Claude because Figma and the survey do not give them.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (194 unit tests, 11 new; one new test first failed and found a real bug: the profile budget default made a draft look complete, fixed). Full emulator smoke passed (406 denials, 121 permissions). The offline preview was walked through all seven questions on the Pixel 9 emulator and compared with the Figma frames by Claude. Not verified: the Firestore path with a signed-in account on a device, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** Create a group and Join with a code only show a notice until E9.2. The score is replaced when the server recomputes (E6.2).
+
+## 2026-12-14 · E5.1 Requests inbox (UI with sample data and the listing request path)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** build the E5.1 screens while the Connection endpoint (Aaron) is missing: Messages with Chats and Requests, the request detail, accept and decline.
+- **Prompts (exact):**
+  > tapi kalau ui nya buat tampilan aja juga gabisa kah?
+  >
+  > Ya, mulai E5.1
+- **Output used:** `domain/request/ConnectionRequest.java`, `data/RequestsRepository.java`, `data/FirestoreRequestsRepository.java`, `data/ConnectionGateway.java` (with `Unavailable`), `ui/messages/MessagesFragment.java`, `RequestDetailFragment.java`, `MessagesViewModel.java`, `RequestText.java`, four layouts, `bg_tab_underline.xml`, `bg_card_outline.xml`, `strings_messages.xml`, navigation, tab bar hiding, a Messages button on Home, the offline preview "Messages and requests preview"; 7 emulator cases in `listing-lifecycle-rules.cjs`; `TASKS/E5/E5.1.md` (Access table, notes). Figma shows first names and a budget row before a Connection; Claude followed the PRD stage table (initials only, no budget) and listed the difference.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (193 unit tests on this branch, 10 new); full emulator smoke passed (388 denials, 121 permissions). Not verified: the screens on an emulator (the Android emulator could not start because the Mac had 1.8 GB of free disk), the Firestore path with two signed-in accounts, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no Connection is created until Aaron's Worker endpoint exists; requests from a Match arrive with E6.4; E5.1 stays `inprogress`.
+
+## 2026-12-14 · E4.3 Send a request to the Host
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** merge PR #24 and #25, then build E4.3 (the Send request sheet).
+- **Prompts (exact):**
+  > Merge, lanjut E4.3
+- **Output used:** merged PR #24 and #25 (conflicts in the debug gallery, navigation, `ShellActivity` and this log resolved by keeping both sides). E4.3: `RequestMessage`, `SendRequestRepository`, `FirestoreSendRequestRepository`, `SendRequestSheet`, `SendRequestViewModel`, `sheet_send_request.xml`, `strings_send_request.xml`, offline preview, 2 emulator cases, `TASKS/E4/E4.3.md` (Access table, constraints), `TASK.md`. Also removed `android/gradle/gradle-daemon-jvm.properties` from git and added it to `.gitignore`: Claude committed it by mistake in the PR #25 merge commit with `git add -A android`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (211 unit tests, 7 new); full emulator smoke passed (412 denials, 125 permissions). Not verified: on an emulator (too little free disk), with a signed-in account, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the sheet opens only from the preview until Room details (E4.1) exists; one request per Listing, ever.
+
+## 2026-12-14 · E6.4 Match list, Match profile and Connect
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** build E6.4 with fake scores (the E6.2 server does not write `matches` yet): the ranked Housemates list, the Match profile, Connect through the E5.1 request flow, and Rules for each side of a Match.
+- **Prompts (exact):**
+  > merge dlu aja nanti aja lanjut E6.4
+  >
+  > lanjut
+- **Output used:** `MatchCandidate`, `MatchRanking`, `ConnectionRequest.fromMatch`, `MatchListRepository`, `FirestoreMatchListRepository`, Match requests in `FirestoreRequestsRepository`, `MatchFragment` list section, `MatchProfileFragment`, `MatchConnectSheet`, `MatchListViewModel`, `MatchText`, `MatchUi`, five layouts, `strings_match_list.xml`, navigation and tab bar hiding, the offline preview "Housemates list preview (offline)" with fictional Matches; `matchSideUpdate` Rules in `backend/firestore.rules` and `backend/scripts/match-rules.cjs`; `TASKS/E6/E6.4.md` (constraints, states, Access table, what unlocks private data, what Rules cannot check, status `qa`), `TASK.md`, `docs/engineering/schema.md` (a connection is one side requested and the other accepted). Claude chose the reason wording ("You are alike on …", "Talk about: …"), the two-reasons rule for cards, and left out the Figma area and budget line because the PRD hides budget at the Match stage.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (225 unit tests, 14 new); `backend/functions` `npm test` passed (414); full emulator smoke passed (444 denials, 139 permissions; 32 new denials and 14 new permissions in section 5e). Walked through the offline preview on the Pixel 9 emulator; this found and fixed a crash in the sample data (static order), a badge gap and a double dot in the TalkBack label. Not verified: signed-in Firestore paths, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no Connection is created until Aaron's Worker endpoint exists; the Group parts of "Housemates · Your group" wait for E9.2; reasons are rule text until E6.3.

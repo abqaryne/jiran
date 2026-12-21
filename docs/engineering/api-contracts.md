@@ -409,3 +409,17 @@ approved score breakdown. Rule fallback sets `aiGenerated: false` and
 - Aaron/Aly: formula configuration and source evidence.
 - Ilham: names, AI payloads, limits, jobs and fallback format.
 - Team: error limits, currency rounding, region and contract version.
+
+
+## E7.2 Household persistence hand-over (6 December 2026)
+
+Contract: [schema sections 2.11-2.13](schema.md#211-collection-households). Java `HouseholdRepository` / `FirestoreHouseholdRepository` provide standalone creation, member reads, close, expense/chore CRUD and own balance-history reads. Reads use `Source.SERVER`; session changes invalidate results. No Household HTTP route, Group conversion, invite redemption or UI is introduced.
+
+| Recipient | Integration contract |
+|---|---|
+| Dafi | Solo creation atomically writes Household + membership pointer. Joining/Group conversion remains server-only; transact each member pointer and roster together. Validate six-character code, initial expiry `createdAt + 7 days`, collision ambiguity and attempts. Follow schema leave-snapshot contract; E7.1 supplies deterministic balance calculation. |
+| Aaron | Import `createHouseholdCleanupStore` and `cleanupClosedHouseholds` from `backend/worker/household-cleanup.js`. Supply explicit project ID and short-lived admin OAuth token from server secrets. Call `cleanupClosedHouseholds(store, {now, maxDeletes: 100})`. No Cron or token minting is installed here. |
+
+Cleanup selects `status == closed AND closedAt <= cutoff` using the composite index in `firestore.indexes.json`. Subtract six UTC calendar months, clamping month-end. At most 25 Households per call; subsequent calls drain more. Delete top-level expenses/chores and **all** nested descendants (including missing intermediate documents) before the Household. Remove obsolete member pointers with update-time preconditions; preserve pointers to a new Household. `incomplete: true` means deletion budget reached; false does not guarantee the database queue is empty. Quota/precondition/database failures throw and preserve the parent for retry. Admin writers must never reopen or add descendants to closed Households. Deploy the index with Aaron's release, separately from this review-only work.
+
+Returns `{deletedDocuments, deletedHouseholds, incomplete}`; no personal data/token logging. Production credentials, Cron, free-plan runtime/quota capacity, live index deployment and live cleanup are **not verified**. Rules cannot constrain admin credentials.

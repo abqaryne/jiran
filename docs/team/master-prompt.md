@@ -2,12 +2,11 @@
 
 Paste the block below at the start of a session with your AI assistant (Claude Code, Codex, ChatGPT, Gemini, ...),
 fill in the two lines marked `<<...>>`, then give the task. It makes the assistant follow the same rules for
-everyone: the brief's AI policy, the product rules and our workflow. Aaron also has his own longer prompt in
+everyone: the product rules and our workflow. Aaron also has his own longer prompt in
 [aaron.md](aaron/README.md).
 
-The assistant helps, you build. The brief asks for significant human contribution, so you must be able to read,
-run and explain everything you submit. Prefer asking it to explain, review and test over asking it to write
-the whole feature.
+The lecturer allows full AI use (ADR-0012), so the assistant may build a whole story. Keep one story per pull request
+and log the AI work in `docs/ai-log/<name>.md`.
 
 ## The prompt
 
@@ -29,9 +28,8 @@ Free only: never enable billing, upgrade a plan or use a paid service. Keys neve
 How we work together:
 1. First tell me the story and FR it belongs to, what exists now, and the smallest useful next step.
    Wait for my OK before large changes. If something conflicts with the PRD, say so; do not decide alone.
-2. Teach while you build: explain the design in plain words, write small pieces, add unit tests, and say what I
-   must read, run and be able to explain. Mark core logic (match score, price split, balances, commute,
-   Security Rules, AI evaluation) as "needs human review". Do not write a whole feature silently.
+2. Build one story per pull request. Explain the design of core logic (match score, price split, balances,
+   commute, Security Rules, AI evaluation) in the PR and add unit tests.
 3. Never invent numbers (fares, prices, emission factors, survey results). Use docs/product/ASSUMPTIONS.md and
    label estimates as estimates.
 4. Product rules: privacy by default (PDPA 2010): no real personal data in examples or tests; addresses and phone

@@ -17,6 +17,30 @@ Master task list for Jiran. Full detail for each task lives in `TASKS/<milestone
 
 Waiting for another task is shown in *Depends on*, not as a status. ClickUp is used for planning (This week, Blocked) and for logged hours, so its status may differ; when it does, this file follows the repository. Definition of Done: merged by Ary after review, CI green, Aly's QA passed (the *Acceptance* checks ticked), hours logged in ClickUp.
 
+## Task file checklist
+
+Added by Ary on 8 Dec 2026. Reviews of PR #19, #20 and #22 kept finding the same gaps: screens that did not follow their Figma frame, Rules that allowed an action in a state the PRD does not allow (accepting a request on an expired Listing, any member closing a Household), and totals that Rules cannot check. Every task file and every PR now covers these points before review:
+
+| Part | What the task file holds | What the PR shows |
+|---|---|---|
+| **Figma** | A `- **Figma:**` line in the header with every frame of the task (name and node ID) | A screenshot of each screen next to its frame, and a list of every difference with the reason |
+| **States** | The states each screen has: loading, empty, error, and the data states (for example draft, active, expired, closed, full) | A screenshot or a test of each state |
+| **Access table** (tasks that touch Rules or persistence) | Before the Rules are written: one row per actor × action × state of the parent document, with allow or deny (see the example below) | Every row has an emulator test, and the PR lists the results |
+| **Private data** | Which action unlocks private data (exact Unit address, phone, contact) and in which states only | A deny test for each blocked state |
+| **What Rules cannot check** | Checks across documents (sums, counts, one per student) and where they run instead (app transaction, Worker) | A test of that check where it runs |
+| **Not verified** | What the author could not run (device, live provider, QA) | The same list in the PR body |
+
+Example *Access table* (E2.3 request decisions, as merged on 8 Dec 2026):
+
+| Actor | Action | Listing state | Result |
+|---|---|---|---|
+| Host | Accept a pending request | active, unexpired | allow |
+| Host | Accept a pending request | expired, closed, or past `expiresAt` | deny |
+| Host | Reject a pending request | any | allow |
+| Requester | Cancel own pending request | any | allow |
+| Requester | Accept or reject own request | any | deny |
+| Another verified student, unverified or non-UM account | Read or change the request | any | deny |
+
 IDs are assigned once and never reused: `E<epic>.<n>` for the flows built in order, `T<n>.<n>` for the tracks that run in parallel. Commit messages use them (`[E1.2] Add Log in`). Work with no task uses `[Docs]`, `[Infra]` or `[Design]`.
 
 Decisions that are hard to reverse go in [ADR.md](ADR.md) (append-only). The shape of the product is in [docs/product/PRD.md](docs/product/PRD.md), the data in [docs/engineering/schema.md](docs/engineering/schema.md) (Gathan, merged with PR #8 on 10 Nov 2026), and the engineering notes in [docs/engineering/architecture.md](docs/engineering/architecture.md).
@@ -57,12 +81,12 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E0.6](TASKS/E0/E0.6.md) | E0 - Foundations and setup | inprogress | api / docs | Aaron | 15 Nov | Function contracts (stubs) |
 | [E1.1](TASKS/E1/E1.1.md) | E1 - Starting and Profile Setup flows | qa | auth / ui | Ary | 19 Nov | Sign up with a UM email and verify it |
 | [E1.2](TASKS/E1/E1.2.md) | E1 - Starting and Profile Setup flows | qa | auth / ui | Ary | 20 Nov | Log in, log out and reset password |
-| [E1.3](TASKS/E1/E1.3.md) | E1 - Starting and Profile Setup flows | inreview | ui / persistence | Ary | 22 Nov | Profile setup and privacy; all code built, gate fails closed ([PR #17](https://github.com/abqaryne/jiran/pull/17)); QA checks remain |
-| [E1.4](TASKS/E1/E1.4.md) | E1 - Starting and Profile Setup flows | inreview | ui | Ary | 22 Nov | Home and the four tabs after sign-in; the profile gate waits for [PR #17](https://github.com/abqaryne/jiran/pull/17) |
+| [E1.3](TASKS/E1/E1.3.md) | E1 - Starting and Profile Setup flows | qa | ui / persistence | Ary | 22 Nov | Profile setup and privacy; merged with [PR #17](https://github.com/abqaryne/jiran/pull/17) on 12 Nov 2026, QA checks remain |
+| [E1.4](TASKS/E1/E1.4.md) | E1 - Starting and Profile Setup flows | qa | ui | Ary | 22 Nov | Home and the four tabs after sign-in; merged with [PR #17](https://github.com/abqaryne/jiran/pull/17), QA checks remain |
 | [E2.1](TASKS/E2/E2.1.md) | E2 - Host Listing flow | inprogress | ui / persistence | Gathan | 25 Nov | Pick the building and enter rent and deposit ([PR #15](https://github.com/abqaryne/jiran/pull/15); subtasks 1–5 and 8 local; Item 5 approved for PR; live/QA gaps remain) |
 | [E2.2](TASKS/E2/E2.2.md) | E2 - Host Listing flow | inreview | logic / ui | Gathan | 27 Nov | Rooms and prices with the price rule (PR #19) |
-| [E2.3](TASKS/E2/E2.3.md) | E2 - Host Listing flow | inprogress | ui / rules | Gathan | 29 Nov | My listing: renew, requests and mark occupied |
-| [E2.4](TASKS/E2/E2.4.md) | E2 - Host Listing flow | backlog | data | Gathan | 29 Nov | Fictional seed listings |
+| [E2.3](TASKS/E2/E2.3.md) | E2 - Host Listing flow | inprogress | ui / rules | Gathan | 29 Nov | My listing: renew, requests and mark occupied; Subtasks 1, 3 and 4 merged with [PR #20](https://github.com/abqaryne/jiran/pull/20) (8 Dec 2026); mark occupied is E5.3 |
+| [E2.4](TASKS/E2/E2.4.md) | E2 - Host Listing flow | qa | data | Gathan | 29 Nov | Fictional seed listings; merged with [PR #21](https://github.com/abqaryne/jiran/pull/21) (8 Dec 2026), Aly QA pending |
 | [E3.1](TASKS/E3/E3.1.md) | E3 - Find a Room flow | backlog | ui | Gathan | 2 Dec | Rooms screen; monthly rent and separate one-way commute estimates |
 | [E3.2](TASKS/E3/E3.2.md) | E3 - Find a Room flow | backlog | ui / logic | Gathan | 3 Dec | Filters; Room rent budget and one-way travel time |
 | [E3.3](TASKS/E3/E3.3.md) | E3 - Find a Room flow | inprogress | api / logic | Aaron | start now, due 29 Nov | Per-trip commute modes and basic transit instructions; legacy migration pending |
@@ -70,18 +94,18 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | backlog | ai | Ilham | 4 Dec | Plain-language AI search |
 | [E4.1](TASKS/E4/E4.1.md) | E4 - Room Details flow | backlog | ui | Ary | 4 Dec | Room details; rent separate from per-trip commute |
 | [E4.2](TASKS/E4/E4.2.md) | E4 - Room Details flow | inprogress | ui | Ary | 7 Dec | Per-trip commute component updated; detail UI / instructions pending |
-| [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | inprogress | ui / rules | Ary | 7 Dec | Send a request to the Host |
+| [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | inreview | ui / rules | Ary | 7 Dec | Send a request to the Host; sheet built, opens from Room details (E4.1) |
 | [E4.4](TASKS/E4/E4.4.md) | E4 - Room Details flow | backlog | api / ui | Aaron | 14 Dec | Full transit map/timeline (P1) |
 | [E5.1](TASKS/E5/E5.1.md) | E5 - Request and Chat flow | inprogress | ui / rules | Ary | 7 Dec | Requests inbox and Connection |
 | [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | inprogress | ui / persistence | Ary | 9 Dec | Chat and viewing |
 | [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | backlog | ui / logic | Ary | 9 Dec | Move-in confirmation |
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | backlog | notification | Gathan | 13 Dec | Notifications |
-| [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | inprogress | ui / persistence | Ary | 8 Dec | Compatibility questions |
+| [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | inreview | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
 | [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function |
 | [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | backlog | ai | Ilham | 10 Dec | Match reasons |
-| [E6.4](TASKS/E6/E6.4.md) | E6 - Match flow | backlog | ui | Ary | 11 Dec | Match list, match profile and connect |
+| [E6.4](TASKS/E6/E6.4.md) | E6 - Match flow | qa | ui | Ary | 11 Dec | Match list, match profile and connect |
 | [E7.1](TASKS/E7/E7.1.md) | E7 - Household flow (Unit tab) | backlog | logic | Dafi | start now, due 29 Nov | Balance and settle-up logic |
-| [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules |
+| [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules; Row 1 merged with [PR #22](https://github.com/abqaryne/jiran/pull/22) (8 Dec 2026); Dafi Row 2 and Aaron Cron pending |
 | [E7.3](TASKS/E7/E7.3.md) | E7 - Household flow (Unit tab) | backlog | ui | Dafi | 12 Dec | Expenses and balances screens |
 | [E7.4](TASKS/E7/E7.4.md) | E7 - Household flow (Unit tab) | backlog | ui / logic | Dafi | 13 Dec | Move out |
 | [E7.5](TASKS/E7/E7.5.md) | E7 - Household flow (Unit tab) | backlog | logic / ui | Aly | 13 Dec | Recurring chores |

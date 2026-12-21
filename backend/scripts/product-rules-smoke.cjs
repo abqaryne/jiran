@@ -30,6 +30,14 @@ function encodeFields(data) {
 function makeClient(base, token, project) {
   const docPrefix = `projects/${project}/databases/(default)/documents`;
   return {
+    async query(collection, filters) {
+      return fetch(`${base}:runQuery`, {method: 'POST',
+        headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})},
+        body: JSON.stringify({structuredQuery: {from: [{collectionId: collection}],
+          where: {compositeFilter: {op: 'AND', filters: filters.map(([field, value]) => ({
+            fieldFilter: {field: {fieldPath: field}, op: 'EQUAL', value: {stringValue: value}},
+          }))}}}}), signal: AbortSignal.timeout(10000)});
+    },
     async queryListings(field, value) {
       return fetch(`${base}:runQuery`, {method: 'POST',
         headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})},
@@ -54,9 +62,16 @@ function makeClient(base, token, project) {
         fields: encodeFields(data),
       };
       const write = {update};
+      if (/^expenses\/[^/]+$/.test(path) && !data.createdAt && !maskFields) {
+        write.updateTransforms = [{fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME'}];
+      }
       if (/^listings\/[^/]+$/.test(path)) {
         write.updateTransforms = [{fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME'}];
         delete update.fields.updatedAt;
+      }
+      if (/^listingRequests\/[^/]+$/.test(path)) {
+        write.updateTransforms = (maskFields ? ['updatedAt'] : ['createdAt', 'updatedAt'])
+          .map(fieldPath => ({fieldPath, setToServerValue: 'REQUEST_TIME'}));
       }
       if (maskFields && Array.isArray(maskFields)) {
         write.updateMask = {fieldPaths: maskFields};
@@ -116,6 +131,9 @@ async function createAuthUser(authBase, email, password, emailVerified = true) {
 }
 
 async function checkProductRules({authBase, firestoreHost, project}) {
+  assert.equal(project, 'demo-jiran', 'Rules tests must never target a live project');
+  assert.equal(firestoreHost, '127.0.0.1:8080', 'Rules tests require local Firestore');
+  assert.equal(authBase, 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1', 'Rules tests require local Auth');
   const base = `http://${firestoreHost}/v1/projects/${project}/databases/(default)/documents`;
   const admin = makeClient(base, 'owner', project);
   const anon = makeClient(base, null, project);
@@ -296,19 +314,19 @@ async function checkProductRules({authBase, firestoreHost, project}) {
 
   // Requester cannot set hostUid to self to attempt self-acceptance
   await assertDenied(
-    clientB.set(`listingRequests/${reqId}`, {requestId: reqId, listingId, hostUid: studentB.uid, requesterUid: studentB.uid, status: 'pending'}),
+    clientB.set(`listingRequests/${reqId}`, {requestId: reqId, listingId, hostUid: studentB.uid, requesterUid: studentB.uid, message: 'Fictional viewing request', status: 'pending'}),
     'Requester B sets hostUid to self to attempt self-acceptance'
   );
 
   // Requester cannot set mismatched hostUid
   await assertDenied(
-    clientB.set(`listingRequests/${reqId}`, {requestId: reqId, listingId, hostUid: studentC.uid, requesterUid: studentB.uid, status: 'pending'}),
+    clientB.set(`listingRequests/${reqId}`, {requestId: reqId, listingId, hostUid: studentC.uid, requesterUid: studentB.uid, message: 'Fictional viewing request', status: 'pending'}),
     'Requester B sets hostUid to mismatched third party'
   );
 
   // Valid request: hostUid matches listing ownerUid and is not requester
   await assertPermitted(
-    clientB.set(`listingRequests/${reqId}`, {requestId: reqId, listingId, hostUid: studentA.uid, requesterUid: studentB.uid, status: 'pending'}),
+    clientB.set(`listingRequests/${reqId}`, {requestId: reqId, listingId, hostUid: studentA.uid, requesterUid: studentB.uid, message: 'Fictional viewing request', status: 'pending'}),
     'Student B sends viewing request to Host A'
   );
   await assertDenied(clientC.get(`listingRequests/${reqId}`), 'Third-party reads listing request');
@@ -432,6 +450,21 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(roomQuery(studentB.token, draftId), 'Stranger queries the Rooms of a draft');
   await assertPermitted(roomQuery(studentB.token, listingId), 'Student queries the Rooms of a published Listing');
 
+  await require('./listing-lifecycle-rules.cjs').checkListingLifecycleRules({
+    base, prefix, admin, host: clientA, requester: clientB, stranger: clientC,
+    blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],
+    hostUid: studentA.uid, requesterUid: studentB.uid, strangerUid: studentC.uid,
+    ineligibleOwners: [[clientUnverified, unverified.uid, 'Unverified'],
+      [clientStaff, staff.uid, 'Staff'], [clientOutsider, outsider.uid, 'Non-UM']],
+    encodeFields, assertDenied, assertPermitted, nonce,
+  });
+  await require('./match-rules.cjs').checkMatchRules({
+    prefix, admin, host: clientA, requester: clientB, stranger: clientC,
+    blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],
+    hostUid: studentA.uid, requesterUid: studentB.uid, strangerUid: studentC.uid,
+    encodeFields, assertDenied, assertPermitted, nonce,
+  });
+
   console.log('5c. Testing verified UM Host through the real Worker handler and emulator Rules...');
   const {createListingWorker} = require('../worker/listings');
   const {webcrypto} = require('node:crypto');
@@ -486,16 +519,43 @@ async function checkProductRules({authBase, firestoreHost, project}) {
     'Verified Host uploads through a stub provider and real Rules');
   assert.equal(providerCalls, 1);
 
+  console.log('5d. Testing E6.1 matchProfiles (owner only, validated answers)...');
+  const profileWrite = (uid, answers, extra = {}) => ({
+    update: {name: `${prefix}/matchProfiles/${uid}`, fields: encodeFields({uid, answers, ...extra})},
+    updateTransforms: [{fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME'}],
+  });
+  const fullAnswers = {sleep: 0, cleanliness: 3, noise: 1, cooking: 4, smoking: false, pets: true,
+    budget: {minSen: 40000, maxSen: 60000}};
+  await assertPermitted(clientA.commit([profileWrite(studentA.uid, {sleep: 1350})]), 'Owner saves a one-answer draft');
+  await assertPermitted(clientA.commit([profileWrite(studentA.uid, fullAnswers)]), 'Owner saves all seven answers');
+  await assertPermitted(clientA.get(`matchProfiles/${studentA.uid}`), 'Owner reads own answers');
+  for (const [client, label] of [[clientB, 'Another student'], [anon, 'Anonymous'], [clientUnverified, 'Unverified'],
+    [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']]) {
+    await assertDenied(client.get(`matchProfiles/${studentA.uid}`), `${label} reads someone's answers`);
+  }
+  await assertDenied(clientB.commit([profileWrite(studentA.uid, fullAnswers)]), 'Student writes another student\'s answers');
+  await assertDenied(clientB.delete(`matchProfiles/${studentA.uid}`), 'Student deletes another student\'s answers');
+  for (const change of [{sleep: 1440}, {sleep: -1}, {sleep: 1.5}, {cleanliness: 5}, {noise: -1}, {cooking: '4'},
+    {smoking: 'no'}, {pets: 1}, {budget: {minSen: 70000, maxSen: 60000}}, {budget: {minSen: 0, maxSen: 0}},
+    {budget: {minSen: 40000}}, {budget: {minSen: 40000, maxSen: 60000, extra: 1}}, {gender: 'male'}]) {
+    await assertDenied(clientA.commit([profileWrite(studentA.uid, {...fullAnswers, ...change})]),
+      `Invalid answer ${Object.keys(change)[0]} ${JSON.stringify(Object.values(change)[0])}`);
+  }
+  await assertDenied(clientA.commit([profileWrite(studentA.uid, fullAnswers, {score: 99})]), 'Extra top-level field');
+  await assertDenied(clientA.commit([{update: {name: `${prefix}/matchProfiles/${studentA.uid}`,
+    fields: encodeFields({uid: studentB.uid, answers: fullAnswers, updatedAt: new Date()})}}]), 'Forged uid and time');
+  await assertPermitted(clientA.delete(`matchProfiles/${studentA.uid}`), 'Owner deletes own answers');
+
   console.log('6. Testing Household & Co-household Data Isolation (Module 5)...');
   const householdId = `hh_${nonce}`;
   const setHhRes = await admin.set(`households/${householdId}`, {
     householdId,
-    memberUids: [studentA.uid, studentB.uid],
+    memberUids: [studentA.uid, studentB.uid], status: "active",
   });
   assert.equal(setHhRes.status, 200, 'Admin setup household must succeed');
 
   await assertPermitted(
-    clientA.set(`expenses/exp_${nonce}`, {householdId, description: 'Wi-Fi', amountSen: 10000}),
+    clientA.set(`expenses/exp_${nonce}`, {expenseId: `exp_${nonce}`, householdId, description: 'Wi-Fi', amountSen: 10000, paidByUid: studentA.uid, splitAmong: [{uid: studentA.uid, shareSen: 10000}], date: new Date(), settled: false}),
     'Household member A adds shared expense'
   );
   await assertPermitted(clientB.get(`expenses/exp_${nonce}`), 'Household member B reads shared expense');
@@ -518,7 +578,7 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   console.log(`========================================================\n`);
 }
 
-module.exports = {checkProductRules};
+module.exports = {checkProductRules, makeClient, encodeFields, createAuthUser};
 
 if (require.main === module) {
   const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';

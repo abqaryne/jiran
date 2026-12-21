@@ -27,8 +27,8 @@ Only UM students may use Jiran (PRD FR1.1 and NFR2, decided 30 Oct 2026). Every 
 
 When Rules read `users/{targetUid}/private/contact` they know only the two UIDs, not which listing the Connection came from, so they cannot build the path `listingRequests/{listingId}_{uid}` there. Every Connection, student to student or student to Host, is therefore also recorded as one `connections/{pairId}` document. Its ID is the two UIDs sorted and joined with `_`, so Rules can build it from `request.auth.uid` and `targetUid` without a query (`pairId = request.auth.uid < targetUid ? request.auth.uid + "_" + targetUid : targetUid + "_" + request.auth.uid`).
 
-1. **Student and Host:** the Host sets `listingRequests/{listingId}_{requesterUid}` to `"accepted"`, then a `connections/{pairId}` document is created with `source: "listingRequest"`. The `listingRequests` document stays the proof for the exact address, because the address document's path contains the `listingId`.
-2. **Student and student:** both sides are `"accepted"` in `matches/{matchId}`, then a `connections/{pairId}` document is created with `source: "match"`.
+1. **Student and Host:** the Host sets `listingRequests/{listingId}_{requesterUid}` to `"accepted"` (only while the Listing is `active` and `expiresAt` is in the future, because accepting unlocks the exact address; rejecting is always allowed, Ary 8 Dec 2026), then a `connections/{pairId}` document is created with `source: "listingRequest"`. The `listingRequests` document stays the proof for the exact address, because the address document's path contains the `listingId`.
+2. **Student and student:** one side is `"requested"` and the other `"accepted"` in `matches/{matchId}` (E6.4: the student who connects first requests, the other accepts), then a `connections/{pairId}` document is created with `source: "match"`.
 3. **Active co-household members:** `users/{uid}/private/membership` document where `householdId` matches `households/{householdId}.memberUids`.
 
 Contact and phone checks use `connections/{pairId}.status == "active"` for 1 and 2, in both directions, because the document is the same for both people.
@@ -110,12 +110,12 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 - **Source:** PRD Section 5 Stage Table (Household stage permissions) and Security Rules lookup requirements.
 - **Purpose:** Links user to their active household ID for Security Rules lookups without collection queries.
 - **Document ID:** `membership` (single document).
-- **Access Rule:** Readable strictly by the owner (`uid == request.auth.uid`). Written strictly by the server. Note: Backend Firestore Security Rules evaluating `get()` on target membership documents still operate with rule evaluation privileges to verify household membership during cross-user permission checks.
+- **Access Rule:** Readable strictly by the owner (`uid == request.auth.uid`). Written by the server, except an atomic solo Household creation may claim the owner pointer (E7.2). Note: Backend Firestore Security Rules evaluating `get()` on target membership documents still operate with rule evaluation privileges to verify household membership during cross-user permission checks.
 
 | Field Name | Type | Required | Who May Write | Notes |
 |---|---|---|---|---|
-| `householdId` | string | No | Server | Foreign key to `households/{householdId}` when user is an active household member; `null` otherwise. `[PROPOSED]` |
-| `updatedAt` | timestamp | Yes | Server | Last update timestamp. `[PROPOSED]` |
+| `householdId` | string | No | Server / atomic solo creator | Active Household pointer. Solo creation atomically writes the new Household and this document. Replacement requires the old Household to be closed or the student removed by the server. No standalone client reassignment or deletion. |
+| `updatedAt` | timestamp | Yes | Server / atomic solo creator | Server timestamp of membership update. |
 
 #### Subcollection: `users/{uid}/private/timetable` (removed 10 Nov 2026)
 - **Status:** the app no longer writes this document: Ary removed the class timetable from the product on 10 Nov 2026 (campus-day collection was also removed from the target product on 11 Nov 2026; existing code migration pending). The Security Rules for it are still in `backend/firestore.rules` and can be deleted with E7.2.
@@ -153,19 +153,31 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 | `lat` | number | Yes | Seed / Admin | Latitude of area center. `FR4.1` |
 | `lng` | number | Yes | Seed / Admin | Longitude of area center. `FR4.1` |
 | `nearestStations` | array<map> | Yes | Seed / Admin | `[{ stationName: string, mode: string ("LRT"/"MRT"/"Bus"), distanceMeters: number }]`. `FR4.1` |
+| `coordinateSource` | string | Sample seed | Seed / Admin | `area_center_estimate` in E2.4: approximate area reference point, never a Unit location. |
+| `stationDistanceBasis` | string | Sample seed | Seed / Admin | `straight_line_estimate` in E2.4: distances to selected reference stops, not walking routes or proof of globally nearest stations. |
 
 ---
 
 ### 2.3 Collection: `listings`
 **E2.1 implementation (9 Nov 2026):** new Listings are private drafts, readable
 only by their verified UM Host. Create the Listing and `private/location` in one
-atomic commit. Client creation of active Listings and status changes are denied
-until E2.2 implements the publication gate. Query own Listings by `ownerUid`,
-public Listings by `status == active`. Drafts have no expiry timestamp.
+atomic commit. Client creation of active Listings and draft publication remain denied
+until E2.2 implements the publication gate. Query own Listings by `ownerUid`;
+future public search must filter `status == active` and `expiresAt > now`. Drafts have no expiry timestamp.
 Listing writes validate allowed fields, integer sen, coordinates, immutable
 identity/creation time and server update time. Photo URLs must use the Listing's
 Cloudinary path. Initial `residentUids` is `[ownerUid]` and client updates cannot
-change it. Full lifecycle and live provider verification remain pending.
+change it. Live provider verification remains pending.
+
+**E2.3 Subtask 3 (23 Nov 2026, prototype for review):** verified UM Hosts may edit
+their published Listings without changing identity, creation time, sample flag or
+coordinate provenance. Lifecycle writes change only `status`, `expiresAt` and
+server `updatedAt`: active/expired/closed → active needs a changed expiry within
+30 days ± 5 minutes of server request time (compatibility tolerance for the
+client clock/network, not a different product duration); published → closed keeps
+expiry unchanged; active → expired is allowed only at/after expiry. Draft → active
+is still denied. Rules authorize closure but cannot query/count all vacant Rooms;
+zero-vacancy detection remains in the repository/E5.3. Changes are local, not deployed.
 
 - **Source:** PRD Section 8 (`listings` collection) and PRD Module 2 (FR2.1, FR2.2).
 - **Purpose:** Property listings posted by student Hosts. Public document contains general property metadata and search attributes.
@@ -214,6 +226,19 @@ change it. Full lifecycle and live provider verification remain pending.
 - **Document ID:** `{listingId}_{requesterUid}` (deterministic ID combining `listingId` and applicant's Auth UID).
 - **Used by:** Module 3 (FR3.3), Module 2 (FR2.1).
 - **Access Rule:** Requester (`request.auth.uid == requesterUid`) may only create a request with `status == "pending"`, and may cancel it (`status == "cancelled"`). On create, `hostUid` must equal `listings/{listingId}.ownerUid` and must not equal `request.auth.uid` (preventing self-acceptance to unlock private address). Only the Host (`request.auth.uid == hostUid`) may set `status` to `"accepted"` or `"rejected"`.
+
+**E2.3 request validation (23 Nov 2026, prototype for review):** the exact fields
+below are required, with no extras. IDs must match the deterministic document
+path; `hostUid` must match the current parent owner and differ from the requester.
+The non-empty message is bounded at 1,000 characters (operational input bound).
+Creation requires a currently active, unexpired Listing and server creation/update
+timestamps. Only pending → accepted/rejected (Host) or pending → cancelled
+(requester) is permitted; only status and server update time may change.
+Accepted/rejected/cancelled are terminal in this flow. Stale-Host or orphan
+requests fail closed on update; E7.4 must migrate requests during Host transfer.
+Existing pending requests may be decided after Listing expiry/closure. Reads stay
+participant-only; acceptance unlocks that Listing's address but does not create a
+Worker-owned Connection document.
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
@@ -282,6 +307,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 - **Purpose:** Roommate compatibility questionnaire answers using 7 standardized factors (`sleep`, `cleanliness`, `noise`, `cooking`, `smoking`, `pets`, `budget`).
 - **Document ID:** `{uid}` (Firebase Auth UID).
 - **Used by:** Module 3 (FR3.1, FR3.2).
+- **Access Rule (E6.1, 14 Dec 2026):** readable and writable only by its owner; the server reads every profile with admin access to compute scores. Writes hold exactly `uid`, `answers` and `updatedAt` (= request time). Any answer may be missing (a draft); a present answer must be in range (sleep 0 to 1439, cleanliness / noise / cooking 0 to 4, smoking and pets yes/no, budget `minSen` 0 or more and not above `maxSen`, `maxSen` above 0). The app maps the three sleep choices to 22:30 (1350), 00:00 (0) and 02:00 (120).
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
@@ -316,10 +342,10 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `aiGenerated` | boolean | Yes | Server | `true` if `aiReasons` are AI-generated; `false` if rule fallback was used. `FR3.2`, `FR6.3` |
 | `fallbackUsed` | boolean | Yes | Server | `true` if rule-generated fallback reasons were used. `FR3.2` |
 | `overlappingClassDays` | array<number> \| null | No | Server | Always `null` since 10 Nov 2026: there is no class timetable. Kept only because `match.js` still returns it. `FR3.2` |
-| `statusA` | string | Yes | User A | User A response: `"none"`, `"requested"`, `"accepted"`, `"rejected"`. `FR3.3`, `E5.1` |
-| `statusB` | string | Yes | User B | User B response: `"none"`, `"requested"`, `"accepted"`, `"rejected"`. `FR3.3`, `E5.1` |
-| `messageA` | string | No | User A | Optional introduction message from User A when sending request. `FR3.3` |
-| `messageB` | string | No | User B | Optional introduction message from User B when sending request. `FR3.3` |
+| `statusA` | string | Yes | User A | User A side: `"none"`, `"requested"`, `"accepted"`, `"rejected"`. Rules (E6.4): `"requested"` only from `"none"` while the other side is `"none"`; `"accepted"` only from `"none"` when the other side is `"requested"`; `"rejected"` (Pass, decline or withdraw) only from `"none"` or `"requested"` while the other side has not accepted. Nothing reopens. `FR3.3`, `E5.1`, `E6.4` |
+| `statusB` | string | Yes | User B | User B side, same rules as `statusA`. `FR3.3`, `E5.1`, `E6.4` |
+| `messageA` | string | No | User A | Request message, 1 to 300 characters, written only together with `statusA: "requested"`. `FR3.3`, `E6.4` |
+| `messageB` | string | No | User B | Request message, 1 to 300 characters, written only together with `statusB: "requested"`. `FR3.3`, `E6.4` |
 | `createdAt` | timestamp | Yes | Server / User | Creation timestamp. `PRD Section 8` |
 | `updatedAt` | timestamp | Yes | Server / User | Last state change timestamp. `[PROPOSED]` |
 
@@ -387,19 +413,39 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
 | `householdId` | string | Yes | Member (on create) | Unique household ID. `PRD Section 8` |
-| `memberUids` | array<string> | Yes | Member | Auth UIDs of active household members. `FR5.1`, `E7.2` |
-| `hostUid` | string | Yes | Member | Auth UID of designated Host / tenancy holder; the creator when the Household is created directly. `[PROPOSED]` |
+| `memberUids` | array<string> | Yes | Solo creator / Server | 1-8 distinct student UIDs; solo create is exactly `[auth.uid]`. Later roster changes are server-only. Frozen on closure for retained reads. `FR5.1`, `E7.2` |
+| `hostUid` | string | Yes | Solo creator / Server | Designated Host; creator for standalone Household. Later client Host changes denied. |
 | `name` | string | No | Member | Unit name typed by the creator when the Household is created directly (up to 100 characters). `FR5.1` `[PROPOSED]`, 11 Nov 2026 |
 | `areaId` | string | No | Member | Optional area, only for the commute to the faculty in the Unit tab. `FR5.1` `[PROPOSED]`, 11 Nov 2026 |
 | `listingId` | string | No | Member | Associated listing ID (if converted from a Jiran listing). `PRD Section 8` |
-| `inviteCode` | string | Yes | Member / Server | Secret invite code to join household. `FR5.1` `[PROPOSED]` |
-| `rules` | array<map> | Yes | Member | `[{ text: string, acceptedBy: array<string> }]`. Modifying resets `acceptedBy`. `FR5.3`, `E7.2` |
-| `status` | string | Yes | Member | Status: `"active"`, `"closed"`. `FR5.1` `[PROPOSED]` |
-| `closedAt` | timestamp | No | Member / Server | Closure timestamp (retained read-only for 6 months). `PRD Section 8` `[PROPOSED]` |
+| `inviteCode` | string | Yes | Solo creator / Server | Six uppercase letters/digits generated securely. Immutable to clients. Initial validity is 7 days from `createdAt` (PRD FR5.1); redemption/collision handling are Dafi E5.3 work. |
+| `rules` | array<map> | Yes | Server until FR5.3 | `[{ text: string, acceptedBy: array<string> }]`. Solo create initializes `[]`. Future editing must reset acceptance; client mutation currently denied. `FR5.3`, `E7.2` |
+| `status` | string | Yes | Host / Server | Status: `"active"`, `"closed"`. Only the Host closes from the app (tenancy ends); the server closes when the last member leaves (Ary, 8 Dec 2026). `FR5.1` |
+| `closedAt` | timestamp | Closed only | Host / Server | Server timestamp on active-to-closed transition; absent while active, immutable once closed. Six UTC calendar months retention (month-end clamped). |
 | `createdAt` | timestamp | Yes | Member (on create) | Creation timestamp. `PRD Section 8` |
 | `updatedAt` | timestamp | Yes | Member | Last update timestamp. `[PROPOSED]` |
 
 ---
+
+#### E7.2 write and retention contract (6 December 2026; needs human review)
+
+- Standalone creation requires `name` (1-100 characters), optional nonempty `areaId`, no `listingId`, `hostUid == auth.uid`, `memberUids == [auth.uid]`, `rules == []`, and server `createdAt` / `updatedAt`. Atomically claim `users/{uid}/private/membership`; either write alone is denied. Concurrent creates cannot both claim membership.
+- Roster/Host, identity, invite code and `createdAt` are immutable to clients. Members can update name/area; only the Host can close (Ary, 8 Dec 2026). Rule editing/acceptance stays locked until FR5.3 has its validated protocol; no trusted client `acceptedBy` writes.
+- Closure preserves the roster for retained reads. All client writes to the parent, linked expenses/chores and nested documents are denied. Private co-resident sharing requires an active Household and both UIDs in its roster, not just matching pointers.
+- `expenses` and `chores` remain **top-level collections**, queried by `householdId == id`. Immutable IDs, `householdId` and `createdAt`; member CRUD while active; no reparenting. Unknown fields denied.
+- Expense descriptions/chore tasks: 1-200 characters. Amount: positive safe integer sen; 1-8 distinct splits, nonnegative integer shares, exact sum. Payer/splits reference current members on financial edits. Settled-only edits preserve historical splits after someone leaves. Rotations: 1-8 distinct current members, `currentUid` in rotation; `daily`/`weekly`/`biweekly`; server `updatedAt`.
+- Dafi's admin flow must transactionally enforce one active Household for **every** joining/Group member, maintain pointers, and never mutate closed records. Admin bypasses Rules. Code redemption requires an unambiguous active code, age <7 days, and rate limiting; client code queries are denied.
+
+#### Subcollection: `households/{householdId}/balanceHistory/{uid}`
+
+Approved by Gathan in this chat on 6 December 2026. Server-written snapshot, readable **only by that verified UM student** while the parent exists. No other member's identity, expenses or balance. Clients cannot create, edit or delete snapshots; leaving does not revoke own snapshot access.
+
+| Field | Type | Writer | Meaning |
+|---|---|---|---|
+| `balanceSen` | safe signed integer | Server | Student's deterministic E7.1 net balance at departure; positive = owed to student, negative = student owes. |
+| `capturedAt` | timestamp | Server | Snapshot time. |
+
+The server leave workflow must capture this snapshot atomically with roster removal using E7.1's verified calculation. That workflow is not implemented here; tests use admin fixtures, not an E5.3 completion claim. Cleanup deletes the nested tree, including snapshots, after retention.
 
 ### 2.12 Collection: `expenses`
 - **Source:** PRD Section 8 (`expenses` collection) and PRD Module 5 (FR5.1).
@@ -530,7 +576,7 @@ In compliance with the **Retention Principle of PDPA 2010** (personal data must 
 | `contractChecks` | **30 days** (PRD FR6.2 / Section 8, ASSUMPTIONS #8) | **30 days** | `[OPEN QUESTION for Aaron]` | Analysis result is temporary. Tenancy agreements contain highly confidential terms; 30 days allows sufficient time for student review before permanent purge. |
 | Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | `[OPEN QUESTION for Aaron]` | Evaluations not linked to an active Group expire after 90 days as market prices change and search intent ends. |
 | Closed `listings` | **30 days** (PRD FR2.2 acceptance criteria: listing closes after 30 days if not renewed; ASSUMPTIONS #8) | **30 days** after closing/expiry | `[OPEN QUESTION for Aaron]` | Inactive/closed listings are purged 30 days after closing unless renewed by Host, preventing stale search results. |
-| Closed `households` | **6 months** (PRD FR5.1 acceptance criteria, ASSUMPTIONS #8) | **6 months** after closure | `[OPEN QUESTION for Aaron]` | Retained read-only for 6 months after household dissolution so former housemates can verify and settle lingering debt balances before complete purge. |
+| Closed `households` | **6 months** (PRD FR5.1 acceptance criteria, ASSUMPTIONS #8) | **6 calendar months** after closure | Gathan: query/service; Aaron: Cron/admin token | Retained read-only for 6 months after household dissolution so former housemates can verify and settle lingering debt balances before complete purge. |
 | `chats` & messages | *Not explicitly specified in PRD* | **Duration of Connection + 30 days** (counted from `connections.endedAt`) | `[OPEN QUESTION for Aaron]` | Chat channels and messages are retained for 30 days after a Connection is closed/terminated to allow users to resolve pending viewing arrangements, deposit queries, or safety concerns before permanent purge in compliance with the PDPA 2010 Retention Principle. |
 
 > **Retention Deletion Mechanism Open Question:** Scheduled Cloud Functions are unavailable on the free Firebase tier. Options for Aaron/Gathan to evaluate:
