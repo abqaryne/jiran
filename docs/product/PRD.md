@@ -72,12 +72,12 @@ Target wording below is paraphrased; use the official UN wording in the report.
 ### Stakeholders
 | Stakeholder | Interest | Engagement |
 |---|---|---|
-| UMSU | Campaigned on housing shortage | Interview, concept feedback |
+| UMSU | Campaigned on housing shortage | Source of the 2022 problem evidence; no interview (the 2026 survey re-checks it); possible launch channel |
 | BHEP / off-campus student unit | Student welfare and housing | Optional (extra credit): one short email to validate the problem |
 | UM transport / shuttle management | Plans shuttle routes and times | One short email asking for the shuttle stops and timetable |
 | UMSDC | Campus emissions, SDG reporting | Optional (extra credit): one short email on the CO₂ approach |
 | Landlords / agents | Reliable tenants | Indirect: listing requirements, contract checker scope |
-| Telegram channel admins | Run the informal market | Interview; possible launch channel |
+| Telegram channel admins | Run the informal market | Permission before the survey link is posted; possible launch channel |
 
 ---
 
@@ -411,8 +411,8 @@ Product metrics are targets for the demo and pilot, not production KPIs. **[DRAF
 | AI: contracts | Problem clauses flagged / false alarms (n = 10 agreements) | Report both |
 | AI: matches | Students agreeing reasons are accurate | Report 5-point mean |
 | Usability | SUS score (8–10 UM students, 5 tasks) | ≥ 68; ≥ 80% task success |
-| Requirements validation | Survey responses from off-campus UM students | ≥ 100 |
-| Interviews | Students, UMSU rep, Telegram admin | 5–8 people |
+| Requirements validation | Survey responses from off-campus UM students | ≥ 50 |
+| Interviews | Off-campus UM students from different faculties | 3–5 people |
 | Impact (P2, needs Module 7) | CO₂ saved per shared trip, per user, and for UM overall | Tracked per commute member record |
 
 ---

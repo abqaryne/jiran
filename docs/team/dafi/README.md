@@ -40,7 +40,7 @@ You must also write real code (the brief says nobody does only documentation): t
 - Daily: check ClickUp for blocked tasks
 - Twice a week: short sync
 - Weekly: demo and retro on the weekend, update risks
-- Gates: 8 Nov (survey 100+, repo and Firebase running), 15 Nov (requirements frozen), 13 Dec (P0 code freeze), 27 Dec (testing done)
+- Gates: 8 Nov (survey 50+, repo and Firebase running), 15 Nov (requirements frozen), 13 Dec (P0 code freeze), 27 Dec (testing done)
 - Start drafting the report as soon as each owner finishes their part
 
 ## Your parts in the graded deliverables

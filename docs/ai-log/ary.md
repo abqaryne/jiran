@@ -1607,3 +1607,22 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** no Connection is created until Aaron's Worker endpoint exists; the Group parts of "Housemates · Your group" wait for E9.2; reasons are rule text until E6.3.
+
+## 2026-12-21 · T1.1 lower the survey and interview targets · research
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** advise whether to push the survey and run interviews in the last week, then lower the targets in the PRD, T1.1 and the team plan.
+- **Prompts (exact):**
+  > coba menurut kamu kan survey jawaban kita baru 20 sama di task lisknya ada conduct interview, apakah kita push lagi survey dan interview 2 orang, atau gimana? secara deadline kayaknya minggu depan dehh
+  >
+  > Kalau misalnya kita nggak interview kayak wakil selain daripada user, admin Telegram atau wakil UMSU itu buat apa?
+  >
+  > Kan itu udah tervalidasi, buat apa kita interview UMSU lagi? Sama buat admin Telegram, maksud kita tinggal adjust aja PID-nya untuk agar kita bisa mengejar target, karena kita cuma tinggal minggu depan deadline-nya.
+  >
+  > (answers to Claude's question) ≥ 50 responses; 3–5 students
+- **Output used:** `docs/product/PRD.md` (stakeholder table rows for UMSU and Telegram admins, success metrics: survey ≥ 50, interviews 3–5 students), `TASKS/T1/T1.1.md` (work, subtasks, constraints, acceptance, where it stands), `docs/team/TEAM_PLAN.md` (Gate 1, UM unit engagement, timeline row), `docs/product/SURVEY.md` (target line), `docs/team/dafi/README.md` (Gate 1). Ary chose the targets; Claude proposed them and wrote the edits.
+- **How it was tested or checked:** documents only; checked with `grep` that no other file still names 100+ responses or 5 to 8 interviews. Not verified: the response count of about 20 (stated by Ary, not checked against the Google Form).
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the report must state the final number of responses as a limitation; per-room-type price medians rest on few answers.

@@ -1,6 +1,6 @@
 # Jiran: Survey Questions (Google Form draft)
 
-Target: **100+ UM students** who live off campus or are looking for housing. Time to complete: about 6–8 minutes.
+Target: **50+ UM students** (lowered from 100+ on 21 Dec 2026) who live off campus or are looking for housing. Time to complete: about 6–8 minutes.
 Format: anonymous. Put an English and a Malay version in the same form (language switch at the start).
 Do a 5-person pilot first and fix confusing questions before sending it out.
 

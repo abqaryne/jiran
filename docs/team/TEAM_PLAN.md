@@ -124,7 +124,7 @@ Android app, a 10 to 15 minute video (12:00, 3 Jan 2027) and a report (12:00, 10
 
 | Milestone | Date | Owner | Done when |
 |---|---|---|---|
-| Gate 1 | 8 Nov | Dafi | survey has 100+ responses, repo runs, Firebase project exists |
+| Gate 1 | 8 Nov | Dafi | survey has 50+ responses (lowered from 100+ on 21 Dec 2026), repo runs, Firebase project exists |
 | Gate 2: E0 done | 15 Nov | Dafi | requirements frozen, app shell and schema merged, Auth works, every Cloud Function has an agreed stub |
 | Gate 3: P0 code freeze | 13 Dec | Aaron | E1 to E7 work on a real device with real data |
 | Gate 4: testing done | 27 Dec | Aly | NFR1 and NFR2 evidence collected, no P0 bug left, SUS at least 68 |
@@ -146,7 +146,7 @@ Module 5 is the lightest module (FR5.1 is P0, FR5.2 and FR5.3 are P1), so it fit
 ### UM unit engagement is optional (extra credit)
 
 The brief gives **additional credit** (not required marks) for engaging a UM unit or office. The stakeholder validation marks can be earned with the survey, interviews and user testing alone. So we skip formal meetings with BHEP and UMSDC. What we keep, because it is cheap or practically needed:
-- A UMSU representative among the 5 to 8 interviews (a student, easy to reach).
+- 3 to 5 student interviews. No UMSU or Telegram admin interview (dropped by Ary on 21 Dec 2026: the UMSU evidence is already published and the survey re-checks it).
 - The UM shuttle stops and timetable, which the commute card needs (Dafi). A timetable is enough: the shuttle is shown as scheduled, not live. Email UM transport only if it cannot be found.
 - Optional, only if there is spare time: one short email each to BHEP and UMSDC. Any reply is a bonus for the report.
 
@@ -195,7 +195,7 @@ The brief gives **additional credit** (not required marks) for engaging a UM uni
 | Ilham | Picks the AI provider, collects 10 sample tenancy agreements and tries prompts for the contract checker (E8.1, E8.2) |
 | Everyone | Share the survey link in their circles |
 
-**Gate 1 (8 Nov):** survey has 100+ responses, the repo runs, and the Firebase project exists.
+**Gate 1 (8 Nov):** survey has 50+ responses (lowered from 100+ on 21 Dec 2026), the repo runs, and the Firebase project exists.
 
 #### Step 1: Foundations (2 – 15 Nov): short chain, then parallel
 
@@ -291,7 +291,7 @@ Rule: report ownership is *in addition to* code, never instead of it.
 
 | Dates | Phase | Lead | Done when |
 |---|---|---|---|
-| 26 Oct – 8 Nov | Survey (100+ responses) and 5–8 interviews | Aly (survey, interviews including a UMSU representative) | Anonymised results, quotes and consent kept |
+| 26 Oct – 8 Nov | Survey (50+ responses) and 3–5 student interviews | Aly (survey, interviews) | Anonymised results, quotes and consent kept |
 | 2 – 15 Nov | Requirements freeze, Figma, schema | Dafi (requirements), Ary (Figma), Gathan (schema) | FRs frozen, screens clickable, rules drafted |
 | 16 Nov – 13 Dec | Build core modules (1–5) | each module owner | Each FR demoable on a device |
 | 7 – 20 Dec | AI features and integration | Ilham, Aaron | FR6.x working, everything merged |
