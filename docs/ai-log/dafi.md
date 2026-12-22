@@ -89,3 +89,17 @@
 - **What the human changed or rejected:** TODO (Dafi)
 - **What the human understands and can explain:** TODO (Dafi) — review the PDPA 2010 Retention Principle (s.10) justification for each retention window (30d contract checks, 6m closed Households, 90d unattached Evaluations, 30d Listings, 30d ended Chats) and why UM parking/shuttle fares stay marked unverified.
 - **Limits:** UM student parking tariff (#4), UM shuttle fare/free status (#5), and lecturer sign-off on PDPA retention periods (#8) remain unverified. Teammates' rows (#1, #3, #6, #9, #10, #11) and Aly's QA acceptance checks are not verified here. Actual hours not recorded here (log in ClickUp).
+
+
+## 2026-12-22 · Requirements freeze proposal · T1.5
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Draft `ADR-0013` (Requirements freeze: P0, P1, P2, and dropped items) and update `TASKS/T1/T1.5.md` and `TASK.md` to `inreview` for Ary's sign-off.
+- **Prompts (exact):**
+  > okay, do next task and pr
+- **Output used:** `ADR.md` (`ADR-0013`), `TASKS/T1/T1.5.md`, `TASK.md`.
+- **How it was tested or checked:** Cross-checked P0/P1/P2 scope and settled/dropped decisions against `docs/product/PRD.md`, `ADR-0006`, `ADR-0010`, and `TASKS/E9/E9.4.md`.
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review the P0 vs P1 vs P2 cut-off and why `ADR-0013` stays `Proposed` until Ary confirms it.
+- **Limits:** Ary's sign-off on `ADR-0013`, `T1.2` survey analysis, postgraduate email domain confirmation, and Aly's QA acceptance checks are not verified. Actual hours not recorded here (log in ClickUp).
