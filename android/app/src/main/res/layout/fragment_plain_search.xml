@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E3.5: AI search. Figma "Rooms · Plain-language search" 31:326 and "Rooms · AI unavailable" 41:1278. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg_surface"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/spacing_8"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="@dimen/tab_content_bottom">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.jiran.app.ui.common.SearchBarView
+                android:id="@+id/search_bar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                app:searchAi="true"
+                app:searchHint="@string/rooms_search_hint" />
+
+            <!-- 40 dp circle inside a 48 dp touch area. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/search_filters"
+                style="@style/Widget.Jiran.IconButton.Soft"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:layout_marginStart="@dimen/spacing_4"
+                android:contentDescription="@string/search_open_filters"
+                android:insetLeft="@dimen/spacing_4"
+                android:insetTop="@dimen/spacing_4"
+                android:insetRight="@dimen/spacing_4"
+                android:insetBottom="@dimen/spacing_4"
+                app:icon="@drawable/ic_tune"
+                app:iconSize="20dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/search_privacy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:text="@string/search_privacy"
+            android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/search_read"
+            style="@style/Widget.Jiran.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_16"
+            android:text="@string/search_read" />
+
+        <LinearLayout
+            android:id="@+id/search_reading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/spacing_48"
+            android:paddingBottom="@dimen/spacing_48"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:text="@string/search_reading"
+                android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/search_card"
+            style="@style/Widget.Jiran.Card.Info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_16"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_16">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/search_card_title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/spacing_8"
+                        android:layout_weight="1"
+                        android:accessibilityHeading="true"
+                        android:accessibilityLiveRegion="polite"
+                        android:text="@string/search_understood_title"
+                        android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+                    <com.jiran.app.ui.common.AiLabelView
+                        android:id="@+id/search_ai_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:aiFeature="search_filters" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/search_card_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:text="@string/search_understood_note"
+                    android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/search_chips"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    app:chipSpacingHorizontal="@dimen/spacing_8"
+                    app:chipSpacingVertical="0dp" />
+
+                <com.jiran.app.ui.common.InfoBannerView
+                    android:id="@+id/search_single_amount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    android:visibility="gone"
+                    app:bannerKind="warning" />
+
+                <TextView
+                    android:id="@+id/search_unmatched"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    android:textAppearance="@style/TextAppearance.Jiran.Meta"
+                    tools:text="Not used as a filter: quiet, near LRT" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/search_confirm"
+                    style="@style/Widget.Jiran.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_16"
+                    android:text="@string/search_show_rooms" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/search_without_ai"
+                    style="@style/Widget.Jiran.Button.Soft"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:text="@string/search_without_ai" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:id="@+id/search_unavailable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.jiran.app.ui.common.InfoBannerView
+                android:id="@+id/search_problem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                app:bannerKind="warning"
+                app:bannerText="@string/search_unavailable" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                android:accessibilityHeading="true"
+                android:text="@string/rooms_filter_budget"
+                android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/search_pick_budget"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                app:chipSpacingVertical="0dp"
+                app:singleSelection="true" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:accessibilityHeading="true"
+                android:text="@string/rooms_filter_type"
+                android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/search_pick_type"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                app:chipSpacingVertical="0dp" />
+
+            <TextView
+                android:id="@+id/search_pick_travel_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:accessibilityHeading="true"
+                android:text="@string/search_travel_to_faculty"
+                android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/search_pick_travel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                app:chipSpacingVertical="0dp"
+                app:singleSelection="true" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/search_pick_show"
+                style="@style/Widget.Jiran.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:text="@string/search_show_rooms" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/search_try_again"
+                style="@style/Widget.Jiran.Button.Soft"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:text="@string/search_try_again" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/search_try_also"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_16"
+            android:text="@string/search_try_also"
+            android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+    </LinearLayout>
+</ScrollView>

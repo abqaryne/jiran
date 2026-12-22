@@ -4,13 +4,13 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -26,7 +26,8 @@ import com.jiran.app.ui.common.JiranSnackbar;
 /**
  * E3.1: Rooms tab (Module 2, FR2.2).
  * Shows vacant rooms joined to active, unexpired listings in a 2-column grid,
- * with search/filter entry points (E3.2/E3.5) and saved rooms navigation.
+ * with search/filter entry points (E3.2/E3.5) and saved rooms navigation. The search bar opens the AI search
+ * ({@link PlainSearchFragment}), which shows its privacy note before the student types.
  */
 public class RoomsFragment extends Fragment {
 
@@ -41,8 +42,17 @@ public class RoomsFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        RoomsRepository repository = createRepository();
-        viewModel = new ViewModelProvider(requireActivity(), new ViewModelProvider.Factory() {
+        viewModel = viewModel(requireActivity(), createRepository());
+    }
+
+    /** Opens the plain-language search (E3.5). */
+    protected void openSearch() {
+        NavHostFragment.findNavController(this).navigate(R.id.plainSearchFragment);
+    }
+
+    /** The one rooms view model of the activity, shared with the Filters sheet and the AI search. */
+    static RoomsViewModel viewModel(FragmentActivity activity, RoomsRepository repository) {
+        return new ViewModelProvider(activity, new ViewModelProvider.Factory() {
             @NonNull
             @Override
             @SuppressWarnings("unchecked")
@@ -96,13 +106,7 @@ public class RoomsFragment extends Fragment {
         binding.chipCommute.setOnClickListener(openFilters);
         binding.roomsClearFilters.setOnClickListener(v -> viewModel.clearFilters());
 
-        binding.roomsSearchBar.getEditText().setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                JiranSnackbar.make(view, getString(R.string.rooms_search_soon)).show();
-                return true;
-            }
-            return false;
-        });
+        binding.roomsSearchBar.setOnOpen(v -> openSearch());
 
         binding.roomsRetry.setOnClickListener(v -> viewModel.load());
 

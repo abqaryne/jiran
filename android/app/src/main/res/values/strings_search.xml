@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E3.5 Plain-language AI search (FR6.1). Figma "Rooms · Plain-language search" 31:326, "Rooms · AI unavailable" 41:1278. -->
+<resources>
+    <string name="search_privacy">Do not type names, phone numbers or addresses.</string>
+    <string name="search_open_filters">Open filters</string>
+    <string name="search_read">Turn into filters</string>
+    <string name="search_try_also">Try also: "bilik sederhana dekat Kerinchi bawah RM500"</string>
+    <string name="search_reading">Reading your request…</string>
+
+    <string name="search_understood_title">Here is what I understood</string>
+    <string name="search_understood_note">Change anything that is wrong. Results load when you confirm.</string>
+    <string name="search_nothing_title">I found no filters in that</string>
+    <string name="search_nothing_note">Say your budget, room type, area or travel time, or choose the filters yourself.</string>
+    <string name="search_no_filters_left">No filters are left. All rooms will show.</string>
+    <string name="search_unmatched">Not used as a filter: %1$s</string>
+    <string name="search_single_amount">Minimum and maximum are both %1$s, so only rooms at exactly that price will show. Tap the budget to change it.</string>
+    <string name="search_show_rooms">Show rooms</string>
+    <string name="search_without_ai">Search without AI</string>
+    <string name="search_choose_filters">Choose filters yourself</string>
+    <string name="search_change_filter">Change this filter</string>
+
+    <string name="search_or">%1$s or %2$s</string>
+    <string name="search_budget_min">At least %1$s</string>
+    <string name="search_budget_max">Up to %1$s</string>
+    <string name="search_room_type">%1$s room</string>
+    <string name="search_travel">Max %1$d min to %2$s</string>
+    <string name="search_travel_no_faculty">Max %1$d min to your faculty</string>
+
+    <string name="search_unavailable">AI search is not available right now. Pick the filters yourself or try again in a minute.</string>
+    <string name="search_sign_in">Sign in with your UM student account to use AI search. You can still pick the filters yourself.</string>
+    <string name="search_try_again">Try AI search again</string>
+    <string name="search_travel_to">Travel time to %1$s</string>
+    <string name="search_travel_to_faculty">Travel time to your faculty</string>
+    <string name="search_travel_up_to">Up to %1$d min</string>
+</resources>
