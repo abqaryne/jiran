@@ -19,12 +19,12 @@ const {generateJson} = require('./gemini-client');
 const FACTORS = ['sleep', 'cleanliness', 'noise', 'cooking', 'smoking', 'pets', 'budget'];
 const CODES = ['similar', 'partial_overlap', 'different'];
 const LANGUAGES = ['en', 'ms'];
-// Output guards, not product numbers. Proposed by the AI assistant; Ilham to confirm.
+// Output guards, not product numbers. Proposed by the AI assistant; accepted by Ilham, 22 Dec 2026.
 const MIN_REASONS = 2;
 const MAX_REASONS = 3;
 const MAX_REASON_LENGTH = 160;
 // A student waits on the Match profile; after 6 s the rule reasons are shown instead.
-// Same value as E3.5 search. Proposed by the AI assistant; Ilham to confirm.
+// Same value as E3.5 search. Proposed by the AI assistant; accepted by Ilham, 22 Dec 2026.
 const REASONS_TIMEOUT_MS = 6000;
 
 // Factor names as the app shows them (strings_match_list.xml). The Malay words were written
