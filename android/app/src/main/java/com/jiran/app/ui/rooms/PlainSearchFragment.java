@@ -4,11 +4,13 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -38,6 +40,7 @@ import com.jiran.app.ui.rooms.PlainSearchViewModel.State;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -51,6 +54,7 @@ public class PlainSearchFragment extends Fragment {
     private static final int[] TRAVEL_MINUTES = {15, 30, 45};
     private static final String[] ROOM_TYPES = {"master", "medium", "small"};
     private static final String SHEET_TAG = "search_filters";
+    private static final float LARGE_TEXT_SCALE = 1.3f;
 
     private FragmentPlainSearchBinding binding;
     private PlainSearchViewModel model;
@@ -91,6 +95,7 @@ public class PlainSearchFragment extends Fragment {
         });
         ViewCompat.requestApplyInsets(view);
         bindInput();
+        stackHeaderForLargeText();
         binding.searchAiLabel.setOnReport(() ->
                 AiReportSheet.show(this, createReportRepository(), AiFeature.SEARCH_FILTERS, null));
         binding.searchFilters.setOnClickListener(button -> openFilters(false));
@@ -104,6 +109,17 @@ public class PlainSearchFragment extends Fragment {
             input.requestFocus();
             WindowCompat.getInsetsController(requireActivity().getWindow(), input).show(WindowInsetsCompat.Type.ime());
         }
+    }
+
+    /** With large text the title would break inside a word, so the AI label goes under it. */
+    private void stackHeaderForLargeText() {
+        if (getResources().getConfiguration().fontScale < LARGE_TEXT_SCALE) {
+            return;
+        }
+        binding.searchCardHeader.setOrientation(LinearLayout.VERTICAL);
+        binding.searchCardHeader.setGravity(Gravity.START);
+        binding.searchCardTitle.getLayoutParams().width = ViewGroup.LayoutParams.MATCH_PARENT;
+        ((LinearLayout.LayoutParams) binding.searchCardTitle.getLayoutParams()).weight = 0;
     }
 
     private void bindInput() {
@@ -235,7 +251,10 @@ public class PlainSearchFragment extends Fragment {
         }
         if (!filter.roomTypes.isEmpty()) {
             List<String> types = new ArrayList<>();
-            for (String type : filter.roomTypes) { types.add(getString(typeName(type))); }
+            for (String type : filter.roomTypes) {
+                String name = getString(typeName(type));
+                types.add(types.isEmpty() ? name : name.toLowerCase(Locale.ROOT));
+            }
             labels.add(getString(R.string.search_room_type, either(types)));
         }
         if (!filter.areaIds.isEmpty()) {

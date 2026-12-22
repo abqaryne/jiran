@@ -4,7 +4,7 @@
     <string name="search_privacy">Do not type names, phone numbers or addresses.</string>
     <string name="search_open_filters">Open filters</string>
     <string name="search_read">Turn into filters</string>
-    <string name="search_try_also">Try also: "bilik sederhana dekat Kerinchi bawah RM500"</string>
+    <string name="search_try_also">Try also: \"bilik sederhana dekat Kerinchi bawah RM500\"</string>
     <string name="search_reading">Reading your request…</string>
 
     <string name="search_understood_title">Here is what I understood</string>
