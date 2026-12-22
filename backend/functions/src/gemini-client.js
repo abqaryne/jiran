@@ -11,6 +11,9 @@
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const MODEL_PATTERN = /^[a-z0-9][a-z0-9.-]{0,63}$/;
 const DEFAULT_TIMEOUT_MS = 15000;
+// E3.5 subtask 4: at most one retry, and only on HTTP 503 (Gemini "overloaded"), which the
+// E8.1 smoke test hit in 3 of 9 calls. A 429 is never retried: it means the free quota is used.
+const MAX_RETRIES = 1;
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -52,14 +55,27 @@ function reasonForStatus(status) {
   return 'provider-error';
 }
 
+/** One HTTP attempt: {response} or a failure. */
+async function sendOnce(fetchImpl, url, init, timeoutMs) {
+  try {
+    return {response: await fetchImpl(url, {...init, signal: AbortSignal.timeout(timeoutMs)})};
+  } catch (error) {
+    const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+    return {failure: {ok: false, reason: timedOut ? 'timeout' : 'provider-error'}};
+  }
+}
+
 /**
- * Sends one request to Gemini and returns JSON data or a failure reason.
+ * Sends a request to Gemini and returns JSON data or a failure reason.
  * Reasons: not-configured, invalid-input, timeout, quota, blocked, bad-output, provider-error.
+ * An HTTP failure also carries `status` (for example 503) so the Worker can tell overload from
+ * other errors. `retries` (0 or 1) repeats the request once after a 503; each attempt has its
+ * own `timeoutMs`, so the longest wait is (retries + 1) x timeoutMs.
  * The key goes in the x-goog-api-key header, never in the URL (URLs end up in logs).
  * Nothing is logged here: prompts may hold private text (contract check, ADR-0005).
  */
 async function generateJson({apiKey, model, system, prompt, schema,
-  fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_TIMEOUT_MS}) {
+  fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_TIMEOUT_MS, retries = 0}) {
   if (typeof apiKey !== 'string' || apiKey === '' || typeof model !== 'string'
       || !MODEL_PATTERN.test(model)) {
     return {ok: false, reason: 'not-configured'};
@@ -67,20 +83,24 @@ async function generateJson({apiKey, model, system, prompt, schema,
   if (typeof system !== 'string' || system === '' || typeof prompt !== 'string' || prompt === '') {
     return {ok: false, reason: 'invalid-input'};
   }
-  let response;
-  try {
-    response = await fetchImpl(`${ENDPOINT}${model}:generateContent`, {
-      method: 'POST',
-      headers: {'content-type': 'application/json', 'x-goog-api-key': apiKey},
-      body: JSON.stringify(buildBody({system, prompt, schema})),
-      redirect: 'error',
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (error) {
-    const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
-    return {ok: false, reason: timedOut ? 'timeout' : 'provider-error'};
+  const url = `${ENDPOINT}${model}:generateContent`;
+  const init = {
+    method: 'POST',
+    headers: {'content-type': 'application/json', 'x-goog-api-key': apiKey},
+    body: JSON.stringify(buildBody({system, prompt, schema})),
+    redirect: 'error',
+  };
+  const attempts = 1 + (Number.isInteger(retries) ? Math.min(Math.max(retries, 0), MAX_RETRIES) : 0);
+  let sent;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    sent = await sendOnce(fetchImpl, url, init, timeoutMs);
+    if (sent.failure || sent.response.status !== 503) break;
   }
-  if (!response.ok) return {ok: false, reason: reasonForStatus(response.status)};
+  if (sent.failure) return sent.failure;
+  const {response} = sent;
+  if (!response.ok) {
+    return {ok: false, reason: reasonForStatus(response.status), status: response.status};
+  }
   let reply;
   try {
     reply = await response.json();
