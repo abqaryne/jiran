@@ -151,6 +151,7 @@ Master components live in Figma → 🎨 Design System. Each row: Figma componen
 | **Icon button** | Style: Soft, Outline, Ink, Brand · Icon | 40 dp circle | `Widget.Jiran.IconButton.Soft / .Outline / .Ink / .Brand` | Back, close, share, save, filter. Give it a content description. |
 | **Chip** | Selected: False, True · Chevron · Label | 36 dp high, 8 dp radius | `Widget.Jiran.Chip.Filter` | Filters, segmented choices, tags. Chevron = opens a sheet. Selected = ink border. |
 | **Badge** | Status: Success, Warning, Danger, Brand, Neutral | 26 dp high, 8 dp radius | `BadgeView` (`app:badgeStatus`, `app:badgeIcon`); style `Widget.Jiran.Badge.*` for plain TextViews | One word plus an icon: OK, Check, Red flag, Vacant, AI-generated. |
+| **AI label** | Search filters, match reasons, contract check | 26 dp high, 48 dp touch area | `AiLabelView` (`app:aiFeature`) | The only "AI-generated" badge. A tap explains it. Hide it when the text came from rules. |
 | **Avatar** | Size: Small 32, Medium 40, Large 56 · Initial | circle | `AvatarView` (`app:avatarSize`, `app:avatarInitial`) | Initials on soft blue. Real photos only once people live together. |
 | **Field** | State: Default, Focused, Error · Label · Value | 60 dp high, 12 dp radius | `Widget.Jiran.TextInputLayout` | Any text input. Label sits inside the box. |
 | **Search bar** | Placeholder | 44 dp, pill | `SearchBarView` (`app:searchHint`, `app:searchAi`) | Rooms search (also takes plain-language requests; the sparkle icon marks AI). |

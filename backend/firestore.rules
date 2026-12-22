@@ -762,7 +762,7 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
-    // --- 2.18 AI Reports ---
+    // --- 2.17 AI Reports ---
     // E8.4 Report a wrong AI result. Prototype, needs human review (Gathan). Create only; Ilham reads in the console.
     // No UID is stored. Only a contract check has an outputId: a match ID holds two UIDs, search filters have no ID.
     function validAiReport(data) {
