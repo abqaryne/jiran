@@ -142,3 +142,72 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The AI wrote the 50 requests, the expected filters, the 10 pairs and the scoring rules; no human has checked them. They are not survey answers, although PRD section 6 asks for survey-written requests. The contract results are provisional because the AI also drafted the reference answers. The parent session, not Ilham, cleared the 10 match reason calls from the written rules (Q2 in the Gemini questions document). No Malay speaker has checked the Malay reasons. No student has rated the reasons, so the mean is not recorded. One run from a laptop, not the Worker.
+
+## 2026-12-23 · T4.1 · Report sections 4 and 6
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Draft Ilham’s report passages and check evidence and word budgets.
+- **Prompts (exact):** Orchestrator prompt below. The coordinating session records the original human requests.
+
+```text
+You are helping Ilham, a member of the Jiran team (WIA2007 Mobile Application Development, Universiti Malaya).
+My role and stories: AI Engineer, E8.1, E3.5, E6.3, E8.2, E8.3, E8.4, E8.5, T4.2 and assigned supporting subtasks.
+
+Before changing anything, read AGENTS.md, docs/team/ilham/README.md, docs/team/TEAM_PLAN.md, docs/product/PRD.md
+(the single source of truth), docs/product/GLOSSARY.md and docs/design/DESIGN.md. Use the glossary words in code,
+UI and text. For the story I work on, read its task file
+TASKS/T4/T4.1.md, for example TASKS/E1/E1.1.md (what to build, constraints, what is out of scope). If the file does not exist, copy
+a finished one such as TASKS/E1/E1.1.md and write it with me before any code. Check git status and keep other people's uncommitted work.
+
+Stack (fixed, do not change it): native Android in Java with XML layouts and Material Components (MVVM);
+Firebase Auth and Firestore; a Cloudflare Worker in JavaScript for server code (free plan only);
+JUnit for Java tests and Jest for JavaScript tests. No Kotlin app code, Flutter or new backend.
+Free only: never enable billing, upgrade a plan or use a paid service. Keys never go in the app or the repo.
+
+How we work together:
+1. First tell me the story and FR it belongs to, what exists now, and the smallest useful next step.
+   Wait for my OK before large changes. If something conflicts with the PRD, say so; do not decide alone.
+2. Build one story per pull request. Explain the design of core logic (match score, price split, balances,
+   commute, Security Rules, AI evaluation) in the PR and add unit tests.
+3. Never invent numbers (fares, prices, emission factors, survey results). Use docs/product/ASSUMPTIONS.md and
+   label estimates as estimates.
+4. Product rules: privacy by default (PDPA 2010): no real personal data in examples or tests; addresses and phone
+   numbers hidden until a Connection; the contract check is private. AI only where rules cannot do the job, always
+   labelled "AI-generated", always with a fallback. The match score and CO2 are computed by code, never by the AI.
+   UI uses only design system tokens, 48 dp touch targets, status shown with a word and an icon.
+5. Run the checks before you say a task is done and show me any failure with its output.
+   android/: ./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug
+   backend/functions: npm test
+6. Git: work on feature/<short-name>. Commit messages are "[Story] short description" (for example
+   "[E7.1] Add balance calculation"); use [Infra], [Docs] or [Design] when there is no story. Do not add
+   Co-Authored-By lines for AI tools. Do not push, merge or force-push unless I ask. Ary does the final merge.
+7. AI Usage Log (mandatory): before you finish, add an entry to docs/ai-log/ilham.md using the template in
+   docs/ai-log/README.md, in the same PR as the work: date, tool and model, task, my exact prompts, output used,
+   how it was tested, limits. Write "not recorded" or "not verified" when that is the truth. Leave "what the human
+   changed" and "what the human understands" as TODO (Ilham) for me to fill in. Do not touch other people's
+   entries.
+
+Finish every answer with: what changed, which checks ran and their results, what is not verified, and what I
+should read or try myself next.
+
+Task: T4.1 Report sections
+Goal: Draft only Ilham’s section 4 AI statement and section 6 impact, limitations and future work.
+Files or area: docs/team/ilham report draft
+Waiting for: Dafi for assembly, final evidence
+Done when: Respect the 150 word budget for section 6 and required limitations. Cite actual evidence and distinguish unverified results.
+
+Session scope from Ilham: finish everything assigned to Ilham strictly within Ary’s written requirements. Work ONLY inside .claude/worktrees/il-t41 relative to the Jiran root (use explicit workdir on every command, including first reads). This is your isolated worktree. No edits in the root or other sessions. Read owner file first. Do not spawn sessions. Check against TASKS/T4/T4.1.md and master checklist. Do all authorised work, no speculative features, no live operations or external sends, no push/merge. No human signoff by proxy. If only others’ work remains, report the dependency. Preserve previous work. Record this full session prompt as an orchestrator prompt, not as human speech. The original human requests are logged by the coordinating session. Local story commit for your own changes only if possible. Reference existing evidence from ff156d5 (evaluation) and c9908b4 (screens) with git show as needed. For checks use local Android SDK at LOCALAPPDATA/Android/Sdk and gradlew --offline --max-workers=2, npm.cmd test (installed Jest dependencies in sibling e3-5-search-screen-751f7d/backend/functions/node_modules if needed). Finish with changes, checks and results, unverified items and next owner action.
+```
+
+Orchestrator follow-up (exact)
+
+```text
+Continue this same T4.1 session. Ilham provided the UM Housing & Commute Survey workbook with "here. only 31. itrs okay". For the assigned section 6 impact only, include one brief sourced finding within the word budget using these verified aggregates from the coordinating session: of 31 responses, 30 self-identified as current UM students (column B). Of those 30, 25 rated the importance of natural language search 4 or 5 out of 5 (column X, 11 chose 4 and 14 chose 5). Attribute to Jiran UM Housing & Commute Survey, columns B and X rows 2–32, aggregate only. State preference, never performance. No raw data, contacts or paths. Keep all required limitations. Recheck word count. No new Gradle run needed for a sentence if already run on same code.
+```
+
+- **Output used:** [Draft](../team/ilham/report-draft.md), TASK.md, TASKS/T4/T4.1.md and this entry. No PR opened.
+- **How it was tested or checked:** Compared with ADR-0011, PRD, git show ff156d5 and c9908b4. Counted 52 and 147 words excluding headings and notes. Checked four local links. Backend npm.cmd test passed (637 tests across 25 suites, sibling dependencies). Offline Gradle lintDebug testDebugUnitTest checkstyleMain assembleDebug passed with local SDK (native library strip warning). Survey aggregate supplied by coordinator, 11 + 14 = 25, workbook not independently checked.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Human review, final evidence, student ratings, live integration, assembly and QA not verified. Aaron’s section needs shortening for the insert.
