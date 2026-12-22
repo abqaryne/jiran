@@ -414,6 +414,12 @@ turns it into text, calls `checkContract` with the sample texts and saves the re
 `{"reasons":[],"aiGenerated":true,"fallbackUsed":false}`. Server loads the
 approved score breakdown. Rule fallback sets `aiGenerated: false` and
 `fallbackUsed: true`; no AI response can modify a score.
+E6.3 (22 Dec 2026): `backend/functions/src/match-reasons.js` builds this from one
+`rankMatches` match and a language (`en` or `ms`). Gemini gets only `{factor, code}`
+pairs. A failure adds `reason` (a gemini-client reason or `unchecked-output`) and rule
+reasons; a match with no score returns `reasons: []`, `reason: "invalid-input"`.
+`matchReasonFields(result)` gives the `matches` fields `aiReasons`, `aiGenerated`,
+`fallbackUsed`. The Worker route is not built yet.
 
 ## Agreement checklist
 

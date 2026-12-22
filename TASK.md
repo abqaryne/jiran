@@ -91,7 +91,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E3.2](TASKS/E3/E3.2.md) | E3 - Find a Room flow | backlog | ui / logic | Gathan | 3 Dec | Filters; Room rent budget and one-way travel time |
 | [E3.3](TASKS/E3/E3.3.md) | E3 - Find a Room flow | inprogress | api / logic | Aaron | start now, due 29 Nov | Per-trip commute modes and basic transit instructions; legacy migration pending |
 | [E3.4](TASKS/E3/E3.4.md) | E3 - Find a Room flow | inprogress | logic / ui | Aaron | 4 Dec | One-way Room card component updated; product binding / cache pending |
-| [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | backlog | ai | Ilham | 4 Dec | Plain-language AI search |
+| [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search |
 | [E4.1](TASKS/E4/E4.1.md) | E4 - Room Details flow | backlog | ui | Ary | 4 Dec | Room details; rent separate from per-trip commute |
 | [E4.2](TASKS/E4/E4.2.md) | E4 - Room Details flow | inprogress | ui | Ary | 7 Dec | Per-trip commute component updated; detail UI / instructions pending |
 | [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | inreview | ui / rules | Ary | 7 Dec | Send a request to the Host; sheet built, opens from Room details (E4.1) |
@@ -102,7 +102,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | backlog | notification | Gathan | 13 Dec | Notifications |
 | [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | inreview | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
 | [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function |
-| [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | backlog | ai | Ilham | 10 Dec | Match reasons |
+| [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | inprogress | ai | Ilham | 10 Dec | Match reasons |
 | [E6.4](TASKS/E6/E6.4.md) | E6 - Match flow | qa | ui | Ary | 11 Dec | Match list, match profile and connect |
 | [E7.1](TASKS/E7/E7.1.md) | E7 - Household flow (Unit tab) | backlog | logic | Dafi | start now, due 29 Nov | Balance and settle-up logic |
 | [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules; Row 1 merged with [PR #22](https://github.com/abqaryne/jiran/pull/22) (8 Dec 2026); Dafi Row 2 and Aaron Cron pending |

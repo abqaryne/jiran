@@ -58,9 +58,44 @@ test.each([
   [403, 'not-configured'],
   [500, 'provider-error'],
   [503, 'provider-error'],
-])('HTTP %i becomes %s', async (status, reason) => {
+])('HTTP %i becomes %s and keeps the status', async (status, reason) => {
   const {result} = call(() => new Response('{}', {status}));
-  expect(await result).toEqual({ok: false, reason});
+  expect(await result).toEqual({ok: false, reason, status});
+});
+
+test('no retry unless asked: one 503 is one request', async () => {
+  const {fetchImpl, result} = call(() => new Response('{}', {status: 503}));
+  await result;
+  expect(fetchImpl).toHaveBeenCalledTimes(1);
+});
+
+test('with retries: 1, a 503 then a good reply succeeds after two requests', async () => {
+  const replies = [new Response('{}', {status: 503}), reply('{"ok":1}')];
+  const {fetchImpl, result} = call(() => replies.shift(), {retries: 1});
+  expect(await result).toEqual({ok: true, data: {ok: 1}, aiGenerated: true});
+  expect(fetchImpl).toHaveBeenCalledTimes(2);
+});
+
+test('with retries: 1, two 503s stop after two requests and report the status', async () => {
+  const {fetchImpl, result} = call(() => new Response('{}', {status: 503}), {retries: 1});
+  expect(await result).toEqual({ok: false, reason: 'provider-error', status: 503});
+  expect(fetchImpl).toHaveBeenCalledTimes(2);
+});
+
+test.each([
+  ['429 (quota is used up)', () => new Response('{}', {status: 429})],
+  ['500', () => new Response('{}', {status: 500})],
+  ['a timeout', () => Promise.reject(Object.assign(new Error('t'), {name: 'TimeoutError'}))],
+])('%s is never retried', async (_name, fetchReply) => {
+  const {fetchImpl, result} = call(fetchReply, {retries: 1});
+  await result;
+  expect(fetchImpl).toHaveBeenCalledTimes(1);
+});
+
+test('retries above one are capped at one', async () => {
+  const {fetchImpl, result} = call(() => new Response('{}', {status: 503}), {retries: 5});
+  await result;
+  expect(fetchImpl).toHaveBeenCalledTimes(2);
 });
 
 test('network failure becomes provider-error, timeout becomes timeout', async () => {
