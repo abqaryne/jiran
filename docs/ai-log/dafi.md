@@ -75,3 +75,17 @@
 - **What the human changed or rejected:** TODO (Dafi)
 - **What the human understands and can explain:** TODO (Dafi) — review the off-campus routes (C for Pantai Permai/Bangsar South excluding Kondo Rakyat & Pantai Hill Park; D for International House/13 RC; E for KK9), Mon–Fri 12:30–14:30 break, and why shuttle fare/parking remain unverified until confirmed by UM.
 - **Limits:** Shuttle fare/free status and UM parking fee (#4) are not printed on the schedule and remain unverified. Route 13 appears on the route diagram without timetable times in the 3-page PDF. Aaron's transit seed integration and Aly's QA acceptance checks are not verified. Actual hours not recorded here (log in ClickUp).
+
+
+## 2026-12-22 · Verify assumed numbers (#4, #5, #8 PDPA retention) · T1.3
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Update `docs/product/ASSUMPTIONS.md` and `TASKS/T1/T1.3.md` for Dafi's assigned rows (#4 car parking, #5 UM shuttle timetable, and #8 PDPA 2010 Retention Principle reasoning aligned with `docs/engineering/schema.md` §3).
+- **Prompts (exact):**
+  > okay, do next task and pr
+- **Output used:** `docs/product/ASSUMPTIONS.md`, `TASKS/T1/T1.3.md`.
+- **How it was tested or checked:** Cross-checked `ASSUMPTIONS.md` rows #4, #5, and #8 against `docs/research/commute-input-evidence.md`, `docs/research/um-shuttle-timetable.md`, and `docs/engineering/schema.md` §3.
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review the PDPA 2010 Retention Principle (s.10) justification for each retention window (30d contract checks, 6m closed Households, 90d unattached Evaluations, 30d Listings, 30d ended Chats) and why UM parking/shuttle fares stay marked unverified.
+- **Limits:** UM student parking tariff (#4), UM shuttle fare/free status (#5), and lecturer sign-off on PDPA retention periods (#8) remain unverified. Teammates' rows (#1, #3, #6, #9, #10, #11) and Aly's QA acceptance checks are not verified here. Actual hours not recorded here (log in ClickUp).
