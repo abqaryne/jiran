@@ -1637,3 +1637,28 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** no chat opens for real until Aaron's Worker writes `connections`; photos need a Worker upload route; the agreement card waits for Ary's decision; chat deletion after 30 days has no job on the free plan.
+
+## 2026-12-22 · Review and merge the team's open PRs (#29–#38) · review
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** review the ten open teammate PRs against AGENTS.md and their task files, post review comments, merge the ready ones in order, explain the single-value budget rule in #32 and record Ary's decision.
+- **Prompts (exact):**
+  > coba kamu cek pr pr yang temen aku udh buat deh
+  >
+  > coba tulis komennya dalam bahasa inggris dan yang boleh di merge itu berarti harus dibenerin dlu atau gimana?
+  >
+  > coba langsung taro commentnya di pr nya deh. buat yang catetan kecil itu gimana ya? apa nanti aja?
+  >
+  > Merge in order
+  >
+  > Merge #28
+  >
+  > rumus budget itu gimana? apa yang perlu kita putusin? bukan udh di comment?
+  >
+  > terima usulan aaron, merge #32
+- **Output used:** English review comments posted on PRs #29–#38. Claude read the diffs and found: #38 writes `notifications` from the app although the Rules deny `create` (left open, changes requested); #32 changes the match score rule (Ary accepted it). Merged #29, #34, #36, #37, #31, #35, #30, #33, #28 and #32. For #36 and #37 Claude merged `main` into the branches to resolve an append conflict in `docs/ai-log/ilham.md` (both entries kept) and pushed the merge commits. Added the budget decision to `TASKS/E6/E6.2.md` (commit on PR #32).
+- **How it was tested or checked:** CI passed on every PR before its merge. On main after the merges: `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (291 unit tests); `npm test` passed (545 before #32, 556 after); emulator smoke passed (483 denials, 153 permissions) before #32. Not verified: the app on a device after the merges, and the emulator smoke after #32 (backend tests only).
+- **What the human changed or rejected:** Ary chose option A (accept Aaron's budget rule) and decided small notes do not block a merge. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why #38 cannot work under the current Rules and why a single-value budget scored 0 before #32.
+- **Limits:** the review read code; it did not run each PR's feature. Small notes (emulator tests for `savedRooms` and `fcmTokens`, #35 walkthrough and Figma screenshots, Malay text check, contract samples check, filter field names) are left to their owners before QA. #38 stays open.
