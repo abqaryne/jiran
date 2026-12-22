@@ -129,3 +129,16 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The Rules are a prototype and need Gathan's review; they are not deployed. The AI chose: no reporter UID, an ID only for contract checks, a required note of at most 500 characters, the 5-second wait, the info icon, and all help and error texts. The label is on the contract result only, because no Android screen shows AI search filters or AI match reasons yet. The contract check is still a stub, so the real app cannot reach the label or the report link. Not verified: TalkBack, large fonts, a docked keyboard, a real device, and a queued report after the app restarts. No live Gemini call was made.
+
+## 2026-12-22 · E3.5 filter names follow RoomFilter · FR6.1
+
+- **Human owner:** Ilham
+- **AI tool and model:** Claude Code desktop app (Claude Opus 5.5), in the E3.5 session, on a request relayed by Ilham's E8.1 session
+- **Task:** Check PR #34 and its comments, and fix what is needed: Ary's comment asked for the search output fields to match Gathan's `RoomFilter` (#33).
+- **Prompts (exact):**
+  > "check all the pr and the comments first. fix whats needed" (Ilham's words, relayed by the E8.1 session with the field list from `RoomFilter.java`)
+- **Output used:** `backend/functions/src/search-request.js` and its tests: `minRentSen`, `maxRentSen`, `forGender`, `maxTravelSeconds` renamed to `minBudgetSen`, `maxBudgetSen`, `genderFilter`, `maxTravelMinutes` (whole minutes, no seconds conversion); the keys Gemini answers with were renamed the same way. `parseSearchRequest` section in `docs/engineering/api-contracts.md`; E3.5 subtask 5 marked done. Branch `feature/e3.5-roomfilter-names`, not pushed.
+- **How it was tested or checked:** `npm test` in `backend/functions` on 22 Dec 2026: 23 suites, 556 tests passed (26 in `search-request.test.js`). The area and amenity values were compared by eye with `FiltersBottomSheet.java` on `main`: they are the same. No live Gemini call.
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** The Android side does not call `parseSearchRequest` yet, so the JSON-to-`RoomFilter` mapping is not tested end to end. The renamed prompt keys were not tried on the live API.
