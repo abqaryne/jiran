@@ -65,3 +65,20 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The filter field names (`minRentSen`, `maxRentSen`, `roomTypes`, `areaIds`, `forGender`, `amenities`, `maxTravelSeconds`) are a proposal by the AI, not agreed with Gathan (E3.2). Area and amenity lists copy the E2.4 fictional seed data. The input guards (300 characters, 10 unmatched words of 80 characters), the 6 s search timeout and the single 503 retry were chosen by the AI after Ilham said "just do it"; Ilham has not checked the values. A 13.7 s reply like the one in the E8.1 smoke test would now time out and show the manual filters. The prompt to Gemini was never run live, so accuracy is not verified. There is no Worker route and no sign-in check yet (Aaron's area). The 50 test requests "written by surveyed students" do not exist.
+
+## 2026-12-22 · E6.3 Match reasons (server module) · FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Claude Code desktop app (Claude Opus 5.5), in a session started from Ilham's E8.1 session
+- **Task:** Read the project docs and the E6.3 task file, check whether E6.2 is on main, then build the server side of the match reasons: Gemini writes 2 or 3 sentences from the score breakdown, with rule-generated reasons as the fallback, plus unit tests.
+- **Prompts (exact):**
+  > (1) The team master prompt, sent to this session by Ilham's E8.1 session, ending with "My role and stories: AI Engineer. This session's story: E6.3 Match reasons (FR3.2, P0, due 10 Dec, waits for E6.2)." Whether it matched `docs/team/master-prompt.md` word for word: not verified.
+  > (2) A task header for E6.3 relayed by the same session ("Task: E6.3 Match reasons (FR3.2, P0) ... Keep following the master prompt: first tell me the story, FR, what exists and the smallest next step, and wait for my OK.").
+  > (3) "bro do it until pr" (typed in this session)
+  > (4) "Yes, build it" (relayed by the E8.1 session after the work was already done and the PR open)
+  > (5) "Accept, start E8.2" (relayed by the E8.1 session, in answer to "Accept E6.3's 160-character and 6-second limits?")
+- **Output used:** On branch `feature/e6.3-match-reasons`. New: `backend/functions/src/match-reasons.js`, `backend/functions/test/match-reasons.test.js`. Changed: `backend/functions/package.json` (syntax check), `TASKS/E6/E6.3.md`, the E6.3 row in `TASK.md`, the `explainMatch` note in `docs/engineering/api-contracts.md`. PR: see the PR for this branch.
+- **How it was tested or checked:** `npm test` in `backend/functions` on 22 Dec 2026: 21 suites, 460 tests passed (29 new). The tests run the real `rankMatches` on the fictional fixture profiles and use a fake fetch: no key, no live Gemini call. Android checks not run (no Android change).
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** No live Gemini call, so Gemini's real answers, their quality in Malay, and whether they pass `checkAiReasons` are not measured. The Malay rule text and factor names were written by the AI and are not checked by a Malay speaker. The guard values (160 characters, 6 s limit) were proposed by the AI and accepted by Ilham on 22 Dec 2026. The check that a `different` factor is named is a word list, so a correct AI sentence that uses other words falls back to rule reasons. Not built: the Worker route, the write to `matches`, the Android display with the AI-generated label and rating.
