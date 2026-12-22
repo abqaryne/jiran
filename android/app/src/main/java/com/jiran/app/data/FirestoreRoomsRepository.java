@@ -24,8 +24,17 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Firestore-backed implementation of {@link RoomsRepository} for E3.1.
- * Queries active, unexpired listings and joins their vacant rooms with area names and saved state.
+ * Firestore-backed implementation of {@link RoomsRepository} for E3.1/E3.2.
+ *
+ * <p>Query vs. client-side split (E3.2):
+ * <ul>
+ *   <li><b>Firestore queries:</b> active, unexpired {@code listings}, {@code rooms} where
+ *       {@code status == 'vacant'} in {@code whereIn('listingId', ...)} batches, {@code areas},
+ *       student {@code faculty}, and {@code users/{uid}/savedRooms}.</li>
+ *   <li><b>Client-side filtering ({@code RoomFilter}):</b> budget range in sen, room type,
+ *       area, {@code genderPref}, {@code amenities} (AND), and {@code maxTravelMinutes} (E3.3),
+ *       because Firestore cannot combine all of these in a single query.</li>
+ * </ul>
  */
 public final class FirestoreRoomsRepository implements RoomsRepository {
 
@@ -156,6 +165,8 @@ public final class FirestoreRoomsRepository implements RoomsRepository {
                                     listing.isSample,
                                     listedAt,
                                     savedRoomIds.contains(roomId),
+                                    listing.genderPref,
+                                    listing.amenities,
                                     faculty,
                                     null,
                                     null));
@@ -216,7 +227,18 @@ public final class FirestoreRoomsRepository implements RoomsRepository {
                 photoUrl = (String) photos.get(0);
             }
         }
-        return new ListingMeta(listingId, buildingName, areaId, areaName, photoUrl, isSample, createdAtMillis);
+        String genderPref = nonEmpty(doc.getString("genderPref"), "any");
+        List<String> amenities = new ArrayList<>();
+        Object rawAmenities = doc.get("amenities");
+        if (rawAmenities instanceof List<?>) {
+            for (Object item : (List<?>) rawAmenities) {
+                if (item instanceof String) {
+                    amenities.add((String) item);
+                }
+            }
+        }
+        return new ListingMeta(listingId, buildingName, areaId, areaName, photoUrl, isSample,
+                createdAtMillis, genderPref, amenities);
     }
 
     private static String nonEmpty(String value, String fallback) {
@@ -247,9 +269,12 @@ public final class FirestoreRoomsRepository implements RoomsRepository {
         final String photoUrl;
         final boolean isSample;
         final long createdAtMillis;
+        final String genderPref;
+        final List<String> amenities;
 
         ListingMeta(String listingId, String buildingName, String areaId, String areaName,
-                String photoUrl, boolean isSample, long createdAtMillis) {
+                String photoUrl, boolean isSample, long createdAtMillis,
+                String genderPref, List<String> amenities) {
             this.listingId = listingId;
             this.buildingName = buildingName;
             this.areaId = areaId;
@@ -257,6 +282,8 @@ public final class FirestoreRoomsRepository implements RoomsRepository {
             this.photoUrl = photoUrl;
             this.isSample = isSample;
             this.createdAtMillis = createdAtMillis;
+            this.genderPref = genderPref;
+            this.amenities = amenities;
         }
     }
 }

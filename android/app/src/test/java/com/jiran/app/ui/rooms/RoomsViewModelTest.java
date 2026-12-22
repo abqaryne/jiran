@@ -5,10 +5,14 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+import com.jiran.app.data.CommuteLookup;
 import com.jiran.app.data.RoomsRepository;
+import com.jiran.app.domain.rooms.RoomFilter;
 import com.jiran.app.domain.rooms.VacantRoomCard;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.Rule;
 import org.junit.Test;
 
@@ -141,5 +145,55 @@ public final class RoomsViewModelTest {
         assertTrue(viewModel.getRooms().getValue().get(0).saved);
         assertEquals(1, viewModel.getSavedRooms().getValue().size());
         assertEquals(RoomsViewModel.Notice.SAVE_FAILED, viewModel.getNotice().getValue());
+    }
+
+    @Test
+    public void applyFilterWithTravelTimeCallsCommuteLookupAndHandlesEmptyAndError() {
+        FakeRepository repo = new FakeRepository();
+        final CommuteLookup.Callback[] lookupCallback = new CommuteLookup.Callback[1];
+        CommuteLookup fakeCommute = (rooms, faculty, callback) -> lookupCallback[0] = callback;
+
+        RoomsViewModel viewModel = new RoomsViewModel(repo, fakeCommute);
+        VacantRoomCard near = new VacantRoomCard("r-1", "l-1", "small", 45000L, "Home 1",
+                "kerinchi", "Kerinchi", null, true, 2000L, false, "any",
+                Collections.singletonList("wifi"), "FSKTM", null, null);
+        VacantRoomCard far = new VacantRoomCard("r-2", "l-2", "medium", 55000L, "Home 2",
+                "section_17_pj", "Section 17 PJ", null, true, 1000L, false, "any",
+                Collections.singletonList("wifi"), "FSKTM", null, null);
+
+        viewModel.load();
+        repo.loadCallback.success(new RoomsRepository.Loaded("FSKTM", Arrays.asList(near, far)));
+
+        RoomFilter travelFilter = new RoomFilter.Builder().maxTravelMinutes(20).build();
+        viewModel.applyFilter(travelFilter);
+        assertEquals(Integer.valueOf(1), viewModel.getActiveFilterCount().getValue());
+        assertEquals(RoomsViewModel.State.LOADING, viewModel.getState().getValue());
+
+        Map<String, Integer> minutes = new HashMap<>();
+        minutes.put("l-1", 12);
+        minutes.put("l-2", 35);
+        lookupCallback[0].success(minutes);
+
+        assertEquals(RoomsViewModel.State.CONTENT, viewModel.getState().getValue());
+        assertEquals(1, viewModel.getRooms().getValue().size());
+        assertEquals("r-1", viewModel.getRooms().getValue().get(0).roomId);
+        assertEquals(Integer.valueOf(12), viewModel.getRooms().getValue().get(0).commuteDurationMin);
+
+        // Narrowing to 5 min produces EMPTY state.
+        viewModel.applyFilter(new RoomFilter.Builder().maxTravelMinutes(5).build());
+        lookupCallback[0].success(minutes);
+        assertEquals(RoomsViewModel.State.EMPTY, viewModel.getState().getValue());
+
+        // Commute failure produces ERROR with COMMUTE_UNAVAILABLE.
+        viewModel.applyFilter(travelFilter);
+        lookupCallback[0].failure(CommuteLookup.Problem.UNAVAILABLE);
+        assertEquals(RoomsViewModel.State.ERROR, viewModel.getState().getValue());
+        assertEquals(RoomsViewModel.ErrorReason.COMMUTE_UNAVAILABLE, viewModel.getErrorReason().getValue());
+
+        // Clearing filters restores all rooms.
+        viewModel.clearFilters();
+        assertEquals(Integer.valueOf(0), viewModel.getActiveFilterCount().getValue());
+        assertEquals(RoomsViewModel.State.CONTENT, viewModel.getState().getValue());
+        assertEquals(2, viewModel.getRooms().getValue().size());
     }
 }

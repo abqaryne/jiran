@@ -4,38 +4,62 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.jiran.app.data.CardCommuteLookup;
+import com.jiran.app.data.CommuteLookup;
 import com.jiran.app.data.RoomsRepository;
+import com.jiran.app.domain.rooms.RoomFilter;
 import com.jiran.app.domain.rooms.VacantRoomCard;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * E3.1: Holds vacant rooms state (loading, content, empty, error, auth) and saved-room toggles.
+ * E3.1 / E3.2: Holds vacant rooms state (loading, content, empty, error, auth),
+ * active {@link RoomFilter}, E3.3 travel-time lookup integration, and saved-room toggles.
  * Has no Android UI imports so it can be unit-tested on the JVM.
  */
 public class RoomsViewModel extends ViewModel {
 
     public enum State { LOADING, CONTENT, EMPTY, ERROR, AUTH }
 
+    public enum ErrorReason { NONE, LOAD_FAILED, AUTH_REQUIRED, COMMUTE_UNAVAILABLE, FACULTY_REQUIRED }
+
     public enum Notice { NONE, SAVED, UNSAVED, SAVE_FAILED }
 
     private final RoomsRepository repository;
+    private final CommuteLookup commuteLookup;
     private final MutableLiveData<State> state = new MutableLiveData<>(State.LOADING);
+    private final MutableLiveData<ErrorReason> errorReason = new MutableLiveData<>(ErrorReason.NONE);
     private final MutableLiveData<List<VacantRoomCard>> rooms = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<VacantRoomCard>> savedRooms = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<String> studentFaculty = new MutableLiveData<>(null);
+    private final MutableLiveData<RoomFilter> filter = new MutableLiveData<>(RoomFilter.empty());
+    private final MutableLiveData<Integer> activeFilterCount = new MutableLiveData<>(0);
     private final MutableLiveData<Notice> notice = new MutableLiveData<>(Notice.NONE);
+
+    private final List<VacantRoomCard> allRooms = new ArrayList<>();
+    private final Map<String, Integer> travelMinutesByListing = new HashMap<>();
     private final Set<String> savingRoomIds = new HashSet<>();
 
     public RoomsViewModel(RoomsRepository repository) {
+        this(repository, new CardCommuteLookup());
+    }
+
+    public RoomsViewModel(RoomsRepository repository, CommuteLookup commuteLookup) {
         this.repository = repository;
+        this.commuteLookup = commuteLookup;
     }
 
     public LiveData<State> getState() {
         return state;
+    }
+
+    public LiveData<ErrorReason> getErrorReason() {
+        return errorReason;
     }
 
     public LiveData<List<VacantRoomCard>> getRooms() {
@@ -50,6 +74,14 @@ public class RoomsViewModel extends ViewModel {
         return studentFaculty;
     }
 
+    public LiveData<RoomFilter> getFilter() {
+        return filter;
+    }
+
+    public LiveData<Integer> getActiveFilterCount() {
+        return activeFilterCount;
+    }
+
     public LiveData<Notice> getNotice() {
         return notice;
     }
@@ -60,20 +92,98 @@ public class RoomsViewModel extends ViewModel {
 
     public void load() {
         state.setValue(State.LOADING);
+        errorReason.setValue(ErrorReason.NONE);
         repository.loadVacantRooms(new RoomsRepository.Callback<RoomsRepository.Loaded>() {
             @Override
             public void success(RoomsRepository.Loaded value) {
                 studentFaculty.setValue(value.studentFaculty);
-                List<VacantRoomCard> sorted = VacantRoomCard.sortNewestFirst(value.rooms);
-                updateLists(sorted);
-                state.setValue(sorted.isEmpty() ? State.EMPTY : State.CONTENT);
+                allRooms.clear();
+                allRooms.addAll(VacantRoomCard.sortNewestFirst(value.rooms));
+                travelMinutesByListing.clear();
+                for (VacantRoomCard card : allRooms) {
+                    if (card.commuteDurationMin != null) {
+                        travelMinutesByListing.put(card.listingId, card.commuteDurationMin);
+                    }
+                }
+                RoomFilter current = filter.getValue() != null ? filter.getValue() : RoomFilter.empty();
+                applyCurrentFilter(current);
             }
 
             @Override
             public void failure(RoomsRepository.Problem problem) {
-                state.setValue(problem == RoomsRepository.Problem.AUTH ? State.AUTH : State.ERROR);
+                if (problem == RoomsRepository.Problem.AUTH) {
+                    errorReason.setValue(ErrorReason.AUTH_REQUIRED);
+                    state.setValue(State.AUTH);
+                } else {
+                    errorReason.setValue(ErrorReason.LOAD_FAILED);
+                    state.setValue(State.ERROR);
+                }
             }
         });
+    }
+
+    public void applyFilter(RoomFilter nextFilter) {
+        RoomFilter resolved = nextFilter == null ? RoomFilter.empty() : nextFilter;
+        filter.setValue(resolved);
+        activeFilterCount.setValue(resolved.activeCount());
+        if (allRooms.isEmpty() && state.getValue() == State.LOADING) {
+            return;
+        }
+        applyCurrentFilter(resolved);
+    }
+
+    public void clearFilters() {
+        applyFilter(RoomFilter.empty());
+    }
+
+    private void applyCurrentFilter(RoomFilter active) {
+        if (active.maxTravelMinutes == null) {
+            publishFiltered(active);
+            return;
+        }
+        String faculty = studentFaculty.getValue();
+        if (faculty == null || faculty.trim().isEmpty()) {
+            errorReason.setValue(ErrorReason.FACULTY_REQUIRED);
+            state.setValue(State.ERROR);
+            return;
+        }
+        if (allRooms.isEmpty()) {
+            publishFiltered(active);
+            return;
+        }
+        state.setValue(State.LOADING);
+        errorReason.setValue(ErrorReason.NONE);
+        commuteLookup.estimateOneWayMinutes(new ArrayList<>(allRooms), faculty, new CommuteLookup.Callback() {
+            @Override
+            public void success(Map<String, Integer> listingMinutes) {
+                travelMinutesByListing.clear();
+                if (listingMinutes != null) {
+                    travelMinutesByListing.putAll(listingMinutes);
+                }
+                for (int i = 0; i < allRooms.size(); i++) {
+                    VacantRoomCard card = allRooms.get(i);
+                    Integer minutes = travelMinutesByListing.get(card.listingId);
+                    if (minutes != null) {
+                        allRooms.set(i, card.withCommute(minutes, card.commuteDistanceMeters));
+                    }
+                }
+                publishFiltered(active);
+            }
+
+            @Override
+            public void failure(CommuteLookup.Problem problem) {
+                errorReason.setValue(ErrorReason.COMMUTE_UNAVAILABLE);
+                state.setValue(State.ERROR);
+            }
+        });
+    }
+
+    private void publishFiltered(RoomFilter active) {
+        errorReason.setValue(ErrorReason.NONE);
+        List<VacantRoomCard> filtered = active.apply(allRooms, travelMinutesByListing);
+        rooms.setValue(filtered);
+        refreshSavedList();
+        state.setValue(filtered.isEmpty() ? State.EMPTY : State.CONTENT);
     }
 
     public void toggleSave(VacantRoomCard target) {
@@ -107,19 +217,18 @@ public class RoomsViewModel extends ViewModel {
     }
 
     private void replaceSavedFlag(String roomId, boolean saved) {
-        List<VacantRoomCard> current = rooms.getValue();
-        if (current == null) {
-            return;
+        for (int i = 0; i < allRooms.size(); i++) {
+            VacantRoomCard item = allRooms.get(i);
+            if (item.roomId.equals(roomId)) {
+                allRooms.set(i, item.withSaved(saved));
+            }
         }
-        List<VacantRoomCard> updated = new ArrayList<>(current.size());
-        for (VacantRoomCard item : current) {
-            updated.add(item.roomId.equals(roomId) ? item.withSaved(saved) : item);
-        }
-        updateLists(updated);
+        RoomFilter current = filter.getValue() != null ? filter.getValue() : RoomFilter.empty();
+        rooms.setValue(current.apply(allRooms, travelMinutesByListing));
+        refreshSavedList();
     }
 
-    private void updateLists(List<VacantRoomCard> allRooms) {
-        rooms.setValue(allRooms);
+    private void refreshSavedList() {
         List<VacantRoomCard> savedOnly = new ArrayList<>();
         for (VacantRoomCard item : allRooms) {
             if (item.saved) {

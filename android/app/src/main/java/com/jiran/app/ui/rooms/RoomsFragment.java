@@ -86,13 +86,14 @@ public class RoomsFragment extends Fragment {
         binding.roomsSavedButton.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.savedRoomsFragment));
 
-        View.OnClickListener filterEntryPoint = v ->
-                JiranSnackbar.make(view, getString(R.string.rooms_filters_soon)).show();
-        binding.chipFilters.setOnClickListener(filterEntryPoint);
-        binding.chipBudget.setOnClickListener(filterEntryPoint);
-        binding.chipRoomType.setOnClickListener(filterEntryPoint);
-        binding.chipArea.setOnClickListener(filterEntryPoint);
-        binding.chipCommute.setOnClickListener(filterEntryPoint);
+        View.OnClickListener openFilters = v -> new FiltersBottomSheet()
+                .show(getChildFragmentManager(), "room_filters");
+        binding.chipFilters.setOnClickListener(openFilters);
+        binding.chipBudget.setOnClickListener(openFilters);
+        binding.chipRoomType.setOnClickListener(openFilters);
+        binding.chipArea.setOnClickListener(openFilters);
+        binding.chipCommute.setOnClickListener(openFilters);
+        binding.roomsClearFilters.setOnClickListener(v -> viewModel.clearFilters());
 
         binding.roomsSearchBar.getEditText().setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -105,6 +106,8 @@ public class RoomsFragment extends Fragment {
         binding.roomsRetry.setOnClickListener(v -> viewModel.load());
 
         viewModel.getState().observe(getViewLifecycleOwner(), this::renderState);
+        viewModel.getErrorReason().observe(getViewLifecycleOwner(), ignored -> renderState(viewModel.getState().getValue()));
+        viewModel.getActiveFilterCount().observe(getViewLifecycleOwner(), this::renderFilterCount);
         viewModel.getRooms().observe(getViewLifecycleOwner(), rooms -> adapter.submitList(rooms));
         viewModel.getNotice().observe(getViewLifecycleOwner(), notice -> {
             if (notice == null || notice == RoomsViewModel.Notice.NONE) {
@@ -126,17 +129,44 @@ public class RoomsFragment extends Fragment {
         viewModel.load();
     }
 
+    private void renderFilterCount(Integer count) {
+        if (binding == null) {
+            return;
+        }
+        int active = count != null ? count : 0;
+        binding.chipFilters.setText(active > 0
+                ? getString(R.string.rooms_filter_button_count, active)
+                : getString(R.string.rooms_filter_button));
+        binding.chipFilters.setChecked(active > 0);
+        binding.roomsClearFilters.setVisibility(active > 0 ? View.VISIBLE : View.GONE);
+    }
+
     private void renderState(RoomsViewModel.State state) {
         if (binding == null || state == null) {
             return;
         }
+        Integer count = viewModel.getActiveFilterCount().getValue();
+        boolean hasFilters = count != null && count > 0;
         binding.roomsLoading.setVisibility(state == RoomsViewModel.State.LOADING ? View.VISIBLE : View.GONE);
         binding.roomsList.setVisibility(state == RoomsViewModel.State.CONTENT ? View.VISIBLE : View.GONE);
         binding.roomsEmpty.setVisibility(state == RoomsViewModel.State.EMPTY ? View.VISIBLE : View.GONE);
+        if (state == RoomsViewModel.State.EMPTY) {
+            binding.roomsEmptyState.setTitle(getString(
+                    hasFilters ? R.string.rooms_filtered_empty_title : R.string.rooms_empty_title));
+            binding.roomsEmptyState.setMessage(getString(
+                    hasFilters ? R.string.rooms_filtered_empty_message : R.string.rooms_empty_message));
+            binding.roomsClearFilters.setVisibility(hasFilters ? View.VISIBLE : View.GONE);
+        }
+
         boolean error = state == RoomsViewModel.State.ERROR || state == RoomsViewModel.State.AUTH;
         binding.roomsError.setVisibility(error ? View.VISIBLE : View.GONE);
+        RoomsViewModel.ErrorReason reason = viewModel.getErrorReason().getValue();
         if (state == RoomsViewModel.State.AUTH) {
             binding.roomsErrorState.setMessage(getString(R.string.rooms_auth_message));
+        } else if (reason == RoomsViewModel.ErrorReason.COMMUTE_UNAVAILABLE) {
+            binding.roomsErrorState.setMessage(getString(R.string.rooms_commute_filter_error));
+        } else if (reason == RoomsViewModel.ErrorReason.FACULTY_REQUIRED) {
+            binding.roomsErrorState.setMessage(getString(R.string.rooms_faculty_required_error));
         } else if (state == RoomsViewModel.State.ERROR) {
             binding.roomsErrorState.setMessage(getString(R.string.rooms_error_message));
         }
