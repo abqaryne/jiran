@@ -127,3 +127,18 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The requests and expected answers were written by the AI before the first run and are not checked by a human. They are not survey answers and not the E8.5 evaluation. Times were measured from a laptop, not the Worker. The three misread requests are reported, not fixed.
+
+## 2026-12-22 · E8.5 AI evaluation for the report · FR6.1, FR6.2, FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Claude Code desktop app (Claude Opus 5.6), in a session started by another Claude Code session. Model under test: `gemini-3.5-flash-lite`
+- **Task:** Measure search accuracy on 50 requests and flags found and false alarms on the 10 sample agreements, and prepare the match reason rating sheet.
+- **Prompts (exact):**
+  > (1) The task message from the parent session, built from the team master prompt ("You are helping ilham ... This session's story: E8.5 AI evaluation for the report."). Whether it matched `docs/team/master-prompt.md` word for word: not verified. Full text not copied here.
+  > (2) Relayed in that message as Ilham's words: "bro just do what the requirements say on the github. its written"
+  > (3) Relayed in that message as Ilham's words: "bro pr every task thatas finished"
+- **Output used:** On branch `feature/e8.5-ai-evaluation`. New: `backend/functions/fixtures/search-evaluation-requests.json`, `backend/functions/fixtures/match-rating-pairs.json`, `backend/scripts/ai-evaluate.cjs`, `backend/scripts/ai-evaluation-score.cjs`, `backend/scripts/rating-sheet.cjs`, `backend/functions/test/ai-evaluation.test.js`, `docs/research/ai-evaluation.md` and the folder `docs/research/ai-evaluation/`. Changed: `TASKS/E8/E8.5.md`, its row in `TASK.md`, `docs/README.md`. PR: the pull request of this branch.
+- **How it was tested or checked:** One live run on 22 Dec 2026 with Ilham's free-tier key, 81 calls (61 search, 10 contracts, 10 match reasons): search 44 of 50 correct (88%, target 90% not met), contracts 17 of 29 risky clauses found and 3 false alarms with 4 agreements unanswered, 9 of 10 match explanations written by the AI. The requests, expected answers and scoring were committed (9bac4ff) before the run. `npm test` in `backend/functions`: 25 suites, 637 tests passed (58 new). Android checks not run (no Android change).
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** The AI wrote the 50 requests, the expected filters, the 10 pairs and the scoring rules; no human has checked them. They are not survey answers, although PRD section 6 asks for survey-written requests. The contract results are provisional because the AI also drafted the reference answers. The parent session, not Ilham, cleared the 10 match reason calls from the written rules (Q2 in the Gemini questions document). No Malay speaker has checked the Malay reasons. No student has rated the reasons, so the mean is not recorded. One run from a laptop, not the Worker.
