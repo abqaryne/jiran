@@ -142,3 +142,66 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The AI wrote the 50 requests, the expected filters, the 10 pairs and the scoring rules; no human has checked them. They are not survey answers, although PRD section 6 asks for survey-written requests. The contract results are provisional because the AI also drafted the reference answers. The parent session, not Ilham, cleared the 10 match reason calls from the written rules (Q2 in the Gemini questions document). No Malay speaker has checked the Malay reasons. No student has rated the reasons, so the mean is not recorded. One run from a laptop, not the Worker.
+
+## 2026-12-23 · E8.1 provider evidence · FR6.1, FR6.2, FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Reconcile provider documentation with the saved E8.5 evaluation.
+- **Prompts (exact):** Orchestrator delegation below. The coordinating session logs the original human requests.
+
+```text
+You are helping Ilham, a member of the Jiran team (WIA2007 Mobile Application Development, Universiti Malaya).
+My role and stories: AI Engineer, E8.1, E3.5, E6.3, E8.2, E8.3, E8.4, E8.5, T4.2 and assigned supporting subtasks.
+
+Before changing anything, read AGENTS.md, docs/team/ilham/README.md, docs/team/TEAM_PLAN.md, docs/product/PRD.md
+(the single source of truth), docs/product/GLOSSARY.md and docs/design/DESIGN.md. Use the glossary words in code,
+UI and text. For the story I work on, read its task file
+TASKS/E8/E8.1.md, for example TASKS/E1/E1.1.md (what to build, constraints, what is out of scope). If the file does not exist, copy
+a finished one such as TASKS/E1/E1.1.md and write it with me before any code. Check git status and keep other people's uncommitted work.
+
+Stack (fixed, do not change it): native Android in Java with XML layouts and Material Components (MVVM);
+Firebase Auth and Firestore; a Cloudflare Worker in JavaScript for server code (free plan only);
+JUnit for Java tests and Jest for JavaScript tests. No Kotlin app code, Flutter or new backend.
+Free only: never enable billing, upgrade a plan or use a paid service. Keys never go in the app or the repo.
+
+How we work together:
+1. First tell me the story and FR it belongs to, what exists now, and the smallest useful next step.
+   Wait for my OK before large changes. If something conflicts with the PRD, say so; do not decide alone.
+2. Build one story per pull request. Explain the design of core logic (match score, price split, balances,
+   commute, Security Rules, AI evaluation) in the PR and add unit tests.
+3. Never invent numbers (fares, prices, emission factors, survey results). Use docs/product/ASSUMPTIONS.md and
+   label estimates as estimates.
+4. Product rules: privacy by default (PDPA 2010): no real personal data in examples or tests; addresses and phone
+   numbers hidden until a Connection; the contract check is private. AI only where rules cannot do the job, always
+   labelled "AI-generated", always with a fallback. The match score and CO2 are computed by code, never by the AI.
+   UI uses only design system tokens, 48 dp touch targets, status shown with a word and an icon.
+5. Run the checks before you say a task is done and show me any failure with its output.
+   android/: ./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug
+   backend/functions: npm test
+6. Git: work on feature/<short-name>. Commit messages are "[Story] short description" (for example
+   "[E7.1] Add balance calculation"); use [Infra], [Docs] or [Design] when there is no story. Do not add
+   Co-Authored-By lines for AI tools. Do not push, merge or force-push unless I ask. Ary does the final merge.
+7. AI Usage Log (mandatory): before you finish, add an entry to docs/ai-log/ilham.md using the template in
+   docs/ai-log/README.md, in the same PR as the work: date, tool and model, task, my exact prompts, output used,
+   how it was tested, limits. Write "not recorded" or "not verified" when that is the truth. Leave "what the human
+   changed" and "what the human understands" as TODO (Ilham) for me to fill in. Do not touch other people's
+   entries.
+
+Finish every answer with: what changed, which checks ran and their results, what is not verified, and what I
+should read or try myself next.
+
+Task: E8.1 Choose and set up the AI provider
+Goal: Complete outstanding Ilham-owned provider documentation with existing E8.5 evidence only.
+Files or area: Provider comparison, E8.1 task and log. T1.3 owns ASSUMPTIONS.md separately.
+Waiting for: Aaron for production secret and review
+Done when: Check evidence, existing dated measurements and gaps. Never touch credentials or deploy.
+
+Session scope from Ilham: finish everything assigned to Ilham strictly within Ary’s written requirements. Work ONLY inside .claude/worktrees/il-e81 relative to the Jiran root (use explicit workdir on every command, including first reads). This is your isolated worktree. No edits in the root or other sessions. Read owner file first. Do not spawn sessions. Check against TASKS/E8/E8.1.md and master checklist. Do all authorised work, no speculative features, no live operations or external sends, no push/merge. No human signoff by proxy. If only others’ work remains, report the dependency. Preserve previous work. Record this full session prompt as an orchestrator prompt, not as human speech. The original human requests are logged by the coordinating session. Local story commit for your own changes only if possible. Reference existing evidence from ff156d5 (evaluation) and c9908b4 (screens) with git show as needed. For checks use local Android SDK at LOCALAPPDATA/Android/Sdk and gradlew --offline --max-workers=2, npm.cmd test (installed Jest dependencies in sibling e3-5-search-screen-751f7d/backend/functions/node_modules if needed). Finish with changes, checks and results, unverified items and next owner action.
+```
+
+- **Output used:** `docs/research/ai-provider.md`, `TASKS/E8/E8.1.md`, `TASK.md` and this entry. Local branch `feature/e8.1-evidence`. PR not recorded.
+- **How it was tested or checked:** Compared ff156d5 with the saved contract timings and ran `node scripts/ai-evaluate.cjs report` offline. `npm.cmd test` passed 637 tests across 25 suites with the sibling worktree's Jest dependencies. The sandbox could not see the SDK. With local SDK access, `gradlew.bat --offline --max-workers=2 lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (53 tasks). Gradle packaged libdatastore_shared_counter.so unstripped.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No credentials accessed, deployment, live calls or Claude run. Production secret and review pending with Aaron. Survey inputs, human reference review, student ratings and QA not verified.
