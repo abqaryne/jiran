@@ -150,6 +150,20 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      match /fcmTokens/{tokenId} {
+        // E5.4: Private per-user FCM device tokens; owner-only create/read/update/delete (removed on logout).
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && tokenId.matches('[A-Za-z0-9_.:-]{1,256}')
+          && request.resource.data.keys().hasAll(['token', 'platform', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['token', 'platform', 'updatedAt'])
+          && request.resource.data.token is string
+          && request.resource.data.token.size() > 0
+          && request.resource.data.token.size() <= 4096
+          && request.resource.data.platform == 'android'
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(uid);
+}
       match /savedRooms/{roomId} {
         // E3.1: Saved vacant rooms are strictly private to the signed-in UM student.
         allow read: if isOwner(uid);
@@ -735,7 +749,8 @@ service cloud.firestore {
       allow read: if isVerifiedUmUser() && resource.data.recipientUid == request.auth.uid;
       allow update: if isVerifiedUmUser()
         && resource.data.recipientUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
       allow create, delete: if false;
     }
 
