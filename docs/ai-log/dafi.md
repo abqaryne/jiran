@@ -47,3 +47,17 @@
 - **What the human changed or rejected:** TODO (Dafi)
 - **What the human understands and can explain:** TODO (Dafi) — review `MoveOutPolicy.planMoveOut` (4 actions: `MEMBER_LEAVES`, `HANDOVER_HOST`, `CLOSE_LISTING_AND_STAY`, `CLOSE_HOUSEHOLD`) and `validateRoomPriceUpdate` (vacant price limit within Unit rent and member acceptance check for other rooms).
 - **Limits:** Stacked on `feature/e7.3-expenses-ui`. Not verified: emulator/device walkthrough, Figma side-by-side screenshots, server-side roster removal / Room vacancy / Listing closure / `balanceHistory/{uid}` persistence (E7.2 Row 2), and Aly's QA acceptance checks. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).
+
+
+## 2026-12-22 · Household Group conversion, invite code redemption, and leave snapshot · FR5.1 (E7.2 Row 2)
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Implement Dafi's Row 2 of E7.2: `createHouseholdFromGroup`, `redeemInviteCode`, and `leaveHousehold` (with E7.1 `balanceHistory/{uid}` snapshot) in `backend/worker/household-lifecycle.js`, Jest tests, and Android `InviteCodePolicy` + `JoinHouseholdSheet`.
+- **Prompts (exact):**
+  > okay, do the next task and pr
+- **Output used:** `backend/worker/household-lifecycle.js`, `backend/functions/test/household-lifecycle.test.js`, `InviteCodePolicy.java`, `InviteCodePolicyTest.java`, `JoinHouseholdSheet.java`, `sheet_join_household.xml`, updates to `UnitDataSource.java`, `FirestoreUnitDataSource.java`, `UnitViewModel.java`, `UnitFragment.java`, `strings_unit.xml`, `UnitViewModelTest.java`, `TASKS/E7/E7.2.md`.
+- **How it was tested or checked:** Ran `android/gradlew.bat -p android --no-daemon lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` with Studio JBR (`D:\Android Studio\jbr`, OpenJDK 25.0.3): `BUILD SUCCESSFUL in 1m 14s` (53 tasks executed; `InviteCodePolicyTest` 2/2 passed, `UnitViewModelTest` 11/11 passed). `npm test` in `backend/functions` could not run locally because Node.js/npm is not installed on this machine (runs in GitHub CI).
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review `createHouseholdFromGroup` (atomic membership checks across all 2–8 members + dissolving Group), `redeemInviteCode` (7-day TTL, ambiguity check, max 8 members), and `leaveHousehold` (E7.1 balance snapshot + Host handover / Listing closure / last-member closure).
+- **Limits:** Stacked on `feature/e7.4-move-out`. Not verified locally: `npm test` (Node.js/npm absent locally), Worker HTTP route wiring, admin OAuth token injection (Aaron), live Firestore emulator / production deployment, and Aly's QA acceptance checks. Actual hours not recorded here (log in ClickUp).

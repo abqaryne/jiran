@@ -90,4 +90,11 @@
     <string name="move_out_room_note">Your Room becomes vacant at its previous price. Other members\' prices only change if each accepts.</string>
     <string name="move_out_submit">Confirm move out</string>
     <string name="move_out_close_household">Close Household</string>
+
+    <!-- Join Household sheet (E7.2 Row 2) -->
+    <string name="join_household_title">Join with a code</string>
+    <string name="join_household_desc">Enter the 6-character invite code shared by your housemate (valid 7 days).</string>
+    <string name="join_household_code_hint">Invite code (e.g. AB12CD)</string>
+    <string name="join_household_code_error">Enter a valid 6-character code (A–Z, 0–9).</string>
+    <string name="join_household_submit">Join Household</string>
 </resources>

@@ -83,7 +83,7 @@ public class UnitFragment extends Fragment {
         binding.unitFindRoomBtn.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.roomsFragment));
         binding.unitJoinCodeBtn.setOnClickListener(v ->
-                JiranSnackbar.make(view, getString(R.string.unit_join_code_soon)).show());
+                new JoinHouseholdSheet().show(getChildFragmentManager(), JoinHouseholdSheet.TAG));
 
         binding.unitSubtabMoney.setOnClickListener(v -> selectSubTab(TAB_MONEY));
         binding.unitSubtabChores.setOnClickListener(v -> selectSubTab(TAB_CHORES));

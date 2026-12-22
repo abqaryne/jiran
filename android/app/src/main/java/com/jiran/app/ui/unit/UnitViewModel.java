@@ -7,6 +7,7 @@ import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
 import com.jiran.app.domain.balance.BalanceCalculator;
 import com.jiran.app.domain.balance.ExpenseSplitter;
+import com.jiran.app.domain.balance.InviteCodePolicy;
 import com.jiran.app.domain.balance.MoneyFormat;
 import com.jiran.app.domain.balance.MoveOutPolicy;
 import com.jiran.app.domain.balance.Transfer;
@@ -179,6 +180,36 @@ public final class UnitViewModel extends ViewModel {
                 handleError(error);
             }
         });
+    }
+
+    public String redeemInviteCode(String rawCode) {
+        String code = InviteCodePolicy.normalize(rawCode);
+        if (!InviteCodePolicy.isValidFormat(code)) {
+            return "Enter a valid 6-character code (A–Z, 0–9).";
+        }
+        saving = true;
+        errorMessage = null;
+        bump();
+        source.redeemInviteCode(code, new UnitDataSource.Callback<String>() {
+            @Override
+            public void onSuccess(String householdId) {
+                saving = false;
+                statusMessage = "Joined Household.";
+                fetchHousehold(householdId);
+            }
+
+            @Override
+            public void onError(Exception error) {
+                saving = false;
+                if (error instanceof UnsupportedOperationException) {
+                    statusMessage = error.getMessage();
+                    bump();
+                    return;
+                }
+                handleError(error);
+            }
+        });
+        return null;
     }
 
     public void createStandaloneHousehold(String name) {

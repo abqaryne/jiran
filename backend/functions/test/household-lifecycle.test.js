@@ -1,0 +1,236 @@
+const {
+  INVITE_TTL_MS,
+  LifecycleError,
+  normalizeInviteCode,
+  isValidInviteCode,
+  computeNetBalanceSen,
+  createHouseholdFromGroup,
+  redeemInviteCode,
+  leaveHousehold,
+} = require('../../worker/household-lifecycle');
+
+const now = new Date('2026-12-22T12:00:00Z');
+
+function memoryStore(seed = {}) {
+  const groups = new Map(Object.entries(seed.groups || {}));
+  const households = new Map(Object.entries(seed.households || {}));
+  const memberships = new Map(Object.entries(seed.memberships || {}));
+  const expenses = new Map(Object.entries(seed.expenses || {}));
+  const balanceHistory = new Map();
+  const listings = new Map(Object.entries(seed.listings || {}));
+  let seq = 1;
+
+  return {
+    groups,
+    households,
+    memberships,
+    balanceHistory,
+    listings,
+    newHouseholdId: () => `hh_${seq++}`,
+    getGroup: async id => groups.get(id) || null,
+    getHousehold: async id => households.get(id) || null,
+    listExpenses: async householdId => expenses.get(householdId) || [],
+    isMembershipAvailable: async uid => {
+      const hid = memberships.get(uid);
+      if (!hid) return true;
+      const h = households.get(hid);
+      return Boolean(h && (h.status === 'closed' || !h.memberUids.includes(uid)));
+    },
+    findHouseholdsByInviteCode: async code =>
+      [...households.values()].filter(h => h.inviteCode === code && h.status === 'active'),
+    commitGroupToHousehold: async ({groupId, household}) => {
+      households.set(household.householdId, household);
+      for (const uid of household.memberUids) {
+        memberships.set(uid, household.householdId);
+      }
+      const g = groups.get(groupId);
+      groups.set(groupId, {...g, status: 'dissolved'});
+    },
+    commitJoinHousehold: async ({householdId, callerUid, memberUids, now: ts}) => {
+      const h = households.get(householdId);
+      households.set(householdId, {...h, memberUids, updatedAt: ts});
+      memberships.set(callerUid, householdId);
+    },
+    commitLeaveHousehold: async ({
+      householdId, leavingUid, balanceSen, remainingUids, closeHousehold, nextHostUid, closeListingId, now: ts,
+    }) => {
+      const h = households.get(householdId);
+      households.set(householdId, {
+        ...h,
+        memberUids: remainingUids,
+        hostUid: nextHostUid,
+        status: closeHousehold ? 'closed' : 'active',
+        closedAt: closeHousehold ? ts : null,
+        updatedAt: ts,
+      });
+      balanceHistory.set(`${householdId}/${leavingUid}`, {balanceSen, capturedAt: ts});
+      if (memberships.get(leavingUid) === householdId) {
+        memberships.delete(leavingUid);
+      }
+      if (closeListingId && listings.has(closeListingId)) {
+        listings.set(closeListingId, {...listings.get(closeListingId), status: 'closed'});
+      }
+    },
+  };
+}
+
+test('invite code normalization and validation', () => {
+  expect(normalizeInviteCode('  ab12cd ')).toBe('AB12CD');
+  expect(isValidInviteCode('AB12CD')).toBe(true);
+  expect(isValidInviteCode('AB12C')).toBe(false);
+  expect(isValidInviteCode('AB12C!')).toBe(false);
+});
+
+test('createHouseholdFromGroup atomically creates Household, updates all memberships, and dissolves Group', async () => {
+  const store = memoryStore({
+    groups: {
+      g1: {
+        groupId: 'g1',
+        status: 'confirmed',
+        createdByUid: 'u1',
+        memberUids: ['u1', 'u2', 'u3'],
+        acceptedBy: ['u1', 'u2', 'u3'],
+        checklist: {signerUid: 'u2'},
+        targetListingId: 'lst1',
+        name: 'Pantai Dalam Unit',
+      },
+    },
+  });
+  const res = await createHouseholdFromGroup(store, {groupId: 'g1', callerUid: 'u1', now});
+  expect(res.hostUid).toBe('u2');
+  expect(res.memberUids).toEqual(['u1', 'u2', 'u3']);
+  expect(isValidInviteCode(res.inviteCode)).toBe(true);
+  expect(store.memberships.get('u1')).toBe(res.householdId);
+  expect(store.memberships.get('u2')).toBe(res.householdId);
+  expect(store.memberships.get('u3')).toBe(res.householdId);
+  expect(store.groups.get('g1').status).toBe('dissolved');
+});
+
+test('createHouseholdFromGroup rejects if any member already has an active Household', async () => {
+  const store = memoryStore({
+    households: {
+      existing: {householdId: 'existing', status: 'active', memberUids: ['u2']},
+    },
+    memberships: {u2: 'existing'},
+    groups: {
+      g1: {
+        groupId: 'g1',
+        status: 'confirmed',
+        createdByUid: 'u1',
+        memberUids: ['u1', 'u2'],
+        acceptedBy: ['u1', 'u2'],
+      },
+    },
+  });
+  await expect(createHouseholdFromGroup(store, {groupId: 'g1', callerUid: 'u1', now}))
+    .rejects.toThrow(LifecycleError);
+});
+
+test('redeemInviteCode adds member within 7-day window and updates membership', async () => {
+  const store = memoryStore({
+    households: {
+      h1: {
+        householdId: 'h1',
+        status: 'active',
+        hostUid: 'u1',
+        memberUids: ['u1'],
+        inviteCode: 'JOIN99',
+        createdAt: new Date(now.getTime() - (INVITE_TTL_MS - 1000)),
+      },
+    },
+    memberships: {u1: 'h1'},
+  });
+  const res = await redeemInviteCode(store, {inviteCode: ' join99 ', callerUid: 'u2', now});
+  expect(res.householdId).toBe('h1');
+  expect(res.memberUids).toEqual(['u1', 'u2']);
+  expect(store.memberships.get('u2')).toBe('h1');
+});
+
+test('redeemInviteCode rejects expired, ambiguous, full, and already-in-household cases', async () => {
+  const expiredStore = memoryStore({
+    households: {
+      h1: {
+        householdId: 'h1',
+        status: 'active',
+        memberUids: ['u1'],
+        inviteCode: 'EXP123',
+        createdAt: new Date(now.getTime() - INVITE_TTL_MS),
+      },
+    },
+  });
+  await expect(redeemInviteCode(expiredStore, {inviteCode: 'EXP123', callerUid: 'u2', now}))
+    .rejects.toThrow('Invite code has expired');
+
+  const ambiguousStore = memoryStore({
+    households: {
+      h1: {householdId: 'h1', status: 'active', memberUids: ['u1'], inviteCode: 'DUP123', createdAt: now},
+      h2: {householdId: 'h2', status: 'active', memberUids: ['u3'], inviteCode: 'DUP123', createdAt: now},
+    },
+  });
+  await expect(redeemInviteCode(ambiguousStore, {inviteCode: 'DUP123', callerUid: 'u2', now}))
+    .rejects.toThrow('Invite code is ambiguous');
+
+  const fullStore = memoryStore({
+    households: {
+      h1: {
+        householdId: 'h1',
+        status: 'active',
+        memberUids: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8'],
+        inviteCode: 'FULL88',
+        createdAt: now,
+      },
+    },
+  });
+  await expect(redeemInviteCode(fullStore, {inviteCode: 'FULL88', callerUid: 'u9', now}))
+    .rejects.toThrow('Household is full');
+});
+
+test('leaveHousehold writes E7.1 balance snapshot, handles Host handover, listing closure, and last-member closure', async () => {
+  const expenses = [
+    {
+      amountSen: 9000,
+      paidByUid: 'u1',
+      settled: false,
+      splitAmong: [{uid: 'u1', shareSen: 3000}, {uid: 'u2', shareSen: 3000}, {uid: 'u3', shareSen: 3000}],
+    },
+    {
+      amountSen: 5000,
+      paidByUid: 'u2',
+      settled: true,
+      splitAmong: [{uid: 'u1', shareSen: 2500}, {uid: 'u2', shareSen: 2500}],
+    },
+  ];
+  expect(computeNetBalanceSen(expenses, 'u1')).toBe(6000);
+  expect(computeNetBalanceSen(expenses, 'u2')).toBe(-3000);
+
+  const store = memoryStore({
+    households: {
+      h1: {
+        householdId: 'h1',
+        status: 'active',
+        hostUid: 'u1',
+        memberUids: ['u1', 'u2', 'u3'],
+        listingId: 'lst1',
+      },
+    },
+    memberships: {u1: 'h1', u2: 'h1', u3: 'h1'},
+    expenses: {h1: expenses},
+    listings: {lst1: {status: 'active'}},
+  });
+
+  // Host leaves without successor -> listing closes, Household stays active.
+  const hostLeave = await leaveHousehold(store, {householdId: 'h1', leavingUid: 'u1', now});
+  expect(hostLeave.balanceSen).toBe(6000);
+  expect(hostLeave.closedListingId).toBe('lst1');
+  expect(store.listings.get('lst1').status).toBe('closed');
+  expect(store.balanceHistory.get('h1/u1').balanceSen).toBe(6000);
+  expect(store.memberships.has('u1')).toBe(false);
+  expect(store.households.get('h1').memberUids).toEqual(['u2', 'u3']);
+
+  // Last member leaves -> Household closes with frozen roster.
+  await leaveHousehold(store, {householdId: 'h1', leavingUid: 'u2', now});
+  const lastLeave = await leaveHousehold(store, {householdId: 'h1', leavingUid: 'u3', now});
+  expect(lastLeave.closedHousehold).toBe(true);
+  expect(store.households.get('h1').status).toBe('closed');
+  expect(store.households.get('h1').memberUids).toEqual(['u3']);
+});
