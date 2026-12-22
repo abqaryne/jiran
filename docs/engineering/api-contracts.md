@@ -386,14 +386,24 @@ The validator accepts all room prices regardless of occupancy and returns remain
 sen, rejecting over-allocation. Loading Firestore config and adapting the fixture
 response metadata (`assumptionVersion`) remain caller/integration responsibilities.
 
-## AI interfaces — proposed names, Ilham approval required
+## AI interfaces — E0.6 review pending with Aaron and Ilham
 
-`parseSearchRequest` request `{"text":"quiet room near UM","language":"en"}`;
+The [E0.6 starting shapes](../../TASKS/E0/E0.6.md) use `parseSearch` and a common `{ok, data, aiGenerated}` result.
+At `c9908b4`, search and contract checks return fields alongside `ok`. Match reasons omit both `ok` and `data`.
+The evaluation runner (`ff156d5:backend/scripts/ai-evaluate.cjs`) calls all three functions directly.
+Only search has a Worker route. The examples below distinguish HTTP requests from server inputs.
+Agreement on names, request formats and whether to wrap results is not recorded.
+
+### parseSearchRequest (FR6.1, FR2.2)
+
+Example from `backend/functions/test/search-worker.test.js` with a mocked provider.
+
+`parseSearchRequest` request `{"text":"room under RM550","language":"en"}`;
 response `{"ok":true,"filters":{"minBudgetSen":null,"maxBudgetSen":55000,"roomTypes":[],"areaIds":[],
-"genderFilter":"any","amenities":[],"maxTravelMinutes":null},"unmatched":["quiet","near UM"],
+"genderFilter":"any","amenities":[],"maxTravelMinutes":null},"unmatched":[],
 "requiresConfirmation":true,"aiGenerated":true}`. Filter fields match the Java `RoomFilter` (E3.2, #33);
 `genderFilter` values `any`/`male`/`female` map to `ANY`/`MALE`/`FEMALE`. `unmatched` lists words that fit
-no filter. Failure: `{"ok":false,"reason":"timeout","aiGenerated":false}` (plus `status` after an HTTP
+no filter. Failure: `{"ok":false,"reason":"timeout","aiGenerated":false}` (the internal function alone can add `status` after a provider HTTP
 error); the app shows the manual filters. Filters are editable and must be confirmed before searching.
 Built in `backend/functions/src/search-request.js` (22 Dec 2026).
 
@@ -409,7 +419,9 @@ Worker route (E3.5, `backend/worker/search.js`, **needs human review by Aaron, n
 | 400, 404, 405, 408, 413, 415 | `{"error":"..."}` | the request is not as described |
 | 503 | `{"error":"..."}` | Google's public keys could not be loaded, or the environment is wrong |
 
-`checkContract` request `{"contractCheckId":"owned-upload-id"}`; response
+### checkContract (FR6.2, FR6.3)
+
+Proposed ID request for `checkContract` `{"contractCheckId":"owned-upload-id"}`; response
 `{"ok":true,"summary":"...","flags":[{"level":"red_flag","clause":"4. Deposit","text":"..."}],"aiGenerated":true,"notLegalAdvice":true}`.
 Resolve only an uploader-owned file; agree file limits, asynchronous job/status,
 retention/deletion and reporting with Ilham/Gathan. Never accept arbitrary URLs.
@@ -420,21 +432,30 @@ with `level` one of `red_flag`, `check`, `ok`, `clause` the clause number and he
 plain-language summary of that clause. Every clause gets exactly one flag. Failure is
 `{"ok":false,"reason":"...","notLegalAdvice":true}` with no summary and no flags (the app shows a
 message and "Try again"). Reasons: `not-a-sample`, `invalid-input`, `unchecked-output` and the
-gemini-client reasons. It takes the agreement text and checks only the team's fictional sample
+gemini-client reasons. The server passes `{text, sampleTexts}` and provider settings. It checks only the team's fictional sample
 agreements (`backend/functions/fixtures/contracts`, ADR-0011); any other text is `not-a-sample` and
 nothing is sent to Gemini. `contractCheckFields()` gives the stored fields (`summary`, `flags`,
 `aiGenerated`); the caller adds `checkId`, `uid`, `createdAt`, `deleteAfter`. **Proposed, not built:**
-the Worker route (Aaron) that takes the uploader's file (PDF or photo, at most 5 MB, read in memory),
+a second input option, a Worker route (Aaron) that takes the uploader's file (PDF or photo, at most 5 MB, read in memory),
 turns it into text, calls `checkContract` with the sample texts and saves the result.
 
-`explainMatch` request `{"matchId":"authorized-match-id"}`; response
-`{"reasons":[],"aiGenerated":true,"fallbackUsed":false}`. Server loads the
+The ID and file proposals differ. Neither is an implemented upload interface. Sample text checks alone
+do not verify the [PRD](../product/PRD.md) PDF or photo flow.
+
+### explainMatch (FR3.2)
+
+Proposed ID request for `explainMatch` `{"matchId":"authorized-match-id"}`; response
+example from `backend/functions/test/match-reasons.test.js` (mocked provider)
+`{"reasons":["You both keep similar hours and cook about the same amount.","Smoking, cleanliness and noise are differences to talk about before you move in."],"aiGenerated":true,"fallbackUsed":false}`.
+The proposed server route would load the
 approved score breakdown. Rule fallback sets `aiGenerated: false` and
 `fallbackUsed: true`; no AI response can modify a score.
-E6.3 (22 Dec 2026): `backend/functions/src/match-reasons.js` builds this from one
+E6.3 (22 Dec 2026): `backend/functions/src/match-reasons.js` takes `{match, language}` and provider settings, with one
 `rankMatches` match and a language (`en` or `ms`). Gemini gets only `{factor, code}`
 pairs. A failure adds `reason` (a gemini-client reason or `unchecked-output`) and rule
-reasons; a match with no score returns `reasons: []`, `reason: "invalid-input"`.
+reasons. A missing score or invalid input returns
+`{"reasons":[],"aiGenerated":false,"fallbackUsed":false,"reason":"invalid-input"}`.
+The ID proposal does not specify where `language` comes from.
 `matchReasonFields(result)` gives the `matches` fields `aiReasons`, `aiGenerated`,
 `fallbackUsed`. The Worker route is not built yet.
 
