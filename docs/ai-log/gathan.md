@@ -579,3 +579,21 @@ Guardrails:\
 - **Limits:** Gathan approved submission; detailed human verification not recorded. Occupancy UI deferred to E5.3. Live deployment, device persistence, publication, Node 22 CI and Aly’s QA remain not verified.
 
 - **Submission result:** Subtask 3 committed as `a2e81b1`; branch pushed to origin. Created [PR #20](https://github.com/abqaryne/jiran/pull/20) into `main` using `gh pr create`. GitHub CLI had no saved login; existing Git credential was used only in process memory without printing or saving it. PR link recorded in task tracking in a follow-up documentation commit. No merge/deployment.
+
+
+## 2026-12-22 · Notifications data layer, schema, and rules (Row 1) · E5.4
+
+- **Human owner:** Gathan
+- **AI tool and model:** Antigravity (Gemini Hydrogen Medium)
+- **Task:** Implement E5.4 Row 1 on branch `gathan/e5.4-notifications` (from `main`): confirm `notifications` and `users/{uid}/fcmTokens/{tokenId}` schema, update `backend/firestore.rules`, build Android `AppNotification` / `NotificationType` / `NotificationData` / `NotificationsRepository` / `FirestoreNotificationsRepository` / `NotificationTokenCleanup`, wire E5.1 request notification hooks, add unit tests, and update `TASKS/E5/E5.4.md`.
+- **Prompts (exact):**
+  > We are starting **E5.4: Notifications** (`TASKS/E5/E5.4.md`) — **Row 1 (Gathan's part only)**.
+  >
+  > **Important Git note:** Branch our new branch `gathan/e5.4-notifications` from **`main`** (NOT from `gathan/e3.2-filters`, since E5.4 is independent of E3.1/E3.2). Leave any pre-existing untracked `gradle/` files untouched.
+  >
+  > Please read `TASKS/E5/E5.4.md`, `docs/engineering/schema.md`, and `backend/firestore.rules` carefully before making any changes.
+- **Output used:** Updated `docs/engineering/schema.md`, `backend/firestore.rules`, `TASKS/E5/E5.4.md`, `FirestoreSendRequestRepository.java`, `FirestoreRequestsRepository.java`; added `NotificationType.java`, `AppNotification.java`, `NotificationData.java`, `NotificationsRepository.java`, `FirestoreNotificationsRepository.java`, `NotificationTokenCleanup.java`, `NotificationDataTest.java`, `NotificationTokenCleanupTest.java`.
+- **How it was tested or checked:** Android `./gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug` (results below).
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Notifications UI (Row 2), Worker FCM push sending (deferred P1), and live Firestore emulator rules execution for `fcmTokens`/`notifications` not run in this turn. E5.2 chat is not yet merged on `main`, so `writeNewChatMessageNotification` is ready to call without chat wiring.

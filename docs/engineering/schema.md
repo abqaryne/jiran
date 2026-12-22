@@ -138,6 +138,18 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 |---|---|---|---|---|
 | `photoUrl` | string | No | Owner | Cloudinary image URL `[DRAFT]`. `[PROPOSED]` |
 
+#### Subcollection: `users/{uid}/fcmTokens/{tokenId}`
+- **Source:** PRD FR3.3, E5.4 (Notifications).
+- **Purpose:** Stores private per-user FCM device registration tokens for push delivery; deleted on logout so signed-out devices no longer receive pushes.
+- **Document ID:** `{tokenId}` (SHA-256 hex digest of the FCM token, matching `[A-Za-z0-9_.:-]{1,256}`).
+- **Access Rule:** Readable, creatable, updatable, and deletable strictly by the owner (`isOwner(uid)`).
+
+| Field Name | Type | Required | Who May Write | Notes |
+|---|---|---|---|---|
+| `token` | string | Yes | Owner | FCM device registration token (1–4096 chars). `E5.4` |
+| `platform` | string | Yes | Owner | Device platform (`"android"`). `E5.4` |
+| `updatedAt` | timestamp | Yes | Owner | Server timestamp of token registration/refresh. `E5.4` |
+
 ---
 
 ### 2.2 Collection: `areas`
@@ -557,10 +569,22 @@ The server leave workflow must capture this snapshot atomically with roster remo
 - **Purpose:** User reporting mechanism for inappropriate listings, reviews, or chat messages.
 - **Fields:** `reportId` (string), `reporterUid` (string), `targetType` (string: `"listing"`/`"review"`/`"user"`), `targetId` (string), `reason` (string), `createdAt` (timestamp), `resolved` (boolean).
 
-#### `notifications` `[PROPOSED]`
-- **Source:** `[PROPOSED]` (PRD Open Question 5 candidate collections).
-- **Purpose:** In-app notification delivery log and FCM push history.
-- **Fields:** `notificationId` (string), `recipientUid` (string), `title` (string), `body` (string), `type` (string), `data` (map), `read` (boolean), `createdAt` (timestamp).
+#### `notifications` (E5.4)
+- **Source:** PRD Open Question 5, E5.4 (Notifications).
+- **Purpose:** In-app notification inbox and FCM push log. Payloads carry only `type` and `targetId` so lock screens and notification logs never expose chat message bodies, phone numbers, or other private contact details.
+- **Document ID:** `{notificationId}` (auto-generated ID).
+- **Access Rule:** Readable strictly by the recipient (`isVerifiedUmUser() && resource.data.recipientUid == request.auth.uid`). Recipient may update only the `read` boolean flag (`affectedKeys().hasOnly(['read'])` and `read is bool`). Client create and delete are denied (`false`); notifications are written by the server/Worker.
+
+| Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
+|---|---|---|---|---|
+| `notificationId` | string | Yes | Server | Unique notification document ID. `E5.4` |
+| `recipientUid` | string | Yes | Server | Auth UID of the recipient student. `E5.4` |
+| `title` | string | Yes | Server | Short generic title (never private message text or contact details). `E5.4` |
+| `body` | string | Yes | Server | Short generic summary (never chat message body or phone numbers). `E5.4` |
+| `type` | string | Yes | Server | One of `"connection_request"`, `"request_accepted"`, `"request_declined"`, `"chat_message"`, `"chore_reminder"`, `"rule_change"`. `E5.4`, `E7.5`, `E7.6` |
+| `data` | map | Yes | Server | `{ type: string, targetId: string }` — deep-link target ID + type only; never message text or phone numbers. `E5.4` |
+| `read` | boolean | Yes | Recipient (update `read` only) | `false` on creation; recipient marks `true` when read. `E5.4` |
+| `createdAt` | timestamp | Yes | Server | Server creation timestamp. `E5.4` |
 
 #### Deferred: `commuteGroups` & `commuteMembers` (Module 7 - P2)
 - **Scope Note:** Shared commute group collections (`commuteGroups` and `commuteMembers`) described in Module 7 are deferred to P2 and excluded from the core P0/P1 database schema.

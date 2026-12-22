@@ -27,6 +27,7 @@ public final class FirestoreRequestsRepository implements RequestsRepository {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private final MatchListRepository matches = new FirestoreMatchListRepository();
+    private final NotificationsRepository notifications = new FirestoreNotificationsRepository();
 
     @Override public void load(Callback<Inbox> callback) {
         FirebaseUser user = auth.getCurrentUser();
@@ -135,7 +136,9 @@ public final class FirestoreRequestsRepository implements RequestsRepository {
             FirestoreMatchListRepository.writeSide(db, auth.getCurrentUser().getUid(), request.id,
                     accept ? MatchCandidate.Side.ACCEPTED : MatchCandidate.Side.REJECTED, null,
                     new MatchListRepository.Callback<Void>() {
-                        @Override public void success(Void value) { callback.success(null); }
+                        @Override public void success(Void value) {
+                            notifyDecision(request, accept, callback);
+                        }
                         @Override public void failure(MatchListRepository.Problem problem) {
                             callback.failure(convert(problem));
                         }
@@ -146,8 +149,16 @@ public final class FirestoreRequestsRepository implements RequestsRepository {
         change.put("status", accept ? "accepted" : "rejected");
         change.put("updatedAt", FieldValue.serverTimestamp());
         db.collection("listingRequests").document(request.id).update(change)
-                .addOnSuccessListener(ignored -> callback.success(null))
+                .addOnSuccessListener(ignored -> notifyDecision(request, accept, callback))
                 .addOnFailureListener(error -> callback.failure(problem(error)));
+    }
+
+    private void notifyDecision(ConnectionRequest request, boolean accept, Callback<Void> callback) {
+        notifications.writeRequestDecisionNotification(request.otherUid, request.id, accept,
+                new NotificationsRepository.Callback<Void>() {
+                    @Override public void success(Void value) { callback.success(null); }
+                    @Override public void failure(NotificationsRepository.Problem problem) { callback.success(null); }
+                });
     }
 
     private static Problem problem(Exception error) {
