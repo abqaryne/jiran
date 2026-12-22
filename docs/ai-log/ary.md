@@ -1622,3 +1622,64 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** no Connection is created until Aaron's Worker endpoint exists; the Group parts of "Housemates · Your group" wait for E9.2; reasons are rule text until E6.3.
+
+## 2026-12-16 · E5.2 Chat and viewing
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** merge PR #27 (E6.4), then build E5.2: Messages · Chats, the chat screen, viewing proposals, "Add to this chat", Arrange a viewing, and the `chats` Security Rules.
+- **Prompts (exact):**
+  > lanjut task yang bisa kita kerjain apalagi
+  >
+  > merge #27 dlu, trus lanjut E5.2
+- **Output used:** merged PR #27 on Ary's request; `domain/chat/*` (`ChatMessage`, `ChatDraft`, `ChatText`, `Viewing`, `ChatSummary`), `ChatRepository`, `FirestoreChatRepository`, `ChatPhotoGateway`, `ui/chat/*` (`ChatFragment`, `ChatAdapter`, `ChatAddSheet`, `ChatViewingSheet`, `ChatViewModel`, `ChatListViewModel`, `ChatRows`, `ChatFormat`), the Chats tab in `MessagesFragment` (now the default tab), layouts, `strings_chat.xml`, navigation, the offline chats in "Messages and requests preview (offline)"; `chats` Rules in `backend/firestore.rules`, `backend/scripts/chat-rules.cjs`, updated section 4 of `product-rules-smoke.cjs`; `TASKS/E5/E5.2.md` (constraints, states, Access table, status `qa`), `TASK.md`, `docs/engineering/schema.md` (chat ID is the pair ID; message `kind`, `viewingAt`, `replyTo`). Claude chose: one chat per Connection with the pair ID, immutable messages with "suggest another time" as a new proposal pointing at the old one, read-only chats after the Connection ends, photos as an "Open photo" button, and leaving the private agreement card out because the task's constraints forbid contract files in a chat.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (242 unit tests, 17 new); `backend/functions` `npm test` passed (414); emulator smoke passed (483 denials, 153 permissions; section 4b adds 33 denials and 14 permissions). Walked through the offline preview on the Pixel 9 emulator (chats list, chat, confirm, send, add drawer, date and time pickers, proposal, ended chat); this found and fixed a cut-off "Suggest another time" button and the send button touching the field border. Not verified: signed-in Firestore paths, photos, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no chat opens for real until Aaron's Worker writes `connections`; photos need a Worker upload route; the agreement card waits for Ary's decision; chat deletion after 30 days has no job on the free plan.
+
+## 2026-12-22 · Review and merge the team's open PRs (#29–#38) · review
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** review the ten open teammate PRs against AGENTS.md and their task files, post review comments, merge the ready ones in order, explain the single-value budget rule in #32 and record Ary's decision.
+- **Prompts (exact):**
+  > coba kamu cek pr pr yang temen aku udh buat deh
+  >
+  > coba tulis komennya dalam bahasa inggris dan yang boleh di merge itu berarti harus dibenerin dlu atau gimana?
+  >
+  > coba langsung taro commentnya di pr nya deh. buat yang catetan kecil itu gimana ya? apa nanti aja?
+  >
+  > Merge in order
+  >
+  > Merge #28
+  >
+  > rumus budget itu gimana? apa yang perlu kita putusin? bukan udh di comment?
+  >
+  > terima usulan aaron, merge #32
+- **Output used:** English review comments posted on PRs #29–#38. Claude read the diffs and found: #38 writes `notifications` from the app although the Rules deny `create` (left open, changes requested); #32 changes the match score rule (Ary accepted it). Merged #29, #34, #36, #37, #31, #35, #30, #33, #28 and #32. For #36 and #37 Claude merged `main` into the branches to resolve an append conflict in `docs/ai-log/ilham.md` (both entries kept) and pushed the merge commits. Added the budget decision to `TASKS/E6/E6.2.md` (commit on PR #32).
+- **How it was tested or checked:** CI passed on every PR before its merge. On main after the merges: `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (291 unit tests); `npm test` passed (545 before #32, 556 after); emulator smoke passed (483 denials, 153 permissions) before #32. Not verified: the app on a device after the merges, and the emulator smoke after #32 (backend tests only).
+- **What the human changed or rejected:** Ary chose option A (accept Aaron's budget rule) and decided small notes do not block a merge. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why #38 cannot work under the current Rules and why a single-value budget scored 0 before #32.
+- **Limits:** the review read code; it did not run each PR's feature. Small notes (emulator tests for `savedRooms` and `fcmTokens`, #35 walkthrough and Figma screenshots, Malay text check, contract samples check, filter field names) are left to their owners before QA. #38 stays open.
+
+## 2026-12-22 · E4.1 Room details and Report listing
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** build E4.1: the Room details screen (photos, price, Host initials, public address, terms, amenities, request bar, share, save, commute placeholder, rooms in the unit) and the Report listing sheet, with the `reports` Security Rules and emulator tests.
+- **Prompts (exact):**
+  > lanjut task yang bisa kita kerjain apalagi
+  >
+  > ilham tasknya udh selesai semua kah?
+  >
+  > lanjut E4.1
+  >
+  > kenapa kamu malah ngebuka design systemnya dh bukan aplikasi uinya?
+  >
+  > tes di app asli pakai emulator dulu
+- **Output used:** `domain/rooms/RoomDetails.java`, `ReportReason.java`; `data/RoomDetailsRepository.java`, `FirestoreRoomDetailsRepository.java`, `RemotePhotoLoader.java`; `ui/rooms/RoomDetailsFragment.java`, `RoomDetailsViewModel.java`, `RoomDetailsText.java`, `ReportListingSheet.java`; layouts, strings, styles and `nav_main.xml`; Rooms and Saved rooms now open the page; debug "Room details preview (offline)"; `reports` Rules in `backend/firestore.rules`, `backend/scripts/report-rules.cjs`; a fix for a flaky E5.2 test in `chat-rules.cjs` (client time one minute in the past); `TASKS/E4/E4.1.md` (right Figma frame, States, Access table, status `inreview`), `TASK.md` (E4.1, and E4.3 and E6.1 to `qa` because their PRs are merged), `docs/engineering/schema.md` (`reports`). Claude chose: one report per student per Listing through the document ID, a write-only `reports` collection, an "estimates not available yet" banner in place of the commute card until E3.4 and E4.2, Share and Report as the only action buttons (Chat and Housemates need a Connection), and a small photo loader limited to Cloudinary instead of adding an image library.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (306 unit tests, 15 new); `backend/functions` `npm test` passed (556); emulator smoke passed 3 times in a row (503 denials, 155 permissions). Walked through the offline preview on the Pixel 9 emulator: details, save, another room of the unit, request sheet, report sheet, reported, closed listing, gone. This found and fixed "RM RM" on the request sheet, content running under the status bar, and the gone banner touching the screen edge. After Ary asked, also walked the real app against the Firebase emulator with E2.4 seed data and a fictional test student: Rooms, Room details, save (shows in Saved rooms), report (one document written), repeat report (denied, "already reported"), request sheet; checked the written documents with the Admin SDK. Not verified: Cloudinary photos, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the commute block is a placeholder until E3.4 and E4.2; reports have no moderator screen (console only); the Rules cannot stop one person reporting from several accounts.

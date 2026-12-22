@@ -73,6 +73,10 @@ function makeClient(base, token, project) {
         write.updateTransforms = (maskFields ? ['updatedAt'] : ['createdAt', 'updatedAt'])
           .map(fieldPath => ({fieldPath, setToServerValue: 'REQUEST_TIME'}));
       }
+      if (/^users\/[^/]+\/fcmTokens\/[^/]+$/.test(path)) {
+        write.updateTransforms = [{fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME'}];
+        delete update.fields.updatedAt;
+      }
       if (maskFields && Array.isArray(maskFields)) {
         write.updateMask = {fieldPaths: maskFields};
       }
@@ -261,18 +265,27 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await clientA.set(`users/${studentA.uid}/private/profile`, {privacy: {showPhoneToConnections: true}}, ['privacy']);
   await assertPermitted(clientB.get(`users/${studentA.uid}/private/phone`), 'Connected Student B reads phone when opt-in is true');
 
-  // Connected Student A creates chat with Student B (now allowed because connection is active)
-  const chatId = `chat_${nonce}`;
+  // Connected Student A creates the chat with Student B (allowed because the Connection is active).
+  // E5.2: the chat ID is the pair ID; full chat cases are in chat-rules.cjs (section 4b).
+  const chatId = pairId;
+  const chatPrefix = `projects/${project}/databases/(default)/documents`;
+  const stamp = fields => fields.map(fieldPath => ({fieldPath, setToServerValue: 'REQUEST_TIME'}));
   await assertPermitted(
-    clientA.set(`chats/${chatId}`, {chatId, participantUids: [studentA.uid, studentB.uid]}),
+    clientA.commit([{update: {name: `${chatPrefix}/chats/${chatId}`,
+      fields: encodeFields({chatId, participantUids: [studentA.uid, studentB.uid]})},
+    updateTransforms: stamp(['createdAt', 'lastMessageAt'])}]),
     'Connected Student A creates chat with Student B'
   );
   await assertPermitted(
-    clientB.set(`chats/${chatId}/messages/m1`, {messageId: 'm1', senderUid: studentB.uid, text: 'Hello!'}),
+    clientB.commit([{update: {name: `${chatPrefix}/chats/${chatId}/messages/m1`,
+      fields: encodeFields({messageId: 'm1', senderUid: studentB.uid, kind: 'text', text: 'Hello!', attachmentType: 'none'})},
+    updateTransforms: stamp(['sentAt'])}]),
     'Participant B sends message in chat'
   );
   await assertDenied(
-    clientC.set(`chats/${chatId}/messages/m2`, {messageId: 'm2', senderUid: studentC.uid, text: 'Intruder'}),
+    clientC.commit([{update: {name: `${chatPrefix}/chats/${chatId}/messages/m2`,
+      fields: encodeFields({messageId: 'm2', senderUid: studentC.uid, kind: 'text', text: 'Intruder', attachmentType: 'none'})},
+    updateTransforms: stamp(['sentAt'])}]),
     'Stranger C sends message in chat'
   );
   await assertDenied(clientC.get(`chats/${chatId}`), 'Stranger C reads chat');
@@ -464,6 +477,17 @@ async function checkProductRules({authBase, firestoreHost, project}) {
     hostUid: studentA.uid, requesterUid: studentB.uid, strangerUid: studentC.uid,
     encodeFields, assertDenied, assertPermitted, nonce,
   });
+  await require('./report-rules.cjs').checkReportRules({
+    prefix, host: clientA, reporter: clientB, other: clientC,
+    blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],
+    hostUid: studentA.uid, reporterUid: studentB.uid, otherUid: studentC.uid, listingId, draftId,
+    encodeFields, assertDenied, assertPermitted, nonce,
+  });
+  await require('./chat-rules.cjs').checkChatRules({
+    prefix, admin, first: clientA, second: clientC, stranger: clientB,
+    blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],
+    firstUid: studentA.uid, secondUid: studentC.uid, encodeFields, assertDenied, assertPermitted, nonce,
+  });
 
   console.log('5c. Testing verified UM Host through the real Worker handler and emulator Rules...');
   const {createListingWorker} = require('../worker/listings');
@@ -545,6 +569,71 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientA.commit([{update: {name: `${prefix}/matchProfiles/${studentA.uid}`,
     fields: encodeFields({uid: studentB.uid, answers: fullAnswers, updatedAt: new Date()})}}]), 'Forged uid and time');
   await assertPermitted(clientA.delete(`matchProfiles/${studentA.uid}`), 'Owner deletes own answers');
+
+  console.log('5e. Testing E5.4 notification and FCM token access...');
+  const notificationId = `notification_${nonce}`;
+  const notificationPath = `notifications/${notificationId}`;
+  const notification = {
+    notificationId,
+    recipientUid: studentA.uid,
+    title: 'New connection request',
+    body: 'Someone sent you a connection request.',
+    type: 'connection_request',
+    data: {type: 'connection_request', targetId: `request_${nonce}`},
+    read: false,
+    createdAt: new Date(),
+  };
+  const notificationSeed = await admin.set(notificationPath, notification);
+  assert.equal(notificationSeed.status, 200, 'Admin setup notification must succeed');
+  await assertPermitted(clientA.get(notificationPath), 'Recipient reads own notification');
+  await assertPermitted(clientA.set(notificationPath, {read: true}, ['read']),
+    'Recipient updates notification read to bool');
+  await assertDenied(clientB.get(notificationPath), 'Non-recipient reads notification');
+  await assertDenied(clientA.set(notificationPath, {title: 'Changed title'}, ['title']),
+    'Recipient updates notification title');
+  await assertDenied(clientA.set(notificationPath, {read: 'yes'}, ['read']),
+    'Recipient updates notification read to non-bool');
+  const clientCreatedNotificationId = `client_create_${nonce}`;
+  await assertDenied(clientA.set(`notifications/${clientCreatedNotificationId}`,
+    {...notification, notificationId: clientCreatedNotificationId}),
+    'Client creates notification');
+  await assertDenied(clientA.delete(notificationPath), 'Client deletes notification');
+
+  const ownerTokenPath = `users/${studentA.uid}/fcmTokens/owner_token_${nonce}`;
+  await assertPermitted(clientA.set(ownerTokenPath, {token: `owner-token-${nonce}`, platform: 'android'}),
+    'Token owner creates FCM token');
+  await assertPermitted(clientA.get(ownerTokenPath), 'Token owner reads FCM token');
+  await assertPermitted(clientA.set(ownerTokenPath, {token: `owner-token-updated-${nonce}`, platform: 'android'}),
+    'Token owner updates FCM token');
+  await assertPermitted(clientA.delete(ownerTokenPath), 'Token owner deletes FCM token');
+
+  const otherTokenPath = `users/${studentA.uid}/fcmTokens/other_token_${nonce}`;
+  const otherTokenSeed = await admin.set(otherTokenPath, {
+    token: `seed-token-${nonce}`,
+    platform: 'android',
+    updatedAt: new Date(),
+  });
+  assert.equal(otherTokenSeed.status, 200, 'Admin setup FCM token must succeed');
+  await assertDenied(clientB.get(otherTokenPath), 'Other user reads FCM token');
+  await assertDenied(clientB.set(`users/${studentA.uid}/fcmTokens/other_create_${nonce}`,
+    {token: `other-token-${nonce}`, platform: 'android'}), 'Other user creates FCM token');
+  await assertDenied(clientB.set(otherTokenPath, {token: `forged-token-${nonce}`, platform: 'android'}),
+    'Other user updates FCM token');
+  await assertDenied(clientB.delete(otherTokenPath), 'Other user deletes FCM token');
+
+  const anonymousTokenPath = `users/${studentA.uid}/fcmTokens/anonymous_token_${nonce}`;
+  const anonymousTokenSeed = await admin.set(anonymousTokenPath, {
+    token: `anonymous-seed-${nonce}`,
+    platform: 'android',
+    updatedAt: new Date(),
+  });
+  assert.equal(anonymousTokenSeed.status, 200, 'Admin setup anonymous FCM token fixture must succeed');
+  await assertDenied(anon.get(anonymousTokenPath), 'Unauthenticated user reads FCM token');
+  await assertDenied(anon.set(`users/${studentA.uid}/fcmTokens/anonymous_create_${nonce}`,
+    {token: `anonymous-token-${nonce}`, platform: 'android'}), 'Unauthenticated user creates FCM token');
+  await assertDenied(anon.set(anonymousTokenPath, {token: `anonymous-update-${nonce}`, platform: 'android'}),
+    'Unauthenticated user updates FCM token');
+  await assertDenied(anon.delete(anonymousTokenPath), 'Unauthenticated user deletes FCM token');
 
   console.log('6. Testing Household & Co-household Data Isolation (Module 5)...');
   const householdId = `hh_${nonce}`;

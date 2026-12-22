@@ -58,9 +58,28 @@ test.each([
   [{minSen:40000,maxSen:60000},10000],
   [{minSen:60000,maxSen:70000},0],
   [{minSen:70000,maxSen:80000},0],
-  [{minSen:50000,maxSen:50000},0],
+  [{minSen:50000,maxSen:50000},10000],
+  [{minSen:30000,maxSen:30000},0],
+  [{minSen:40000,maxSen:40000},10000],
 ])('budget interval overlap %j = %d basis points', (budget, expected) => {
   expect(run([profile('a',{budget})]).matches[0].factors[6].similarityBasisPoints).toBe(expected);
+});
+test.each([
+  ['smoking', {smoking:true}, 0],
+  ['pets', {pets:true}, 0],
+])('boolean factor %s scores 0 on mismatch and 10000 on match', (factor, answers, expected) => {
+  const only = Object.fromEntries(factors.map(f => [f, 0])); only[factor] = 10000;
+  const cfg = {version:`${factor}-only`, weights:only};
+  expect(run([profile('a', answers)], cfg).matches[0].score).toBe(expected);
+  expect(run([profile('a')], cfg).matches[0].score).toBe(100);
+});
+test.each([
+  ['cleanliness', 3, 7500], ['cleanliness', 2, 5000], ['cleanliness', 1, 2500],
+  ['noise', 1, 7500], ['noise', 0, 5000],
+  ['cooking', 3, 7500], ['cooking', 4, 5000],
+])('ordinal %s answer %d vs subject gives %d basis points', (factor, value, expected) => {
+  const match = run([profile('a', {[factor]: value})], config, profile('self', {cleanliness:4, noise:2, cooking:2})).matches[0];
+  expect(match.factors.find(f => f.factor === factor).similarityBasisPoints).toBe(expected);
 });
 test('identical single-value budgets are compatible', () => {
   const budget={minSen:50000,maxSen:50000};

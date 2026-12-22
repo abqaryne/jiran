@@ -579,3 +579,106 @@ Guardrails:\
 - **Limits:** Gathan approved submission; detailed human verification not recorded. Occupancy UI deferred to E5.3. Live deployment, device persistence, publication, Node 22 CI and Aly’s QA remain not verified.
 
 - **Submission result:** Subtask 3 committed as `a2e81b1`; branch pushed to origin. Created [PR #20](https://github.com/abqaryne/jiran/pull/20) into `main` using `gh pr create`. GitHub CLI had no saved login; existing Git credential was used only in process memory without printing or saving it. PR link recorded in task tracking in a follow-up documentation commit. No merge/deployment.
+
+
+## 2026-12-22 · Notifications data layer, schema, and rules (Row 1) · E5.4
+
+- **Human owner:** Gathan
+- **AI tool and model:** Antigravity (Gemini Hydrogen Medium)
+- **Task:** Implement E5.4 Row 1 on branch `gathan/e5.4-notifications` (from `main`): confirm `notifications` and `users/{uid}/fcmTokens/{tokenId}` schema, update `backend/firestore.rules`, build Android `AppNotification` / `NotificationType` / `NotificationData` / `NotificationsRepository` / `FirestoreNotificationsRepository` / `NotificationTokenCleanup`, wire E5.1 request notification hooks, add unit tests, and update `TASKS/E5/E5.4.md`.
+- **Prompts (exact):**
+  > We are starting **E5.4: Notifications** (`TASKS/E5/E5.4.md`) — **Row 1 (Gathan's part only)**.
+  >
+  > **Important Git note:** Branch our new branch `gathan/e5.4-notifications` from **`main`** (NOT from `gathan/e3.2-filters`, since E5.4 is independent of E3.1/E3.2). Leave any pre-existing untracked `gradle/` files untouched.
+  >
+  > Please read `TASKS/E5/E5.4.md`, `docs/engineering/schema.md`, and `backend/firestore.rules` carefully before making any changes.
+- **Output used:** Updated `docs/engineering/schema.md`, `backend/firestore.rules`, `TASKS/E5/E5.4.md`, `FirestoreSendRequestRepository.java`, `FirestoreRequestsRepository.java`; added `NotificationType.java`, `AppNotification.java`, `NotificationData.java`, `NotificationsRepository.java`, `FirestoreNotificationsRepository.java`, `NotificationTokenCleanup.java`, `NotificationDataTest.java`, `NotificationTokenCleanupTest.java`.
+- **How it was tested or checked:** Android `./gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug` (results below).
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Notifications UI (Row 2), Worker FCM push sending (deferred P1), and live Firestore emulator rules execution for `fcmTokens`/`notifications` not run in this turn. E5.2 chat is not yet merged on `main`, so `writeNewChatMessageNotification` is ready to call without chat wiring.
+
+
+## 2026-12-22 · E5.4 notification review fixes · E5.4
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App (Auto mode; concrete model not recorded)
+- **Task:** Address all three E5.4 Row 1 review items: make notification creation Worker-only, add a matching Access table and emulator Rules cases, and update task tracking.
+- **Prompts (exact):**
+  > We got PR review feedback on **E5.4: Notifications (Row 1)** on branch `gathan/e5.4-notifications`. Please fix all three items cleanly, keeping changes strictly scoped to E5.4 (do not touch unrelated files or the untracked `gradle/` folder).
+  >
+  > ### Review items to fix
+  > 1. **Option (a) — Keep `notifications` creation server-only:**
+  >    - Remove the client-side notification writes (`writeNewRequestNotification` / `writeRequestDecisionNotification`) from `FirestoreSendRequestRepository.java` and `FirestoreRequestsRepository.java`.
+  >    - In `NotificationsRepository.java` and `FirestoreNotificationsRepository.java`, either remove those client write methods or clearly document them as Worker/server-side contracts (never calling `set()` from the Android client against `allow create, delete: if false`). Prefer removing the dead client write code so nobody accidentally calls it, and keep `NotificationData` payload sanitization + its tests if still useful for the server contract / parsing.
+  >    - Make sure `docs/engineering/schema.md` and `TASKS/E5/E5.4.md` clearly state that notification document creation is server-only (Worker).
+  >
+  > 2. **Add Access table + emulator Rules smoke tests:**
+  >    - In `TASKS/E5/E5.4.md`, add an **Access** table (matching the Task file checklist in `TASK.md`) covering:
+  >      - `notifications/{notificationId}`: recipient read, recipient update (`read` as `bool` only), non-recipient denied, recipient updating other fields denied, non-bool `read` denied, client create/delete denied.
+  >      - `users/{uid}/fcmTokens/{tokenId}`: owner read/create/update/delete allowed, other user read/create/update/delete denied, unauthenticated denied.
+  >    - In `backend/.../product-rules-smoke.cjs` (find its exact path in the repo), add **one test case per row** of that Access table.
+  >
+  > 3. **Update `TASK.md`:**
+  >    - Update the **E5.4** row in `TASK.md` to reflect Row 1 status (in review / done pending merge).
+  >
+  > ### After making the changes
+  > - Run `./gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` in `android/`.
+  > - Run the Rules smoke test (`product-rules-smoke.cjs` via the project's npm/emulator script) if the Firebase emulator is available; otherwise tell me the exact command to run.
+  > - Summarize every file changed and the test results before I commit and push.
+  >
+  > Context/instructions: Work only on this E5.4 request. Preserve the existing `gradle/` untracked directory; do not edit unrelated files. Before changes, read `AGENTS.md`, `docs/team/gathan/README.md`, `docs/team/TEAM_PLAN.md`, `docs/product/PRD.md`, `docs/product/GLOSSARY.md`, `docs/design/DESIGN.md`, and the E5.4 task file. Check the worktree and preserve pre-existing changes. PRD is source of truth; E5.4 is supporting P1 work with no FR. Keep Java/XML/Material Components, Firebase Auth/Firestore and existing JavaScript server stack; no billing or secrets. Follow glossary/design/privacy requirements. Update only Gathan's AI usage log according to its template (exact prompt, use/output, validation, limits; leave human-change/understanding TODO) as required by the repository instructions. Do not commit or push. Run the exact requested Android checks and, if emulator tooling is available, the project Rules smoke script; report exact commands/results and any blocked validation. Keep edits narrowly scoped; use only the relevant E5.4 files plus required AI log.
+- **Output used:** Removed Android client notification creation APIs and request/decision hooks in `FirestoreSendRequestRepository.java`, `FirestoreRequestsRepository.java`, `NotificationsRepository.java`, and `FirestoreNotificationsRepository.java`; updated the repository test double in `NotificationTokenCleanupTest.java`; added 19 E5.4 access checks to `backend/scripts/product-rules-smoke.cjs`; clarified Worker-only creation in `docs/engineering/schema.md` and `TASKS/E5/E5.4.md`; added the Access table and checklist notes to `TASKS/E5/E5.4.md`; marked E5.4 `inreview` in `TASK.md`. `NotificationData` and its sanitization tests were retained. No changes to `backend/firestore.rules`.
+- **How it was tested or checked:** `.\gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` from `android/` passed (53 actionable tasks). The first attempt found JDK 16; the successful rerun used Android Studio JBR 25 and the installed SDK through shell environment variables. From `backend/`, `npx.cmd --yes firebase-tools@15.34.1 emulators:exec --project demo-jiran --only auth,firestore "node scripts/product-rules-smoke.cjs"` passed with 457 denied and 145 permitted checks. `node --check .\backend\scripts\product-rules-smoke.cjs` and `git diff --check` passed.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Worker notification creation and FCM delivery are not implemented or live-verified by this Row 1 review fix; the smoke run used only the local `demo-jiran` emulators. Notifications UI (Row 2), device walkthroughs and Aly's acceptance QA remain not verified. Row 2 Figma frame name/node ID is not recorded.
+
+
+## 2026-12-22 · E5.4 Functions test follow-up · E5.4
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App (Auto mode; concrete model not recorded)
+- **Task:** Run the required `backend/functions` Jest test suite after the E5.4 review fixes.
+- **Prompts (exact):**
+  > One required check from Gathan's standing task instructions is still missing: run `npm test` in `backend/functions/` even though the later scoped checklist didn't repeat it. Please run it now, report the exact result, and do not alter files unless a failure is directly caused by this change; no commit or push.
+- **Output used:** No source changes. Restored local test dependencies with `npm.cmd ci`; the repository lockfile remained unchanged.
+- **How it was tested or checked:** The first `npm test` PowerShell invocation was blocked by the local execution policy. After `npm.cmd ci` restored the absent `node_modules`, `npm.cmd test` passed: 19 suites and 414 tests. The installed runtime is Node v26.13.0 while `backend/functions/package.json` specifies Node 22; npm emitted an unsupported-engine warning.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Tests passed on Node 26, not the package's declared Node 22 runtime. `npm ci` reported 26 dependency audit findings; none were changed or auto-fixed.
+## 2026-12-21 · E3.1: Rooms screen, Room cards, and Saved rooms · FR2.2
+
+- **Human owner:** Gathan
+- **AI tool and model:** Antigravity (Gemini Hydrogen (Medium))
+- **Task:** Implement E3.1 (vacant rooms + active/unexpired listings query, `RoomCardView` extensions, `RoomsFragment`, `SavedRoomsFragment`, `savedRooms` schema/rules, unit tests) on `gathan/e3.1-rooms-screen` and stop before staging/committing.
+- **Prompt (exact, rendered without transport escaping):**
+  > My name is Gathan and i've finished E0.5, E2.1, E2.2, E2.3, E2.4 and E7.2
+  > We're continouing to E3.1
+  >
+  > We are starting **E3.1: Rooms screen and Room cards** (`TASKS/E3/E3.1.md`).
+  >
+  > Please read `TASKS/E3/E3.1.md` carefully, along with `docs/engineering/schema.md`, `docs/product/PRD.md` (Module 4), `docs/plans/2026-11-11-commute-per-trip.md`, and the existing `RoomCardView` component (from E0.3 / E2.4).
+  > ... (abbreviated here only for scope/instructions; full task: query vacant rooms joined to active unexpired listings newest-first, Rooms screen + Saved rooms screen matching Figma frames and design system tokens with 48 dp touch targets, saved room persistence, unit/state tests, Android checks, stop before staging/committing, flag `buildingAddress` discrepancy).
+- **Output used:** `VacantRoomCard.java`, `RoomsRepository.java`, `FirestoreRoomsRepository.java`, `RoomsViewModel.java`, `RoomCardView.java`, `component_room_card.xml`, `RoomCardAdapter.java`, `RoomsFragment.java`, `fragment_rooms.xml`, `SavedRoomsFragment.java`, `fragment_saved_rooms.xml`, `nav_main.xml`, `strings_rooms.xml`, `backend/firestore.rules`, `docs/engineering/schema.md`, `VacantRoomCardTest.java`, `RoomsViewModelTest.java`, `TASKS/E3/E3.1.md`, `TASK.md`. No staging, commit, push, or merge.
+- **How it was tested or checked:** Initial sandboxed Gradle run failed on `C:\Users\Gatha\.gradle` lock access; retried with elevated cache access (`gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain`): `BUILD SUCCESSFUL` in 2m 14s; `testDebugUnitTest` passed 41 suites / 233 tests (0 failures/errors, 0 skipped), `lintDebug` passed, `checkstyleMain` passed, `assembleDebug` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Needs human review (including `savedRooms` Security Rules and the `buildingAddress` discrepancy in `TASKS/E3/E3.1.md`). Not verified: live Firestore / emulator walkthrough, `savedRooms` emulator rules tests, Figma visual side-by-side screenshots, and Aly's QA checks. Pre-existing untracked `gradle/` directory preserved.
+
+
+## 2026-12-21 · E3.2: Filters · FR2.2
+
+- **Human owner:** Gathan
+- **AI tool and model:** Antigravity (Gemini Hydrogen (Medium))
+- **Task:** Implement E3.2 (`RoomFilter`, Firestore vs. client-side filtering split, `CommuteLookup` / `CardCommuteLookup` E3.3 bridge, `FiltersBottomSheet` matching Figma `31:378`, `RoomsViewModel` & `RoomsFragment` wiring, unit tests) on `gathan/e3.2-filters` (branched from `gathan/e3.1-rooms-screen`) and stop before staging/committing.
+- **Prompt (exact, rendered without transport escaping):**
+  > We are starting **E3.2: Filters** (`TASKS/E3/E3.2.md`).
+  >
+  > **Important Git note:** E3.1 (`gathan/e3.1-rooms-screen`) is pushed on GitHub but NOT merged to `main` yet. Please create our new branch `gathan/e3.2-filters` directly from `gathan/e3.1-rooms-screen` (NOT from `main`). We will hold off on opening the PR until E3.1 is merged.
+  > ... (abbreviated here only for scope/instructions; full task: immutable `RoomFilter` in sen with AND logic, Firestore vs. client-side split, E3.3 travel-time filter integration, Filters bottom sheet matching Figma `31:378` with 48 dp touch targets, active filter count, clear/reset, empty/error states, unit tests, Android checks, stop before staging/committing).
+- **Output used:** `RoomFilter.java`, `VacantRoomCard.java`, `FirestoreRoomsRepository.java`, `CommuteLookup.java`, `CardCommuteLookup.java`, `RoomsViewModel.java`, `FiltersBottomSheet.java`, `sheet_room_filters.xml`, `RoomsFragment.java`, `fragment_rooms.xml`, `strings_rooms.xml`, `RoomFilterTest.java`, `RoomsViewModelTest.java`, `TASKS/E3/E3.2.md`, `TASK.md`. No staging, commit, push, or PR.
+- **How it was tested or checked:** `.\gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` (run with elevated Gradle cache access): `BUILD SUCCESSFUL` in 1m 12s; `testDebugUnitTest` passed 42 suites / 240 tests (0 failures/errors, 0 skipped); `lintDebug`, `checkstyleMain`, and `assembleDebug` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Needs human review. Live E3.3 Worker commute endpoint is not yet deployed for Android (`CommuteRepository` only has fixture preview; `CardCommuteLookup` avoids inventing travel times by returning `UNAVAILABLE` unless durations are already present). Not verified: live device/emulator walkthrough, Figma `31:378` side-by-side screenshots, live E3.3/E3.4 commute integration, and Aly's QA checks. Pre-existing untracked `gradle/` directory preserved.

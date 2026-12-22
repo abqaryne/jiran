@@ -138,6 +138,29 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 |---|---|---|---|---|
 | `photoUrl` | string | No | Owner | Cloudinary image URL `[DRAFT]`. `[PROPOSED]` |
 
+#### Subcollection: `users/{uid}/fcmTokens/{tokenId}`
+- **Source:** PRD FR3.3, E5.4 (Notifications).
+- **Purpose:** Stores private per-user FCM device registration tokens for push delivery; deleted on logout so signed-out devices no longer receive pushes.
+- **Document ID:** `{tokenId}` (SHA-256 hex digest of the FCM token, matching `[A-Za-z0-9_.:-]{1,256}`).
+- **Access Rule:** Readable, creatable, updatable, and deletable strictly by the owner (`isOwner(uid)`).
+
+| Field Name | Type | Required | Who May Write | Notes |
+|---|---|---|---|---|
+| `token` | string | Yes | Owner | FCM device registration token (1–4096 chars). `E5.4` |
+| `platform` | string | Yes | Owner | Device platform (`"android"`). `E5.4` |
+| `updatedAt` | timestamp | Yes | Owner | Server timestamp of token registration/refresh. `E5.4` |
+#### Subcollection: `users/{uid}/savedRooms/{roomId}`
+- **Source:** PRD FR2.2, E3.1 (Saved rooms).
+- **Purpose:** Stores a student's bookmarked vacant rooms for quick access on the Saved rooms screen.
+- **Document ID:** `{roomId}` (matches `rooms/{roomId}`).
+- **Access Rule:** Readable and writable strictly by the owner (`isOwner(uid)`).
+
+| Field Name | Type | Required | Who May Write | Notes |
+|---|---|---|---|---|
+| `roomId` | string | Yes | Owner | Foreign key to `rooms/{roomId}`. `E3.1` |
+| `listingId` | string | Yes | Owner | Foreign key to `listings/{listingId}`. `E3.1` |
+| `savedAt` | timestamp | Yes | Owner | Server timestamp when saved. `E3.1` |
+
 ---
 
 ### 2.2 Collection: `areas`
@@ -509,16 +532,14 @@ The server leave workflow must capture this snapshot atomically with roster remo
 ### 2.15 Collection: `chats` `[PROPOSED]`
 - **Source:** `[PROPOSED]` (Addresses PRD Open Question 5: "A store for chat is still missing").
 - **Purpose:** Private messaging channels between connected users or Host/applicant pairs.
-- **Document ID:** `{chatId}` (auto-generated ID or `"{uidA}_{uidB}"`).
+- **Document ID:** `{pairId}`, the same ID as `connections/{pairId}` (the two UIDs sorted and joined with `_`); one chat per Connection (E5.2, 16 Dec 2026).
 - **Used by:** Module 3 (FR3.3), Module 6 (FR6.2).
-- **Access Rule:** Readable strictly by participants in `participantUids`. Creation is permitted strictly for exactly two participants who have an active Connection (`connections/{pairId}` with status `"active"`). Strangers without an active Connection cannot create a chat channel.
+- **Access Rule:** Readable strictly by the two people named in the ID and `participantUids`. Creation is permitted strictly for exactly two participants who have an active Connection (`connections/{pairId}` with status `"active"`), with only `chatId`, `participantUids`, `createdAt` and `lastMessageAt` (server times). Strangers without an active Connection cannot create a chat channel. Sending moves only `lastMessageAt`, and only while the Connection is active; after it ends the chat is read-only.
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
 | `chatId` | string | Yes | Participant | Unique chat channel ID. `E5.2` `[PROPOSED]` |
 | `participantUids` | array<string> | Yes | Participant | UIDs of the two chat participants. `FR3.3`, `E5.2` `[PROPOSED]` |
-| `listingId` | string | No | Participant | Associated listing ID if chat originated from a room. `E5.2` `[PROPOSED]` |
-| `matchId` | string | No | Participant | Associated match ID. `E5.2` `[PROPOSED]` |
 | `createdAt` | timestamp | Yes | Participant | Channel creation timestamp. `E5.2` `[PROPOSED]` |
 | `lastMessageAt` | timestamp | Yes | Participant | Timestamp of latest message. `E5.2` `[PROPOSED]` |
 
@@ -530,10 +551,13 @@ The server leave workflow must capture this snapshot atomically with roster remo
 |---|---|---|---|---|
 | `messageId` | string | Yes | Sender (on create) | Unique message ID. `E5.2` `[PROPOSED]` |
 | `senderUid` | string | Yes | Sender (on create) | Auth UID of sender. `E5.2` `[PROPOSED]` |
-| `text` | string | Yes | Sender | Text content. `E5.2` `[PROPOSED]` |
-| `attachmentType` | string | No | Sender | Attachment type: `"photo"`, `"none"`. (Note: contract files are processed ephemerally from local file selection and never stored as chat attachments). `FR6.2` `[PROPOSED]` |
-| `attachmentUrl` | string | No | Sender | Cloudinary image URL `[DRAFT]` if photo attachment is present. `FR6.2` `[PROPOSED]` |
-| `sentAt` | timestamp | Yes | Sender (on create) | Sent timestamp. `E5.2` `[PROPOSED]` |
+| `kind` | string | Yes | Sender (on create) | `"text"`, `"photo"`, `"viewing"` or `"viewingAccepted"`. `E5.2` |
+| `text` | string | Yes | Sender | Up to 2000 characters; 1 or more (trimmed) for `text`, empty for the viewing kinds. `E5.2` |
+| `attachmentType` | string | Yes | Sender | `"photo"` for a photo, else `"none"`. Contract files are processed ephemerally from local file selection and never stored as chat attachments. `FR6.2` |
+| `attachmentUrl` | string | Photo only | Sender | `https://res.cloudinary.com/...` image URL. `FR6.2` |
+| `viewingAt` | timestamp | Viewing only | Sender | Proposed viewing time; later than the server time when sent. `FR3.3`, `E5.2` |
+| `replyTo` | string | No | Sender | On `viewing`: the proposal it changes. On `viewingAccepted` (required): the other person's proposal being confirmed. `E5.2` |
+| `sentAt` | timestamp | Yes | Sender (on create) | Server time. Messages are never updated or deleted by clients. `E5.2` |
 
 ---
 
@@ -552,15 +576,29 @@ The server leave workflow must capture this snapshot atomically with roster remo
 
 ### 2.17 Optional Collections `[PROPOSED]` & Deferred Collections
 
-#### `reports` `[PROPOSED]`
-- **Source:** `[PROPOSED]` (PRD Module 2 acceptance criteria: "users can report a listing or review").
-- **Purpose:** User reporting mechanism for inappropriate listings, reviews, or chat messages.
-- **Fields:** `reportId` (string), `reporterUid` (string), `targetType` (string: `"listing"`/`"review"`/`"user"`), `targetId` (string), `reason` (string), `createdAt` (timestamp), `resolved` (boolean).
+#### `reports`
+- **Source:** PRD Module 2 acceptance criteria ("users can report a listing or review"); listing reports built in E4.1.
+- **Purpose:** User reporting mechanism for inappropriate listings. Other target types (reviews, users) stay `[PROPOSED]` and are denied by Rules until a story adds them.
+- **Document ID:** `{listingId}_{reporterUid}`, so one student reports a Listing once.
+- **Fields:** `reporterUid` (string, the signed-in user), `targetType` (`"listing"`), `targetId` (string, the Listing ID), `reason` (`"not_real"`/`"money_before_viewing"`/`"not_a_room"`/`"other"`), `note` (optional string, 1 to 500 characters, trimmed), `resolved` (boolean, `false` on create), `createdAt` (server timestamp).
+- **Access:** create only, by a verified student who is not the Host, on a Listing that exists and is not a draft. Nobody reads, updates or deletes from the app; moderators use the console (E4.1 Access table).
 
-#### `notifications` `[PROPOSED]`
-- **Source:** `[PROPOSED]` (PRD Open Question 5 candidate collections).
-- **Purpose:** In-app notification delivery log and FCM push history.
-- **Fields:** `notificationId` (string), `recipientUid` (string), `title` (string), `body` (string), `type` (string), `data` (map), `read` (boolean), `createdAt` (timestamp).
+#### `notifications` (E5.4)
+- **Source:** PRD Open Question 5, E5.4 (Notifications).
+- **Purpose:** Worker-created in-app notification inbox and FCM push log. Payloads carry only `type` and `targetId` so lock screens and notification logs never expose chat message bodies, phone numbers, or other private contact details.
+- **Document ID:** `{notificationId}` (auto-generated ID).
+- **Access Rule:** Readable strictly by the recipient (`isVerifiedUmUser() && resource.data.recipientUid == request.auth.uid`). Recipient may update only the `read` boolean flag (`affectedKeys().hasOnly(['read'])` and `read is bool`). Client create and delete are denied (`false`); only the server-side Cloudflare Worker creates notification documents.
+
+| Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
+|---|---|---|---|---|
+| `notificationId` | string | Yes | Cloudflare Worker | Unique notification document ID. `E5.4` |
+| `recipientUid` | string | Yes | Cloudflare Worker | Auth UID of the recipient student. `E5.4` |
+| `title` | string | Yes | Cloudflare Worker | Short generic title (never private message text or contact details). `E5.4` |
+| `body` | string | Yes | Cloudflare Worker | Short generic summary (never chat message body or phone numbers). `E5.4` |
+| `type` | string | Yes | Cloudflare Worker | One of `"connection_request"`, `"request_accepted"`, `"request_declined"`, `"chat_message"`, `"chore_reminder"`, `"rule_change"`. `E5.4`, `E7.5`, `E7.6` |
+| `data` | map | Yes | Cloudflare Worker | `{ type: string, targetId: string }` — deep-link target ID + type only; never message text or phone numbers. `E5.4` |
+| `read` | boolean | Yes | Recipient (update `read` only) | `false` on creation; recipient marks `true` when read. `E5.4` |
+| `createdAt` | timestamp | Yes | Cloudflare Worker | Server creation timestamp. `E5.4` |
 
 #### Deferred: `commuteGroups` & `commuteMembers` (Module 7 - P2)
 - **Scope Note:** Shared commute group collections (`commuteGroups` and `commuteMembers`) described in Module 7 are deferred to P2 and excluded from the core P0/P1 database schema.

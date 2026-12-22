@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/list_row_min_height"
+    android:gravity="center_vertical"
+    android:background="@drawable/bg_divider_bottom"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/spacing_12"
+    android:paddingBottom="@dimen/spacing_12">
+
+    <TextView
+        android:id="@+id/balance_row_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textAppearance="@style/TextAppearance.Jiran.Body" />
+
+    <TextView
+        android:id="@+id/balance_row_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_12"
+        android:textAppearance="@style/TextAppearance.Jiran.LabelSmall" />
+</LinearLayout>

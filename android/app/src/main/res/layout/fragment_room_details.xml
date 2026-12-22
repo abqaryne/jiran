@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  E4.1 Room details (FR2.2, Figma "Room details" 14:152): photos with close, save and share; room type badge,
+  Building, monthly price; the Host's initials; the public street address and a note that the exact Unit stays
+  hidden; the request bar (opens E4.3); Share and Report; Getting to the faculty (estimate, E4.2 fills the modes);
+  Rooms in this unit. Loading, error, gone and sign-in states replace the content.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/room_details_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg_surface">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/room_details_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/spacing_32">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/room_details_photo_height"
+                android:background="@color/color_bg_fill">
+
+                <ImageView
+                    android:id="@+id/room_details_photo_placeholder"
+                    android:layout_width="@dimen/icon_size"
+                    android:layout_height="@dimen/icon_size"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_image"
+                    app:tint="@color/color_text_secondary" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/room_details_photos"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal" />
+
+                <com.jiran.app.ui.common.BadgeView
+                    android:id="@+id/room_details_photo_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="@dimen/spacing_12"
+                    android:visibility="gone"
+                    app:badgeStatus="neutral" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_16"
+                    android:orientation="horizontal">
+
+                    <com.jiran.app.ui.common.BadgeView
+                        android:id="@+id/room_details_type"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:badgeIcon="@drawable/ic_bed"
+                        app:badgeStatus="neutral" />
+
+                    <com.jiran.app.ui.common.BadgeView
+                        android:id="@+id/room_details_sample"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_8"
+                        android:text="@string/room_details_sample"
+                        android:visibility="gone"
+                        app:badgeIcon="@drawable/ic_info"
+                        app:badgeStatus="warning" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/room_details_building"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:accessibilityHeading="true"
+                    android:textAppearance="@style/TextAppearance.Jiran.Headline" />
+
+                <TextView
+                    android:id="@+id/room_details_price"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Jiran.Display" />
+
+                <LinearLayout
+                    android:id="@+id/room_details_host"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_16"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:orientation="horizontal">
+
+                    <com.jiran.app.ui.common.AvatarView
+                        android:id="@+id/room_details_host_avatar"
+                        android:layout_width="@dimen/avatar_medium"
+                        android:layout_height="@dimen/avatar_medium"
+                        android:importantForAccessibility="no"
+                        app:avatarSize="medium" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_12"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/room_details_host_initials"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+                            <ImageView
+                                android:layout_width="@dimen/icon_size_small"
+                                android:layout_height="@dimen/icon_size_small"
+                                android:layout_marginStart="@dimen/spacing_4"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_verified_user"
+                                app:tint="@color/color_brand_primary" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/room_details_host_meta"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/room_details_address"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_16"
+                    android:drawablePadding="@dimen/spacing_8"
+                    android:textAppearance="@style/TextAppearance.Jiran.Body"
+                    app:drawableStartCompat="@drawable/ic_location_on"
+                    app:drawableTint="@color/color_text_secondary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    android:drawablePadding="@dimen/spacing_8"
+                    android:text="@string/room_details_address_hidden"
+                    android:textAppearance="@style/TextAppearance.Jiran.Meta"
+                    app:drawableStartCompat="@drawable/ic_lock"
+                    app:drawableTint="@color/color_text_secondary" />
+
+                <TextView
+                    android:id="@+id/room_details_terms"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_16"
+                    android:textAppearance="@style/TextAppearance.Jiran.Body" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/room_details_amenities"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8" />
+
+                <LinearLayout
+                    android:id="@+id/room_details_request"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_20"
+                    android:background="@drawable/bg_chat_composer"
+                    android:contentDescription="@string/room_details_request_open"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/spacing_16"
+                    android:paddingTop="@dimen/spacing_4"
+                    android:paddingEnd="@dimen/spacing_4"
+                    android:paddingBottom="@dimen/spacing_4">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:importantForAccessibility="no"
+                        android:text="@string/room_details_request_hint"
+                        android:textAppearance="@style/TextAppearance.Jiran.Body" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/room_details_request_send"
+                        style="@style/Widget.Jiran.IconButton.Brand"
+                        android:layout_width="@dimen/touch_target_min"
+                        android:layout_height="@dimen/touch_target_min"
+                        android:contentDescription="@string/room_details_request_open"
+                        app:icon="@drawable/ic_arrow_forward" />
+                </LinearLayout>
+
+                <com.jiran.app.ui.common.InfoBannerView
+                    android:id="@+id/room_details_request_blocked"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_20"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_16"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/room_details_share_action"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/spacing_24"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:focusable="true"
+                        android:gravity="center_horizontal"
+                        android:minWidth="@dimen/touch_target_min"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.button.MaterialButton
+                            style="@style/Widget.Jiran.IconButton.Soft"
+                            android:layout_width="@dimen/touch_target_min"
+                            android:layout_height="@dimen/touch_target_min"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:importantForAccessibility="no"
+                            app:icon="@drawable/ic_share" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/room_details_action_share"
+                            android:textAppearance="@style/TextAppearance.Jiran.LabelSmall" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/room_details_report_action"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:focusable="true"
+                        android:gravity="center_horizontal"
+                        android:minWidth="@dimen/touch_target_min"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.button.MaterialButton
+                            style="@style/Widget.Jiran.IconButton.Soft"
+                            android:layout_width="@dimen/touch_target_min"
+                            android:layout_height="@dimen/touch_target_min"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:importantForAccessibility="no"
+                            app:icon="@drawable/ic_flag" />
+
+                        <TextView
+                            android:id="@+id/room_details_report_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/room_details_action_report"
+                            android:textAppearance="@style/TextAppearance.Jiran.LabelSmall" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/room_details_commute_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_32"
+                    android:accessibilityHeading="true"
+                    android:textAppearance="@style/TextAppearance.Jiran.Section" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_4"
+                    android:text="@string/room_details_commute_caption"
+                    android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+
+                <com.jiran.app.ui.common.InfoBannerView
+                    android:id="@+id/room_details_commute"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    app:bannerKind="info" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_32"
+                    android:accessibilityHeading="true"
+                    android:text="@string/room_details_unit_title"
+                    android:textAppearance="@style/TextAppearance.Jiran.Section" />
+
+                <LinearLayout
+                    android:id="@+id/room_details_unit_rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/room_details_unit_total"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:textAppearance="@style/TextAppearance.Jiran.Caption" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:id="@+id/room_details_state"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_margin">
+
+        <ProgressBar
+            android:id="@+id/room_details_progress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/room_details_loading"
+            android:indeterminateTint="@color/color_brand_primary" />
+
+        <com.jiran.app.ui.common.InfoBannerView
+            android:id="@+id/room_details_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/room_details_retry"
+            style="@style/Widget.Jiran.Button.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_16"
+            android:text="@string/room_details_retry"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/room_details_top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/spacing_8">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/room_details_close"
+            style="@style/Widget.Jiran.IconButton.Soft"
+            app:backgroundTint="@color/color_bg_surface"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:contentDescription="@string/room_details_close"
+            app:icon="@drawable/ic_close" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/room_details_save"
+            style="@style/Widget.Jiran.IconButton.Soft"
+            app:backgroundTint="@color/color_bg_surface"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:layout_marginEnd="@dimen/spacing_8"
+            android:contentDescription="@string/room_details_save"
+            android:visibility="gone"
+            app:icon="@drawable/ic_bookmark" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/room_details_share"
+            style="@style/Widget.Jiran.IconButton.Soft"
+            app:backgroundTint="@color/color_bg_surface"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:contentDescription="@string/room_details_share"
+            android:visibility="gone"
+            app:icon="@drawable/ic_share" />
+    </LinearLayout>
+</FrameLayout>

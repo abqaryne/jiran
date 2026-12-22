@@ -9,6 +9,8 @@
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.gallery.MatchListPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.gallery.RoomDetailsPreviewActivity" android:exported="false"
+            android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.gallery.SendRequestPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <!-- Debug only. Exported so "adb shell am start -e scenario ..." can open each state for screenshots. -->
