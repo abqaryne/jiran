@@ -51,6 +51,21 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** Not written by Ilham: on 21 Dec 2026 Ilham asked the AI to complete the log, so what Ilham understands is not verified. Topics Ilham should be able to explain: why only sample agreements go to Gemini (free-tier data terms, ADR-0005); what 15 RPM and 500 RPD mean for the evaluation and for a real launch; what the smoke test showed and why 3 requests are not an evaluation.
 - **Limits:** The recommended options in the questions doc were drafted by the AI; Ary chose from them. The free quota (15 RPM, 250K TPM, 500 RPD) was read by the AI from where the Limit line sits on Ilham's AI Studio chart; Ilham's first guess of 250k RPD was the TPM. The AI wrote `backend/scripts/gemini-smoke.cjs` and ran it once on 9 Dec 2026 (6 live requests): Flash-Lite 3 of 3 correct, 3.8 Flash 1 of 3 (2 `provider-error`). The key Ilham saved in `.dev.vars` was shown to the AI by the tool's file-change notice; Ilham replaced the key; a second Flash-Lite run with the new key gave 2 of 3 correct and 1 `provider-error`. The on-screen wording for the E8.3 "sample agreements only" notice is not decided.
 
+## 2026-12-21 · E3.5 plain-language search function (mock filters) · FR6.1
+
+- **Human owner:** Ilham
+- **AI tool and model:** Claude Code desktop app (Claude Opus 5.5), in a session started from Ilham's E8.1 session
+- **Task:** Read the E3.5 task and docs, report the story, what exists and the next step; then build subtask 1, the server function that turns English or Malay text into Room filters, against mock filters, with Jest tests.
+- **Prompts (exact):**
+  > (the session brief from Ilham's E8.1 session: "You are helping ilham, a member of the Jiran team ... My role and stories: E3.5 ... First tell me the story and FR it belongs to, what exists now, and the smallest useful next step. Wait for my OK before large changes." Full text not copied here; not recorded in the repository)
+  > "Yes, start it"
+  > "bro just do it and pr to ary" (answering whether to do subtask 4 next)
+- **Output used:** subtask 4: `gemini-client.js` returns the HTTP `status` on a failure and can retry once after a 503; search uses a 6 s timeout per try and one retry. Subtask 1: `backend/functions/src/search-request.js` (`parseSearchRequest`, `normalizeFilters`), `backend/functions/test/search-request.test.js`, E3.5 task file (status, subtasks 1, 5, 6, Files and tests) and its `TASK.md` row, on branch `claude/e3-5-ai-search-fb526d`. PR: see the E3.5 pull request to Ary (21 Dec 2026).
+- **How it was tested or checked:** `npm test` in `backend/functions` on 21 Dec 2026: 21 suites, 455 tests passed after subtask 1 (24 new), 464 after subtask 4. Tests use a fake fetch. No live Gemini call; the Android checks were not run because no Android code changed.
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** The filter field names (`minRentSen`, `maxRentSen`, `roomTypes`, `areaIds`, `forGender`, `amenities`, `maxTravelSeconds`) are a proposal by the AI, not agreed with Gathan (E3.2). Area and amenity lists copy the E2.4 fictional seed data. The input guards (300 characters, 10 unmatched words of 80 characters), the 6 s search timeout and the single 503 retry were chosen by the AI after Ilham said "just do it"; Ilham has not checked the values. A 13.7 s reply like the one in the E8.1 smoke test would now time out and show the manual filters. The prompt to Gemini was never run live, so accuracy is not verified. There is no Worker route and no sign-in check yet (Aaron's area). The 50 test requests "written by surveyed students" do not exist.
+
 ## 2026-12-22 · E6.3 Match reasons (server module) · FR3.2
 
 - **Human owner:** Ilham
