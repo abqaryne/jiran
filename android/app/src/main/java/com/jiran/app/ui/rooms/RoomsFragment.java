@@ -4,29 +4,142 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
+import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.jiran.app.R;
-import com.jiran.app.databinding.FragmentPlaceholderBinding;
+import com.jiran.app.data.FirestoreRoomsRepository;
+import com.jiran.app.data.RoomsRepository;
+import com.jiran.app.databinding.FragmentRoomsBinding;
+import com.jiran.app.domain.rooms.VacantRoomCard;
+import com.jiran.app.ui.common.JiranSnackbar;
 
-/** Rooms tab (Module 2). Placeholder that already shows the Fragment + ViewModel wiring. */
+/**
+ * E3.1: Rooms tab (Module 2, FR2.2).
+ * Shows vacant rooms joined to active, unexpired listings in a 2-column grid,
+ * with search/filter entry points (E3.2/E3.5) and saved rooms navigation.
+ */
 public class RoomsFragment extends Fragment {
 
-    private FragmentPlaceholderBinding binding;
+    private FragmentRoomsBinding binding;
     private RoomsViewModel viewModel;
+    private RoomCardAdapter adapter;
+
+    protected RoomsRepository createRepository() {
+        return new FirestoreRoomsRepository();
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        RoomsRepository repository = createRepository();
+        viewModel = new ViewModelProvider(requireActivity(), new ViewModelProvider.Factory() {
+            @NonNull
+            @Override
+            @SuppressWarnings("unchecked")
+            public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
+                return (T) new RoomsViewModel(repository);
+            }
+        }).get(RoomsViewModel.class);
+    }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
             @Nullable Bundle savedInstanceState) {
-        binding = FragmentPlaceholderBinding.inflate(inflater, container, false);
-        viewModel = new ViewModelProvider(this).get(RoomsViewModel.class);
-        binding.title.setText(R.string.rooms_title);
+        binding = FragmentRoomsBinding.inflate(inflater, container, false);
         return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        ViewCompat.setOnApplyWindowInsetsListener(view, (target, insets) -> {
+            target.setPadding(0, insets.getInsets(WindowInsetsCompat.Type.systemBars()).top, 0, 0);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(view);
+
+        adapter = new RoomCardAdapter(new RoomCardAdapter.OnCardActionListener() {
+            @Override
+            public void onRoomSelected(VacantRoomCard card) {
+                JiranSnackbar.make(view, getString(R.string.rooms_details_soon)).show();
+            }
+
+            @Override
+            public void onSaveToggled(VacantRoomCard card) {
+                viewModel.toggleSave(card);
+            }
+        });
+
+        binding.roomsList.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        binding.roomsList.setAdapter(adapter);
+
+        binding.roomsSavedButton.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.savedRoomsFragment));
+
+        View.OnClickListener filterEntryPoint = v ->
+                JiranSnackbar.make(view, getString(R.string.rooms_filters_soon)).show();
+        binding.chipFilters.setOnClickListener(filterEntryPoint);
+        binding.chipBudget.setOnClickListener(filterEntryPoint);
+        binding.chipRoomType.setOnClickListener(filterEntryPoint);
+        binding.chipArea.setOnClickListener(filterEntryPoint);
+        binding.chipCommute.setOnClickListener(filterEntryPoint);
+
+        binding.roomsSearchBar.getEditText().setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                JiranSnackbar.make(view, getString(R.string.rooms_search_soon)).show();
+                return true;
+            }
+            return false;
+        });
+
+        binding.roomsRetry.setOnClickListener(v -> viewModel.load());
+
+        viewModel.getState().observe(getViewLifecycleOwner(), this::renderState);
+        viewModel.getRooms().observe(getViewLifecycleOwner(), rooms -> adapter.submitList(rooms));
+        viewModel.getNotice().observe(getViewLifecycleOwner(), notice -> {
+            if (notice == null || notice == RoomsViewModel.Notice.NONE) {
+                return;
+            }
+            int messageRes = notice == RoomsViewModel.Notice.SAVED
+                    ? R.string.rooms_saved_toast
+                    : (notice == RoomsViewModel.Notice.UNSAVED
+                            ? R.string.rooms_unsaved_toast
+                            : R.string.rooms_save_failed);
+            JiranSnackbar.make(view, getString(messageRes)).show();
+            viewModel.clearNotice();
+        });
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        viewModel.load();
+    }
+
+    private void renderState(RoomsViewModel.State state) {
+        if (binding == null || state == null) {
+            return;
+        }
+        binding.roomsLoading.setVisibility(state == RoomsViewModel.State.LOADING ? View.VISIBLE : View.GONE);
+        binding.roomsList.setVisibility(state == RoomsViewModel.State.CONTENT ? View.VISIBLE : View.GONE);
+        binding.roomsEmpty.setVisibility(state == RoomsViewModel.State.EMPTY ? View.VISIBLE : View.GONE);
+        boolean error = state == RoomsViewModel.State.ERROR || state == RoomsViewModel.State.AUTH;
+        binding.roomsError.setVisibility(error ? View.VISIBLE : View.GONE);
+        if (state == RoomsViewModel.State.AUTH) {
+            binding.roomsErrorState.setMessage(getString(R.string.rooms_auth_message));
+        } else if (state == RoomsViewModel.State.ERROR) {
+            binding.roomsErrorState.setMessage(getString(R.string.rooms_error_message));
+        }
     }
 
     @Override
