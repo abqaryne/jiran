@@ -59,7 +59,8 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **Prompts (exact):**
   > (1) The team master prompt, sent to this session by Ilham's E8.1 session, ending with "My role and stories: AI Engineer. This session's story: E6.3 Match reasons (FR3.2, P0, due 10 Dec, waits for E6.2)." Whether it matched `docs/team/master-prompt.md` word for word: not verified.
   > (2) A task header for E6.3 relayed by the same session ("Task: E6.3 Match reasons (FR3.2, P0) ... Keep following the master prompt: first tell me the story, FR, what exists and the smallest next step, and wait for my OK.").
-  > (3) "bro do it until pr"
+  > (3) "bro do it until pr" (typed in this session)
+  > (4) "Yes, build it" (relayed by the E8.1 session after the work was already done and the PR open)
 - **Output used:** On branch `feature/e6.3-match-reasons`. New: `backend/functions/src/match-reasons.js`, `backend/functions/test/match-reasons.test.js`. Changed: `backend/functions/package.json` (syntax check), `TASKS/E6/E6.3.md`, the E6.3 row in `TASK.md`, the `explainMatch` note in `docs/engineering/api-contracts.md`. PR: see the PR for this branch.
 - **How it was tested or checked:** `npm test` in `backend/functions` on 22 Dec 2026: 21 suites, 460 tests passed (29 new). The tests run the real `rankMatches` on the fictional fixture profiles and use a fake fetch: no key, no live Gemini call. Android checks not run (no Android change).
 - **What the human changed or rejected:** TODO (ilham)
