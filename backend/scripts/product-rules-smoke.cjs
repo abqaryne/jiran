@@ -73,6 +73,10 @@ function makeClient(base, token, project) {
         write.updateTransforms = (maskFields ? ['updatedAt'] : ['createdAt', 'updatedAt'])
           .map(fieldPath => ({fieldPath, setToServerValue: 'REQUEST_TIME'}));
       }
+      if (/^users\/[^/]+\/fcmTokens\/[^/]+$/.test(path)) {
+        write.updateTransforms = [{fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME'}];
+        delete update.fields.updatedAt;
+      }
       if (maskFields && Array.isArray(maskFields)) {
         write.updateMask = {fieldPaths: maskFields};
       }
@@ -565,6 +569,71 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientA.commit([{update: {name: `${prefix}/matchProfiles/${studentA.uid}`,
     fields: encodeFields({uid: studentB.uid, answers: fullAnswers, updatedAt: new Date()})}}]), 'Forged uid and time');
   await assertPermitted(clientA.delete(`matchProfiles/${studentA.uid}`), 'Owner deletes own answers');
+
+  console.log('5e. Testing E5.4 notification and FCM token access...');
+  const notificationId = `notification_${nonce}`;
+  const notificationPath = `notifications/${notificationId}`;
+  const notification = {
+    notificationId,
+    recipientUid: studentA.uid,
+    title: 'New connection request',
+    body: 'Someone sent you a connection request.',
+    type: 'connection_request',
+    data: {type: 'connection_request', targetId: `request_${nonce}`},
+    read: false,
+    createdAt: new Date(),
+  };
+  const notificationSeed = await admin.set(notificationPath, notification);
+  assert.equal(notificationSeed.status, 200, 'Admin setup notification must succeed');
+  await assertPermitted(clientA.get(notificationPath), 'Recipient reads own notification');
+  await assertPermitted(clientA.set(notificationPath, {read: true}, ['read']),
+    'Recipient updates notification read to bool');
+  await assertDenied(clientB.get(notificationPath), 'Non-recipient reads notification');
+  await assertDenied(clientA.set(notificationPath, {title: 'Changed title'}, ['title']),
+    'Recipient updates notification title');
+  await assertDenied(clientA.set(notificationPath, {read: 'yes'}, ['read']),
+    'Recipient updates notification read to non-bool');
+  const clientCreatedNotificationId = `client_create_${nonce}`;
+  await assertDenied(clientA.set(`notifications/${clientCreatedNotificationId}`,
+    {...notification, notificationId: clientCreatedNotificationId}),
+    'Client creates notification');
+  await assertDenied(clientA.delete(notificationPath), 'Client deletes notification');
+
+  const ownerTokenPath = `users/${studentA.uid}/fcmTokens/owner_token_${nonce}`;
+  await assertPermitted(clientA.set(ownerTokenPath, {token: `owner-token-${nonce}`, platform: 'android'}),
+    'Token owner creates FCM token');
+  await assertPermitted(clientA.get(ownerTokenPath), 'Token owner reads FCM token');
+  await assertPermitted(clientA.set(ownerTokenPath, {token: `owner-token-updated-${nonce}`, platform: 'android'}),
+    'Token owner updates FCM token');
+  await assertPermitted(clientA.delete(ownerTokenPath), 'Token owner deletes FCM token');
+
+  const otherTokenPath = `users/${studentA.uid}/fcmTokens/other_token_${nonce}`;
+  const otherTokenSeed = await admin.set(otherTokenPath, {
+    token: `seed-token-${nonce}`,
+    platform: 'android',
+    updatedAt: new Date(),
+  });
+  assert.equal(otherTokenSeed.status, 200, 'Admin setup FCM token must succeed');
+  await assertDenied(clientB.get(otherTokenPath), 'Other user reads FCM token');
+  await assertDenied(clientB.set(`users/${studentA.uid}/fcmTokens/other_create_${nonce}`,
+    {token: `other-token-${nonce}`, platform: 'android'}), 'Other user creates FCM token');
+  await assertDenied(clientB.set(otherTokenPath, {token: `forged-token-${nonce}`, platform: 'android'}),
+    'Other user updates FCM token');
+  await assertDenied(clientB.delete(otherTokenPath), 'Other user deletes FCM token');
+
+  const anonymousTokenPath = `users/${studentA.uid}/fcmTokens/anonymous_token_${nonce}`;
+  const anonymousTokenSeed = await admin.set(anonymousTokenPath, {
+    token: `anonymous-seed-${nonce}`,
+    platform: 'android',
+    updatedAt: new Date(),
+  });
+  assert.equal(anonymousTokenSeed.status, 200, 'Admin setup anonymous FCM token fixture must succeed');
+  await assertDenied(anon.get(anonymousTokenPath), 'Unauthenticated user reads FCM token');
+  await assertDenied(anon.set(`users/${studentA.uid}/fcmTokens/anonymous_create_${nonce}`,
+    {token: `anonymous-token-${nonce}`, platform: 'android'}), 'Unauthenticated user creates FCM token');
+  await assertDenied(anon.set(anonymousTokenPath, {token: `anonymous-update-${nonce}`, platform: 'android'}),
+    'Unauthenticated user updates FCM token');
+  await assertDenied(anon.delete(anonymousTokenPath), 'Unauthenticated user deletes FCM token');
 
   console.log('6. Testing Household & Co-household Data Isolation (Module 5)...');
   const householdId = `hh_${nonce}`;
