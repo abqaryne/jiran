@@ -393,9 +393,22 @@ response `{"filters":{},"requiresConfirmation":true,"aiGenerated":true}`.
 Filters are editable and must be confirmed before searching.
 
 `checkContract` request `{"contractCheckId":"owned-upload-id"}`; response
-`{"summary":"Fixture only","clauses":[],"aiGenerated":true,"notLegalAdvice":true}`.
+`{"ok":true,"summary":"...","flags":[{"level":"red_flag","clause":"4. Deposit","text":"..."}],"aiGenerated":true,"notLegalAdvice":true}`.
 Resolve only an uploader-owned file; agree file limits, asynchronous job/status,
 retention/deletion and reporting with Ilham/Gathan. Never accept arbitrary URLs.
+
+E8.2 (22 Dec 2026): the function is `backend/functions/src/contract-check.js`. Result names are
+taken from [schema 2.14](schema.md#214-collection-contractchecks): `summary`, `flags[{level, clause, text}]`
+with `level` one of `red_flag`, `check`, `ok`, `clause` the clause number and heading, `text` the
+plain-language summary of that clause. Every clause gets exactly one flag. Failure is
+`{"ok":false,"reason":"...","notLegalAdvice":true}` with no summary and no flags (the app shows a
+message and "Try again"). Reasons: `not-a-sample`, `invalid-input`, `unchecked-output` and the
+gemini-client reasons. It takes the agreement text and checks only the team's fictional sample
+agreements (`backend/functions/fixtures/contracts`, ADR-0011); any other text is `not-a-sample` and
+nothing is sent to Gemini. `contractCheckFields()` gives the stored fields (`summary`, `flags`,
+`aiGenerated`); the caller adds `checkId`, `uid`, `createdAt`, `deleteAfter`. **Proposed, not built:**
+the Worker route (Aaron) that takes the uploader's file (PDF or photo, at most 5 MB, read in memory),
+turns it into text, calls `checkContract` with the sample texts and saves the result.
 
 `explainMatch` request `{"matchId":"authorized-match-id"}`; response
 `{"reasons":[],"aiGenerated":true,"fallbackUsed":false}`. Server loads the

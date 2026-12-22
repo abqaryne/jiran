@@ -82,3 +82,20 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** No live Gemini call, so Gemini's real answers, their quality in Malay, and whether they pass `checkAiReasons` are not measured. The Malay rule text and factor names were written by the AI and are not checked by a Malay speaker. The guard values (160 characters, 6 s limit) were proposed by the AI and accepted by Ilham on 22 Dec 2026. The check that a `different` factor is named is a word list, so a correct AI sentence that uses other words falls back to rule reasons. Not built: the Worker route, the write to `matches`, the Android display with the AI-generated label and rating.
+
+## 2026-12-22 · E8.2 Sample agreements and the contract function · FR6.2, FR6.3
+
+- **Human owner:** Ilham
+- **AI tool and model:** Claude Code desktop app (Claude Opus 5.5), in a session started by another Claude Code session
+- **Task:** Write 10 fictional tenancy agreements and their reference answers, and the server function `checkContract` that marks each clause Red flag, Check or OK with a plain-language summary, with a failure reason and no result when the AI fails.
+- **Prompts (exact):**
+  > (1) The task message from the parent session, built from the team master prompt ("You are helping ilham ... This session's story: E8.2 ..."). Whether it matched `docs/team/master-prompt.md` word for word: not verified.
+  > (2) Relayed by the parent session as Ilham's exact words: "bro just do what the requirements say on the github. its written"
+  > (3) "Yes, build it"
+  > (4) "buid FROM WHAT IS IN THE RQUIREMENTS ON THE GITHUB
+  > D"
+- **Output used:** On branch `feature/e8.2-contract-check` (cut from `feature/e8.1-ai-provider`, merges after PR #29). New: `backend/functions/fixtures/contracts/` (10 agreements, `references.json`, `README.md`), `backend/functions/src/contract-check.js`, `backend/functions/test/contract-check.test.js`. Changed: the `checkContract` stub in `docs/engineering/api-contracts.md`, `TASKS/E8/E8.2.md`, the E8.2 row in `TASK.md`. PR: not opened.
+- **How it was tested or checked:** `npm test` in `backend/functions` on 22 Dec 2026: 21 suites, 483 tests passed (52 new). The tests use a fake Gemini reply; no live call was made and no key was used. Android checks not run (no Android change).
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** The open choices were taken from the written docs, at Ilham's request: the name `flags` from schema 2.14 and PRD Section 8, the samples-only rule from ADR-0011. That code splits the clauses was chosen by the AI because the docs say nothing about it. The agreements and reference answers were written by the AI, not by hand by Ilham; Ilham and Aly have not checked them. Rents and other amounts in them are invented, not estimates. The guard values (text length, 40 clauses, summary lengths) are proposed by the AI. The number check accepts any number that appears somewhere in the agreement, so it misses a real number used in the wrong clause. The Worker upload route is not built (proposed to Aaron). The retention conflict (PRD file deletion vs schema "not retained") is flagged to Gathan, not decided. Flags found and false alarms are not counted (E8.5).
