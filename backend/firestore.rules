@@ -738,8 +738,27 @@ service cloud.firestore {
 
     // --- 2.17 Reports ---
     match /reports/{reportId} {
-      // Reports: verified user can create; read/update/delete admin/moderator only
-      allow create: if isVerifiedUmUser() && request.resource.data.reporterUid == request.auth.uid;
+      // E4.1 Report listing: one report per student per Listing, ID {listingId}_{reporterUid}, so a repeat is an
+      // update and is denied. Only a published Listing of someone else. Moderators read it outside the app
+      // (Gathan, Ary as backup); no client reads, edits or deletes a report.
+      allow create: if isVerifiedUmUser()
+        && request.resource.data.keys().hasAll(['reporterUid', 'targetType', 'targetId', 'reason', 'resolved', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['reporterUid', 'targetType', 'targetId', 'reason', 'note', 'resolved', 'createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.targetType == 'listing'
+        && request.resource.data.targetId is string
+        && request.resource.data.targetId.matches('[A-Za-z0-9_-]{1,128}')
+        && reportId == request.resource.data.targetId + '_' + request.auth.uid
+        && request.resource.data.reason in ['not_real', 'money_before_viewing', 'not_a_room', 'other']
+        && (!('note' in request.resource.data)
+          || (request.resource.data.note is string
+            && request.resource.data.note.trim().size() > 0
+            && request.resource.data.note.size() <= 500))
+        && request.resource.data.resolved == false
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/listings/$(request.resource.data.targetId))
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.targetId)).data.status != 'draft'
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.targetId)).data.ownerUid != request.auth.uid;
       allow read, update, delete: if false;
     }
 

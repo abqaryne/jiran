@@ -68,7 +68,7 @@ async function checkChatRules(ctx) {
   await assertDenied(message(first, id('x2'), text(secondUid)), 'Sender cannot pose as the other person');
   await assertDenied(message(first, id('x3'), text(firstUid, '   ')), 'Blank text is denied');
   await assertDenied(message(first, id('x4'), text(firstUid, 'x'.repeat(2001))), 'Text over 2000 characters is denied');
-  await assertDenied(message(first, id('x5'), {...text(firstUid), sentAt: new Date()}, []), 'sentAt must be the server time');
+  await assertDenied(message(first, id('x5'), {...text(firstUid), sentAt: new Date(Date.now() - 60000)}, []), 'sentAt must be the server time');
   await assertDenied(message(first, id('x6'), {...text(firstUid), messageId: 'other'}), 'messageId must match the document');
   await assertDenied(message(first, id('x7'), {...text(firstUid), kind: 'contract'}), 'Unknown kind is denied');
   await assertDenied(message(first, id('x8'), {...text(firstUid), attachmentType: 'pdf',

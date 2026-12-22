@@ -1662,3 +1662,24 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary chose option A (accept Aaron's budget rule) and decided small notes do not block a merge. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why #38 cannot work under the current Rules and why a single-value budget scored 0 before #32.
 - **Limits:** the review read code; it did not run each PR's feature. Small notes (emulator tests for `savedRooms` and `fcmTokens`, #35 walkthrough and Figma screenshots, Malay text check, contract samples check, filter field names) are left to their owners before QA. #38 stays open.
+
+## 2026-12-22 · E4.1 Room details and Report listing
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** build E4.1: the Room details screen (photos, price, Host initials, public address, terms, amenities, request bar, share, save, commute placeholder, rooms in the unit) and the Report listing sheet, with the `reports` Security Rules and emulator tests.
+- **Prompts (exact):**
+  > lanjut task yang bisa kita kerjain apalagi
+  >
+  > ilham tasknya udh selesai semua kah?
+  >
+  > lanjut E4.1
+  >
+  > kenapa kamu malah ngebuka design systemnya dh bukan aplikasi uinya?
+  >
+  > tes di app asli pakai emulator dulu
+- **Output used:** `domain/rooms/RoomDetails.java`, `ReportReason.java`; `data/RoomDetailsRepository.java`, `FirestoreRoomDetailsRepository.java`, `RemotePhotoLoader.java`; `ui/rooms/RoomDetailsFragment.java`, `RoomDetailsViewModel.java`, `RoomDetailsText.java`, `ReportListingSheet.java`; layouts, strings, styles and `nav_main.xml`; Rooms and Saved rooms now open the page; debug "Room details preview (offline)"; `reports` Rules in `backend/firestore.rules`, `backend/scripts/report-rules.cjs`; a fix for a flaky E5.2 test in `chat-rules.cjs` (client time one minute in the past); `TASKS/E4/E4.1.md` (right Figma frame, States, Access table, status `inreview`), `TASK.md` (E4.1, and E4.3 and E6.1 to `qa` because their PRs are merged), `docs/engineering/schema.md` (`reports`). Claude chose: one report per student per Listing through the document ID, a write-only `reports` collection, an "estimates not available yet" banner in place of the commute card until E3.4 and E4.2, Share and Report as the only action buttons (Chat and Housemates need a Connection), and a small photo loader limited to Cloudinary instead of adding an image library.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (306 unit tests, 15 new); `backend/functions` `npm test` passed (556); emulator smoke passed 3 times in a row (503 denials, 155 permissions). Walked through the offline preview on the Pixel 9 emulator: details, save, another room of the unit, request sheet, report sheet, reported, closed listing, gone. This found and fixed "RM RM" on the request sheet, content running under the status bar, and the gone banner touching the screen edge. After Ary asked, also walked the real app against the Firebase emulator with E2.4 seed data and a fictional test student: Rooms, Room details, save (shows in Saved rooms), report (one document written), repeat report (denied, "already reported"), request sheet; checked the written documents with the Admin SDK. Not verified: Cloudinary photos, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the commute block is a placeholder until E3.4 and E4.2; reports have no moderator screen (console only); the Rules cannot stop one person reporting from several accounts.

@@ -71,7 +71,8 @@ public class RoomsFragment extends Fragment {
         adapter = new RoomCardAdapter(new RoomCardAdapter.OnCardActionListener() {
             @Override
             public void onRoomSelected(VacantRoomCard card) {
-                JiranSnackbar.make(view, getString(R.string.rooms_details_soon)).show();
+                NavHostFragment.findNavController(RoomsFragment.this).navigate(R.id.roomDetailsFragment,
+                        RoomDetailsFragment.args(card.roomId));
             }
 
             @Override
