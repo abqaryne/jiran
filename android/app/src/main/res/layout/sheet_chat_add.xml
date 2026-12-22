@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  E5.2 "Add to this chat" (Figma "Chat · Add to chat"): Arrange a viewing, Upload a contract and Form a group,
+  plus Send a photo (task: photo attachment). Nothing is posted in the thread by itself.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_margin"
+    android:paddingTop="@dimen/spacing_16"
+    android:paddingEnd="@dimen/screen_margin"
+    android:paddingBottom="@dimen/spacing_24">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/chat_add_title"
+            android:textAppearance="@style/TextAppearance.Jiran.Section" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/chat_add_close"
+            style="@style/Widget.Jiran.IconButton.Soft"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:contentDescription="@string/chat_add_close"
+            app:backgroundTint="@android:color/transparent"
+            app:icon="@drawable/ic_close" />
+    </LinearLayout>
+
+    <com.jiran.app.ui.common.ListRowView
+        android:id="@+id/chat_add_viewing"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_8"
+        app:rowIcon="@drawable/ic_event"
+        app:rowShowChevron="true"
+        app:rowShowDivider="true"
+        app:rowSubtitle="@string/chat_add_viewing_body"
+        app:rowTitle="@string/chat_add_viewing" />
+
+    <com.jiran.app.ui.common.ListRowView
+        android:id="@+id/chat_add_photo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:rowIcon="@drawable/ic_image"
+        app:rowShowChevron="true"
+        app:rowShowDivider="true"
+        app:rowSubtitle="@string/chat_add_photo_body"
+        app:rowTitle="@string/chat_add_photo" />
+
+    <com.jiran.app.ui.common.ListRowView
+        android:id="@+id/chat_add_contract"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:rowIcon="@drawable/ic_description"
+        app:rowShowChevron="true"
+        app:rowShowDivider="true"
+        app:rowSubtitle="@string/chat_add_contract_body"
+        app:rowTitle="@string/chat_add_contract" />
+
+    <com.jiran.app.ui.common.ListRowView
+        android:id="@+id/chat_add_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:rowIcon="@drawable/ic_group_add"
+        app:rowShowChevron="true"
+        app:rowShowDivider="true"
+        app:rowSubtitle="@string/chat_add_group_body"
+        app:rowTitle="@string/chat_add_group" />
+</LinearLayout>

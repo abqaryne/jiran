@@ -26,7 +26,12 @@
         android:id="@+id/roomsFragment"
         android:name="com.jiran.app.ui.rooms.RoomsFragment"
         android:label="@string/rooms_title"
-        tools:layout="@layout/fragment_placeholder" />
+        tools:layout="@layout/fragment_rooms" />
+    <fragment
+        android:id="@+id/savedRoomsFragment"
+        android:name="com.jiran.app.ui.rooms.SavedRoomsFragment"
+        android:label="@string/saved_rooms_title"
+        tools:layout="@layout/fragment_saved_rooms" />
     <fragment
         android:id="@+id/matchFragment"
         android:name="com.jiran.app.ui.match.MatchFragment"
@@ -39,6 +44,11 @@
         android:name="com.jiran.app.ui.messages.RequestDetailFragment"
         android:label="@string/request_title">
         <argument android:name="requestId" app:argType="string" />
+    </fragment>
+    <fragment android:id="@+id/chatFragment"
+        android:name="com.jiran.app.ui.chat.ChatFragment"
+        android:label="@string/chat_title_fallback">
+        <argument android:name="chatId" app:argType="string" />
     </fragment>
     <fragment android:id="@+id/matchQuestionsFragment"
         android:name="com.jiran.app.ui.match.MatchQuestionsFragment"

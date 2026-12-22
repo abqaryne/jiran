@@ -1,6 +1,34 @@
-# AI usage log: Dafi
+# Dafi AI Log
 
-Add one entry per task, right after you finish it, in the same PR as the work. Copy the template from
-[README.md](README.md). Do not guess or invent: write `not recorded` when something was not kept.
+## 2026-11-06
+- Task: E0.4 Setup & T1.4 UM Shuttle Bus Research
+- Output: Cloned repository jiran, processed bus schedule PDF, set up Git workspace.
 
-No entries yet.
+
+## 2026-12-21 · Balance and settle-up logic · FR5.1 (E7.1)
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Implement E7.1 pure Java expense splitting, balance calculation, and minimal-transfer settle-up logic with JUnit tests, reusing E7.2's existing `Expense` and `Household` models.
+- **Prompts (exact):**
+  > can you do my task? start one by one and then pr
+- **Output used:** `android/app/src/main/java/com/jiran/app/domain/balance/{Transfer,ExpenseSplitter,BalanceCalculator}.java`, `android/app/src/test/java/com/jiran/app/domain/balance/{ExpenseSplitterTest,BalanceCalculatorTest}.java`, `TASKS/E7/E7.1.md`, `TASK.md`.
+- **How it was tested or checked:** Ran `android/gradlew.bat -p android lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` with Studio JBR (`D:\Android Studio\jbr`, OpenJDK 25.0.3) and SDK (`C:\Users\dafia\AppData\Local\Android\Sdk`): `BUILD SUCCESSFUL in 2m 54s` (249 total unit tests, 0 failures, 0 errors, 0 skipped; 13 new in `BalanceCalculatorTest`, 11 new in `ExpenseSplitterTest`). First Gradle attempt in sandbox timed out due to blocked SDK/cache access; initial `java` on PATH was JDK 16.
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — focus on integer-sen rounding remainder in join order, why `sum(balances) == 0` includes departed members referenced in unsettled expenses, and why exact zero-sum subset partitioning finds fewer transfers than greedy on cases like `{-6, -4, +3, +3, +4}`.
+- **Limits:** PR review (Ary), human review of core logic (Dafi), QA acceptance checks (Aly), UI integration (E7.3), and server departure snapshot wiring (E7.2 Row 2) are not verified yet. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).
+
+
+## 2026-12-21 · Expenses and balances screens (Unit tab) · FR5.1 (E7.3)
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Build the E7.3 Unit tab UI (Money section, Add expense sheet, Balances & settle up sheet, Create Household sheet, loading/empty/error/closed/no-Household states) on top of E7.1 and E7.2 Row 1, with unit tests for `MoneyFormat` and `UnitViewModel`.
+- **Prompts (exact):**
+  > Okay, do the next task and pr
+  > continue and pr ya
+- **Output used:** `MoneyFormat.java`, `UnitDataSource.java`, `FirestoreUnitDataSource.java`, `UnitViewModel.java`, `UnitFragment.java`, `AddExpenseSheet.java`, `BalancesSheet.java`, `CreateHouseholdSheet.java`, `fragment_unit.xml`, `item_expense.xml`, `item_balance_row.xml`, `sheet_add_expense.xml`, `sheet_balances.xml`, `sheet_create_household.xml`, `strings_unit.xml`, `MoneyFormatTest.java`, `UnitViewModelTest.java`, `TASKS/E7/E7.3.md`, `TASK.md`.
+- **How it was tested or checked:** Ran `android/gradlew.bat -p android --no-daemon lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` with Studio JBR (`D:\Android Studio\jbr`, OpenJDK 25.0.3) and SDK (`C:\Users\dafia\AppData\Local\Android\Sdk`): `BUILD SUCCESSFUL in 1m 2s` (53 tasks executed; 259 total unit tests, 0 failures, 0 errors, 0 skipped; 2 new in `MoneyFormatTest`, 8 new in `UnitViewModelTest`). Earlier runs caught an unescaped `%` in `strings_unit.xml` (`add_expense_custom_hint_percent`, fixed to `%%`) and OneDrive file locks under `android/app/build/intermediates/` (resolved by removing `android/app/build` before running `--no-daemon`).
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review how `UnitViewModel` delegates all arithmetic to E7.1 (`ExpenseSplitter` and `BalanceCalculator`), how `MoneyFormat.memberLabel` hides personal data for `occupant_*` entries, and how `UnitFragment` handles loading, empty, error, closed, and no-Household states.
+- **Limits:** Stacked on `feature/e7.1-balance-logic` (PR #31). Not verified: emulator/device walkthrough, Figma side-by-side screenshots, TalkBack/200% font scale, live Firestore integration, invite code redemption (E7.2 Row 2), edit-expense form, automatic Room price prefill (E5.3/E7.2 Row 2), Ary's Unit commute guide subtask, and Aly's QA acceptance checks. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).

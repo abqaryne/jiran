@@ -1473,6 +1473,21 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why Rules cannot check the sum over all Rooms and where that check will live.
 - **Limits:** the total over all Rooms is still only checked by the app (server check is E2.2 subtask 3, with publication). The footer says "Save Rooms", not "Publish listing". Large fonts and TalkBack not checked. Gathan has not read these changes (needs human review).
 
+## 2026-12-08 · Answer Ilham's Gemini free-tier questions (E8.1)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** summarise Ilham's five questions on the Gemini free-tier terms and record Ary's answers.
+- **Prompts (exact):**
+  > ilham ada buat update?
+  >
+  > ikut rekomendasi kamu aja, Q3 pilih B
+- **Output used:** an "Answers" section in `docs/team/ilham/2026-12-06-gemini-free-tier-questions.md` on `feature/e8.1-ai-provider`: Q1 A, Q2 agreed, Q3 B (Ary's choice), Q4 agreed, Q5 Ilham edits the PRD. Claude recommended Q1, Q2, Q4 and Q5; Ary decided Q3.
+- **How it was tested or checked:** documentation only; no tests run. The Gemini terms quoted by Ilham were not re-read by Claude (not verified).
+- **What the human changed or rejected:** Ary chose B for Q3 instead of the recommended A. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the contract check uses sample agreements only.
+- **Limits:** the ADR, PRD and task-file updates are Ilham's work and are not done here.
+
 ## 2026-12-08 · Review Gathan's PR #22: only the Host closes a Household
 
 - **Human owner:** Ary
@@ -1607,3 +1622,43 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** no Connection is created until Aaron's Worker endpoint exists; the Group parts of "Housemates · Your group" wait for E9.2; reasons are rule text until E6.3.
+
+## 2026-12-16 · E5.2 Chat and viewing
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** merge PR #27 (E6.4), then build E5.2: Messages · Chats, the chat screen, viewing proposals, "Add to this chat", Arrange a viewing, and the `chats` Security Rules.
+- **Prompts (exact):**
+  > lanjut task yang bisa kita kerjain apalagi
+  >
+  > merge #27 dlu, trus lanjut E5.2
+- **Output used:** merged PR #27 on Ary's request; `domain/chat/*` (`ChatMessage`, `ChatDraft`, `ChatText`, `Viewing`, `ChatSummary`), `ChatRepository`, `FirestoreChatRepository`, `ChatPhotoGateway`, `ui/chat/*` (`ChatFragment`, `ChatAdapter`, `ChatAddSheet`, `ChatViewingSheet`, `ChatViewModel`, `ChatListViewModel`, `ChatRows`, `ChatFormat`), the Chats tab in `MessagesFragment` (now the default tab), layouts, `strings_chat.xml`, navigation, the offline chats in "Messages and requests preview (offline)"; `chats` Rules in `backend/firestore.rules`, `backend/scripts/chat-rules.cjs`, updated section 4 of `product-rules-smoke.cjs`; `TASKS/E5/E5.2.md` (constraints, states, Access table, status `qa`), `TASK.md`, `docs/engineering/schema.md` (chat ID is the pair ID; message `kind`, `viewingAt`, `replyTo`). Claude chose: one chat per Connection with the pair ID, immutable messages with "suggest another time" as a new proposal pointing at the old one, read-only chats after the Connection ends, photos as an "Open photo" button, and leaving the private agreement card out because the task's constraints forbid contract files in a chat.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (242 unit tests, 17 new); `backend/functions` `npm test` passed (414); emulator smoke passed (483 denials, 153 permissions; section 4b adds 33 denials and 14 permissions). Walked through the offline preview on the Pixel 9 emulator (chats list, chat, confirm, send, add drawer, date and time pickers, proposal, ended chat); this found and fixed a cut-off "Suggest another time" button and the send button touching the field border. Not verified: signed-in Firestore paths, photos, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no chat opens for real until Aaron's Worker writes `connections`; photos need a Worker upload route; the agreement card waits for Ary's decision; chat deletion after 30 days has no job on the free plan.
+
+## 2026-12-22 · Review and merge the team's open PRs (#29–#38) · review
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** review the ten open teammate PRs against AGENTS.md and their task files, post review comments, merge the ready ones in order, explain the single-value budget rule in #32 and record Ary's decision.
+- **Prompts (exact):**
+  > coba kamu cek pr pr yang temen aku udh buat deh
+  >
+  > coba tulis komennya dalam bahasa inggris dan yang boleh di merge itu berarti harus dibenerin dlu atau gimana?
+  >
+  > coba langsung taro commentnya di pr nya deh. buat yang catetan kecil itu gimana ya? apa nanti aja?
+  >
+  > Merge in order
+  >
+  > Merge #28
+  >
+  > rumus budget itu gimana? apa yang perlu kita putusin? bukan udh di comment?
+  >
+  > terima usulan aaron, merge #32
+- **Output used:** English review comments posted on PRs #29–#38. Claude read the diffs and found: #38 writes `notifications` from the app although the Rules deny `create` (left open, changes requested); #32 changes the match score rule (Ary accepted it). Merged #29, #34, #36, #37, #31, #35, #30, #33, #28 and #32. For #36 and #37 Claude merged `main` into the branches to resolve an append conflict in `docs/ai-log/ilham.md` (both entries kept) and pushed the merge commits. Added the budget decision to `TASKS/E6/E6.2.md` (commit on PR #32).
+- **How it was tested or checked:** CI passed on every PR before its merge. On main after the merges: `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (291 unit tests); `npm test` passed (545 before #32, 556 after); emulator smoke passed (483 denials, 153 permissions) before #32. Not verified: the app on a device after the merges, and the emulator smoke after #32 (backend tests only).
+- **What the human changed or rejected:** Ary chose option A (accept Aaron's budget rule) and decided small notes do not block a merge. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why #38 cannot work under the current Rules and why a single-value budget scored 0 before #32.
+- **Limits:** the review read code; it did not run each PR's feature. Small notes (emulator tests for `savedRooms` and `fcmTokens`, #35 walkthrough and Figma screenshots, Malay text check, contract samples check, filter field names) are left to their owners before QA. #38 stays open.

@@ -1,0 +1,51 @@
+# AI provider: Gemini API free tier (E8.1, assumption #10)
+
+Owner: Ilham. Written 6 Dec 2026. Decision: [ADR-0011](../../ADR.md#adr-0011-ai-runs-on-the-gemini-api-free-tier-from-the-worker).
+Sources were read on 6 Dec 2026. The `ai.google.dev` links now redirect to `aistudio.google.com/docs/...`.
+
+## Comparison
+
+| | Gemini API, free tier | Claude API |
+|---|---|---|
+| Free plan | Yes. Flash and Flash-Lite are "Free of charge" ([pricing](https://ai.google.dev/gemini-api/docs/pricing)) | No (task constraint in [E8.1](../../TASKS/E8/E8.1.md)). Not run, because running it needs billing (ADR-0002) |
+| Free quota | `gemini-3.5-flash-lite`: **15 RPM, 250K input TPM, 500 RPD**. Read by Ilham on 9 Dec 2026 from the "Limit" lines on the AI Studio usage charts; the charts show no exact figure, so each value is read from where the line sits between the gridlines. Limits are per project, and RPD resets at midnight Pacific time ([rate limits](https://ai.google.dev/gemini-api/docs/rate-limits)). `gemini-3.8-flash`: not read | Not applicable |
+| Paid price, for reference only (per 1M tokens, input / output) | `gemini-3.5-flash-lite` $0.30 / $2.50; `gemini-3.8-flash` $0.75 / $3.75 until 31 Dec 2026 | Not fetched |
+| Content used to improve Google products | **Yes on the free tier** (No on paid) | Not applicable |
+| Available in Malaysia | Yes ([regions](https://ai.google.dev/gemini-api/docs/available-regions)) | Not checked |
+| Smoke test, 3 requests (9 Dec 2026, `backend/scripts/gemini-smoke.cjs`) | `gemini-3.5-flash-lite`: 3 of 3 correct; 1,568 ms, 13,721 ms and 560 ms. `gemini-3.8-flash`: 1 of 3 answered (correct, 3,790 ms); 2 failed with `provider-error` (a 5xx or network error; the code was not recorded). Second run with a new key, Flash-Lite only: 2 of 3 correct (934 ms, 1,117 ms), 1 `provider-error` | not run |
+| Latency on the 20 sample requests | not measured | not run |
+| Malay and English quality on the same inputs | Smoke test only: one Malay and one mixed request were both read correctly by Flash-Lite. Not an evaluation | not run |
+
+**Model:** `gemini-3.5-flash-lite`, marked "Stable" on the [models page](https://ai.google.dev/gemini-api/docs/models). The models page names it for new projects, and it is the cheapest stable model if we ever leave the free tier. The model is a setting, not code, so it can change without a release.
+
+**What 500 requests a day means.** The limit is shared by every user and all three AI features, because it is per project.
+The evaluation needs about 80 requests (50 search requests, 10 contracts, 20 sample requests), so it fits in one day, and so
+does demo rehearsal. A real launch would not: 500 requests a day is about 100 students making five AI searches each. E3.5 and
+E6.3 must therefore fall back cleanly when Gemini answers 429 (the client returns `reason: 'quota'`).
+
+## Free-tier terms that affect Jiran
+
+From the [Gemini API terms](https://ai.google.dev/gemini-api/terms), "Unpaid Services" section, effective 23 Mar 2026:
+
+| Term | Effect on Jiran | Who decides |
+|---|---|---|
+| Google uses free-tier input and output to improve its products, and human reviewers may read it | Conflicts with the private contract check (ADR-0005) | Ary: send only sample agreements (8 Dec) |
+| "Do not submit sensitive, confidential, or personal information" | A real tenancy agreement holds names, IC numbers and an address. **Only send sample agreements written by the team (fictional people) until Ary decides.** Search requests and match reasons must not carry names, phone numbers or exact addresses | Ary: no-personal-data note on search; reasons send only the score breakdown (8 Dec) |
+| Users must be 18 or older, and clients "likely to be accessed by individuals under 18" are not allowed | Some UM foundation students may be 17 (ADR-0006 lets any UM email register) | Ary: accepted as a risk, noted in the report (8 Dec) |
+| The API is "for professional or business purposes, not for consumer use" | Jiran is a course project and demo, but its users are students | Ary: a limitation in report section 6 (8 Dec) |
+| Access only "within an available region" | Malaysia is listed | settled |
+
+The questions and Ary's answers (8 Dec 2026) are in [2026-12-06-gemini-free-tier-questions.md](../team/ilham/2026-12-06-gemini-free-tier-questions.md).
+
+## How the key is kept
+
+- Only the Worker calls Gemini. The code is [backend/functions/src/gemini-client.js](../../backend/functions/src/gemini-client.js). The Android app never calls Gemini.
+- The key is the Worker secret `GEMINI_API_KEY`. Ilham sets it with `npx wrangler secret put GEMINI_API_KEY`, or for local runs in `backend/worker/.dev.vars`, which Git ignores. It never goes in the app, the repository, a chat or a log.
+- The key travels in the `x-goog-api-key` header, never in the URL. The client logs nothing.
+- Each call returns `{ok: true, data, aiGenerated: true}` or `{ok: false, reason}`, so every feature can fall back.
+
+## Not verified
+
+- The request format works: the 9 Dec 2026 smoke test used `systemInstruction`, `responseMimeType`, `responseJsonSchema` and the `x-goog-api-key` header, and got valid JSON back. `promptFeedback.blockReason` has not been seen live.
+- Three requests per model cannot show typical latency. One Flash-Lite call took 13.7 s, so E3.5 needs a timeout shorter than the client's 15 s default and a fallback. Why two 3.8 Flash calls failed is not known.
+- The 3.8 Flash free quota was not read.

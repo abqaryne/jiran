@@ -25,6 +25,37 @@
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Jiran.Small" />
 
     <com.jiran.app.ui.common.BadgeView
+        android:id="@+id/room_type_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/spacing_8"
+        android:visibility="gone"
+        app:badgeIcon="@drawable/ic_bed"
+        app:badgeStatus="neutral"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toStartOf="@id/save_button"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="@id/photo"
+        app:layout_constraintTop_toTopOf="@id/photo"
+        tools:text="Small"
+        tools:visibility="visible" />
+
+    <ImageButton
+        android:id="@+id/save_button"
+        android:layout_width="@dimen/touch_target_min"
+        android:layout_height="@dimen/touch_target_min"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/rooms_save_room"
+        android:padding="@dimen/spacing_12"
+        android:scaleType="centerInside"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@id/photo"
+        app:layout_constraintTop_toTopOf="@id/photo"
+        app:srcCompat="@drawable/ic_bookmark"
+        app:tint="@color/color_text_primary"
+        tools:visibility="visible" />
+
+    <com.jiran.app.ui.common.BadgeView
         android:id="@+id/sample_badge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

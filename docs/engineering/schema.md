@@ -149,6 +149,17 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 | `token` | string | Yes | Owner | FCM device registration token (1–4096 chars). `E5.4` |
 | `platform` | string | Yes | Owner | Device platform (`"android"`). `E5.4` |
 | `updatedAt` | timestamp | Yes | Owner | Server timestamp of token registration/refresh. `E5.4` |
+#### Subcollection: `users/{uid}/savedRooms/{roomId}`
+- **Source:** PRD FR2.2, E3.1 (Saved rooms).
+- **Purpose:** Stores a student's bookmarked vacant rooms for quick access on the Saved rooms screen.
+- **Document ID:** `{roomId}` (matches `rooms/{roomId}`).
+- **Access Rule:** Readable and writable strictly by the owner (`isOwner(uid)`).
+
+| Field Name | Type | Required | Who May Write | Notes |
+|---|---|---|---|---|
+| `roomId` | string | Yes | Owner | Foreign key to `rooms/{roomId}`. `E3.1` |
+| `listingId` | string | Yes | Owner | Foreign key to `listings/{listingId}`. `E3.1` |
+| `savedAt` | timestamp | Yes | Owner | Server timestamp when saved. `E3.1` |
 
 ---
 
@@ -521,16 +532,14 @@ The server leave workflow must capture this snapshot atomically with roster remo
 ### 2.15 Collection: `chats` `[PROPOSED]`
 - **Source:** `[PROPOSED]` (Addresses PRD Open Question 5: "A store for chat is still missing").
 - **Purpose:** Private messaging channels between connected users or Host/applicant pairs.
-- **Document ID:** `{chatId}` (auto-generated ID or `"{uidA}_{uidB}"`).
+- **Document ID:** `{pairId}`, the same ID as `connections/{pairId}` (the two UIDs sorted and joined with `_`); one chat per Connection (E5.2, 16 Dec 2026).
 - **Used by:** Module 3 (FR3.3), Module 6 (FR6.2).
-- **Access Rule:** Readable strictly by participants in `participantUids`. Creation is permitted strictly for exactly two participants who have an active Connection (`connections/{pairId}` with status `"active"`). Strangers without an active Connection cannot create a chat channel.
+- **Access Rule:** Readable strictly by the two people named in the ID and `participantUids`. Creation is permitted strictly for exactly two participants who have an active Connection (`connections/{pairId}` with status `"active"`), with only `chatId`, `participantUids`, `createdAt` and `lastMessageAt` (server times). Strangers without an active Connection cannot create a chat channel. Sending moves only `lastMessageAt`, and only while the Connection is active; after it ends the chat is read-only.
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
 | `chatId` | string | Yes | Participant | Unique chat channel ID. `E5.2` `[PROPOSED]` |
 | `participantUids` | array<string> | Yes | Participant | UIDs of the two chat participants. `FR3.3`, `E5.2` `[PROPOSED]` |
-| `listingId` | string | No | Participant | Associated listing ID if chat originated from a room. `E5.2` `[PROPOSED]` |
-| `matchId` | string | No | Participant | Associated match ID. `E5.2` `[PROPOSED]` |
 | `createdAt` | timestamp | Yes | Participant | Channel creation timestamp. `E5.2` `[PROPOSED]` |
 | `lastMessageAt` | timestamp | Yes | Participant | Timestamp of latest message. `E5.2` `[PROPOSED]` |
 
@@ -542,10 +551,13 @@ The server leave workflow must capture this snapshot atomically with roster remo
 |---|---|---|---|---|
 | `messageId` | string | Yes | Sender (on create) | Unique message ID. `E5.2` `[PROPOSED]` |
 | `senderUid` | string | Yes | Sender (on create) | Auth UID of sender. `E5.2` `[PROPOSED]` |
-| `text` | string | Yes | Sender | Text content. `E5.2` `[PROPOSED]` |
-| `attachmentType` | string | No | Sender | Attachment type: `"photo"`, `"none"`. (Note: contract files are processed ephemerally from local file selection and never stored as chat attachments). `FR6.2` `[PROPOSED]` |
-| `attachmentUrl` | string | No | Sender | Cloudinary image URL `[DRAFT]` if photo attachment is present. `FR6.2` `[PROPOSED]` |
-| `sentAt` | timestamp | Yes | Sender (on create) | Sent timestamp. `E5.2` `[PROPOSED]` |
+| `kind` | string | Yes | Sender (on create) | `"text"`, `"photo"`, `"viewing"` or `"viewingAccepted"`. `E5.2` |
+| `text` | string | Yes | Sender | Up to 2000 characters; 1 or more (trimmed) for `text`, empty for the viewing kinds. `E5.2` |
+| `attachmentType` | string | Yes | Sender | `"photo"` for a photo, else `"none"`. Contract files are processed ephemerally from local file selection and never stored as chat attachments. `FR6.2` |
+| `attachmentUrl` | string | Photo only | Sender | `https://res.cloudinary.com/...` image URL. `FR6.2` |
+| `viewingAt` | timestamp | Viewing only | Sender | Proposed viewing time; later than the server time when sent. `FR3.3`, `E5.2` |
+| `replyTo` | string | No | Sender | On `viewing`: the proposal it changes. On `viewingAccepted` (required): the other person's proposal being confirmed. `E5.2` |
+| `sentAt` | timestamp | Yes | Sender (on create) | Server time. Messages are never updated or deleted by clients. `E5.2` |
 
 ---
 
