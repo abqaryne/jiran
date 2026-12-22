@@ -5,8 +5,11 @@ compatibility_date = "2026-10-23"
 [vars]
 MODE = "local"
 FIREBASE_PROJECT_ID = "demo-jiran"
+# ADR-0011: a setting, not code. The key is the secret GEMINI_API_KEY and never goes in this file.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # No credentials or deploy scripts. Production activation requires team review.
 [env.production.vars]
 MODE = "production"
 FIREBASE_PROJECT_ID = "jiran-mad"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
