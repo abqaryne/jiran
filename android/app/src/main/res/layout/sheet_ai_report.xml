@@ -51,22 +51,26 @@
 
         <RadioGroup
             android:id="@+id/ai_report_features"
+                android:saveEnabled="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/ai_report_search"
+                android:saveEnabled="false"
                 style="@style/Widget.Jiran.ReportReason"
                 android:text="@string/ai_report_search" />
 
             <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/ai_report_match"
+                android:saveEnabled="false"
                 style="@style/Widget.Jiran.ReportReason"
                 android:text="@string/ai_report_match" />
 
             <com.google.android.material.radiobutton.MaterialRadioButton
                 android:id="@+id/ai_report_contract"
+                android:saveEnabled="false"
                 style="@style/Widget.Jiran.ReportReason"
                 android:text="@string/ai_report_contract" />
         </RadioGroup>
@@ -86,6 +90,7 @@
                 style="@style/Widget.Jiran.TextInputEditText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:saveEnabled="false"
                 android:importantForAutofill="no"
                 android:inputType="textCapSentences|textMultiLine"
                 android:maxLines="5" />

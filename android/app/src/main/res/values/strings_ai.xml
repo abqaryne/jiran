@@ -18,4 +18,5 @@
     <string name="ai_report_queued">Saved on this phone. It will be sent when you are online.</string>
     <string name="ai_report_failed">Could not send the report. Your note is still here. Try again.</string>
     <string name="ai_report_sign_in">You are signed out. Copy your note, log in with your UM student account and report again.</string>
+    <string name="ai_report_unconfirmed">Delivery is unconfirmed. Your note is saved on this phone. You can try sending it again.</string>
 </resources>

@@ -9,6 +9,7 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.jiran.app.data.AiReportRepository;
 import com.jiran.app.domain.ai.AiFeature;
 import com.jiran.app.domain.ai.AiReport;
+import org.junit.rules.TemporaryFolder;
 import org.junit.Rule;
 import org.junit.Test;
 
@@ -19,6 +20,17 @@ public final class AiReportViewModelTest {
         AiReport report;
         Callback callback;
         int sends;
+        String account = "student-a";
+        String lastId;
+
+        @Override public String account() { return account; }
+
+        @Override public String newId() { return "report" + sends; }
+
+        @Override public void submit(String id, AiReport value, Callback answer) {
+            lastId = id;
+            send(value, answer);
+        }
 
         @Override public void send(AiReport value, Callback answer) {
             sends++;
@@ -29,6 +41,71 @@ public final class AiReportViewModelTest {
 
     private final Fake repository = new Fake();
     private final AiReportViewModel model = new AiReportViewModel(repository);
+
+    @Rule public TemporaryFolder phone = new TemporaryFolder();
+
+    private AiReportViewModel restart() {
+        AiReportViewModel fresh = new AiReportViewModel(repository, phone.getRoot().toPath());
+        fresh.open(AiFeature.CONTRACT_CHECK, "check1");
+        return fresh;
+    }
+
+    @Test public void rejectedQueueSurvivesRestartAndRetryUsesSameDocument() {
+        AiReportViewModel first = restart();
+        first.choose(AiFeature.MATCH_REASONS);
+        first.type("Wrong reason");
+        first.send();
+        String original = repository.lastId;
+        repository.callback.queued();
+        AiReportViewModel reopened = restart();
+        repository.callback.failed(AiReportRepository.Problem.FAILED);
+        assertEquals(AiReportRepository.Problem.UNCONFIRMED, reopened.problem());
+        assertEquals("Wrong reason", reopened.note());
+        assertEquals(AiFeature.MATCH_REASONS, reopened.feature());
+        assertTrue(reopened.send());
+        assertEquals(original, repository.lastId);
+        assertNull(repository.report.outputId);
+        repository.callback.failed(AiReportRepository.Problem.FAILED);
+        AiReportViewModel retry = restart();
+        assertEquals("Wrong reason", retry.note());
+        assertTrue(retry.send());
+        repository.callback.sent();
+        assertEquals("", restart().note());
+    }
+
+    @Test public void accountChangeBlocksReadingAndSendingEvenWithoutRestart() {
+        AiReportViewModel first = restart();
+        first.type("Wrong clause");
+        first.send();
+        repository.callback.queued();
+        AiReportViewModel recovered = restart();
+        recovered.open(AiFeature.CONTRACT_CHECK, "check2");
+        assertEquals("", recovered.note());
+        recovered.open(AiFeature.CONTRACT_CHECK, "check1");
+        repository.account = "student-b";
+        assertFalse(recovered.currentAccount());
+        assertFalse(recovered.send());
+        assertEquals("", restart().note());
+        repository.account = null;
+        assertEquals("", restart().note());
+        assertFalse(recovered.send());
+        assertEquals(1, repository.sends);
+        repository.account = "student-a";
+        assertEquals("Wrong clause", restart().note());
+    }
+
+    @Test public void lateSuccessDeletesOnlyItsOwnCopy() {
+        AiReportViewModel first = restart();
+        first.type("First");
+        first.send();
+        AiReportRepository.Callback earlier = repository.callback;
+        earlier.queued();
+        first.type("Second");
+        first.send();
+        repository.callback.queued();
+        earlier.sent();
+        assertEquals("Second", restart().note());
+    }
 
     private void openContract() { model.open(AiFeature.CONTRACT_CHECK, "check1"); }
 
