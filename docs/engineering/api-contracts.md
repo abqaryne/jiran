@@ -395,7 +395,19 @@ response `{"ok":true,"filters":{"minBudgetSen":null,"maxBudgetSen":55000,"roomTy
 `genderFilter` values `any`/`male`/`female` map to `ANY`/`MALE`/`FEMALE`. `unmatched` lists words that fit
 no filter. Failure: `{"ok":false,"reason":"timeout","aiGenerated":false}` (plus `status` after an HTTP
 error); the app shows the manual filters. Filters are editable and must be confirmed before searching.
-Built in `backend/functions/src/search-request.js` (22 Dec 2026); the Worker route is not built yet.
+Built in `backend/functions/src/search-request.js` (22 Dec 2026).
+
+Worker route (E3.5, `backend/worker/search.js`, **needs human review by Aaron, not deployed**): `POST /search-request` with
+`Authorization: Bearer <Firebase ID token>` and JSON holding exactly `text` (1 to 300 characters) and `language` (`en` or `ms`), at most
+2,048 bytes. The Worker verifies the token itself. Every answer is `no-store`.
+
+| Status | Body | Meaning |
+|---|---|---|
+| 200 | the success response above | filters to confirm |
+| 503 | `{"ok":false,"reason":"timeout","aiGenerated":false}` | the AI failed; Gemini's own status is not returned |
+| 401 / 403 | `{"error":"authentication-required"}` / `{"error":"um-student-required"}` | no valid token / not a verified UM student |
+| 400, 404, 405, 408, 413, 415 | `{"error":"..."}` | the request is not as described |
+| 503 | `{"error":"..."}` | Google's public keys could not be loaded, or the environment is wrong |
 
 `checkContract` request `{"contractCheckId":"owned-upload-id"}`; response
 `{"ok":true,"summary":"...","flags":[{"level":"red_flag","clause":"4. Deposit","text":"..."}],"aiGenerated":true,"notLegalAdvice":true}`.
