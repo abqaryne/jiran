@@ -748,3 +748,33 @@ Guardrails:\
 - **What the human changed or rejected:** Chose to restrict room assignment to at most one room per member (allowing unassigned rooms), preserve expired evaluations only when Group.targetEvalId references them, and authorized using the session-generated branch (gathanakhtar-e9-1-unit-evaluations) after branch creation was permission-blocked.
 - **What the human understands and can explain:** unitEvaluations Row 1 covers schema alignment, Firestore rules tests, Java price-split validation (UnitEvaluationRoomRule.java), and 90-day cleanup in the Worker service; Row 2 UI and E3.4 commute cards remain Ary's part.
 - **Limits:** Pagination uses bounded Firestore query pages and a deterministic `expiresAt`/document-name cursor; total pages are not capped, so a run can scan all expired evaluations while `maxDeletes` still caps writes. No UI, Cron wiring, Android changes, live Firebase, commit, push or PR were part of this follow-up.
+
+## 2026-12-23 · T2.3 privacy and security evidence · NFR2
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Build T2.3's Firestore read access matrix, targeted emulator cases, local evidence output and PDPA checklist. Restrict `_connectionChecks` to verified UM users and Group roster membership to the creator, including a creator-only initial roster.
+- **Prompts (exact):**
+  > Work on T2.3 (NFR2: privacy and security evidence). Create and work on a new branch named EXACTLY `gathan/T2.3-nfr2-evidence` branched off `gathan/e9.1-unit-evaluations`. Do NOT use a random generated branch name like `ubiquitous-memory`—if your environment blocks creating `gathan/t2.3-nfr2-evidence`, stop and ask me before writing any files.
+  >
+  > First, read `TASKS/T2/T2.3.md` completely—including Description, Work needed, Subtasks, Constraints, Acceptance, and Not in scope—before writing any code or docs. Also read `backend/firestore.rules`, `backend/storage.rules` (if present), `docs/engineering/schema.md`, `backend/scripts/product-rules-smoke.cjs`, and `docs/ai-log/gathan.md`.
+  >
+  > Do not modify app UI or production rules logic unless a real unauthorized read/write bug is found (stop and report if found).
+  >
+  > 1. Build a complete Collection × Stage Access Matrix table (stages: unverified/non-UM, stranger, Match, Connection, Household member, owner) covering every collection and subcollection in the rules. Map every cell to the exact test name/case in `backend/scripts/product-rules-smoke.cjs` (and mark any missing cells).
+  > 2. Add missing emulator smoke test cases in `backend/scripts/product-rules-smoke.cjs` so every cell in the matrix and every starter case in `TASKS/T2/T2.3.md` has a test (including `private/*`, Match public-only fields, contact/phone gated on `connections/{pairId}`, app cannot create/delete `connections`, non-member cannot read Household, unverified/non-UM cannot write, and `contractChecks` owner-only).
+  > 3. Run the local Auth/Firestore emulator smoke tests (`demo-jiran`, no live Firebase) and save the full output as an evidence artifact (e.g. `docs/testing/t2.3-rules-smoke-output.txt` or wherever testing evidence lives in this repo). Report exact denied/allowed counts.
+  > 4. Draft a PDPA 2010 privacy checklist document covering: consent at sign-up, data minimization (collect only what a feature needs), retention periods, and deletion/cleanup, with clear `[SCREENSHOT TODO]` placeholders telling Gathan exactly which screen or Firestore view to capture.
+  > 5. Update `TASKS/T2/T2.3.md` (replace the stale PR #8 counts and "Not started" text, link the matrix/evidence/checklist, list files & tests) and append an entry to `docs/ai-log/gathan.md` with `TODO (Gathan)` placeholders for the two human lines.
+  > 6. Run `node --check` on changed JS/CJS files and `git diff --check`. Do not commit, push, or open a PR.
+  >
+  > `restrict`
+  >
+  > `creator_only`
+  >
+  > `restrict_initial_roster`
+- **Output used:** Updated `backend/firestore.rules`, `backend/scripts/product-rules-smoke.cjs`, `backend/scripts/firestore-rule-check.cjs`, `backend/scripts/firestore-smoke.cjs`, `docs/engineering/schema.md`, `docs/testing/t2.3-access-matrix.md`, `docs/testing/t2.3-privacy-checklist.md`, `docs/testing/t2.3-rules-smoke-output.txt`, `TASKS/T2/T2.3.md`, and `TASK.md`. No app UI change, commit, push or PR.
+- **How it was tested or checked:** `node --check` passed for all three changed JS/CJS files. Local Auth/Firestore emulator run with explicit `demo-jiran` passed: NFR2 product Rules reported 701 denied and 243 allowed; E7.2 Rules reported 123 denied and 41 allowed. Full successful output is saved in `docs/testing/t2.3-rules-smoke-output.txt`. An initial emulator attempt exposed a fixture using a verified non-UM email for the now UM-only diagnostic rule; the fixture was changed to a verified `@siswa.um.edu.my` account and the full run passed. Final `git diff --check` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Screenshot placeholders remain; no screenshots or human walkthrough were recorded. Storage Rules were inspected but Storage emulator tests were not run. The matrix covers every Firestore read cell but is not a formal audit or exhaustive write/query analysis. Retention values remain assumptions; production cleanup scheduling, account deletion and some cleanup mechanisms are not verified. No live Firebase project was accessed.
