@@ -583,6 +583,14 @@ The server leave workflow must capture this snapshot atomically with roster remo
 - **Fields:** `reporterUid` (string, the signed-in user), `targetType` (`"listing"`), `targetId` (string, the Listing ID), `reason` (`"not_real"`/`"money_before_viewing"`/`"not_a_room"`/`"other"`), `note` (optional string, 1 to 500 characters, trimmed), `resolved` (boolean, `false` on create), `createdAt` (server timestamp).
 - **Access:** create only, by a verified student who is not the Host, on a Listing that exists and is not a draft. Nobody reads, updates or deletes from the app; moderators use the console (E4.1 Access table).
 
+#### `aiReports` (E8.4, needs human review: Gathan)
+- **Source:** FR6.3 (the user can report a wrong AI result), `TASKS/E8/E8.4.md`.
+- **Purpose:** A student's note that an AI output was wrong. Ilham reads it in the Firebase console.
+- **Document ID:** `{reportId}` (automatic 20-character ID, made on the phone).
+- **Fields:** `feature` (`"search_filters"`/`"match_reasons"`/`"contract_check"`), `outputId` (optional string, only for `contract_check`: the student's own `checkId`), `reason` (string, the note, 1 to 500 characters, trimmed), `createdAt` (server timestamp).
+- **Privacy:** no reporter UID. No ID for match reasons, because a match ID holds two UIDs.
+- **Access:** create only, by a verified student. Nobody reads, updates or deletes from the app (E8.4 Access table).
+
 #### `notifications` (E5.4)
 - **Source:** PRD Open Question 5, E5.4 (Notifications).
 - **Purpose:** Worker-created in-app notification inbox and FCM push log. Payloads carry only `type` and `targetId` so lock screens and notification logs never expose chat message bodies, phone numbers, or other private contact details.
@@ -614,6 +622,7 @@ In compliance with the **Retention Principle of PDPA 2010** (personal data must 
 | `contractChecks` | **30 days** (PRD FR6.2 / Section 8, ASSUMPTIONS #8) | **30 days** | `[OPEN QUESTION for Aaron]` | Analysis result is temporary. Tenancy agreements contain highly confidential terms; 30 days allows sufficient time for student review before permanent purge. |
 | Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | `[OPEN QUESTION for Aaron]` | Evaluations not linked to an active Group expire after 90 days as market prices change and search intent ends. |
 | Closed `listings` | **30 days** (PRD FR2.2 acceptance criteria: listing closes after 30 days if not renewed; ASSUMPTIONS #8) | **30 days** after closing/expiry | `[OPEN QUESTION for Aaron]` | Inactive/closed listings are purged 30 days after closing unless renewed by Host, preventing stale search results. |
+| `aiReports` | *Not specified in PRD* | *Not decided* | `[OPEN QUESTION for Gathan]` | The note is free text, so a student may type personal data even though the sheet asks them not to. |
 | Closed `households` | **6 months** (PRD FR5.1 acceptance criteria, ASSUMPTIONS #8) | **6 calendar months** after closure | Gathan: query/service; Aaron: Cron/admin token | Retained read-only for 6 months after household dissolution so former housemates can verify and settle lingering debt balances before complete purge. |
 | `chats` & messages | *Not explicitly specified in PRD* | **Duration of Connection + 30 days** (counted from `connections.endedAt`) | `[OPEN QUESTION for Aaron]` | Chat channels and messages are retained for 30 days after a Connection is closed/terminated to allow users to resolve pending viewing arrangements, deposit queries, or safety concerns before permanent purge in compliance with the PDPA 2010 Retention Principle. |
 

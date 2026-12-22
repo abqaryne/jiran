@@ -483,6 +483,12 @@ async function checkProductRules({authBase, firestoreHost, project}) {
     hostUid: studentA.uid, reporterUid: studentB.uid, otherUid: studentC.uid, listingId, draftId,
     encodeFields, assertDenied, assertPermitted, nonce,
   });
+  await require('./ai-report-rules.cjs').checkAiReportRules({
+    base, prefix, reporter: clientB, other: clientC,
+    blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],
+    reporterUid: studentB.uid, otherUid: studentC.uid, reporterToken: studentB.token,
+    admin, encodeFields, assertDenied, assertPermitted, nonce,
+  });
   await require('./chat-rules.cjs').checkChatRules({
     prefix, admin, first: clientA, second: clientC, stranger: clientB,
     blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],
