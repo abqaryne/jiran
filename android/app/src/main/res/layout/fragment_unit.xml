@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg_surface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Header -->
+        <LinearLayout
+            android:id="@+id/unit_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/top_bar_height"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingEnd="@dimen/screen_margin"
+            android:paddingTop="@dimen/spacing_8"
+            android:paddingBottom="@dimen/spacing_8">
+
+            <TextView
+                android:id="@+id/unit_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/unit_title"
+                android:textAppearance="@style/TextAppearance.Jiran.Section" />
+
+            <TextView
+                android:id="@+id/unit_closed_badge"
+                style="@style/Widget.Jiran.Badge.Warning"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_lock"
+                android:text="@string/unit_status_closed"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Loading -->
+        <LinearLayout
+            android:id="@+id/unit_loading"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_24"
+            android:visibility="gone">
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                app:indicatorColor="@color/color_brand_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:text="@string/unit_loading"
+                android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+        </LinearLayout>
+
+        <!-- Error -->
+        <LinearLayout
+            android:id="@+id/unit_error"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_24"
+            android:visibility="gone">
+
+            <com.jiran.app.ui.common.EmptyStateView
+                android:id="@+id/unit_error_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:emptyIcon="@drawable/ic_error"
+                app:emptyTitle="@string/unit_error_title" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/unit_retry"
+                style="@style/Widget.Jiran.Button.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                android:text="@string/unit_retry" />
+        </LinearLayout>
+
+        <!-- No Household -->
+        <ScrollView
+            android:id="@+id/unit_no_household"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/tab_content_bottom"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/screen_margin">
+
+                <com.jiran.app.ui.common.EmptyStateView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_16"
+                    app:emptyIcon="@drawable/ic_door_front"
+                    app:emptyTitle="@string/unit_no_household_title"
+                    app:emptyMessage="@string/unit_no_household_body" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/unit_create_btn"
+                    style="@style/Widget.Jiran.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_24"
+                    android:text="@string/unit_create_household" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/unit_find_room_btn"
+                    style="@style/Widget.Jiran.Button.Ink"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:text="@string/unit_find_room" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/unit_join_code_btn"
+                    style="@style/Widget.Jiran.Button.Soft"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:text="@string/unit_join_code" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Ready: Household active/closed -->
+        <LinearLayout
+            android:id="@+id/unit_ready"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- Sub-tabs: Money | Chores | House rules -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_divider_bottom"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin">
+
+                <TextView
+                    android:id="@+id/unit_subtab_money"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:gravity="center"
+                    android:background="@drawable/bg_tab_underline"
+                    android:text="@string/unit_tab_money"
+                    android:textAppearance="@style/TextAppearance.Jiran.LabelSmall"
+                    android:textColor="@color/color_text_primary" />
+
+                <TextView
+                    android:id="@+id/unit_subtab_chores"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:gravity="center"
+                    android:text="@string/unit_tab_chores"
+                    android:textAppearance="@style/TextAppearance.Jiran.LabelSmall"
+                    android:textColor="@color/color_text_secondary" />
+
+                <TextView
+                    android:id="@+id/unit_subtab_rules"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:gravity="center"
+                    android:text="@string/unit_tab_rules"
+                    android:textAppearance="@style/TextAppearance.Jiran.LabelSmall"
+                    android:textColor="@color/color_text_secondary" />
+            </LinearLayout>
+
+            <!-- Money section -->
+            <ScrollView
+                android:id="@+id/unit_section_money"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="@color/color_bg_ground"
+                android:clipToPadding="false"
+                android:paddingBottom="@dimen/tab_content_bottom">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/screen_margin">
+
+                    <com.jiran.app.ui.common.InfoBannerView
+                        android:id="@+id/unit_closed_banner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/spacing_12"
+                        android:visibility="gone"
+                        app:bannerKind="warning"
+                        app:bannerText="@string/unit_closed_banner" />
+
+                    <!-- Summary Balance Card -->
+                    <com.google.android.material.card.MaterialCardView
+                        style="@style/Widget.Jiran.Card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/spacing_16">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/unit_balance_card_label"
+                                android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+
+                            <TextView
+                                android:id="@+id/unit_net_balance"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_4"
+                                android:textAppearance="@style/TextAppearance.Jiran.Headline" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_8"
+                                android:text="@string/unit_balance_note"
+                                android:textAppearance="@style/TextAppearance.Jiran.Caption" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_16"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/unit_add_expense_btn"
+                                    style="@style/Widget.Jiran.Button.Primary"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/unit_add_expense" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/unit_balances_btn"
+                                style="@style/Widget.Jiran.Button.Soft"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/spacing_8"
+                                android:text="@string/unit_view_balances" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Expenses list -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_24"
+                        android:layout_marginBottom="@dimen/spacing_8"
+                        android:text="@string/unit_expenses_header"
+                        android:textAppearance="@style/TextAppearance.Jiran.Title" />
+
+                    <com.jiran.app.ui.common.EmptyStateView
+                        android:id="@+id/unit_expenses_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        app:emptyIcon="@drawable/ic_receipt_long"
+                        app:emptyTitle="@string/unit_expenses_empty_title"
+                        app:emptyMessage="@string/unit_expenses_empty_body" />
+
+                    <LinearLayout
+                        android:id="@+id/unit_expenses_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </ScrollView>
+
+            <!-- Chores P1 placeholder -->
+            <LinearLayout
+                android:id="@+id/unit_section_chores"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_24"
+                android:visibility="gone">
+
+                <com.jiran.app.ui.common.EmptyStateView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:emptyIcon="@drawable/ic_cleaning_services"
+                    app:emptyTitle="@string/unit_chores_empty_title"
+                    app:emptyMessage="@string/unit_chores_empty_body" />
+            </LinearLayout>
+
+            <!-- House rules P1 placeholder -->
+            <LinearLayout
+                android:id="@+id/unit_section_rules"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/spacing_24"
+                android:visibility="gone">
+
+                <com.jiran.app.ui.common.EmptyStateView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:emptyIcon="@drawable/ic_gavel"
+                    app:emptyTitle="@string/unit_rules_empty_title"
+                    app:emptyMessage="@string/unit_rules_empty_body" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
