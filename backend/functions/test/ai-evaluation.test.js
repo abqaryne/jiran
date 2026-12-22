@@ -94,3 +94,16 @@ test('every evaluation has its jobs, and they fall back without a key', async ()
     expect(result.reason).toBe('not-configured');
   }
 });
+
+test('the rating sheet shows both profiles and the reasons, marks rule-written items and asks for no name', () => {
+  const {buildSheet} = require('../../scripts/rating-sheet.cjs');
+  const sheet = buildSheet(pairs, new Map(pairs.map(pair => [pair.item, 
+    {reasons: [`Reason for ${pair.item}.`], aiGenerated: pair.item !== 10}])));
+  expect(sheet.match(/### Item /g)).toHaveLength(10);
+  expect(sheet).toContain('| Usual sleep time | 23:00 | 22:30 |');
+  expect(sheet).toContain('| Monthly Room budget | RM400 to RM600 | RM400 to RM600 |');
+  expect(sheet).toContain('- Reason for 10.');
+  expect(sheet).toContain('do not write your name');
+  expect(sheet.match(/\(AI-generated\)/g)).toHaveLength(9);
+  expect(sheet.match(/written by fixed rules, not AI/g)).toHaveLength(1);
+});
