@@ -571,20 +571,20 @@ The server leave workflow must capture this snapshot atomically with roster remo
 
 #### `notifications` (E5.4)
 - **Source:** PRD Open Question 5, E5.4 (Notifications).
-- **Purpose:** In-app notification inbox and FCM push log. Payloads carry only `type` and `targetId` so lock screens and notification logs never expose chat message bodies, phone numbers, or other private contact details.
+- **Purpose:** Worker-created in-app notification inbox and FCM push log. Payloads carry only `type` and `targetId` so lock screens and notification logs never expose chat message bodies, phone numbers, or other private contact details.
 - **Document ID:** `{notificationId}` (auto-generated ID).
-- **Access Rule:** Readable strictly by the recipient (`isVerifiedUmUser() && resource.data.recipientUid == request.auth.uid`). Recipient may update only the `read` boolean flag (`affectedKeys().hasOnly(['read'])` and `read is bool`). Client create and delete are denied (`false`); notifications are written by the server/Worker.
+- **Access Rule:** Readable strictly by the recipient (`isVerifiedUmUser() && resource.data.recipientUid == request.auth.uid`). Recipient may update only the `read` boolean flag (`affectedKeys().hasOnly(['read'])` and `read is bool`). Client create and delete are denied (`false`); only the server-side Cloudflare Worker creates notification documents.
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
-| `notificationId` | string | Yes | Server | Unique notification document ID. `E5.4` |
-| `recipientUid` | string | Yes | Server | Auth UID of the recipient student. `E5.4` |
-| `title` | string | Yes | Server | Short generic title (never private message text or contact details). `E5.4` |
-| `body` | string | Yes | Server | Short generic summary (never chat message body or phone numbers). `E5.4` |
-| `type` | string | Yes | Server | One of `"connection_request"`, `"request_accepted"`, `"request_declined"`, `"chat_message"`, `"chore_reminder"`, `"rule_change"`. `E5.4`, `E7.5`, `E7.6` |
-| `data` | map | Yes | Server | `{ type: string, targetId: string }` — deep-link target ID + type only; never message text or phone numbers. `E5.4` |
+| `notificationId` | string | Yes | Cloudflare Worker | Unique notification document ID. `E5.4` |
+| `recipientUid` | string | Yes | Cloudflare Worker | Auth UID of the recipient student. `E5.4` |
+| `title` | string | Yes | Cloudflare Worker | Short generic title (never private message text or contact details). `E5.4` |
+| `body` | string | Yes | Cloudflare Worker | Short generic summary (never chat message body or phone numbers). `E5.4` |
+| `type` | string | Yes | Cloudflare Worker | One of `"connection_request"`, `"request_accepted"`, `"request_declined"`, `"chat_message"`, `"chore_reminder"`, `"rule_change"`. `E5.4`, `E7.5`, `E7.6` |
+| `data` | map | Yes | Cloudflare Worker | `{ type: string, targetId: string }` — deep-link target ID + type only; never message text or phone numbers. `E5.4` |
 | `read` | boolean | Yes | Recipient (update `read` only) | `false` on creation; recipient marks `true` when read. `E5.4` |
-| `createdAt` | timestamp | Yes | Server | Server creation timestamp. `E5.4` |
+| `createdAt` | timestamp | Yes | Cloudflare Worker | Server creation timestamp. `E5.4` |
 
 #### Deferred: `commuteGroups` & `commuteMembers` (Module 7 - P2)
 - **Scope Note:** Shared commute group collections (`commuteGroups` and `commuteMembers`) described in Module 7 are deferred to P2 and excluded from the core P0/P1 database schema.

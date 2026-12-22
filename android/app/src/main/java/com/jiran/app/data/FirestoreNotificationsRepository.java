@@ -3,7 +3,6 @@ package com.jiran.app.data;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -20,8 +19,8 @@ import java.util.Map;
 
 /**
  * Firestore-backed {@link NotificationsRepository} (E5.4).
- * Reads and marks {@code notifications} as read for the signed-in recipient, writes sanitized notification
- * payloads (type + target ID only), and manages {@code users/{uid}/fcmTokens/{tokenId}}.
+ * Reads and marks {@code notifications} as read for the signed-in recipient and manages
+ * {@code users/{uid}/fcmTokens/{tokenId}}. Notification documents are created only by the server-side Worker.
  */
 public final class FirestoreNotificationsRepository implements NotificationsRepository {
     private static final int DEFAULT_LIMIT = 50;
@@ -86,67 +85,6 @@ public final class FirestoreNotificationsRepository implements NotificationsRepo
         Map<String, Object> update = new HashMap<>();
         update.put("read", Boolean.TRUE);
         db.collection("notifications").document(notificationId).update(update)
-                .addOnSuccessListener(ignored -> callback.success(null))
-                .addOnFailureListener(error -> callback.failure(problem(error)));
-    }
-
-    @Override
-    public void writeNewRequestNotification(String recipientUid, String requestId, Callback<Void> callback) {
-        if (auth.getCurrentUser() == null) {
-            callback.failure(Problem.SIGN_IN_REQUIRED);
-            return;
-        }
-        DocumentReference ref = db.collection("notifications").document();
-        Map<String, Object> payload;
-        try {
-            payload = NotificationData.forNewRequest(ref.getId(), recipientUid, requestId);
-        } catch (IllegalArgumentException error) {
-            callback.failure(Problem.INVALID);
-            return;
-        }
-        payload.put("createdAt", FieldValue.serverTimestamp());
-        ref.set(payload)
-                .addOnSuccessListener(ignored -> callback.success(null))
-                .addOnFailureListener(error -> callback.failure(problem(error)));
-    }
-
-    @Override
-    public void writeRequestDecisionNotification(String recipientUid, String requestId, boolean accepted,
-            Callback<Void> callback) {
-        if (auth.getCurrentUser() == null) {
-            callback.failure(Problem.SIGN_IN_REQUIRED);
-            return;
-        }
-        DocumentReference ref = db.collection("notifications").document();
-        Map<String, Object> payload;
-        try {
-            payload = NotificationData.forRequestDecision(ref.getId(), recipientUid, requestId, accepted);
-        } catch (IllegalArgumentException error) {
-            callback.failure(Problem.INVALID);
-            return;
-        }
-        payload.put("createdAt", FieldValue.serverTimestamp());
-        ref.set(payload)
-                .addOnSuccessListener(ignored -> callback.success(null))
-                .addOnFailureListener(error -> callback.failure(problem(error)));
-    }
-
-    @Override
-    public void writeNewChatMessageNotification(String recipientUid, String chatId, Callback<Void> callback) {
-        if (auth.getCurrentUser() == null) {
-            callback.failure(Problem.SIGN_IN_REQUIRED);
-            return;
-        }
-        DocumentReference ref = db.collection("notifications").document();
-        Map<String, Object> payload;
-        try {
-            payload = NotificationData.forNewChatMessage(ref.getId(), recipientUid, chatId);
-        } catch (IllegalArgumentException error) {
-            callback.failure(Problem.INVALID);
-            return;
-        }
-        payload.put("createdAt", FieldValue.serverTimestamp());
-        ref.set(payload)
                 .addOnSuccessListener(ignored -> callback.success(null))
                 .addOnFailureListener(error -> callback.failure(problem(error)));
     }

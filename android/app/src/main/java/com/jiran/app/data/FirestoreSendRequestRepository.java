@@ -13,7 +13,6 @@ import java.util.Map;
 public final class FirestoreSendRequestRepository implements SendRequestRepository {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
-    private final NotificationsRepository notifications = new FirestoreNotificationsRepository();
 
     private DocumentReference ref(String listingId, FirebaseUser user) {
         return db.collection("listingRequests").document(listingId + "_" + user.getUid());
@@ -53,11 +52,7 @@ public final class FirestoreSendRequestRepository implements SendRequestReposito
         data.put("status", "pending");
         data.put("createdAt", FieldValue.serverTimestamp());
         data.put("updatedAt", FieldValue.serverTimestamp());
-        ref(listingId, user).set(data).addOnSuccessListener(ignored -> notifications.writeNewRequestNotification(
-                hostUid, listingId + "_" + user.getUid(), new NotificationsRepository.Callback<Void>() {
-                    @Override public void success(Void value) { callback.success(null); }
-                    @Override public void failure(NotificationsRepository.Problem problem) { callback.success(null); }
-                }))
+        ref(listingId, user).set(data).addOnSuccessListener(ignored -> callback.success(null))
                 .addOnFailureListener(error -> callback.failure(problem(error)));
     }
 

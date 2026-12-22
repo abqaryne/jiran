@@ -4,8 +4,9 @@ import com.jiran.app.domain.notification.AppNotification;
 import java.util.List;
 
 /**
- * E5.4: Data layer for in-app {@code notifications} and per-user {@code fcmTokens}.
+ * E5.4 client data layer for in-app {@code notifications} and per-user {@code fcmTokens}.
  * Notifications UI (Row 2) consumes {@link #listLatest}, {@link #observeLatest}, and {@link #markAsRead}.
+ * Notification documents are created only by the server-side Worker.
  */
 public interface NotificationsRepository {
     enum Problem { SIGN_IN_REQUIRED, NETWORK, DENIED, NOT_FOUND, INVALID }
@@ -24,13 +25,6 @@ public interface NotificationsRepository {
     ListenerHandle observeLatest(int limit, Callback<List<AppNotification>> callback);
 
     void markAsRead(String notificationId, Callback<Void> callback);
-
-    void writeNewRequestNotification(String recipientUid, String requestId, Callback<Void> callback);
-
-    void writeRequestDecisionNotification(String recipientUid, String requestId, boolean accepted,
-            Callback<Void> callback);
-
-    void writeNewChatMessageNotification(String recipientUid, String chatId, Callback<Void> callback);
 
     void saveFcmToken(String token, Callback<Void> callback);
 

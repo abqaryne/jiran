@@ -597,3 +597,53 @@ Guardrails:\
 - **What the human changed or rejected:** TODO (owner)
 - **What the human understands and can explain:** TODO (owner)
 - **Limits:** Notifications UI (Row 2), Worker FCM push sending (deferred P1), and live Firestore emulator rules execution for `fcmTokens`/`notifications` not run in this turn. E5.2 chat is not yet merged on `main`, so `writeNewChatMessageNotification` is ready to call without chat wiring.
+
+
+## 2026-12-22 · E5.4 notification review fixes · E5.4
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App (Auto mode; concrete model not recorded)
+- **Task:** Address all three E5.4 Row 1 review items: make notification creation Worker-only, add a matching Access table and emulator Rules cases, and update task tracking.
+- **Prompts (exact):**
+  > We got PR review feedback on **E5.4: Notifications (Row 1)** on branch `gathan/e5.4-notifications`. Please fix all three items cleanly, keeping changes strictly scoped to E5.4 (do not touch unrelated files or the untracked `gradle/` folder).
+  >
+  > ### Review items to fix
+  > 1. **Option (a) — Keep `notifications` creation server-only:**
+  >    - Remove the client-side notification writes (`writeNewRequestNotification` / `writeRequestDecisionNotification`) from `FirestoreSendRequestRepository.java` and `FirestoreRequestsRepository.java`.
+  >    - In `NotificationsRepository.java` and `FirestoreNotificationsRepository.java`, either remove those client write methods or clearly document them as Worker/server-side contracts (never calling `set()` from the Android client against `allow create, delete: if false`). Prefer removing the dead client write code so nobody accidentally calls it, and keep `NotificationData` payload sanitization + its tests if still useful for the server contract / parsing.
+  >    - Make sure `docs/engineering/schema.md` and `TASKS/E5/E5.4.md` clearly state that notification document creation is server-only (Worker).
+  >
+  > 2. **Add Access table + emulator Rules smoke tests:**
+  >    - In `TASKS/E5/E5.4.md`, add an **Access** table (matching the Task file checklist in `TASK.md`) covering:
+  >      - `notifications/{notificationId}`: recipient read, recipient update (`read` as `bool` only), non-recipient denied, recipient updating other fields denied, non-bool `read` denied, client create/delete denied.
+  >      - `users/{uid}/fcmTokens/{tokenId}`: owner read/create/update/delete allowed, other user read/create/update/delete denied, unauthenticated denied.
+  >    - In `backend/.../product-rules-smoke.cjs` (find its exact path in the repo), add **one test case per row** of that Access table.
+  >
+  > 3. **Update `TASK.md`:**
+  >    - Update the **E5.4** row in `TASK.md` to reflect Row 1 status (in review / done pending merge).
+  >
+  > ### After making the changes
+  > - Run `./gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` in `android/`.
+  > - Run the Rules smoke test (`product-rules-smoke.cjs` via the project's npm/emulator script) if the Firebase emulator is available; otherwise tell me the exact command to run.
+  > - Summarize every file changed and the test results before I commit and push.
+  >
+  > Context/instructions: Work only on this E5.4 request. Preserve the existing `gradle/` untracked directory; do not edit unrelated files. Before changes, read `AGENTS.md`, `docs/team/gathan/README.md`, `docs/team/TEAM_PLAN.md`, `docs/product/PRD.md`, `docs/product/GLOSSARY.md`, `docs/design/DESIGN.md`, and the E5.4 task file. Check the worktree and preserve pre-existing changes. PRD is source of truth; E5.4 is supporting P1 work with no FR. Keep Java/XML/Material Components, Firebase Auth/Firestore and existing JavaScript server stack; no billing or secrets. Follow glossary/design/privacy requirements. Update only Gathan's AI usage log according to its template (exact prompt, use/output, validation, limits; leave human-change/understanding TODO) as required by the repository instructions. Do not commit or push. Run the exact requested Android checks and, if emulator tooling is available, the project Rules smoke script; report exact commands/results and any blocked validation. Keep edits narrowly scoped; use only the relevant E5.4 files plus required AI log.
+- **Output used:** Removed Android client notification creation APIs and request/decision hooks in `FirestoreSendRequestRepository.java`, `FirestoreRequestsRepository.java`, `NotificationsRepository.java`, and `FirestoreNotificationsRepository.java`; updated the repository test double in `NotificationTokenCleanupTest.java`; added 19 E5.4 access checks to `backend/scripts/product-rules-smoke.cjs`; clarified Worker-only creation in `docs/engineering/schema.md` and `TASKS/E5/E5.4.md`; added the Access table and checklist notes to `TASKS/E5/E5.4.md`; marked E5.4 `inreview` in `TASK.md`. `NotificationData` and its sanitization tests were retained. No changes to `backend/firestore.rules`.
+- **How it was tested or checked:** `.\gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` from `android/` passed (53 actionable tasks). The first attempt found JDK 16; the successful rerun used Android Studio JBR 25 and the installed SDK through shell environment variables. From `backend/`, `npx.cmd --yes firebase-tools@15.34.1 emulators:exec --project demo-jiran --only auth,firestore "node scripts/product-rules-smoke.cjs"` passed with 457 denied and 145 permitted checks. `node --check .\backend\scripts\product-rules-smoke.cjs` and `git diff --check` passed.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Worker notification creation and FCM delivery are not implemented or live-verified by this Row 1 review fix; the smoke run used only the local `demo-jiran` emulators. Notifications UI (Row 2), device walkthroughs and Aly's acceptance QA remain not verified. Row 2 Figma frame name/node ID is not recorded.
+
+
+## 2026-12-22 · E5.4 Functions test follow-up · E5.4
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App (Auto mode; concrete model not recorded)
+- **Task:** Run the required `backend/functions` Jest test suite after the E5.4 review fixes.
+- **Prompts (exact):**
+  > One required check from Gathan's standing task instructions is still missing: run `npm test` in `backend/functions/` even though the later scoped checklist didn't repeat it. Please run it now, report the exact result, and do not alter files unless a failure is directly caused by this change; no commit or push.
+- **Output used:** No source changes. Restored local test dependencies with `npm.cmd ci`; the repository lockfile remained unchanged.
+- **How it was tested or checked:** The first `npm test` PowerShell invocation was blocked by the local execution policy. After `npm.cmd ci` restored the absent `node_modules`, `npm.cmd test` passed: 19 suites and 414 tests. The installed runtime is Node v26.13.0 while `backend/functions/package.json` specifies Node 22; npm emitted an unsupported-engine warning.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Tests passed on Node 26, not the package's declared Node 22 runtime. `npm ci` reported 26 dependency audit findings; none were changed or auto-fixed.

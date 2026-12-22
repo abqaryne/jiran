@@ -120,19 +120,6 @@ public class NotificationTokenCleanupTest {
         }
 
         @Override
-        public void writeNewRequestNotification(String recipientUid, String requestId, Callback<Void> callback) {
-        }
-
-        @Override
-        public void writeRequestDecisionNotification(String recipientUid, String requestId, boolean accepted,
-                Callback<Void> callback) {
-        }
-
-        @Override
-        public void writeNewChatMessageNotification(String recipientUid, String chatId, Callback<Void> callback) {
-        }
-
-        @Override
         public void saveFcmToken(String token, Callback<Void> callback) {
         }
 
