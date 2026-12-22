@@ -126,7 +126,8 @@ public class ContractUploadFragment extends Fragment {
             binding.contractUploadFileMeta.setText(R.string.contract_upload_no_file_meta);
         } else {
             binding.contractUploadFileName.setText(file.name);
-            binding.contractUploadFileMeta.setText(ContractUi.meta(requireContext(), file));
+            binding.contractUploadFileMeta.setText(file.kind() == ContractFile.Kind.OTHER || file.sizeBytes <= 0
+                    ? "" : ContractUi.meta(requireContext(), file));
         }
         boolean rejected = fileState == ContractCheckViewModel.FileState.REJECTED;
         binding.contractUploadFileError.setVisibility(rejected ? View.VISIBLE : View.GONE);
@@ -167,6 +168,7 @@ public class ContractUploadFragment extends Fragment {
         super.onDestroy();
         // The check flow is closing (not a rotation): the photo of the agreement must not stay on the phone.
         if (isRemoving() || (getActivity() != null && getActivity().isFinishing())) {
+            model.reset();
             File photo = new File(new File(requireContext().getCacheDir(), PHOTO_DIR), PHOTO_NAME);
             if (photo.exists() && !photo.delete()) {
                 photo.deleteOnExit();
