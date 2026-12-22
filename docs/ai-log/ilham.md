@@ -112,3 +112,18 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The Android side does not call `parseSearchRequest` yet, so the JSON-to-`RoomFilter` mapping is not tested end to end. The renamed prompt keys were not tried on the live API.
+
+## 2026-12-22 · E8.1 Speed and Malay/English quality on 20 sample requests · supporting work (FR6.1)
+
+- **Human owner:** Ilham
+- **AI tool and model:** Claude Code desktop app (Claude Opus 5.6)
+- **Task:** Do the follow-up Ary asked for on PR #29: measure Gemini's speed and Malay quality on 20 sample requests.
+- **Prompts (exact):**
+  > (1) "have you fixed everything asked from arys comments"
+  > (2) "bro fix it first"
+  > (3) "everything"
+- **Output used:** New: `backend/functions/fixtures/search-sample-requests.json`, `backend/scripts/gemini-measure.cjs`, `backend/functions/test/search-sample-requests.test.js`. Changed: `docs/research/ai-provider.md`, `docs/product/ASSUMPTIONS.md` row #10, `TASKS/E8/E8.1.md`. Branch `feature/e8.1-measure-samples`.
+- **How it was tested or checked:** Two live runs of the 20 requests on `gemini-3.5-flash-lite` with Ilham's free-tier key (44 calls): 19 and 17 right, all answered, median 1,326 ms and 1,277 ms. Between the runs only the waiting time between requests was changed. `npm test` in `backend/functions`: 24 suites, 579 tests passed (23 new). Android checks not run (no Android change).
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** The requests and expected answers were written by the AI before the first run and are not checked by a human. They are not survey answers and not the E8.5 evaluation. Times were measured from a laptop, not the Worker. The three misread requests are reported, not fixed.
