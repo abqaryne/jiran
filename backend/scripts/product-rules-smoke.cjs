@@ -236,6 +236,68 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertPermitted(clientA.get(`contractChecks/cc_${nonce}`), 'Student A reads own contract check');
   await assertDenied(clientB.get(`contractChecks/cc_${nonce}`), 'Student B reads Student A contract check');
 
+  console.log('3b. Testing Unit Evaluation privacy and ownership...');
+  const evaluationId = `evaluation_${nonce}`;
+  const evaluationGroupId = `evaluation_group_${nonce}`;
+  const groupRes = await admin.set(`groups/${evaluationGroupId}`, {
+    memberUids: [studentA.uid, studentB.uid],
+    targetEvalId: evaluationId,
+  });
+  assert.equal(groupRes.status, 200, 'Admin setup evaluation Group must succeed');
+  const evaluation = {
+    createdByUid: studentA.uid,
+    buildingName: 'Fictional Building A',
+    areaId: 'fictional-area',
+    lat: 0,
+    lng: 0,
+    referenceUrl: 'Fictional property reference note; never fetched',
+    totalRentSen: 150000,
+    depositSen: 0,
+    rooms: [
+      {type: 'master', priceSen: 65000, assignedUid: studentA.uid},
+      {type: 'medium', priceSen: 50000, assignedUid: studentB.uid},
+      {type: 'small', priceSen: 35000, assignedUid: null},
+    ],
+    createdAt: new Date(),
+    expiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+  };
+  await assertDenied(clientA.set(`unitEvaluations/forged_${nonce}`, {
+    ...evaluation, createdByUid: studentB.uid,
+  }), 'Student A cannot create an evaluation as Student B');
+  await assertDenied(clientUnverified.set(`unitEvaluations/unverified_${nonce}`, {
+    ...evaluation, createdByUid: unverified.uid,
+  }), 'Unverified user cannot create a Unit Evaluation');
+  await assertPermitted(clientA.set(`unitEvaluations/${evaluationId}`, evaluation),
+    'Creator creates a private Unit Evaluation with E9.1 fields');
+  await assertPermitted(clientA.get(`unitEvaluations/${evaluationId}`), 'Creator reads own Unit Evaluation');
+  await assertPermitted(clientA.set(`unitEvaluations/${evaluationId}`,
+    {groupId: evaluationGroupId}, ['groupId']), 'Creator attaches evaluation to a Group they belong to');
+  await assertPermitted(clientB.get(`unitEvaluations/${evaluationId}`), 'Group member reads attached Unit Evaluation');
+  await assertDenied(clientC.set(`unitEvaluations/nonmember_create_${nonce}`, {
+    ...evaluation, createdByUid: studentC.uid, groupId: evaluationGroupId,
+  }), 'Nonmember cannot create an evaluation attached to a Group');
+  const privateEvaluationId = `private_${nonce}`;
+  await assertPermitted(clientC.set(`unitEvaluations/${privateEvaluationId}`, {
+    ...evaluation, createdByUid: studentC.uid, groupId: null,
+  }), 'Nonmember creates a private evaluation with a null Group');
+  await assertDenied(clientC.set(`unitEvaluations/${privateEvaluationId}`,
+    {groupId: evaluationGroupId}, ['groupId']), 'Nonmember cannot attach own evaluation to a Group');
+  for (const [client, label] of [[anon, 'Anonymous'], [clientUnverified, 'Unverified'],
+    [clientStaff, 'Staff'], [clientOutsider, 'Non-UM'], [clientC, 'Nonmember']]) {
+    await assertDenied(client.get(`unitEvaluations/${evaluationId}`), `${label} cannot read Unit Evaluation`);
+  }
+  await assertDenied(clientA.set(`unitEvaluations/${evaluationId}`,
+    {createdByUid: studentB.uid}, ['createdByUid']), 'Creator cannot transfer evaluation ownership');
+  await assertDenied(clientB.set(`unitEvaluations/${evaluationId}`,
+    {buildingName: 'Changed by group member'}, ['buildingName']), 'Group member cannot edit Unit Evaluation');
+  await assertDenied(clientB.delete(`unitEvaluations/${evaluationId}`), 'Group member cannot delete Unit Evaluation');
+  await assertDenied(clientC.set(`unitEvaluations/${evaluationId}`,
+    {buildingName: 'Changed by outsider'}, ['buildingName']), 'Nonmember cannot edit Unit Evaluation');
+  await assertDenied(clientC.delete(`unitEvaluations/${evaluationId}`), 'Nonmember cannot delete Unit Evaluation');
+  await assertPermitted(clientA.set(`unitEvaluations/${evaluationId}`,
+    {buildingName: 'Fictional Building A, edited'}, ['buildingName']), 'Creator edits own Unit Evaluation');
+  await assertPermitted(clientA.delete(`unitEvaluations/${evaluationId}`), 'Creator deletes own Unit Evaluation');
+
   console.log('4. Testing Connection Unlocking Privacy (ADR-0007) and Connected Chats...');
   const pairId = studentA.uid < studentB.uid ? `${studentA.uid}_${studentB.uid}` : `${studentB.uid}_${studentA.uid}`;
 
