@@ -635,21 +635,82 @@ service cloud.firestore {
     }
 
     // --- 2.15 Chats and Messages ---
+    // E5.2: one chat per Connection; its ID is the pair ID (the two UIDs sorted and joined with "_"),
+    // so a participant can read it before it exists and Rules need no query.
+    function inChat(chatId) {
+      return isVerifiedUmUser() && chatId.split('_').hasAny([request.auth.uid]);
+    }
+
+    function chatPartner(chatId) {
+      let ids = chatId.split('_');
+      return ids[0] == request.auth.uid ? ids[1] : ids[0];
+    }
+
+    function chatMessagePath(chatId, messageId) {
+      return /databases/$(database)/documents/chats/$(chatId)/messages/$(messageId);
+    }
+
+    // A message is immutable. Kinds: text, photo (a Cloudinary URL), viewing (a proposal; replyTo
+    // marks it as a change of an earlier one) and viewingAccepted (the other person confirms a proposal).
+    function validChatMessage(chatId, messageId, data) {
+      let keys = data.keys();
+      return keys.hasAll(['messageId', 'senderUid', 'kind', 'text', 'attachmentType', 'sentAt'])
+        && keys.hasOnly(['messageId', 'senderUid', 'kind', 'text', 'attachmentType', 'attachmentUrl',
+          'viewingAt', 'replyTo', 'sentAt'])
+        && data.messageId == messageId
+        && data.senderUid == request.auth.uid
+        && data.sentAt == request.time
+        && data.text is string && data.text.size() <= 2000
+        && (
+          (data.kind == 'text' && data.text.trim().size() >= 1 && data.attachmentType == 'none'
+            && !keys.hasAny(['attachmentUrl', 'viewingAt', 'replyTo']))
+          || (data.kind == 'photo' && data.attachmentType == 'photo' && data.attachmentUrl is string
+            && data.attachmentUrl.matches('^https://res[.]cloudinary[.]com/[^ ]{1,500}$')
+            && !keys.hasAny(['viewingAt', 'replyTo']))
+          || (data.kind == 'viewing' && data.attachmentType == 'none' && data.text == ''
+            && data.viewingAt is timestamp && data.viewingAt > request.time
+            && !keys.hasAny(['attachmentUrl'])
+            && (!keys.hasAny(['replyTo']) || isViewingProposal(chatId, data.replyTo)))
+          || (data.kind == 'viewingAccepted' && data.attachmentType == 'none' && data.text == ''
+            && !keys.hasAny(['attachmentUrl', 'viewingAt']) && keys.hasAny(['replyTo'])
+            && isViewingProposal(chatId, data.replyTo)
+            && get(chatMessagePath(chatId, data.replyTo)).data.senderUid != request.auth.uid
+            && get(chatMessagePath(chatId, data.replyTo)).data.viewingAt > request.time)
+        );
+    }
+
+    function isViewingProposal(chatId, messageId) {
+      return messageId is string && messageId.size() > 0 && messageId.size() <= 128
+        && exists(chatMessagePath(chatId, messageId))
+        && get(chatMessagePath(chatId, messageId)).data.kind == 'viewing';
+    }
+
     match /chats/{chatId} {
-      // Chat between connected users: participants only, create requires active connection
-      allow read: if isVerifiedUmUser() && request.auth.uid in resource.data.participantUids;
-      allow create: if isVerifiedUmUser() && areParticipantsConnected(request.resource.data.participantUids);
-      allow update: if isVerifiedUmUser()
-        && request.auth.uid in resource.data.participantUids
-        && request.resource.data.participantUids == resource.data.participantUids;
+      // Participants only; the ID names both, so reading a chat that does not exist yet is allowed to them.
+      allow read: if inChat(chatId)
+        && (resource == null || request.auth.uid in resource.data.participantUids);
+      // Created by either person while their Connection is active, with the pair ID as the document ID.
+      allow create: if isVerifiedUmUser()
+        && areParticipantsConnected(request.resource.data.participantUids)
+        && chatId == pairId(request.resource.data.participantUids[0], request.resource.data.participantUids[1])
+        && request.resource.data.keys().hasOnly(['chatId', 'participantUids', 'createdAt', 'lastMessageAt'])
+        && request.resource.data.chatId == chatId
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastMessageAt == request.time;
+      // Sending a message moves lastMessageAt; nothing else changes. Closed once the Connection ends.
+      allow update: if inChat(chatId)
+        && hasActiveConnection(chatPartner(chatId))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessageAt'])
+        && request.resource.data.lastMessageAt == request.time;
       allow delete: if false;
 
       match /messages/{messageId} {
-        allow read: if isVerifiedUmUser()
-          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantUids;
-        allow create: if isVerifiedUmUser()
-          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantUids
-          && request.resource.data.senderUid == request.auth.uid;
+        // Kept for the retention period after the Connection ends (schema section 3), read-only then.
+        allow read: if inChat(chatId);
+        allow create: if inChat(chatId)
+          && exists(/databases/$(database)/documents/chats/$(chatId))
+          && hasActiveConnection(chatPartner(chatId))
+          && validChatMessage(chatId, messageId, request.resource.data);
         allow update, delete: if false;
       }
     }

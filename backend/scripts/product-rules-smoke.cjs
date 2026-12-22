@@ -261,18 +261,27 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await clientA.set(`users/${studentA.uid}/private/profile`, {privacy: {showPhoneToConnections: true}}, ['privacy']);
   await assertPermitted(clientB.get(`users/${studentA.uid}/private/phone`), 'Connected Student B reads phone when opt-in is true');
 
-  // Connected Student A creates chat with Student B (now allowed because connection is active)
-  const chatId = `chat_${nonce}`;
+  // Connected Student A creates the chat with Student B (allowed because the Connection is active).
+  // E5.2: the chat ID is the pair ID; full chat cases are in chat-rules.cjs (section 4b).
+  const chatId = pairId;
+  const chatPrefix = `projects/${project}/databases/(default)/documents`;
+  const stamp = fields => fields.map(fieldPath => ({fieldPath, setToServerValue: 'REQUEST_TIME'}));
   await assertPermitted(
-    clientA.set(`chats/${chatId}`, {chatId, participantUids: [studentA.uid, studentB.uid]}),
+    clientA.commit([{update: {name: `${chatPrefix}/chats/${chatId}`,
+      fields: encodeFields({chatId, participantUids: [studentA.uid, studentB.uid]})},
+    updateTransforms: stamp(['createdAt', 'lastMessageAt'])}]),
     'Connected Student A creates chat with Student B'
   );
   await assertPermitted(
-    clientB.set(`chats/${chatId}/messages/m1`, {messageId: 'm1', senderUid: studentB.uid, text: 'Hello!'}),
+    clientB.commit([{update: {name: `${chatPrefix}/chats/${chatId}/messages/m1`,
+      fields: encodeFields({messageId: 'm1', senderUid: studentB.uid, kind: 'text', text: 'Hello!', attachmentType: 'none'})},
+    updateTransforms: stamp(['sentAt'])}]),
     'Participant B sends message in chat'
   );
   await assertDenied(
-    clientC.set(`chats/${chatId}/messages/m2`, {messageId: 'm2', senderUid: studentC.uid, text: 'Intruder'}),
+    clientC.commit([{update: {name: `${chatPrefix}/chats/${chatId}/messages/m2`,
+      fields: encodeFields({messageId: 'm2', senderUid: studentC.uid, kind: 'text', text: 'Intruder', attachmentType: 'none'})},
+    updateTransforms: stamp(['sentAt'])}]),
     'Stranger C sends message in chat'
   );
   await assertDenied(clientC.get(`chats/${chatId}`), 'Stranger C reads chat');
@@ -463,6 +472,11 @@ async function checkProductRules({authBase, firestoreHost, project}) {
     blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],
     hostUid: studentA.uid, requesterUid: studentB.uid, strangerUid: studentC.uid,
     encodeFields, assertDenied, assertPermitted, nonce,
+  });
+  await require('./chat-rules.cjs').checkChatRules({
+    prefix, admin, first: clientA, second: clientC, stranger: clientB,
+    blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],
+    firstUid: studentA.uid, secondUid: studentC.uid, encodeFields, assertDenied, assertPermitted, nonce,
   });
 
   console.log('5c. Testing verified UM Host through the real Worker handler and emulator Rules...');

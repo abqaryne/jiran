@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E5.2 a photo message: a bubble with the image icon that opens the photo (no image library in the app yet). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/chat_photo_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/spacing_4"
+    android:paddingBottom="@dimen/spacing_4">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/chat_photo_bubble"
+        style="@style/Widget.Jiran.Button.Soft"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/touch_target_min"
+        android:text="@string/chat_photo_open"
+        app:icon="@drawable/ic_image" />
+</LinearLayout>
