@@ -20,7 +20,6 @@ import com.jiran.app.data.FirestoreRoomsRepository;
 import com.jiran.app.data.RoomsRepository;
 import com.jiran.app.databinding.FragmentSavedRoomsBinding;
 import com.jiran.app.domain.rooms.VacantRoomCard;
-import com.jiran.app.ui.common.JiranSnackbar;
 
 import java.util.List;
 
@@ -71,7 +70,8 @@ public class SavedRoomsFragment extends Fragment {
         adapter = new RoomCardAdapter(new RoomCardAdapter.OnCardActionListener() {
             @Override
             public void onRoomSelected(VacantRoomCard card) {
-                JiranSnackbar.make(view, getString(R.string.rooms_details_soon)).show();
+                NavHostFragment.findNavController(SavedRoomsFragment.this).navigate(R.id.roomDetailsFragment,
+                        RoomDetailsFragment.args(card.roomId));
             }
 
             @Override

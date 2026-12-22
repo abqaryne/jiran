@@ -565,10 +565,12 @@ The server leave workflow must capture this snapshot atomically with roster remo
 
 ### 2.17 Optional Collections `[PROPOSED]` & Deferred Collections
 
-#### `reports` `[PROPOSED]`
-- **Source:** `[PROPOSED]` (PRD Module 2 acceptance criteria: "users can report a listing or review").
-- **Purpose:** User reporting mechanism for inappropriate listings, reviews, or chat messages.
-- **Fields:** `reportId` (string), `reporterUid` (string), `targetType` (string: `"listing"`/`"review"`/`"user"`), `targetId` (string), `reason` (string), `createdAt` (timestamp), `resolved` (boolean).
+#### `reports`
+- **Source:** PRD Module 2 acceptance criteria ("users can report a listing or review"); listing reports built in E4.1.
+- **Purpose:** User reporting mechanism for inappropriate listings. Other target types (reviews, users) stay `[PROPOSED]` and are denied by Rules until a story adds them.
+- **Document ID:** `{listingId}_{reporterUid}`, so one student reports a Listing once.
+- **Fields:** `reporterUid` (string, the signed-in user), `targetType` (`"listing"`), `targetId` (string, the Listing ID), `reason` (`"not_real"`/`"money_before_viewing"`/`"not_a_room"`/`"other"`), `note` (optional string, 1 to 500 characters, trimmed), `resolved` (boolean, `false` on create), `createdAt` (server timestamp).
+- **Access:** create only, by a verified student who is not the Host, on a Listing that exists and is not a draft. Nobody reads, updates or deletes from the app; moderators use the console (E4.1 Access table).
 
 #### `notifications` `[PROPOSED]`
 - **Source:** `[PROPOSED]` (PRD Open Question 5 candidate collections).

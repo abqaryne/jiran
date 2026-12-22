@@ -123,7 +123,7 @@ public class ShellActivity extends AppCompatActivity {
                 binding.tabBar.setVisibility(id == R.id.postListingFragment || id == R.id.roomPricesFragment
                         || id == R.id.myListingFragment || id == R.id.messagesFragment || id == R.id.requestDetailFragment
                         || id == R.id.matchQuestionsFragment || id == R.id.matchProfileFragment
-                        || id == R.id.chatFragment
+                        || id == R.id.chatFragment || id == R.id.roomDetailsFragment
                         ? View.GONE : View.VISIBLE);
             }
             if (id == R.id.homeFragment) {
