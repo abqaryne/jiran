@@ -1,0 +1,186 @@
+{
+  "source": "Universiti Malaya JPPHB Shuttle Bus Operation Schedule & Route Diagram",
+  "contact": "eshuttlebus@um.edu.my",
+  "recordedDate": "2026-12-22",
+  "timezone": "Asia/Kuala_Lumpur",
+  "operatingDaysIso": [1, 2, 3, 4, 5],
+  "excludedPeriods": [
+    "weekend",
+    "public_holiday",
+    "mid_sem_break",
+    "semester_break",
+    "study_week"
+  ],
+  "dailyBreak": {
+    "start": "12:30",
+    "end": "14:30",
+    "reason": "Lunch, Zohor and Friday Prayer"
+  },
+  "fareVerified": false,
+  "isLive": false,
+  "routes": [
+    {
+      "id": "AB",
+      "scope": "in_campus",
+      "stops": [
+        "UM Central",
+        "Kurshiah / Bestari / Za'ba Residential College",
+        "Kinabalu & Tun Ahmad Zaidi Residential College",
+        "Academy of Islamic Studies",
+        "Ungku Aziz Residential College",
+        "Raja Dr Nazrin Shah Residential College",
+        "Tunku Abdul Rahman Residential College",
+        "Faculty of Engineering",
+        "UM Central"
+      ],
+      "trips": [
+        {"from": "UM Central", "to": "UM Central", "depart": "07:30", "arrive": "07:45"},
+        {"from": "UM Central", "to": "UM Central", "depart": "07:50", "arrive": "08:05"},
+        {"from": "UM Central", "to": "UM Central", "depart": "08:10", "arrive": "08:25"},
+        {"from": "UM Central", "to": "UM Central", "depart": "08:30", "arrive": "08:45"},
+        {"from": "UM Central", "to": "UM Central", "depart": "08:50", "arrive": "09:05"},
+        {"from": "UM Central", "to": "UM Central", "depart": "09:10", "arrive": "09:25"},
+        {"from": "UM Central", "to": "UM Central", "depart": "09:30", "arrive": "09:45"},
+        {"from": "UM Central", "to": "UM Central", "depart": "10:30", "arrive": "10:45"},
+        {"from": "UM Central", "to": "UM Central", "depart": "11:00", "arrive": "11:15"},
+        {"from": "UM Central", "to": "UM Central", "depart": "11:30", "arrive": "11:45"},
+        {"from": "UM Central", "to": "UM Central", "depart": "12:00", "arrive": "12:15"},
+        {"from": "UM Central", "to": "UM Central", "depart": "15:00", "arrive": "15:15"},
+        {"from": "UM Central", "to": "UM Central", "depart": "16:00", "arrive": "16:15"},
+        {"from": "UM Central", "to": "UM Central", "depart": "18:00", "arrive": "18:15"},
+        {"from": "UM Central", "to": "UM Central", "depart": "19:00", "arrive": "19:15"},
+        {"from": "UM Central", "to": "UM Central", "depart": "20:00", "arrive": "20:15"},
+        {"from": "UM Central", "to": "UM Central", "depart": "21:00", "arrive": "21:15"}
+      ]
+    },
+    {
+      "id": "BA",
+      "scope": "in_campus",
+      "stops": [
+        "UM Central",
+        "Pusat Asasi Sains",
+        "Dayasari Residential College",
+        "Academy of Islamic Studies",
+        "Kinabalu & Tun Ahmad Zaidi Residential College",
+        "Academy of Malay Studies",
+        "Kurshiah / Bestari / Za'ba Residential College",
+        "UM Central"
+      ],
+      "sharesScheduleWith": "AB"
+    },
+    {
+      "id": "B1",
+      "scope": "in_campus",
+      "stops": ["KK5", "Faculty of Engineering"],
+      "trips": [
+        {"from": "KK5", "to": "Faculty of Engineering", "depart": "07:30", "arrive": "07:50"},
+        {"from": "KK5", "to": "Faculty of Engineering", "depart": "07:50", "arrive": "08:10"},
+        {"from": "KK5", "to": "Faculty of Engineering", "depart": "08:10", "arrive": "08:30"},
+        {"from": "KK5", "to": "Faculty of Engineering", "depart": "08:30", "arrive": "08:50"},
+        {"from": "KK5", "to": "Faculty of Engineering", "depart": "08:50", "arrive": "09:10"},
+        {"from": "KK5", "to": "Faculty of Engineering", "depart": "09:10", "arrive": "09:30"},
+        {"from": "KK5", "to": "Faculty of Engineering", "depart": "09:30", "arrive": "09:50"}
+      ]
+    },
+    {
+      "id": "C",
+      "scope": "off_campus",
+      "excludedStopsNote": "Does not pass through Kondo Rakyat or Pantai Hill Park",
+      "stops": [
+        "UM Central",
+        "Pusat Asasi Sains",
+        "KTM Angkasapuri Station",
+        "Pantai Permai",
+        "Bangsar South",
+        "Faculty of Engineering",
+        "UM Central"
+      ],
+      "trips": [
+        {"from": "Pantai Permai", "to": "Pantai Permai", "depart": "07:30", "arrive": "07:55"},
+        {"from": "Pantai Permai", "to": "Pantai Permai", "depart": "08:00", "arrive": "08:25"},
+        {"from": "Pantai Permai", "to": "Pantai Permai", "depart": "08:30", "arrive": "08:55"},
+        {"from": "Pantai Permai", "to": "Pantai Permai", "depart": "09:00", "arrive": "09:25"},
+        {"from": "Pantai Permai", "to": "Pantai Permai", "depart": "09:30", "arrive": "09:55"},
+        {"from": "UM Central", "to": "UM Central", "depart": "10:30", "arrive": "10:55"},
+        {"from": "UM Central", "to": "UM Central", "depart": "11:00", "arrive": "11:25"},
+        {"from": "UM Central", "to": "UM Central", "depart": "11:30", "arrive": "11:55"},
+        {"from": "UM Central", "to": "UM Central", "depart": "12:00", "arrive": "12:25"},
+        {"from": "UM Central", "to": "UM Central", "depart": "15:00", "arrive": "15:25"},
+        {"from": "UM Central", "to": "UM Central", "depart": "16:00", "arrive": "16:25"},
+        {"from": "UM Central", "to": "UM Central", "depart": "18:00", "arrive": "18:25"},
+        {"from": "UM Central", "to": "UM Central", "depart": "19:00", "arrive": "19:25"},
+        {"from": "UM Central", "to": "UM Central", "depart": "20:00", "arrive": "20:25"},
+        {"from": "UM Central", "to": "UM Central", "depart": "21:00", "arrive": "21:25"}
+      ]
+    },
+    {
+      "id": "C1",
+      "scope": "off_campus",
+      "stops": ["Pantai Permai", "Pantai Permai"],
+      "trips": [
+        {"from": "Pantai Permai", "to": "Pantai Permai", "depart": "07:45", "arrive": "08:25"},
+        {"from": "Pantai Permai", "to": "Pantai Permai", "depart": "08:15", "arrive": "08:55"},
+        {"from": "Pantai Permai", "to": "Pantai Permai", "depart": "08:45", "arrive": "09:25"},
+        {"from": "Pantai Permai", "to": "Pantai Permai", "depart": "09:15", "arrive": "09:55"},
+        {"from": "Pantai Permai", "to": "Pantai Permai", "depart": "09:45", "arrive": "10:25"}
+      ]
+    },
+    {
+      "id": "D",
+      "scope": "off_campus",
+      "stops": [
+        "UM Central",
+        "International House",
+        "Rapid Stop 1, 2, 3, 4 & 5",
+        "International House (outside 13 Residential College)",
+        "13 Residential College (outside)",
+        "UM Central"
+      ],
+      "trips": [
+        {"from": "International House", "to": "UM Central", "depart": "07:30", "arrive": "08:00"},
+        {"from": "International House", "to": "UM Central", "depart": "08:00", "arrive": "08:30"},
+        {"from": "International House", "to": "UM Central", "depart": "08:30", "arrive": "09:00"},
+        {"from": "International House", "to": "UM Central", "depart": "09:00", "arrive": "10:00"},
+        {"from": "International House", "to": "UM Central", "depart": "09:30", "arrive": "10:00"},
+        {"from": "UM Central", "to": "UM Central", "depart": "10:30", "arrive": "11:00"},
+        {"from": "UM Central", "to": "UM Central", "depart": "11:30", "arrive": "12:00"},
+        {"from": "UM Central", "to": "UM Central", "depart": "15:00", "arrive": "15:30"},
+        {"from": "UM Central", "to": "UM Central", "depart": "16:00", "arrive": "16:30"},
+        {"from": "UM Central", "to": "UM Central", "depart": "18:00", "arrive": "18:30"},
+        {"from": "UM Central", "to": "UM Central", "depart": "19:00", "arrive": "19:30"},
+        {"from": "UM Central", "to": "UM Central", "depart": "20:00", "arrive": "20:30"},
+        {"from": "UM Central", "to": "UM Central", "depart": "21:00", "arrive": "21:30"}
+      ]
+    },
+    {
+      "id": "E",
+      "scope": "off_campus",
+      "stops": [
+        "UM Central",
+        "Tun Syed Zahiruddin Residential College (KK9)",
+        "UM Central"
+      ],
+      "trips": [
+        {"from": "KK9", "to": "UM Central", "depart": "07:30", "arrive": "07:50"},
+        {"from": "KK9", "to": "UM Central", "depart": "07:50", "arrive": "08:10"},
+        {"from": "KK9", "to": "UM Central", "depart": "08:10", "arrive": "08:30"},
+        {"from": "KK9", "to": "UM Central", "depart": "08:30", "arrive": "08:50"},
+        {"from": "KK9", "to": "UM Central", "depart": "08:50", "arrive": "09:10"},
+        {"from": "KK9", "to": "UM Central", "depart": "09:10", "arrive": "09:30"},
+        {"from": "KK9", "to": "UM Central", "depart": "09:30", "arrive": "09:50"},
+        {"from": "UM Central", "to": "UM Central", "depart": "12:00", "arrive": "12:20"},
+        {"from": "UM Central", "to": "UM Central", "depart": "14:30", "arrive": "14:50"},
+        {"from": "UM Central", "to": "UM Central", "depart": "18:00", "arrive": "18:20"},
+        {"from": "UM Central", "to": "UM Central", "depart": "19:00", "arrive": "19:20"},
+        {"from": "UM Central", "to": "UM Central", "depart": "20:00", "arrive": "20:20"},
+        {"from": "UM Central", "to": "UM Central", "depart": "21:00", "arrive": "21:20"}
+      ]
+    },
+    {
+      "id": "13",
+      "scope": "in_campus",
+      "stops": ["UM Central", "13 Residential College", "UM Central"],
+      "trips": []
+    }
+  ]
+}

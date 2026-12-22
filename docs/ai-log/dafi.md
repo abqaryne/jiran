@@ -61,3 +61,17 @@
 - **What the human changed or rejected:** TODO (Dafi)
 - **What the human understands and can explain:** TODO (Dafi) — review `createHouseholdFromGroup` (atomic membership checks across all 2–8 members + dissolving Group), `redeemInviteCode` (7-day TTL, ambiguity check, max 8 members), and `leaveHousehold` (E7.1 balance snapshot + Host handover / Listing closure / last-member closure).
 - **Limits:** Stacked on `feature/e7.4-move-out`. Not verified locally: `npm test` (Node.js/npm absent locally), Worker HTTP route wiring, admin OAuth token injection (Aaron), live Firestore emulator / production deployment, and Aly's QA acceptance checks. Actual hours not recorded here (log in ClickUp).
+
+
+## 2026-12-22 · UM shuttle timetable and commute estimates · T1.4 (FR4.1–FR4.3 supporting)
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Transcribe the official UM JPPHB shuttle bus schedule PDF (Routes A, B, B1, C, C1, D, E) and route diagram into `docs/research/um-shuttle-timetable.md` and `docs/research/um-shuttle-seed.json`, add 4 example route estimates, and update `ASSUMPTIONS.md` #5.
+- **Prompts (exact):**
+  > okay, do next task, btw this is the um bus informations
+- **Output used:** `docs/research/um-shuttle-timetable.md`, `docs/research/um-shuttle-seed.json`, `docs/product/ASSUMPTIONS.md`, `TASKS/T1/T1.4.md`, `TASK.md`.
+- **How it was tested or checked:** Verified JSON syntax of `um-shuttle-seed.json` and cross-checked all departure/arrival times, stops, exclusions, and JPPHB contact details against the supplied 3-page PDF and route diagram.
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review the off-campus routes (C for Pantai Permai/Bangsar South excluding Kondo Rakyat & Pantai Hill Park; D for International House/13 RC; E for KK9), Mon–Fri 12:30–14:30 break, and why shuttle fare/parking remain unverified until confirmed by UM.
+- **Limits:** Shuttle fare/free status and UM parking fee (#4) are not printed on the schedule and remain unverified. Route 13 appears on the route diagram without timetable times in the 3-page PDF. Aaron's transit seed integration and Aly's QA acceptance checks are not verified. Actual hours not recorded here (log in ClickUp).
