@@ -157,3 +157,15 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The Worker is not deployed and has no key, so the installed app shows "AI search is not available". No live Gemini call was made for this work, and no real Firebase token was used. The token check and the route need Aaron's review; `SearchReading` and `PlainSearchViewModel` need Ilham's. There is no limit per student yet. The AI chose the route path, the body limit, the language word list, the same-amount warning, and the texts not drawn in Figma; each is marked in the E3.5 task file. Subtask 3 (50 requests by surveyed students) is not done. Not verified: a real phone and TalkBack.
+
+## 2026-12-23 · Plain-language search verification · FR6.1
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6)
+- **Task:** Compare E3.5 with E3.2 filter definitions and verify English and Malay manual fallback.
+- **Prompts (exact):** The full orchestrator prompt supplied by the coordinating session. Exact text is not recorded in this file.
+- **Output used:** `PlainSearchViewModelTest.java`, `TASKS/E3/E3.5.md`, and `TASK.md`.
+- **How it was tested or checked:** Compared `RoomFilter`, `FiltersBottomSheet`, `SearchReading`, and the draft confirmation flow. Existing Android XML reports show 8 `PlainSearchViewModelTest` tests with 0 failures, including English and Malay fallback. `npm.cmd test` passed 24 suites and 610 tests. `git diff --check` passed.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Aaron review and Worker deployment remain pending. Survey-written requests remain unavailable. Live Gemini, real Firebase tokens, device interaction, and TalkBack were not verified.

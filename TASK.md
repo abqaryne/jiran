@@ -91,7 +91,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E3.2](TASKS/E3/E3.2.md) | E3 - Find a Room flow | inprogress | ui / logic | Gathan | 3 Dec | Filters; Room rent budget and one-way travel time |
 | [E3.3](TASKS/E3/E3.3.md) | E3 - Find a Room flow | inprogress | api / logic | Aaron | start now, due 29 Nov | Per-trip commute modes and basic transit instructions; legacy migration pending |
 | [E3.4](TASKS/E3/E3.4.md) | E3 - Find a Room flow | inprogress | logic / ui | Aaron | 4 Dec | One-way Room card component updated; product binding / cache pending |
-| [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search |
+| [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search (E3.2 filters checked, survey requests pending) |
 | [E4.1](TASKS/E4/E4.1.md) | E4 - Room Details flow | inreview | ui | Ary | 4 Dec | Room details; rent separate from per-trip commute |
 | [E4.2](TASKS/E4/E4.2.md) | E4 - Room Details flow | inprogress | ui | Ary | 7 Dec | Per-trip commute component updated; detail UI / instructions pending |
 | [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | qa | ui / rules | Ary | 7 Dec | Send a request to the Host; sheet built, opens from Room details (E4.1) |

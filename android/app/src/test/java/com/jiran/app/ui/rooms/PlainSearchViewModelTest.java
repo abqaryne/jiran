@@ -73,11 +73,20 @@ public final class PlainSearchViewModelTest {
         assertEquals(State.NOTHING, model.state().getValue());
     }
 
-    @Test public void aFailureKeepsTheTextAndCanBeTriedAgain() {
-        ask("room under RM550");
+    @Test public void englishFallbackKeepsTheTextAndCanBeTriedAgain() {
+        checkManualFallback("room under RM550", "en");
+    }
+
+    @Test public void malayFallbackKeepsTheTextAndCanBeTriedAgain() {
+        checkManualFallback("bilik bawah RM550", "ms");
+    }
+
+    private void checkManualFallback(String text, String language) {
+        ask(text);
+        assertEquals(language, repository.language);
         repository.callback.failed(SearchRequestRepository.Problem.UNAVAILABLE);
         assertEquals(State.UNAVAILABLE, model.state().getValue());
-        assertEquals("room under RM550", model.text());
+        assertEquals(text, model.text());
         model.change(UP_TO_550);
         assertEquals(State.UNAVAILABLE, model.state().getValue());
         assertEquals(UP_TO_550, model.draft());
