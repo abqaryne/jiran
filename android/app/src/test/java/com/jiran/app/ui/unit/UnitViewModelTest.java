@@ -99,6 +99,14 @@ public class UnitViewModelTest {
             expenses.removeIf(e -> e.expenseId.equals(expenseId));
             callback.onSuccess(null);
         }
+
+        @Override
+        public void closeHousehold(String id, Callback<Void> callback) {
+            if (household != null && household.householdId.equals(id)) {
+                household.status = "closed";
+            }
+            callback.onSuccess(null);
+        }
     }
 
     @Test
@@ -198,6 +206,40 @@ public class UnitViewModelTest {
         model.load();
         assertNotNull(model.addExpense("Late bill", 1000L, "u1",
                 Arrays.asList("u1", "u2"), UnitViewModel.SplitMode.EQUAL, null, null));
+        assertNotNull(model.requestMoveOut(null));
+    }
+
+    @Test
+    public void lastMemberMoveOutClosesHousehold() {
+        FakeUnitDataSource source = activeHouseholdSource("u1");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertTrue(model.isLastMember());
+        assertNull(model.requestMoveOut(null));
+        assertEquals("closed", model.household().status);
+        assertNotNull(model.consumeStatusMessage());
+    }
+
+    @Test
+    public void hostHandoverAndNoSuccessorPrepareMoveOutWithSnapshot() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2", "u3");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertTrue(model.isHost());
+        model.addExpense("Wifi", 9000L, "u1",
+                Arrays.asList("u1", "u2", "u3"), UnitViewModel.SplitMode.EQUAL, null, null);
+
+        assertNull(model.requestMoveOut("u2"));
+        String handoverMsg = model.consumeStatusMessage();
+        assertNotNull(handoverMsg);
+        assertTrue(handoverMsg.contains("RM 60"));
+
+        assertNull(model.requestMoveOut(null));
+        String noSuccessorMsg = model.consumeStatusMessage();
+        assertNotNull(noSuccessorMsg);
+        assertTrue(noSuccessorMsg.contains("No successor"));
+
+        assertNotNull(model.requestMoveOut("stranger"));
     }
 
     @Test

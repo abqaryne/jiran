@@ -32,3 +32,18 @@
 - **What the human changed or rejected:** TODO (Dafi)
 - **What the human understands and can explain:** TODO (Dafi) — review how `UnitViewModel` delegates all arithmetic to E7.1 (`ExpenseSplitter` and `BalanceCalculator`), how `MoneyFormat.memberLabel` hides personal data for `occupant_*` entries, and how `UnitFragment` handles loading, empty, error, closed, and no-Household states.
 - **Limits:** Stacked on `feature/e7.1-balance-logic` (PR #31). Not verified: emulator/device walkthrough, Figma side-by-side screenshots, TalkBack/200% font scale, live Firestore integration, invite code redemption (E7.2 Row 2), edit-expense form, automatic Room price prefill (E5.3/E7.2 Row 2), Ary's Unit commute guide subtask, and Aly's QA acceptance checks. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).
+
+
+## 2026-12-22 · Move out flow and Host hand-over · FR5.1 (E7.4)
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Implement E7.4 move-out policy (`planMoveOut`, `validateRoomPriceUpdate`), `MoveOutSheet` UI, last-member `closeHousehold` wiring in `UnitViewModel`, and JUnit tests.
+- **Prompts (exact):**
+  > do my next task and pr
+  > continue and pr
+- **Output used:** `MoveOutPolicy.java`, `MoveOutPolicyTest.java`, `MoveOutSheet.java`, `sheet_move_out.xml`, updates to `UnitDataSource.java`, `FirestoreUnitDataSource.java`, `UnitViewModel.java`, `UnitFragment.java`, `fragment_unit.xml`, `strings_unit.xml`, `UnitViewModelTest.java`, `TASKS/E7/E7.4.md`, `TASK.md`.
+- **How it was tested or checked:** Ran `android/gradlew.bat -p android --no-daemon lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` with Studio JBR (`D:\Android Studio\jbr`, OpenJDK 25.0.3) and SDK (`C:\Users\dafia\AppData\Local\Android\Sdk`) after wiping stale `android/app/build`: `BUILD SUCCESSFUL in 1m 7s` (53 tasks executed; 268 total unit tests, 0 failures, 0 errors, 0 skipped; 7 new in `MoveOutPolicyTest`, 2 new in `UnitViewModelTest`). Earlier runs hit stale `mergeDebugResources` cache under OneDrive sync; fixed by removing `android/app/build`.
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review `MoveOutPolicy.planMoveOut` (4 actions: `MEMBER_LEAVES`, `HANDOVER_HOST`, `CLOSE_LISTING_AND_STAY`, `CLOSE_HOUSEHOLD`) and `validateRoomPriceUpdate` (vacant price limit within Unit rent and member acceptance check for other rooms).
+- **Limits:** Stacked on `feature/e7.3-expenses-ui`. Not verified: emulator/device walkthrough, Figma side-by-side screenshots, server-side roster removal / Room vacancy / Listing closure / `balanceHistory/{uid}` persistence (E7.2 Row 2), and Aly's QA acceptance checks. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).

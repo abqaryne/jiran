@@ -90,4 +90,11 @@ public final class FirestoreUnitDataSource implements UnitDataSource {
                 .addOnSuccessListener(callback::onSuccess)
                 .addOnFailureListener(callback::onError);
     }
+
+    @Override
+    public void closeHousehold(String householdId, Callback<Void> callback) {
+        repository.close(householdId)
+                .addOnSuccessListener(callback::onSuccess)
+                .addOnFailureListener(callback::onError);
+    }
 }

@@ -76,4 +76,18 @@
     <string name="balances_owes">Owes %1$s</string>
     <string name="balances_settled">Settled</string>
     <string name="balances_note">Fewest transfers calculated from unsettled expenses. Mark expenses settled once paid outside the app.</string>
+
+    <!-- Move out sheet (E7.4) -->
+    <string name="move_out_action">Move out</string>
+    <string name="move_out_title">Move out</string>
+    <string name="move_out_confirm_copy">Leave this Household? Your share of expenses up to today stays in the record. Settle what you owe before you leave. You will lose access to the chat, chores and rules.</string>
+    <string name="move_out_last_member_banner">You are the last member. Moving out will close this Household (kept read-only for 6 months).</string>
+    <string name="move_out_unsettled_warning">You have an unsettled balance (%1$s). It stays recorded until settled, and you keep read-only access to your own history.</string>
+    <string name="move_out_settled_ok">Your balance is settled (RM 0).</string>
+    <string name="move_out_handover_label">Hand over the Host role</string>
+    <string name="move_out_handover_hint">Pick the housemate who takes over as Host. If nobody accepts, the Listing closes and the Household stays.</string>
+    <string name="move_out_handover_none">Nobody (close Listing)</string>
+    <string name="move_out_room_note">Your Room becomes vacant at its previous price. Other members\' prices only change if each accepts.</string>
+    <string name="move_out_submit">Confirm move out</string>
+    <string name="move_out_close_household">Close Household</string>
 </resources>

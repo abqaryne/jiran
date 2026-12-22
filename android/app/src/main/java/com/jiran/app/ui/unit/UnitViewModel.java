@@ -7,6 +7,8 @@ import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
 import com.jiran.app.domain.balance.BalanceCalculator;
 import com.jiran.app.domain.balance.ExpenseSplitter;
+import com.jiran.app.domain.balance.MoneyFormat;
+import com.jiran.app.domain.balance.MoveOutPolicy;
 import com.jiran.app.domain.balance.Transfer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -290,6 +292,65 @@ public final class UnitViewModel extends ViewModel {
                 handleError(error);
             }
         });
+    }
+
+    public boolean isHost() {
+        return household != null && currentUid().equals(household.hostUid);
+    }
+
+    public boolean isLastMember() {
+        return household != null && household.memberUids != null && household.memberUids.size() == 1;
+    }
+
+    /**
+     * Requests a move-out for the current user (E7.4, FR5.1).
+     * When the last remaining member leaves, closes the Household via E7.2's Rules-checked
+     * {@code closeHousehold}. When other members remain, validates the plan (including Host
+     * handover and E7.1 balance snapshot) and reports that roster removal / private
+     * {@code balanceHistory/{uid}} snapshot wait for the E7.2 Row 2 Worker endpoint.
+     *
+     * @return validation error message if rejected synchronously, or {@code null} otherwise
+     */
+    public String requestMoveOut(String chosenHostUid) {
+        MoveOutPolicy.MoveOutPlan plan;
+        try {
+            plan = MoveOutPolicy.planMoveOut(household, currentUid(), chosenHostUid, expenses);
+        } catch (IllegalArgumentException invalid) {
+            return invalid.getMessage();
+        }
+        if (plan.action == MoveOutPolicy.Action.CLOSE_HOUSEHOLD) {
+            saving = true;
+            errorMessage = null;
+            bump();
+            source.closeHousehold(household.householdId, new UnitDataSource.Callback<Void>() {
+                @Override
+                public void onSuccess(Void unused) {
+                    saving = false;
+                    statusMessage = "Household closed. Kept read-only for 6 months.";
+                    fetchHousehold(household.householdId);
+                }
+
+                @Override
+                public void onError(Exception error) {
+                    saving = false;
+                    handleError(error);
+                }
+            });
+            return null;
+        }
+        String snapshot = MoneyFormat.ringgit(plan.leaverBalanceSen);
+        if (plan.action == MoveOutPolicy.Action.HANDOVER_HOST) {
+            statusMessage = "Host hand-over prepared (balance snapshot: " + snapshot
+                    + "). Server roster update arrives in E7.2 Row 2.";
+        } else if (plan.action == MoveOutPolicy.Action.CLOSE_LISTING_AND_STAY) {
+            statusMessage = "No successor picked: Listing closes and Household stays (balance snapshot: "
+                    + snapshot + "). Server update arrives in E7.2 Row 2.";
+        } else {
+            statusMessage = "Move-out prepared (balance snapshot: " + snapshot
+                    + "). Server roster update arrives in E7.2 Row 2.";
+        }
+        bump();
+        return null;
     }
 
     public void deleteExpense(Expense target) {
