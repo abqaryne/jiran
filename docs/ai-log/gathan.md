@@ -778,3 +778,27 @@ Guardrails:\
 - **What the human changed or rejected:** TODO (Gathan)
 - **What the human understands and can explain:** TODO (Gathan)
 - **Limits:** Screenshot placeholders remain; no screenshots or human walkthrough were recorded. Storage Rules were inspected but Storage emulator tests were not run. The matrix covers every Firestore read cell but is not a formal audit or exhaustive write/query analysis. Retention values remain assumptions; production cleanup scheduling, account deletion and some cleanup mechanisms are not verified. No live Firebase project was accessed.
+
+## 2026-12-23 · Fix T2.3 emulator smoke identity · NFR2
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Fix the PR #53 backend emulator smoke failure without changing Security Rules, preserving explicit denied and allowed access coverage.
+- **Prompts (exact):**
+  > Fix the CI failure on PR #53 only. User request:
+  >
+  > "CI failed on PR #53 in the `backend` job running:
+  > `firebase emulators:exec --project demo-jiran --only auth,firestore,functions,storage 'node scripts/emulator-smoke.cjs'`
+  >
+  > Error: `AssertionError [ERR_ASSERTION]: actual: 403, expected: 200`.
+  >
+  > Do NOT weaken `backend/firestore.rules`. Read `backend/scripts/emulator-smoke.cjs`, find which request is now returning 403 due to the T2.3 rules hardening (`_connectionChecks/{userId}` UM-only check or `groups/{groupId}` creator-only roster/creation check), and update `emulator-smoke.cjs` to match the intended hardened behavior (keeping coverage that unauthorized access is denied with 403 and authorized UM/creator access returns 200).
+  >
+  > Run the exact CI command locally to confirm it exits 0, run `node --check backend/scripts/emulator-smoke.cjs` and `git diff --check`, and do not commit or push."
+  >
+  > Instructions: Start from PR #53's actual head `gathan/T2.3-nfr2-evidence`. Inspect `backend/scripts/emulator-smoke.cjs` and surrounding fixtures/assertions first; reproduce the 403 and identify the specific request before editing. Make the smallest targeted fix to align the smoke script's test identity/payload/expected status with the hardened Rules, while retaining explicit assertions that unauthorized non-UM/unverified access is denied (403) and intended verified UM owner/Group creator access succeeds (200). Do not modify `backend/firestore.rules`, Storage Rules, or unrelated code. Run the exact CI emulator command from `backend/` with project `demo-jiran` and only local emulators (never live Firebase), plus `node --check` and `git diff --check`. If the emulator/CLI is unavailable, report the exact blocker and command; never fake an output. Follow repository instructions: append a Gathan AI-log entry for this AI-assisted change with exact prompt, test and limits; no other person's log. No commit, push, merge, or PR description edits.
+- **Output used:** Changed the smoke account email from `@example.com` to verified-UM domain `@siswa.um.edu.my` in `backend/scripts/emulator-smoke.cjs`; appended this entry. No Rules changes, commit, push, merge, or PR description edits.
+- **How it was tested or checked:** With the original `@example.com` identity, reproduced `403 !== 200` at `firestore-smoke.cjs:21` (`Verified UM owner can create a timestamp-only check`). After switching to `@siswa.um.edu.my`, the smoke command passed (exit code 0) on local `demo-jiran` Auth, Firestore, Functions, and Storage emulators using Firebase CLI 16.0.1 and Android Studio JDK 25: `firebase emulators:exec --project demo-jiran --only auth,firestore,functions,storage 'node scripts/emulator-smoke.cjs'` (invoked through `npx.cmd` because `firebase` was not on PATH). NFR2 reported 701 denials and 243 permissions; E7.2 reported 123 denials and 41 permissions. `node --check backend/scripts/emulator-smoke.cjs` passed. `git diff --check` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** The exact failing assertion was identified in `checkConnectionRules`: the verified `@example.com` test token was not a verified UM account, so the hardened `_connectionChecks` rule correctly returned 403 where the smoke expected 200. This local run used Node 26.13.0 although `backend/functions/package.json` specifies Node 22; Node 22 parity is not verified. Firebase CLI emitted metadata lookup warnings, but all four selected emulators ran under the demo project; no live Firebase project was accessed.
