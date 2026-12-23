@@ -389,8 +389,13 @@ response metadata (`assumptionVersion`) remain caller/integration responsibiliti
 ## AI interfaces — proposed names, Ilham approval required
 
 `parseSearchRequest` request `{"text":"quiet room near UM","language":"en"}`;
-response `{"filters":{},"requiresConfirmation":true,"aiGenerated":true}`.
-Filters are editable and must be confirmed before searching.
+response `{"ok":true,"filters":{"minBudgetSen":null,"maxBudgetSen":55000,"roomTypes":[],"areaIds":[],
+"genderFilter":"any","amenities":[],"maxTravelMinutes":null},"unmatched":["quiet","near UM"],
+"requiresConfirmation":true,"aiGenerated":true}`. Filter fields match the Java `RoomFilter` (E3.2, #33);
+`genderFilter` values `any`/`male`/`female` map to `ANY`/`MALE`/`FEMALE`. `unmatched` lists words that fit
+no filter. Failure: `{"ok":false,"reason":"timeout","aiGenerated":false}` (plus `status` after an HTTP
+error); the app shows the manual filters. Filters are editable and must be confirmed before searching.
+Built in `backend/functions/src/search-request.js` (22 Dec 2026); the Worker route is not built yet.
 
 `checkContract` request `{"contractCheckId":"owned-upload-id"}`; response
 `{"ok":true,"summary":"...","flags":[{"level":"red_flag","clause":"4. Deposit","text":"..."}],"aiGenerated":true,"notLegalAdvice":true}`.
