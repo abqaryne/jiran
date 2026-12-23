@@ -493,6 +493,12 @@ async function checkProductRules({authBase, firestoreHost, project}) {
     hostUid: studentA.uid, reporterUid: studentB.uid, otherUid: studentC.uid, listingId, draftId,
     encodeFields, assertDenied, assertPermitted, nonce,
   });
+  await require('./move-in-rules.cjs').checkMoveInRules({
+    prefix, admin, host: clientA, person: clientB, other: clientC,
+    blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],
+    hostUid: studentA.uid, personUid: studentB.uid, otherUid: studentC.uid,
+    encodeFields, assertDenied, assertPermitted, nonce,
+  });
   await require('./chat-rules.cjs').checkChatRules({
     prefix, admin, first: clientA, second: clientC, stranger: clientB,
     blocked: [[anon, 'Anonymous'], [clientUnverified, 'Unverified'], [clientStaff, 'Staff'], [clientOutsider, 'Non-UM']],

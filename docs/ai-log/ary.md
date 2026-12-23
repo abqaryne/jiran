@@ -1684,6 +1684,34 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the commute block is a placeholder until E3.4 and E4.2; reports have no moderator screen (console only); the Rules cannot stop one person reporting from several accounts.
 
+## 2026-12-23 · E5.3 Move-in confirmation (Host marks, person confirms)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build row 1 of E5.3: the Host marks a Room occupied, the named person confirms the move-in; Security Rules, emulator tests, and E4.1 moved to `qa` after its merge.
+- **Prompts (exact):**
+  > coba lanjut task kita dlu deh
+  >
+  > oke intinya lanjut dh kerjain semua
+- **Output used:** `MarkOccupiedSheet`, `ui/movein/*` (card, Confirm move-in screen, ViewModel), `MoveInRepository`, `FirestoreMoveInRepository`, `OccupancyChange`, `OccupantOption`, `markOccupied` and `occupantOptions` in `FirestoreMyListingRepository`, layouts, strings, navigation, offline previews; new Rules for `rooms.movedInAt`, `rooms.occupiedByUid` and `residentUids`; `backend/scripts/move-in-rules.cjs`; `TASKS/E5/E5.3.md` (States, Access table, hand-over), `docs/engineering/schema.md`, `TASK.md`. Claude chose: the confirmation is a server timestamp on the Room (`movedInAt`) that only the named person can write; the Host can name only a person with an active Connection, or with an accepted request while the Worker has not created the Connection; nobody is picked by default; other occupants are counted, not named; "You moved in" does not claim membership because the Household is Dafi's row.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (327 unit tests, 10 new); `backend/functions` `npm test` passed; emulator smoke passed with every Access table row. Walked the real app on the Pixel 9 emulator against the Firebase emulator with fictional accounts: Host marks the Small room for a connected student, the student sees the card in Messages and Unit, confirms, the Host sees "Moved in", the last Room is given to someone without Jiran and the listing closes; checked the documents with the Admin SDK. Not verified: TalkBack, large fonts, the live Firebase project, the error states on a device (unit tests only).
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the Host cannot confirm for the person, and what adding someone to `residentUids` unlocks.
+- **Limits:** no Household is created until Dafi's row; no undo for a wrong mark in the app; no push notification for the person; one person in one Room is checked by the app, not by Rules.
+
+## 2026-12-23 · E4.2 Commute options card
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build the "Getting to [faculty]" card on Room details: one row per mode with one-way time, fare and CO₂, truthful "cheapest" labels, and all states, against a stub until Aaron's endpoint exists.
+- **Prompts (exact):**
+  > oke intinya lanjut dh kerjain semua
+- **Output used:** `data/RoomCommuteGateway.java`, `domain/rooms/CommuteRow.java`, `ui/rooms/RoomCommuteViewModel.java`, `ui/rooms/CommuteRowsView.java`, changes in `RoomDetailsFragment`, `CommuteOptionView`, `fragment_room_details.xml` and strings; debug `SampleRoomCommuteGateway`; `TASKS/E4/E4.2.md` (right Figma frame, States, hand-over), `TASK.md`. Claude chose: highlight walking when it is the lowest fare and label the lowest paid mode "Cheapest paid transport", weaker labels when a fare is unknown, leave Driving out for a student without a car, and show "not available yet" in the real app instead of the synthetic fixture.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (323 unit tests, 6 new). On the Pixel 9 emulator: offline preview with sample data (ready, loading, error, Try again) and the real app against the Firebase emulator with a fictional student (shows "not available yet"). No backend file changed, so backend tests were not run. Not verified: real route data, TalkBack, large fonts; the missing-route and unknown-fare rows are covered by unit tests only.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why an unknown fare is never shown as RM 0.
+- **Limits:** no real estimates until Aaron's endpoint; no transit instructions; the "Public transport" row opens nothing until E4.4.
+
 ## 2026-12-23 · E10.1 Profile and privacy settings
 
 - **Human owner:** Ary

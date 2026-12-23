@@ -125,6 +125,7 @@ public class ShellActivity extends AppCompatActivity {
                         || id == R.id.matchQuestionsFragment || id == R.id.matchProfileFragment
                         || id == R.id.chatFragment || id == R.id.roomDetailsFragment
                         || id == R.id.profileFragment || id == R.id.privacyFragment
+                        || id == R.id.moveInFragment
                         ? View.GONE : View.VISIBLE);
             }
             if (id == R.id.homeFragment) {
