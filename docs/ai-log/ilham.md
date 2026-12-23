@@ -57,6 +57,19 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** No live Gemini call, so Gemini's real answers, their quality in Malay, and whether they pass `checkAiReasons` are not measured. The Malay rule text and factor names were written by the AI and are not checked by a Malay speaker. The guard values (160 characters, 6 s limit) were proposed by the AI and accepted by Ilham on 22 Dec 2026. The check that a `different` factor is named is a word list, so a correct AI sentence that uses other words falls back to rule reasons. Not built: the Worker route, the write to `matches`, the Android display with the AI-generated label and rating.
 
+## 2026-12-23 · E8.4 discard saved report note
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Add an explicit local discard action for a saved report note whose remote acceptance is unknown, without deleting remote reports.
+- **Prompts (exact):**
+  > finish everything you can without waiting for the others.
+- **Output used:** Added account- and storage-gated discard behavior to `AiReportViewModel` and `ReportNotes`, a confirmed Material dialog in `AiReportSheet`, design-system button resources, tests, and E8.4 tracker updates.
+- **How it was tested or checked:** Android offline lint, unit tests, Checkstyle and debug assembly passed after adding discard safeguards and tests. Backend Jest passed 24 suites and 610 tests using the installed sibling dependency.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Device UI, Rules, remote report deletion and QA acceptance were not verified. Discard removes only the private local copy.
+
 ## 2026-12-22 · E8.2 Sample agreements and the contract function · FR6.2, FR6.3
 
 - **Human owner:** Ilham
@@ -184,19 +197,6 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** No Rules, Android, merge, deployment or live operation changes. Exact test output is recorded by the coordinating session.
-
-## 2026-12-23 · E8.4 discard saved report note
-
-- **Human owner:** Ilham
-- **AI tool and model:** Codex (GPT-5.6-luna)
-- **Task:** Add an explicit local discard action for a saved report note whose remote acceptance is unknown, without deleting remote reports.
-- **Prompts (exact):**
-  > finish everything you can without waiting for the others.
-- **Output used:** Added account- and storage-gated discard behavior to `AiReportViewModel` and `ReportNotes`, a confirmed Material dialog in `AiReportSheet`, design-system button resources, tests, and E8.4 tracker updates.
-- **How it was tested or checked:** Android offline lint, unit tests, Checkstyle and debug assembly passed after adding discard safeguards and tests. Backend Jest passed 24 suites and 610 tests using the installed sibling dependency.
-- **What the human changed or rejected:** TODO (Ilham)
-- **What the human understands and can explain:** TODO (Ilham)
-- **Limits:** Device UI, Rules, remote report deletion and QA acceptance were not verified. Discard removes only the private local copy.
 
 ## 2026-12-23 · E8.4 import conflict review
 
