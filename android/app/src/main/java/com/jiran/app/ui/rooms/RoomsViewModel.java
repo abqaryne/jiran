@@ -110,9 +110,6 @@ public class RoomsViewModel extends ViewModel {
                 }
                 RoomFilter current = filter.getValue() != null ? filter.getValue() : RoomFilter.empty();
                 applyCurrentFilter(current);
-                if (current.maxTravelMinutes == null) {
-                    fillEstimates();
-                }
             }
 
             @Override
@@ -124,29 +121,6 @@ public class RoomsViewModel extends ViewModel {
                     errorReason.setValue(ErrorReason.LOAD_FAILED);
                     state.setValue(State.ERROR);
                 }
-            }
-        });
-    }
-
-    /** Rooms show at once; a failed estimate leaves the card at "estimate unavailable". */
-    private void fillEstimates() {
-        String faculty = studentFaculty.getValue();
-        if (faculty == null || faculty.trim().isEmpty() || allRooms.isEmpty()) {
-            return;
-        }
-        int request = ++commuteRequest;
-        commuteLookup.estimateOneWay(new ArrayList<>(allRooms), faculty, new CommuteLookup.Callback() {
-            @Override
-            public void success(Map<String, CommuteLookup.Estimate> estimates) {
-                if (request == commuteRequest) {
-                    storeEstimates(estimates);
-                    publishFiltered(filter.getValue() != null ? filter.getValue() : RoomFilter.empty());
-                }
-            }
-
-            @Override
-            public void failure(CommuteLookup.Problem problem) {
-                // The list stays usable without estimates.
             }
         });
     }
@@ -177,6 +151,7 @@ public class RoomsViewModel extends ViewModel {
         applyFilter(RoomFilter.empty());
     }
 
+    /** Travel times are asked for only when the travel-time filter needs them (Ary, 23 Dec 2026). */
     private void applyCurrentFilter(RoomFilter active) {
         if (active.maxTravelMinutes == null) {
             publishFiltered(active);
