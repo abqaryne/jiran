@@ -6,7 +6,7 @@ For assumption #11 and story E0.2. **Needs human review.** Published limits, not
 |---|---|---|---|
 | openrouteservice, Standard plan: directions (walking and road time) | 2,000 a day, 40 a minute | [restrictions](https://openrouteservice.org/restrictions/), [plans](https://openrouteservice.org/plans/) | Search excerpt only: the pages came back empty. **Confirm in the account dashboard** |
 | openrouteservice: matrix (Room cards, walks to stops) | 500 a day, 40 a minute, 3,500 cells a request | same; [hosted API restrictions](https://giscience.github.io/openrouteservice/hosted-api-restrictions) | Only the 3,500 cells were read on the page itself |
-| Cloudflare Workers | 100,000 requests a day, 10 ms CPU a request | [limits](https://developers.cloudflare.com/workers/platform/limits/) | Documentation |
+| Cloudflare Workers | 100,000 requests a day, 10 ms CPU a request or Cron run, **50 outgoing requests** each, 5 Cron Triggers an account | [limits](https://developers.cloudflare.com/workers/platform/limits/) | Documentation |
 | Workers KV | 100,000 reads and 1,000 writes a day, 1 GB | [KV limits](https://developers.cloudflare.com/kv/platform/limits/) | Documentation |
 | Gemini `gemini-3.5-flash-lite` | 15 a minute, 500 a day | [assumption #10](../product/ASSUMPTIONS.md) | Read by Ilham in AI Studio, 9 Dec 2026 |
 | Firebase Auth and Firestore (Spark) | see [no-billing-production.md](no-billing-production.md) | there | not read again |

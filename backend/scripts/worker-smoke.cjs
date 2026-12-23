@@ -10,6 +10,7 @@ const {spawn, execFileSync} = require('node:child_process');
 const path = require('node:path');
 const {createCommuteWorker} = require('../worker/commute');
 const {createConnectionWorker} = require('../worker/connections');
+const {createScheduledCleanup} = require('../worker/scheduled');
 const {createPublishWorker, PUBLISH_PATH} = require('../worker/publish');
 
 const project = process.env.GCLOUD_PROJECT || 'demo-jiran';
@@ -118,6 +119,7 @@ async function check(runtime) {
   }
   await checkConnections({call, host: other, student: viewer, unverified});
   await checkPublication({call, host: other, student: viewer, unverified});
+  await checkCleanup(runtime);
   assert.equal(providerCalls, 0, 'A refused request must not reach the routing provider');
 
   if (runtime) {
@@ -226,5 +228,26 @@ async function checkPublication({call, host, student, unverified}) {
   await seed(`listings/${id}`, {ownerUid: host.uid, status: 'closed', totalRentSen: whole(150000), photoUrls: photo});
   await publish('closed Listing', host, 409, 'draft-required');
   console.log('PASS: only the Host publishes, and only a draft with a photo, a priced vacant Room and prices within the rent');
+}
+/** E7.2: the nightly run deletes a Household six months after it closed, in more than one run when it is large. */
+async function checkCleanup(runtime) {
+  const id = `w-old-${Date.now()}`, stamp = days => ({timestampValue: new Date(Date.now() - days * 86400000).toISOString()});
+  const exists = async path => (await fetch(`${base}/${path}`, {headers: {Authorization: 'Bearer owner'}, signal: AbortSignal.timeout(10000)})).status === 200;
+  const household = closedAt => ({status: 'closed', closedAt, memberUids: {arrayValue: {}}});
+  await Promise.all([seed(`households/${id}`, household(stamp(200))), seed(`households/${id}-recent`, household(stamp(100))),
+    seed(`chores/${id}`, {householdId: id}), seed(`chores/${id}-recent`, {householdId: `${id}-recent`}),
+    ...Array.from({length: 25}, (_, i) => seed(`expenses/${id}-${i}`, {householdId: id}))]);
+  let runs = 0;
+  while (runs < 6 && await exists(`households/${id}`)) {
+    if (runtime) {
+      const response = await fetch('http://127.0.0.1:8787/cdn-cgi/handler/scheduled', {signal: AbortSignal.timeout(30000)});
+      assert.equal(response.status, 200, `scheduled run: ${await response.text()}`);
+    } else await createScheduledCleanup().run({MODE: 'local', FIREBASE_PROJECT_ID: project}, new Date());
+    runs++;
+  }
+  assert.ok(runs > 1, 'More than one run was needed');
+  for (const path of [`households/${id}`, `chores/${id}`, `expenses/${id}-0`, `expenses/${id}-24`]) assert.equal(await exists(path), false, path);
+  for (const path of [`households/${id}-recent`, `chores/${id}-recent`]) assert.equal(await exists(path), true, path);
+  console.log(`PASS: the nightly cleanup removed an old Household in ${runs} runs and kept a recent one`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

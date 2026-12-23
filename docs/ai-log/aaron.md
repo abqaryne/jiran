@@ -684,3 +684,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review; the editor is Gathan's screen. Not tried on a device and not deployed. The total is checked at publication only.
+
+## 2026-12-23 · Nightly cleanup of closed Households · E7.2 (row 3)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Run Gathan's 6-month cleanup from a Cron Trigger of the Worker, within the free plan.
+- **Prompts (exact):**
+  > keep continue
+
+  (same prompt as the E5.1 and E2.2 entries of this date)
+- **Output used:** `backend/worker/scheduled.js`, `index.mjs`, `wrangler.toml`; one fix in `household-cleanup.js` (redirect mode). Branch `feature/e7.2-cleanup-cron`.
+- **How it was tested or checked:** Unit tests written first and seen failing. The smoke test in the Cloudflare runtime failed with the merged cleanup and passes after the fix. `npm test`: 686 passed. Request and Cron limits read in the Cloudflare documentation on this date.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review; it deletes data with a key that bypasses the Security Rules. Not deployed.

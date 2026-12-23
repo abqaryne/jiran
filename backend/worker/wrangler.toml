@@ -13,6 +13,10 @@ FIREBASE_PROJECT_ID = "demo-jiran"
 name = "jiran-api"
 workers_dev = true
 
+# E7.2 retention cleanup: six short runs a night, 02:00 to 02:50 in Kuala Lumpur (Cron uses UTC). One of the five free triggers.
+[env.production.triggers]
+crons = ["*/10 18 * * *"]
+
 [env.production.vars]
 MODE = "production"
 FIREBASE_PROJECT_ID = "jiran-mad"

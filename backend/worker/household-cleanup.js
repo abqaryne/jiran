@@ -12,9 +12,9 @@ function retentionCutoff(now) {
   return cutoff;
 }
 
-/** Admin-only service; no HTTP route or Cron is installed. Parent-last deletion makes retries safe.
+/** Admin-only service without an HTTP route; the Cron run is in scheduled.js. Parent-last deletion makes retries safe.
  * The adapter must paginate descendants (including missing intermediate documents), use write
- * preconditions and reject non-closed parents. Cron credentials and scheduling belong to Aaron.
+ * preconditions and reject non-closed parents.
  */
 async function cleanupClosedHouseholds(store, {now = new Date(), maxDeletes = 100} = {}) {
   if (!Number.isInteger(maxDeletes) || maxDeletes < 1 || maxDeletes > 1000) {
@@ -74,7 +74,7 @@ function createHouseholdCleanupStore({projectId, accessToken, fetchImpl = global
   async function request(path, body, method = body ? 'POST' : 'GET') {
     const response = await fetchImpl(origin + path, {method,
       headers: {authorization: `Bearer ${accessToken}`, 'content-type': 'application/json'},
-      ...(body ? {body: JSON.stringify(body)} : {}), redirect: 'error', signal: AbortSignal.timeout(10000)});
+      ...(body ? {body: JSON.stringify(body)} : {}), redirect: 'manual', signal: AbortSignal.timeout(10000)});
     if (response.status === 404 && method === 'GET') return null;
     if (!response.ok) throw new Error(`Household cleanup Firestore HTTP ${response.status}`);
     return response.status === 204 ? {} : response.json();
