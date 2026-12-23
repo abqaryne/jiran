@@ -330,7 +330,7 @@ async function checkContracts({runtime, student, stranger, unverified}) {
   assert.equal(result.body.ok, true, JSON.stringify(result));
   const read = async who => (await fetch(`${base}/contractChecks/${result.body.checkId}`,
     {headers: {Authorization: `Bearer ${who.token}`}, signal: AbortSignal.timeout(10000)})).status;
-  assert.equal(await read(student), 200, 'The Rules accept the stored result');
+  assert.equal(await read(student), 200, 'The student reads the stored result');
   assert.equal(await read(stranger), 403, 'and only its owner reads it');
   console.log('PASS: a sample agreement is checked and its result is private');
 }

@@ -573,7 +573,7 @@ On failure there is no summary and no flags; the app shows a message and "Try ag
 | 200 | `{"ok":false,"reason":"...","notLegalAdvice":true}` | No result: `not-a-sample`, `invalid-input` (neither of the two), `unchecked-output`, or a reason of the AI provider. Nothing is saved |
 | 401 / 403 | `{"error":"..."}` | No valid token / email not verified |
 | 429 | `{"error":"too-many-requests"}` | More than 5 checks a minute from one student |
-| 503 | `{"error":"..."}` | The result could not be saved, or the Worker is not configured |
+| 503 | `{"error":"..."}` | The result could not be saved, or the Worker or its server key is not configured |
 
 The phone reads a photo with ML Kit (`ContractPhotoReader`), because Gemini may not see a file before anyone knows that it is a sample (ADR-0011). The Worker recognises the ten samples in
 `backend/functions/fixtures/contracts/` by their text; it is not a general PDF reader. Photo text must follow one sample from start to end; only single misread letters may differ, never a digit, a "no" or a whole word. Gemini always gets the team's own copy of the sample, not the text that was sent. The file is never stored. The result is written with the student's own token.

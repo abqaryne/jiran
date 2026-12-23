@@ -16,7 +16,7 @@ const tokenOf = sub => `${part({alg: 'none'})}.${part({sub})}.sig`;
 const ROOT = 'projects/jiran-mad/databases/(default)/documents';
 const NOW = Date.parse('2026-12-23T04:00:00Z');
 
-function setup({profileStatus = 200, commitStatus = 200, admitted = true, answer, env = {}} = {}) {
+function setup({profileStatus = 200, commitStatus = 200, admitted = true, answer, adminToken = async () => 'admin-token', env = {}} = {}) {
   const calls = {gemini: [], commits: []};
   const fetchImpl = async (url, options) => {
     const body = JSON.parse(options.body);
@@ -31,7 +31,7 @@ function setup({profileStatus = 200, commitStatus = 200, admitted = true, answer
     expect(auth).toBe(`Bearer ${tokenOf('amy')}`);
     return Response.json([{missing: body.documents[0]}], {status: profileStatus});
   };
-  const worker = createContractWorker({sampleTexts, fetchImpl, now: () => NOW});
+  const worker = createContractWorker({sampleTexts, fetchImpl, adminTokens: {get: adminToken}, now: () => NOW});
   const call = async ({body = pdf(names[0]), type = 'application/pdf', method = 'POST', url = '/contract-checks', auth = `Bearer ${tokenOf('amy')}`} = {}) => {
     const response = await worker.fetch(new Request(`https://x.workers.dev${url}`, {method,
       headers: {'content-type': type, ...(auth ? {authorization: auth} : {})}, ...(method === 'POST' ? {body} : {})}),
@@ -47,7 +47,7 @@ test.each(names)('the PDF of %s is up to date and gives back its text', name => 
   expect(Buffer.from(pdf(name)).toString('latin1')).toBe(buildPdf(text));
   expect(flat(pdfText(pdf(name)))).toBe(flat(text));
 });
-test('a sample PDF is checked and only its result is saved, as the student, for 30 days', async () => {
+test('a sample PDF is checked and only its result is saved, by the server, for 30 days', async () => {
   const s = setup();
   const {status, body} = await s.call();
   expect(status).toBe(200);
@@ -56,7 +56,7 @@ test('a sample PDF is checked and only its result is saved, as the student, for 
   expect(s.calls.gemini).toHaveLength(1);
   expect(s.calls.gemini[0].redirect).toBe('manual'); // The Cloudflare runtime refuses 'error'.
   const [{body: {writes: [write]}, auth}] = s.calls.commits;
-  expect(auth).toBe(`Bearer ${tokenOf('amy')}`);
+  expect(auth).toBe('Bearer admin-token'); // The Rules refuse a result written by a student.
   expect(write.update.name).toBe(`${ROOT}/contractChecks/${body.checkId}`);
   expect(Object.keys(write.update.fields).sort()).toEqual(['aiGenerated', 'checkId', 'deleteAfter', 'flags', 'summary', 'uid']);
   expect(write.update.fields).toMatchObject({uid: {stringValue: 'amy'}, deleteAfter: {timestampValue: '2027-01-22T04:00:00.000Z'}});
@@ -87,6 +87,12 @@ test.each([
   const s = setup(options);
   expect((await s.call(request)).status).toBe(status);
   expect(s.calls.gemini).toHaveLength(0);
+});
+test('without the server key nothing is sent to Gemini', async () => {
+  const {fail} = require('../../worker/http');
+  const s = setup({adminToken: async () => fail(503, 'server-key-not-configured')});
+  expect(await s.call()).toEqual({status: 503, body: {error: 'server-key-not-configured'}});
+  expect(s.calls).toEqual({gemini: [], commits: []});
 });
 test('a result that cannot be saved is an error', async () => {
   expect(await setup({commitStatus: 500}).call()).toEqual({status: 503, body: {error: 'database-unavailable'}});

@@ -519,13 +519,13 @@ The server leave workflow must capture this snapshot atomically with roster remo
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
-| `checkId` | string | Yes | Owner (on create) | Unique contract check ID. `PRD Section 8` |
-| `uid` | string | Yes | Owner (on create) | Auth UID of uploader. Accessible strictly by owner (`uid == request.auth.uid`). `FR6.2`, `NFR2` |
+| `checkId` | string | Yes | Server | Unique contract check ID. `PRD Section 8` |
+| `uid` | string | Yes | Server | Auth UID of uploader. Accessible strictly by owner (`uid == request.auth.uid`). `FR6.2`, `NFR2` |
 | `summary` | string | Yes | Server | AI-generated plain-language summary. Server-written. `FR6.2`, `E8.3` |
 | `flags` | array<map> | Yes | Server | `[{ level: string ("red_flag"/"check"/"ok"), clause: string, text: string }]`. Server-written. `FR6.2` |
 | `aiGenerated` | boolean | Yes | Server | `true`. Always flagged as AI-generated per FR6.3. `FR6.3` |
-| `createdAt` | timestamp | Yes | Owner (on create) | Check submission timestamp. `PRD Section 8` |
-| `deleteAfter` | timestamp | Yes | Owner / Server | Auto-deletion timestamp: 30 days from creation, checked by the Rules; the nightly Worker run deletes it (`scheduled.js`). `FR6.2`, `PRD Section 8` |
+| `createdAt` | timestamp | Yes | Server | Check submission timestamp. `PRD Section 8` |
+| `deleteAfter` | timestamp | Yes | Server | Auto-deletion timestamp: 30 days from creation; the nightly Worker run deletes it (`scheduled.js`). `FR6.2`, `PRD Section 8` |
 
 ---
 

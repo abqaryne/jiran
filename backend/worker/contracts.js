@@ -1,5 +1,6 @@
 'use strict';
 const {RequestError, fail, json, boundedBytes, firebaseGateway, claimedUid, readDocuments} = require('./http');
+const {createAdminTokens} = require('./admin-token');
 const {pdfText} = require('./contract-pdf');
 const {checkContract, contractCheckFields} = require('../functions/src/contract-check');
 
@@ -40,10 +41,11 @@ function createSampleFinder(sampleTexts) {
 
 /**
  * E8.2 (FR6.2, ADR-0005, ADR-0011): POST /contract-checks takes a sample agreement, as PDF bytes or as the
- * text that the phone read from a photo (the photo itself never leaves the phone), checks its clauses and saves only the result, with the student's own token, in contractChecks. The file is never stored or logged, and
+ * text that the phone read from a photo (the photo itself never leaves the phone), checks its clauses and saves only the result in contractChecks, with the server key: Rules let no student write one. The file is never stored or logged, and
  * nothing except the team's fictional samples can reach Gemini.
  */
-function createContractWorker({sampleTexts, fetchImpl = (...args) => globalThis.fetch(...args), now = Date.now}) {
+function createContractWorker({sampleTexts, fetchImpl = (...args) => globalThis.fetch(...args),
+  adminTokens = createAdminTokens({fetchImpl}), now = Date.now}) {
   const samples = new Map(sampleTexts.map(text => [flat(text), text]));
 
   const findSample = createSampleFinder(sampleTexts);
@@ -69,13 +71,13 @@ function createContractWorker({sampleTexts, fetchImpl = (...args) => globalThis.
     return samples.has(flat(text)) ? {text: samples.get(flat(text))} : {reason: 'not-a-sample'};
   }
 
-  async function save(gateway, uid, result) {
+  async function save(gateway, token, uid, result) {
     const checkId = crypto.randomUUID();
     const {summary, flags, aiGenerated} = contractCheckFields(result);
     let response;
     try {
       response = await fetchImpl(`${gateway.base}:commit`, {method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
-        headers: {authorization: gateway.authorization, 'content-type': 'application/json'},
+        headers: {authorization: `Bearer ${token}`, 'content-type': 'application/json'},
         body: JSON.stringify({writes: [{update: {name: `${gateway.root}/contractChecks/${checkId}`, fields: {
           checkId: string(checkId), uid: string(uid), summary: string(summary), aiGenerated: {booleanValue: aiGenerated},
           flags: {arrayValue: {values: flags.map(({level, clause, text}) => (
@@ -100,8 +102,9 @@ function createContractWorker({sampleTexts, fetchImpl = (...args) => globalThis.
       else if ((await env.AI_LIMITER.limit({key: uid})).success !== true) fail(429, 'too-many-requests');
       const sample = await readSample(request);
       if (sample.reason) return json({ok: false, reason: sample.reason, notLegalAdvice: true});
+      const token = gateway.local ? 'owner' : await adminTokens.get(env); // First: no Gemini request for a result that cannot be saved.
       const result = await checkContract({text: sample.text, sampleTexts, apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, fetchImpl});
-      return json(result.ok ? {checkId: await save(gateway, uid, result), ...result} : result);
+      return json(result.ok ? {checkId: await save(gateway, token, uid, result), ...result} : result);
     } catch (error) {
       if (error instanceof RequestError) return json({error: error.message}, error.status);
       return json({error: 'service-unavailable'}, 503);

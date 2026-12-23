@@ -231,17 +231,15 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   console.log('3. Testing Contract Checks Privacy (ADR-0005)...');
   const contractCheck = {checkId: `cc_${nonce}`, uid: studentA.uid, summary: 'OK', aiGenerated: true,
     flags: [{level: 'ok', clause: '1. Parties', text: 'A usual clause.'}], deleteAfter: new Date(Date.now() + 30 * 86400000)};
-  await assertPermitted(clientA.set(`contractChecks/cc_${nonce}`, contractCheck), 'Student A creates contract check');
-  for (const [label, change] of [['for Student B', {uid: studentB.uid}], ['without the AI mark', {aiGenerated: false}],
-    ['kept for a year', {deleteAfter: new Date(Date.now() + 365 * 86400000)}], ['with the file', {fileText: 'x'}],
-    ['with another ID', {checkId: 'other'}], ['with a chosen creation time', {createdAt: new Date(0)}]]) {
-    await assertDenied(clientA.set(`contractChecks/bad_${nonce}`, {...contractCheck, checkId: `bad_${nonce}`, ...change}),
-      `Student A creates a contract check ${label}`);
-  }
-  const {deleteAfter, ...undated} = contractCheck;
-  await assertDenied(clientA.set(`contractChecks/bad_${nonce}`, {...undated, checkId: `bad_${nonce}`}), 'Contract check without a deletion date');
+  await assertDenied(clientA.set(`contractChecks/cc_${nonce}`, contractCheck), 'Student A writes a result of their own');
+  await assertPermitted(admin.set(`contractChecks/cc_${nonce}`, {...contractCheck, createdAt: new Date()}), 'The server saves a result for Student A');
+  await assertDenied(clientA.set(`contractChecks/cc_${nonce}`, {summary: 'Nothing to worry about.'}, ['summary']), 'Student A changes a saved result');
   await assertPermitted(clientA.get(`contractChecks/cc_${nonce}`), 'Student A reads own contract check');
-  await assertDenied(clientB.get(`contractChecks/cc_${nonce}`), 'Student B reads Student A contract check');
+  for (const [client, label] of [[clientB, 'Student B'], [clientUnverified, 'An unverified student']]) {
+    await assertDenied(client.get(`contractChecks/cc_${nonce}`), `${label} reads Student A contract check`);
+    await assertDenied(client.delete(`contractChecks/cc_${nonce}`), `${label} deletes Student A contract check`);
+  }
+  await assertPermitted(clientA.delete(`contractChecks/cc_${nonce}`), 'Student A deletes own contract check');
 
   console.log('3b. Testing Unit Evaluation privacy and ownership...');
   const evaluationId = `evaluation_${nonce}`;
