@@ -114,6 +114,9 @@
     <fragment android:id="@+id/comparePickFragment"
         android:name="com.jiran.app.ui.evaluate.ComparePickFragment"
         android:label="@string/compare_pick" />
+    <fragment android:id="@+id/transitRouteFragment"
+        android:name="com.jiran.app.ui.route.TransitRouteFragment"
+        android:label="@string/route_title" />
     <fragment android:id="@+id/matchQuestionsFragment"
         android:name="com.jiran.app.ui.match.MatchQuestionsFragment"
         android:label="@string/match_questions_title" />

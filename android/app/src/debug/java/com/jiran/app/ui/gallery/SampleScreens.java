@@ -18,6 +18,7 @@ import com.jiran.app.data.RoomCommuteGateway;
 import com.jiran.app.data.RoomDetailsRepository;
 import com.jiran.app.data.RoomRepository;
 import com.jiran.app.data.RoomsRepository;
+import com.jiran.app.data.TransitRouteGateway;
 import com.jiran.app.domain.request.ConnectionRequest;
 import com.jiran.app.domain.rooms.RoomDetails;
 import com.jiran.app.ui.chat.ChatFragment;
@@ -41,6 +42,7 @@ import com.jiran.app.ui.profile.ProfileSetupActivity;
 import com.jiran.app.ui.rooms.RoomDetailsFragment;
 import com.jiran.app.ui.rooms.RoomsFragment;
 import com.jiran.app.ui.rooms.SavedRoomsFragment;
+import com.jiran.app.ui.route.TransitRouteFragment;
 import com.jiran.app.ui.unit.UnitDataSource;
 import com.jiran.app.ui.unit.UnitFragment;
 import java.util.HashMap;
@@ -61,6 +63,7 @@ public final class SampleScreens {
         SCREENS.put(RoomsFragment.class.getName(), Rooms::new);
         SCREENS.put(SavedRoomsFragment.class.getName(), SavedRooms::new);
         SCREENS.put(RoomDetailsFragment.class.getName(), Details::new);
+        SCREENS.put(TransitRouteFragment.class.getName(), Route::new);
         SCREENS.put(MatchFragment.class.getName(), Matches::new);
         SCREENS.put(MatchQuestionsFragment.class.getName(), Questions::new);
         SCREENS.put(MatchProfileFragment.class.getName(), MatchProfile::new);
@@ -142,6 +145,10 @@ public final class SampleScreens {
 
     public static final class SavedRooms extends SavedRoomsFragment {
         @Override protected RoomsRepository createRepository() { return new SampleRoomsRepository(); }
+    }
+
+    public static final class Route extends TransitRouteFragment {
+        @Override protected TransitRouteGateway createGateway() { return new SampleTransitRouteGateway(); }
     }
 
     public static final class Details extends RoomDetailsFragment {
