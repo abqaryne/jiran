@@ -282,7 +282,11 @@ async function checkCleanup(runtime) {
     seed(`chores/${id}`, {householdId: id}), seed(`chores/${id}-recent`, {householdId: `${id}-recent`}),
     ...Array.from({length: 25}, (_, i) => seed(`expenses/${id}-${i}`, {householdId: id}))]);
   await Promise.all([seed(`contractChecks/${id}`, {uid: 'sample', deleteAfter: stamp(0)}),
-    seed(`contractChecks/${id}-recent`, {uid: 'sample', deleteAfter: stamp(-1)})]);
+    seed(`contractChecks/${id}-recent`, {uid: 'sample', deleteAfter: stamp(-1)}), seed(`groups/${id}-g`, {name: 'sample'}),
+    seed(`groups/${id}-t`, {targetEvalId: `${id}-target`}), seed(`unitEvaluations/${id}`, {expiresAt: stamp(1)}),
+    seed(`unitEvaluations/${id}-recent`, {expiresAt: stamp(-1)}), seed(`unitEvaluations/${id}-target`, {expiresAt: stamp(1)}),
+    seed(`unitEvaluations/${id}-linked`, {expiresAt: stamp(1), groupId: `${id}-g`}),
+    ...Array.from({length: 26}, (_, i) => seed(`unitEvaluations/${id}-old-${i}`, {expiresAt: stamp(2), groupId: `${id}-g`}))]);
   let runs = 0;
   while (runs < 6 && await exists(`households/${id}`)) {
     if (runtime) {
@@ -292,8 +296,9 @@ async function checkCleanup(runtime) {
     runs++;
   }
   assert.ok(runs > 1, 'More than one run was needed');
-  for (const path of [`contractChecks/${id}`, `households/${id}`, `chores/${id}`, `expenses/${id}-0`, `expenses/${id}-24`]) assert.equal(await exists(path), false, path);
-  for (const path of [`contractChecks/${id}-recent`, `households/${id}-recent`, `chores/${id}-recent`]) assert.equal(await exists(path), true, path);
+  for (const path of [`contractChecks/${id}`, `unitEvaluations/${id}`, `households/${id}`, `chores/${id}`, `expenses/${id}-0`, `expenses/${id}-24`]) assert.equal(await exists(path), false, path);
+  for (const path of [`contractChecks/${id}-recent`, `unitEvaluations/${id}-recent`, `unitEvaluations/${id}-target`, `unitEvaluations/${id}-linked`,
+    `unitEvaluations/${id}-old-25`, `households/${id}-recent`, `chores/${id}-recent`]) assert.equal(await exists(path), true, path);
   console.log(`PASS: the nightly cleanup removed an old Household in ${runs} runs and kept a recent one`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

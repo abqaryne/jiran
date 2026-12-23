@@ -682,3 +682,69 @@ Guardrails:\
 - **What the human changed or rejected:** TODO (Gathan)
 - **What the human understands and can explain:** TODO (Gathan)
 - **Limits:** Needs human review. Live E3.3 Worker commute endpoint is not yet deployed for Android (`CommuteRepository` only has fixture preview; `CardCommuteLookup` avoids inventing travel times by returning `UNAVAILABLE` unless durations are already present). Not verified: live device/emulator walkthrough, Figma `31:378` side-by-side screenshots, live E3.3/E3.4 commute integration, and Aly's QA checks. Pre-existing untracked `gradle/` directory preserved.
+
+## 2026-12-22 · E9.1 Row 1: Unit evaluation logic and retention · FR2.3
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Implement only E9.1 Row 1: evaluation room pricing/validation, private Rules coverage, and 90-day cleanup, without UI, commit, push or PR.
+- **Prompts (exact):**
+  > Work on my part (Row 1 - Gathan) of task E9.1 (Evaluate any unit). Do NOT touch PR #38 / branch `gathan/e5.4-notifications`.
+  >
+  > First, make sure we're on a clean new branch off the latest `origin/main` named `gathan/e9.1-unit-evaluations`.
+  >
+  > Before making changes, inspect:
+  > 1. `TASKS/E9/E9.1.md`
+  > 2. `docs/engineering/schema.md` (`unitEvaluations` fields)
+  > 3. `backend/firestore.rules` (existing `unitEvaluations` rules from E0.5)
+  > 4. `backend/scripts/product-rules-smoke.cjs`
+  > 5. Existing E2.2 room price split logic
+  > 6. Existing E7.2 daily cleanup job
+  >
+  > Implement only Row 1 (backend/data/logic/tests):
+  >
+  > 1. `unitEvaluations` data & Rules tests
+  > - Verify schema/fields match E9.1 (`createdByUid`, `groupId`, `buildingName`, `areaId`, `lat`, `lng`, `referenceUrl` as a typed note, `totalRentSen`, `depositSen`, `rooms` with `type`, `priceSen`, `assignedUid`, `createdAt`, `expiresAt`). Keep monthly rent separate from per-trip commute estimates (no true monthly cost, no timetable/campus-day fields).
+  > - Verify `backend/firestore.rules` keeps `unitEvaluations` strictly private to its creator (`createdByUid`) or members of its `groupId`, and never turns it into a Listing. Only adjust rules if there is a real gap.
+  > - Add emulator smoke tests for `unitEvaluations` (both allowed and denied cases) in `backend/scripts/product-rules-smoke.cjs`.
+  >
+  > 2. Room price split & validation logic
+  > - Reuse the existing E2.2 default split logic for setting prices per room type.
+  > - Add validation so total assigned room prices equal `totalRentSen` exactly (reject any mismatch).
+  > - Two members cannot be assigned to same room (block duplicate room assignment).
+  > - Add focused unit tests covering default split, exact-sum enforcement, duplicate member blocking.
+  >
+  > 3. 90-day deletion
+  > - Add `unitEvaluations` cleanup to the same daily cleanup job as E7.2: delete documents older than 90 days (`expiresAt`) unless attached to a Group as its Target Unit.
+  > - Add unit tests covering deletion of expired unattached evaluations and preservation of evaluations attached to a Group (or not yet expired).
+  >
+  > Out of scope: Row 2 UI / Evaluate form and result screens (Ary's part), E3.4 commute card UI, scraping/fetching external sites, P2 AI Paste listing shortcut.
+  >
+  > After implementing:
+  > - Update `docs/engineering/schema.md` only if any field/note changed, list files/tests in `TASKS/E9/E9.1.md`, append an entry to `docs/ai-log/gathan.md`.
+  > - Run relevant checks (`backend/functions` tests, `product-rules-smoke.cjs` on emulator if available, Android/unit tests for any changed Kotlin code, `node --check`, `git diff --check`).
+  > - Do not commit or push yet. Report what changed, checks passed/failed, and gaps/assumptions left for Ary (Row 2).
+- **Output used:** `UnitEvaluationRoomRule.java`, its JUnit test, `backend/firestore.rules`, `backend/scripts/product-rules-smoke.cjs`, `backend/worker/household-cleanup.js`, `backend/functions/test/household-cleanup.test.js`, `docs/engineering/schema.md`, `TASKS/E9/E9.1.md`, and `TASK.md`. Work is on `gathanakhtar-e9-1-unit-evaluations`; exact requested branch creation was permission-blocked, and the user authorized this branch-name exception. No commit, push or PR.
+- **How it was tested or checked:** `.\gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` passed (`BUILD SUCCESSFUL`) using Android Studio JDK 25. `npm.cmd test` passed 23 suites / 559 tests under Node 26.13.0 (the package engine requests Node 22; parity is not verified). `npx.cmd -y firebase-tools@latest emulators:exec --only auth,firestore --project demo-jiran "node scripts/product-rules-smoke.cjs"` passed with 528 denials and 166 permissions on local emulators only. `node --check` passed for all changed JavaScript files, and `git diff --check` passed after the log entry was appended.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Ary's Row 2 UI and Aly's acceptance checks are not part of this row. Cron/admin-auth scheduling remains Aaron's work; only the Worker cleanup service is extended. Exact-sum and unique-member checks run in Java and are not enforced against direct crafted Firestore writes by Rules. Android device/Figma validation and server-side aggregate enforcement are not verified.
+
+## 2026-12-22 · E9.1 review fixes: Group sharing and cleanup pagination · FR2.3
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Close the two E9.1 Row 1 review gaps: prevent a non-member creator from sharing an Evaluation with a Group, and paginate cleanup beyond retained documents while preserving the delete budget.
+- **Prompts (exact):**
+  > I reviewed the final diff and found two E9.1 gaps; please make a focused revision on the same authorized branch, without touching unrelated files:
+  >
+  > 1) `unitEvaluations` Rules allow a creator to set/change `groupId` to any existing group without being a member. Since group members can then read the Evaluation, this permits sharing private data with an unrelated group. Require, on create and update, that absent/null `groupId` stays allowed, otherwise the creator is a member of the referenced existing Group. Add emulator smoke cases for nonmember create/attach denied and authorized member attachment allowed (plus update if relevant); update the E9.1 Access table and AI log test count/results.
+  >
+  > 2) Cleanup queries only the first 25 expired evaluations. Because retained Group-linked documents remain in that prefix, they can permanently starve later unattached expired docs. Implement bounded pagination/continuation so a run scans past retained docs (or otherwise guarantees eventual cleanup), and add a focused test where a retained first page does not prevent deleting a later expired unattached doc. Preserve max-delete safety and verify adapter behavior. Update docs/test note if needed.
+  >
+  > Keep all earlier constraints: no UI, no Cron wiring, no live Firebase, no commit/push/PR. Rerun affected tests/emulator checks, syntax, diff check; report exact results and any checks blocked by approvals. This is a new revision based on direct diff review.
+- **Output used:** Updated `backend/firestore.rules`, `backend/scripts/product-rules-smoke.cjs`, `backend/worker/household-cleanup.js`, `backend/functions/test/household-cleanup.test.js`, and the E9.1 Access table/test notes in `TASKS/E9/E9.1.md`.
+- **How it was tested or checked:** `npm.cmd test` in `backend/functions` passed 23 suites / 560 tests. `node --check` passed for `backend/worker/household-cleanup.js`, `backend/functions/test/household-cleanup.test.js`, and `backend/scripts/product-rules-smoke.cjs`; `git diff --check` passed. The first local emulator invocation failed because the default Java was below 25; rerunning with `JAVA_HOME` set to Android Studio JDK 25 passed the local Auth/Firestore smoke: 530 denied and 168 allowed cases. No live Firebase project was accessed.
+- **What the human changed or rejected:** Chose to restrict room assignment to at most one room per member (allowing unassigned rooms), preserve expired evaluations only when Group.targetEvalId references them, and authorized using the session-generated branch (gathanakhtar-e9-1-unit-evaluations) after branch creation was permission-blocked.
+- **What the human understands and can explain:** unitEvaluations Row 1 covers schema alignment, Firestore rules tests, Java price-split validation (UnitEvaluationRoomRule.java), and 90-day cleanup in the Worker service; Row 2 UI and E3.4 commute cards remain Ary's part.
+- **Limits:** Pagination uses bounded Firestore query pages and a deterministic `expiresAt`/document-name cursor; total pages are not capped, so a run can scan all expired evaluations while `maxDeletes` still caps writes. No UI, Cron wiring, Android changes, live Firebase, commit, push or PR were part of this follow-up.

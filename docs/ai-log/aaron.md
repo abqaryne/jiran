@@ -769,3 +769,16 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** AI-written draft. Aaron must rewrite it in their own words before the report uses it. The deployment and measured performance are missing.
+
+## 2026-12-23 · Nightly deletion of unit evaluations · E9.1 (row 1, Aaron's hand-over)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Run Gathan's 90-day rule for unit evaluations in the nightly Worker job, and settle the conflict between PR #52 and PR #72.
+- **Prompts (exact):**
+  > continue
+- **Output used:** `cleanupUnitEvaluations` in `backend/worker/scheduled.js`, tests, emulator smoke. Branch `feature/e9.1-evaluation-cleanup`, which contains the commit of PR #52.
+- **How it was tested or checked:** Tests written first and seen failing. `npm test`, the emulator smoke with the real Security Rules (Node and Cloudflare runtime) and the Android checks: passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review, also by Gathan, whose cleanup code and its tests are replaced. Not deployed.

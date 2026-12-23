@@ -536,6 +536,14 @@ service cloud.firestore {
     }
 
     // --- 2.10 Unit Evaluations ---
+    function evaluationGroupMayBeShared() {
+      let groupId = request.resource.data.get('groupId', null);
+      return groupId == null
+        || (groupId is string
+          && exists(/databases/$(database)/documents/groups/$(groupId))
+          && request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.memberUids);
+    }
+
     match /unitEvaluations/{evalId} {
       // Private evaluation of a unit: creator or attached group members
       allow read: if isVerifiedUmUser() && (
@@ -544,8 +552,14 @@ service cloud.firestore {
             && exists(/databases/$(database)/documents/groups/$(resource.data.groupId))
             && request.auth.uid in get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data.memberUids)
       );
-      allow create: if isVerifiedUmUser() && request.resource.data.createdByUid == request.auth.uid;
-      allow update, delete: if isVerifiedUmUser() && resource.data.createdByUid == request.auth.uid;
+      allow create: if isVerifiedUmUser()
+        && request.resource.data.createdByUid == request.auth.uid
+        && evaluationGroupMayBeShared();
+      allow update: if isVerifiedUmUser()
+        && resource.data.createdByUid == request.auth.uid
+        && request.resource.data.createdByUid == resource.data.createdByUid
+        && evaluationGroupMayBeShared();
+      allow delete: if isVerifiedUmUser() && resource.data.createdByUid == request.auth.uid;
     }
 
     // E7.2 schema: top-level households, expenses and chores (schema.md 2.11-2.13).

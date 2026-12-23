@@ -30,7 +30,7 @@ const job = (fetchImpl, get = async () => 'admin-token') => createScheduledClean
 
 test('deletes a Household past its retention with the server key', async () => {
   const db = database(2);
-  expect(await job(db.fetchImpl).run(env, NOW)).toEqual({deletedContractChecks: 0, deletedDocuments: 3, deletedHouseholds: 1, incomplete: false});
+  expect(await job(db.fetchImpl).run(env, NOW)).toEqual({deletedContractChecks: 0, deletedUnitEvaluations: 0, deletedDocuments: 3, deletedHouseholds: 1, incomplete: false});
   expect(db.docs.size).toBe(0);
   expect(new Set(db.calls.map(call => call.auth))).toEqual(new Set(['Bearer admin-token']));
 });
@@ -70,11 +70,77 @@ test('deletes contract results past their date in two requests, also when the Ho
   const cleanup = job(async (url, options) => {
     const body = options.body && JSON.parse(options.body);
     if (body?.structuredQuery?.from[0].collectionId === 'households') return new Response('{}', {status: 500});
-    requests.push(body);
+    if (body?.structuredQuery?.from[0].collectionId !== 'unitEvaluations') requests.push(body);
     return db.fetchImpl(url, options);
   });
   await expect(cleanup.run(env, NOW)).rejects.toThrow('retention-cleanup-failed');
   expect([...db.docs.keys()]).toEqual([`${ROOT}/households/old`]);
   expect(requests).toHaveLength(2);
   expect(requests[0].structuredQuery.where.fieldFilter).toEqual({field: {fieldPath: 'deleteAfter'}, op: 'LESS_THAN_OR_EQUAL', value: {timestampValue: NOW.toISOString()}});
+});
+
+describe('unit evaluations past their 90 days', () => {
+  const at = days => ({timestampValue: new Date(NOW.getTime() + days * 86400000).toISOString()});
+  const evaluation = (id, expiresAt, groupId) => ({name: `${ROOT}/unitEvaluations/${id}`, updateTime: 'v',
+    fields: {expiresAt, ...(groupId ? {groupId: {stringValue: groupId}} : {})}});
+
+  /** Answers the four calls of this job as Firestore does, with ordering, a cursor and preconditions. */
+  function evaluations(list, groups = {}) {
+    const docs = new Map(list.map(doc => [doc.name, doc])), calls = [];
+    const key = doc => doc.fields.expiresAt.timestampValue + doc.name;
+    const fetchImpl = async (url, options) => {
+      const body = JSON.parse(options.body), query = body.structuredQuery, from = query?.from[0].collectionId;
+      calls.push(from || url.split(':').pop());
+      if (from === 'unitEvaluations') {
+        const [stamp, name] = query.startAt?.values || [];
+        const after = stamp ? stamp.timestampValue + name.referenceValue : '';
+        const found = [...docs.values()].filter(doc => doc.fields.expiresAt.timestampValue <= query.where.fieldFilter.value.timestampValue)
+          .sort((a, b) => (key(a) < key(b) ? -1 : 1)).filter(doc => key(doc) > after).slice(0, query.limit);
+        return Response.json(found.length ? found.map(document => ({document})) : [{readTime: 'now'}]);
+      }
+      if (from === 'groups') {
+        const wanted = query.where.fieldFilter.value.arrayValue.values.map(value => value.stringValue);
+        return Response.json(Object.entries(groups).filter(([, target]) => wanted.includes(target))
+          .map(([id, target]) => ({document: {name: `${ROOT}/groups/${id}`, fields: {targetEvalId: {stringValue: target}}}})));
+      }
+      if (from) return Response.json([]);
+      if (url.endsWith(':batchGet')) {
+        return Response.json(body.documents.map(name => (name.split('/').pop() in groups ? {found: {name}} : {missing: name})));
+      }
+      for (const write of body.writes) {
+        expect(write.currentDocument).toEqual({updateTime: 'v'}); // Changed since it was read: do not delete.
+        docs.delete(write.delete);
+      }
+      return Response.json({});
+    };
+    return {fetchImpl, calls, left: () => [...docs.keys()].map(name => name.split('/').pop())};
+  }
+
+  test('only those without a Group are deleted', async () => {
+    const db = evaluations([evaluation('alone', at(-1)), evaluation('today', at(0)), evaluation('not-yet', at(1)),
+      evaluation('in-group', at(-1), 'g1'), evaluation('target', at(-1)), evaluation('group-gone', at(-1), 'g9'),
+      evaluation('bad-group', at(-1), 'a/../b')], {g1: null, g2: 'target'});
+    expect(await job(db.fetchImpl).run(env, NOW)).toMatchObject({deletedUnitEvaluations: 4, incomplete: false});
+    expect(db.left().sort()).toEqual(['in-group', 'not-yet', 'target']);
+  });
+  test('many old evaluations that are still in a Group do not block the ones behind them', async () => {
+    const kept = Array.from({length: 120}, (_, i) => evaluation(`kept-${i}`, at(-9), 'g1'));
+    const db = evaluations([...kept, evaluation('last', at(-1))], {g1: null});
+    expect(await job(db.fetchImpl).run(env, NOW)).toMatchObject({deletedUnitEvaluations: 1});
+    expect(db.left()).toHaveLength(120);
+    expect(db.calls.length).toBeLessThanOrEqual(48);
+  });
+  test('a very long list leaves requests for the Households', async () => {
+    const kept = Array.from({length: 600}, (_, i) => evaluation(`kept-${i}`, at(-9), 'g1'));
+    const db = evaluations(kept, {g1: null});
+    expect(await job(db.fetchImpl).run(env, NOW)).toMatchObject({deletedHouseholds: 0, incomplete: true});
+    expect(db.calls).toContain('households');
+  });
+  test('when it fails, the Households still get their turn and the run reports it', async () => {
+    const db = database(0);
+    const cleanup = job(async (url, options) => (options.body?.includes('unitEvaluations')
+      ? new Response('{}', {status: 500}) : db.fetchImpl(url, options)));
+    await expect(cleanup.run(env, NOW)).rejects.toThrow('retention-cleanup-failed');
+    expect(db.docs.size).toBe(0);
+  });
 });

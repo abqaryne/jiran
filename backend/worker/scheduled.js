@@ -6,24 +6,60 @@ const {cleanupClosedHouseholds, createHouseholdCleanupStore} = require('./househ
 const MAX_REQUESTS = 48;
 const EMULATOR = '127.0.0.1:8080';
 
+const expiredQuery = (collectionId, fieldPath, now, options) => ({structuredQuery: {from: [{collectionId}],
+  where: {fieldFilter: {field: {fieldPath}, op: 'LESS_THAN_OR_EQUAL', value: {timestampValue: now.toISOString()}}}, ...options}});
+const documents = rows => rows.filter(row => row.document).map(row => row.document);
+
 /** Deletes contract results past their deleteAfter (30 days, schema 2.14) in two requests. */
-async function cleanupContractChecks({base, accessToken, fetchImpl, now}) {
-  const post = async (action, body) => {
-    const response = await fetchImpl(`${base}:${action}`, {method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
-      headers: {authorization: `Bearer ${accessToken}`, 'content-type': 'application/json'}, body: JSON.stringify(body)});
-    if (!response.ok) throw new Error();
-    return response.json();
-  };
-  const rows = await post('runQuery', {structuredQuery: {from: [{collectionId: 'contractChecks'}], select: {fields: [{fieldPath: '__name__'}]},
-    where: {fieldFilter: {field: {fieldPath: 'deleteAfter'}, op: 'LESS_THAN_OR_EQUAL', value: {timestampValue: now.toISOString()}}}, limit: 300}});
-  const names = rows.filter(row => row.document).map(row => row.document.name);
+async function cleanupContractChecks(post, now) {
+  const rows = await post('runQuery', expiredQuery('contractChecks', 'deleteAfter', now,
+    {select: {fields: [{fieldPath: '__name__'}]}, limit: 300}));
+  const names = documents(rows).map(doc => doc.name);
   if (names.length) await post('commit', {writes: names.map(name => ({delete: name}))});
   return names.length;
 }
 
+const EVALUATION_PAGE = 25; // Firestore compares with at most 30 values in one query.
+const EVALUATION_PAGES = 8; // At most four requests each, so the Households keep their share of the run.
+
+/** The expired evaluations of one page that no Group uses: neither through their groupId nor as a Group's target. */
+async function withoutGroup(post, root, page) {
+  const groupOf = doc => {
+    const id = doc.fields?.groupId?.stringValue;
+    return id && /^[A-Za-z0-9_-]{1,128}$/.test(id) ? `${root}/groups/${id}` : null; // Any other text names no Group.
+  };
+  const groups = [...new Set(page.map(groupOf).filter(Boolean))];
+  const existing = new Set(groups.length ? (await post('batchGet', {documents: groups, mask: {fieldPaths: ['targetEvalId']}}))
+    .filter(row => row.found).map(row => row.found.name) : []);
+  const free = page.filter(doc => !existing.has(groupOf(doc)));
+  if (!free.length) return free;
+  const idOf = doc => doc.name.split('/').pop();
+  const targeting = documents(await post('runQuery', {structuredQuery: {from: [{collectionId: 'groups'}],
+    where: {fieldFilter: {field: {fieldPath: 'targetEvalId'}, op: 'IN', value: {arrayValue: {values: free.map(doc => ({stringValue: idOf(doc)}))}}}}}}));
+  const targets = new Set(targeting.map(group => group.fields.targetEvalId.stringValue));
+  return free.filter(doc => !targets.has(idOf(doc)));
+}
+
+/** Deletes unit evaluations past their expiresAt (90 days, schema 2.10) unless a Group uses them. */
+async function cleanupUnitEvaluations(post, root, now) {
+  let deleted = 0, cursor;
+  for (let pages = 0; pages < EVALUATION_PAGES; pages++) {
+    const page = documents(await post('runQuery', expiredQuery('unitEvaluations', 'expiresAt', now, {limit: EVALUATION_PAGE,
+      orderBy: ['expiresAt', '__name__'].map(fieldPath => ({field: {fieldPath}, direction: 'ASCENDING'})),
+      ...(cursor ? {startAt: {values: [cursor.fields.expiresAt, {referenceValue: cursor.name}], before: false}} : {})})));
+    const unused = page.length ? await withoutGroup(post, root, page) : [];
+    // The precondition keeps an evaluation that was changed, for example linked to a Group, since it was read.
+    if (unused.length) await post('commit', {writes: unused.map(doc => ({delete: doc.name, currentDocument: {updateTime: doc.updateTime}}))});
+    deleted += unused.length;
+    if (page.length < EVALUATION_PAGE) return {deleted, complete: true};
+    cursor = page[page.length - 1];
+  }
+  return {deleted, complete: false};
+}
+
 /**
- * E7.2 and E8.3: the nightly Cron run that deletes what is past its retention: contract results after 30 days and closed
- * Households after six months. A run that reaches the request limit stops; a Household itself is deleted last, so the
+ * E7.2, E8.3 and E9.1: the nightly Cron run that deletes what is past its retention: contract results after 30 days, unit
+ * evaluations without a Group after 90 days and closed Households after six months. A run that reaches the request limit stops; a Household itself is deleted last, so the
  * next run continues where this one ended.
  */
 function createScheduledCleanup({fetchImpl = (...args) => globalThis.fetch(...args),
@@ -36,16 +72,29 @@ function createScheduledCleanup({fetchImpl = (...args) => globalThis.fetch(...ar
       requests++;
       return fetchImpl(...args);
     };
-    const counts = {deletedContractChecks: 0};
+    const counts = {deletedContractChecks: 0, deletedUnitEvaluations: 0};
     try {
       if (!local && (env.MODE !== 'production' || env.FIREBASE_PROJECT_ID !== 'jiran-mad')) throw new Error();
       const projectId = env.FIREBASE_PROJECT_ID, accessToken = local ? 'owner' : await adminTokens.get(env);
-      const base = `${local ? `http://${EMULATOR}` : 'https://firestore.googleapis.com'}/v1/projects/${projectId}/databases/(default)/documents`;
+      const root = `projects/${projectId}/databases/(default)/documents`;
+      const post = async (action, body) => {
+        const response = await limited(`${local ? `http://${EMULATOR}` : 'https://firestore.googleapis.com'}/v1/${root}:${action}`, {
+          method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
+          headers: {authorization: `Bearer ${accessToken}`, 'content-type': 'application/json'}, body: JSON.stringify(body)});
+        if (!response.ok) throw new Error();
+        return response.json();
+      };
+      // One part that fails does not take the turn of the next.
+      try { counts.deletedContractChecks = await cleanupContractChecks(post, now); } catch { failed = true; }
+      let evaluationsLeft = false;
       try {
-        counts.deletedContractChecks = await cleanupContractChecks({base, accessToken, fetchImpl: limited, now});
-      } catch { failed = true; } // The Households still get their turn.
+        const {deleted, complete} = await cleanupUnitEvaluations(post, root, now);
+        counts.deletedUnitEvaluations = deleted;
+        evaluationsLeft = !complete;
+      } catch { failed = true; }
       const store = createHouseholdCleanupStore({projectId, accessToken, fetchImpl: limited, ...(local ? {emulatorHost: EMULATOR} : {})});
       Object.assign(counts, await cleanupClosedHouseholds(store, {now}));
+      if (evaluationsLeft) counts.incomplete = true;
     } catch {
       if (stopped) counts.incomplete = true;
       else failed = true;
