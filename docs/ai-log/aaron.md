@@ -301,7 +301,7 @@ times, dates, task breakdown or Trello evidence were fabricated or posted.
   production-dependency audit (zero vulnerabilities). Independent AI review
   reproduced a cooldown defect, then confirmed its fix and passed30 cache tests.
   Layout verification is in progress; see the batch ledger for final evidence.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner). Read the cache
   module and tests; explain freshness expiry, single-flight, cooldowns and why
   synthetic keys do not prove live Firebase acceptance. Run the README commands.
@@ -329,7 +329,7 @@ its missing JAR. Human review remains TODO (owner).
   incomplete-upload timeout through actual workerd. Preceding layout smoke
   exited0; all Firebase auth/rules/commute/match smoke checks passed. No new live
   operation was performed. Android checks passed on unchanged application code.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner). Read read-json.mjs
   and its tests; explain byte limits, elapsed-time checks, cancellation and cleanup.
 - **Limits:** Needs human review. This does not prove production overall latency,
@@ -349,7 +349,7 @@ its missing JAR. Human review remains TODO (owner).
   and release pages. Parsed workflow YAML successfully. Previous exact-head
   CI40450523624 at317fc9c passed all three jobs. New action execution awaits CI.
   Application Node22/JDK25, job names, permissions and working directories retained.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner). Explain the
   distinction between the action's Node24 runtime and the application's Node22;
   explain why basic caching was selected for the free-only requirement.
@@ -374,7 +374,7 @@ its missing JAR. Human review remains TODO (owner).
   and passed all11 quota tests. Report body counts are350/400 words by whitespace;
   prose checked against implemented modules and recorded validation. Prior exact
   head a5b7d85 passed all three CI jobs; new quota work awaits its own CI run.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner). Read quota.mjs and
   explain why all account/user checks share a transaction, why rolling24h is more
   conservative, why failures remain charged, and why an identity-bound fixed
@@ -400,7 +400,7 @@ its missing JAR. Human review remains TODO (owner).
   Found the non-T789 Universiti stop and the16 November feeder expiry boundary.
   Official Rapid Pelajar pages/PDF returned403; PDF skill was consulted for a
   read-only attempt, but no inaccessible PDF terms were claimed verified.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner). Explain subsidy
   eligibility, pass-versus-per-trip accounting, stale schedules, transfer paths,
   and why an unknown parking/fare value cannot be zero.
@@ -433,7 +433,7 @@ its missing JAR. Human review remains TODO (owner).
   through chained walks and ignored feed_info validity, then hit a usage limit.
   Both were reproduced with failing tests and fixed. No clean final review is
   claimed; follow-up review remains open.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner). Read the two
   modules and run their tests. Explain calendars/exceptions, extended service
   days, estimated headways, transfer context, freshness/validity and unknown fares.
@@ -483,7 +483,7 @@ build passed with the incoming launcher. No device or production completion clai
   and source-evaluation wording were refreshed. Final checks/CI recorded below.
 - **Delegated load review prompt (exact):**
   > Independent review of load preparation in C:/Users/kikee_07xsqul/Downloads/Year Two/Jiran/jiran. Read AGENTS.md and Batch H docs/superpowers/plans/2026-10-27-aaron-solo-work.md. New files backend/tests/load/fixture-contract.mjs/.test.mjs, commute-fixture.k6.js, backend/scripts/run-fixture-load.cjs; CI/package scripts modified. Require fixed local demo endpoint,100 distinct verified synthetic Auth users+one unverified,tokenfile ignored/no token output, separate50/100 VU60s phases,semantic response checks/auth negativecases,proper thresholds and participation. Main purpose realistic preparation; not production NFR claim. First fullrun failed100user p95˜3495ms/33positive request failures out5812; all5negativecontracts passed. That run loaded script before newly added completed_users instrumentation; second unchanged60s run now live session25447 includes participation counters+source manifest. Do not edit files while run active. Identify actionable defects/security/measurement flaws, don't weaken thresholds or invent workingproduction backend. Six purehelper/guard tests pass. Reviewer needed by requesting-code-review skill; focused tests okay.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Aaron chose to keep the six reported hours as a draft. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner). Run the helper
   checks and read the workload/runner. Explain simulation versus production,
   expected rejections, participation, token cleanup, p95 and why both runs remain
@@ -515,7 +515,7 @@ is required before closing this task; prior success is not reused as its result.
   > can u rename ur commit based on the newest rules
 - **Output used:** Latest commit subject changed from `[Infra][CI] update remaining Android setup action` to `[E0.1] Update Android setup action`; this entry appended to `docs/ai-log/aaron.md` on the existing PR #2 branch.
 - **How it was tested or checked:** Fetched origin/main and checked its AGENTS.md convention; mapped CI maintenance to E0.1 in docs/team/aaron.md. Checked the amendment diff and commit subject. No application code changed; application tests were not rerun for this metadata/log-only task.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Aaron asked for the new name and approved the force-with-lease push. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Only the latest commit is renamed; historical commits retain their original subjects. Publishing the amended commit requires explicit permission for a force-with-lease push under AGENTS.md; remote publication is pending that permission.
 
@@ -543,7 +543,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   > do it for my others too
 - **Output used:** Reword 24 remaining legacy subjects in the 25 Aaron commits exclusive to `feature/aaron-commute-core`, using E0.1, E0.2, E3.3, E4.2 and E6.2 from docs/team/trello-cards.md and the team/personal plan. The latest E0.1 subject is retained. PR #2 remains the review location. Preserve existing subject detail and message bodies. Retain an ignored local old/new commit map and backup ref for recovery.
 - **How it was tested or checked:** Fetched origin/main and inspected Ary's latest convention commit and the story cards. Rewrite verification requires identical trees for every historical commit, with only this log appended at the final tree; identical author/committer metadata, correctly mapped parents and message bodies; unchanged upstream commit objects; all 25 final subjects in story format and a clean worktree. Remote publication uses the previously approved force-with-lease method with an explicit expected old tip, followed by remote-hash verification.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Aaron rejected the first result, which renamed only the latest commit, and asked for the other commits too. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Subject labels do not mean story acceptance or production readiness. Already-merged commits on main and teammates' commits are not renamed. No application code change or new application-test/CI result is claimed. Earlier hashes cited in historical evidence remain historical observations.
 
@@ -560,7 +560,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   > 1. later 2. the best possible business application decisions 3. 4. make PR
 - **Output used:** Branch `feature/aaron-sync-verify` from origin/main (521a114). New tests in `backend/functions/test/match.test.js` (smoking/pets mismatch, ordinal mid-range values). This entry. Jira was not reachable (connector not authorised); the summary came from git history and task files.
 - **How it was tested or checked:** `npm test` in backend/functions: 19 suites, 414 tests passed before the change; `npx jest test/match.test.js`: 47 passed after it. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` with ANDROID_HOME set: BUILD SUCCESSFUL. Full `npm test` rerun after the new tests: 423 passed; after the budget change 425 passed. CI, emulator smoke and load tests were not run.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Aaron left the open choices to the AI ("the best possible business application decisions") and asked for a PR. Ary accepted the single-value budget rule on 22 Dec 2026 (PR #32). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Findings from reading code only, not QA acceptance: assumption #9 match weights are still not set (tests use synthetic-v1); a single-value budget inside a range scores 0 (design decision open); E3.4 is not wired to the Rooms screen and has no shared cache; E3.3 cost sources are validated but optional.
 
@@ -575,7 +575,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (with a screenshot of the status table for E0.2, E0.6, E3.3, E3.4, E6.2 and E4.4)
 - **Output used:** `classDays` and `overlappingClassDays` removed from `backend/functions/src/match.js`, the match fixture, `match-smoke.cjs`, `api-contracts.md`, `schema.md`, the Android `MatchSummary` parser, the match preview screen and its strings. Branch `feature/e6.2-drop-class-days`.
 - **How it was tested or checked:** The tests were changed first and failed (6 backend, 3 Android). After the change: `npm test` 553 passed; `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` BUILD SUCCESSFUL. The emulator smoke script and the instrumented `MatchIntegrationTest` were changed but not run.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Ary had removed the class timetable on 10 Nov 2026. Gathan reviewed the schema change and found no blocker (PR #57). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. The match weights are still placeholders (assumption #9).
 
@@ -590,7 +590,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (same screenshot as the E6.2 entry of this date)
 - **Output used:** `backend/functions/src/ors-client.js`, `transit-planner.js`, changes in `commute-pricing.js`, `commute-service.js`, `commute.js`, `gtfs-journey.js`; `backend/scripts/build-transit-data.cjs`; data in `backend/functions/config` (`transit-um.json`, `um-shuttle.json`, `faculties.json`, `commute-assumptions.json`); `docs/research/transit-coverage-2026-12-23.md`; `ASSUMPTIONS.md` rows 3 to 5. Branch `feature/e3.3-free-routing`.
 - **How it was tested or checked:** Tests written first and seen failing. The planner's queue was replaced by a heap: the answers for 136 area, faculty and time combinations were the same before and after. `npm test` in `backend/functions` passes. No live openrouteservice call was made (no key).
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Faculty and shuttle stop points come from OpenStreetMap and are not verified entrances. The RM1.00 feeder fare was seen only in a search excerpt. The rail timetable ends on 31 Dec 2026 and must be refreshed. The shuttle data comes from Dafi's branch, which is not merged.
 
@@ -605,7 +605,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (same screenshot as the E6.2 entry of this date)
 - **Output used:** `backend/worker/commute.js`, `http.js`, `index.mjs`, `listings.js` (shared helpers moved out); `backend/scripts/worker-smoke.cjs` and its CI step; a fix in `commute-service.js`; Android `CommuteApi`, `CommuteCards`, `WorkerCommuteLookup`, `CommuteLookup`, `CardCommuteLookup`, `CommuteSummary`, `RoomsViewModel` and one line in `RoomsFragment` and `SavedRoomsFragment`; `api-contracts.md`. Branch `feature/e3.4-commute-api`.
 - **How it was tested or checked:** Tests written first and seen failing. `npm test`: 618 passed. `worker-smoke.cjs` on the Auth and Firestore emulators: passed; it first failed and showed that every request with a moving clock was refused, which was then fixed with a unit test. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug`: BUILD SUCCESSFUL.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Ary removed the travel time from the Room card and asked for estimates only when the travel-time filter is used (PR #59). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Added the same day:** after `main` was merged in, `WorkerRoomCommuteGateway` and `CommuteSummary.Option.steps` connect Ary's E4.2 card (one line in `RoomDetailsFragment`). Prompt: "login already make the respective prs make sure my part 100% is finish". Tests first, then the Gradle checks.
 - **Limits:** Needs human review. Not deployed, no live openrouteservice call, not run on a device. The provider's terms on caching could not be read. `RoomsViewModel` and the two fragments are Gathan's screens.
@@ -621,7 +621,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (same screenshot as the E6.2 entry of this date)
 - **Output used:** `POST /transit-route` in `backend/worker/commute.js`, its tests, the contract in `api-contracts.md`. Branch `feature/e4.4-transit-route`.
 - **How it was tested or checked:** Four tests written first and seen failing. `npm test`: 622 passed. `worker-smoke.cjs` on the emulators: passed.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Not deployed. Ary's map page is not part of this work.
 
@@ -636,7 +636,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (same screenshot as the E6.2 entry of this date)
 - **Output used:** `backend/worker/wrangler.toml` and `README.md`, `--runtime` mode of `backend/scripts/worker-smoke.cjs`, two CI steps, `docs/research/free-plan-limits-2026-12-23.md`, `ASSUMPTIONS.md` row 11. Branch `feature/e0.2-jiran-api-worker`.
 - **How it was tested or checked:** `wrangler deploy --dry-run --env production` succeeded and listed the KV namespace and the limiter. `worker-smoke.cjs` passed in Node and in the Cloudflare runtime (`wrangler dev`) against the Auth and Firestore emulators. The CI workflow itself has not run.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. **Nothing was deployed** and no key exists. The openrouteservice limits come from a search excerpt because its pages came back empty.
 
@@ -651,7 +651,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (same screenshot as the E6.2 entry of this date)
 - **Output used:** `docs/engineering/api-contracts.md` (introduction, conventions, AI functions), `backend/functions/test/ai-contract-examples.test.js`. Branch `feature/e0.6-worker-contracts`.
 - **How it was tested or checked:** The new test failed before the examples existed and passes now; it runs the real functions with a fake Gemini answer.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Ilham asked which answer format to use; Ary decided to keep the tested formats without the common wrapper (PR #62). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Ilham has not been asked yet, so the agreement is not recorded. No AI Worker route exists.
 
@@ -666,7 +666,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (after a status report that named E5.1 as the next open item of Aaron)
 - **Output used:** `backend/worker/connections.js`, `admin-token.js`, `index.mjs`; Android `WorkerApi` (moved out of `CommuteApi`), `WorkerConnectionGateway`, one line in `MessagesFragment` and `RequestDetailFragment`; contract, task file, deploy steps. Branch `feature/e5.1-connection-endpoint`.
 - **How it was tested or checked:** Tests written first and seen failing. `npm test`: 659 passed. `worker-smoke.cjs` against the real Security Rules, in Node and in the Cloudflare runtime: passed, including that the first name is hidden before and after a Connection. Gradle lint, unit tests, checkstyle and build: successful.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Gathan reviewed the server key and Rules part and found no blocker (PR #70). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review, above all `admin-token.js`: its key bypasses the Security Rules. No key was created and nothing was deployed.
 
@@ -681,7 +681,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (same prompt as the E5.1 entry of this date; the AI chose this story because no Listing could leave `draft`)
 - **Output used:** `backend/worker/publish.js`, `index.mjs`; Android `ListingPublisher`, `WorkerListingPublisher`, new states in `RoomPricesViewModel` and `RoomPricesFragment`; contract, task file with access table. Branch `feature/e2.2-publish-listing`.
 - **How it was tested or checked:** Unit tests written first and seen failing. `npm test`: 681 passed. `worker-smoke.cjs` against the real Security Rules, in Node and in the Cloudflare runtime: passed. Gradle lint, unit tests, checkstyle and build: successful.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Gathan found that Room prices could still rise above the Unit rent after publication (PR #71). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review; the editor is Gathan's screen. Not tried on a device and not deployed. The total is checked at publication only.
 
@@ -696,7 +696,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (same prompt as the E5.1 and E2.2 entries of this date)
 - **Output used:** `backend/worker/scheduled.js`, `index.mjs`, `wrangler.toml`; fixes in `household-cleanup.js` (redirect mode; encoded IDs; one broken Household no longer blocks the rest); ID pattern in `firestore.rules`. Branch `feature/e7.2-cleanup-cron`.
 - **How it was tested or checked:** Unit tests written first and seen failing. The smoke test in the Cloudflare runtime failed with the merged cleanup and passes after the fix. An automated security review of the first commit found the unencoded IDs; both findings were reproduced in failing tests before the fix, and the Rules smoke test now holds an expense named like a path. `npm test`: 694 passed. Request and Cron limits read in the Cloudflare documentation on this date.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Gathan reviewed the cleanup and found no blocker (PR #72). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review; it deletes data with a key that bypasses the Security Rules. Not deployed.
 
@@ -711,7 +711,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (after a report that named this route as one of the next items)
 - **Output used:** `backend/worker/chat-photos.js`, `index.mjs`, `wrangler.toml` (upload limit), one pattern in `listing-photo.js`; Android `WorkerChatPhotoGateway`, `WorkerApi.postJpeg`, one line in `ChatFragment`. Branch `feature/e5.2-chat-photos`.
 - **How it was tested or checked:** Tests written first and seen failing. `npm test`: 709 passed. Refusals tried against the real Security Rules in Node and in the Cloudflare runtime. Gradle lint, unit tests, checkstyle and build: successful. The Cloudinary answer was a fake one.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Aaron agreed to the proposal. Ary found that chat photos were never deleted; Gathan added the photos that never become a message (PR #73). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. No real upload was made. Anyone with the full address of a photo can open it.
 
@@ -726,7 +726,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (answer to the proposal to accept PDFs only, no photos)
 - **Output used:** `backend/worker/contracts.js`, `contract-pdf.js`, `scheduled.js`, `index.mjs`, `wrangler.toml`; `backend/scripts/build-sample-contracts.cjs` and ten sample PDFs; stricter `contractChecks` rule; one line in `gemini-client.js`. Branch `feature/e8.2-contract-route`.
 - **How it was tested or checked:** Tests written first and seen failing. `npm test`: 735 passed. Full emulator smoke with the real Security Rules, in Node and in the Cloudflare runtime: passed. Gemini answers were fake; without a key the route answers `not-configured`.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Aaron agreed to PDF only; Ary later decided "PDF and photo". Gathan found that a student could write their own result (PR #74). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. It reads only the team's sample PDFs. The agreement of Ilham and Gathan is reported by Aaron, not recorded elsewhere. PRD FR6.2 is unchanged.
 
@@ -741,7 +741,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   (same prompt as the E5.2 and E8.2 entries of this date)
 - **Output used:** `backend/worker/listings.js`, `removePhoto` in `backend/functions/src/listing-photo.js`. Branch `feature/e2.1-upload-limits`.
 - **How it was tested or checked:** Tests written first and seen failing. `npm test`: 741 passed. Emulator smoke with the real Security Rules: passed. Cloudinary answers were fake.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Aaron agreed to the proposal. Gathan found that no retention period was recorded for draft photos; Ary decided 30 days (PR #75). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review; this does not replace the review that subtask 6 asks for. No real Cloudinary call was made.
 
@@ -766,7 +766,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **Prompts (exact):** the prompt of the previous entry ("do the respective prs so all my parts are finish ...").
 - **Output used:** `docs/team/aaron/report-drafts.md`. Branch `feature/t4.1-aaron-drafts`.
 - **How it was tested or checked:** Word counts by script (limits 350 and 400). Two claims were wrong when compared with the code (which jobs use the server key, where photo location data is removed) and were corrected.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** AI-written draft. Aaron must rewrite it in their own words before the report uses it. The deployment and measured performance are missing.
 
@@ -779,7 +779,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   > continue
 - **Output used:** `cleanupUnitEvaluations` in `backend/worker/scheduled.js`, tests, emulator smoke. Branch `feature/e9.1-evaluation-cleanup`, which contains the commit of PR #52.
 - **How it was tested or checked:** Tests written first and seen failing. `npm test`, the emulator smoke with the real Security Rules (Node and Cloudflare runtime) and the Android checks: passed.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Gathan found that an Evaluation could be deleted while a Group picks it (PR #78). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review, also by Gathan, whose cleanup code and its tests are replaced. Not deployed.
 
@@ -809,7 +809,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   > yes update all make sure you're all done for my part excluding the video that can be done for later
 - **Output used:** `railEnded` in `backend/functions/src/transit-planner.js`, tests, E3.3, E0.2, the coverage check and `api-contracts.md`. Branch `feature/e3.3-lrt-notice`.
 - **How it was tested or checked:** Tests written first; the two that need the notice were seen failing. A rebuild from today's official files gave the same `transit-um.json`. With the real data the notice appears on 4 and 11 Jan 2027 and not on 28 and 31 Dec 2026. `npm test`: 767 passed. Emulator smoke with the real Security Rules, in Node and in the Cloudflare runtime, and the Worker dry run: passed. The Android code is unchanged and its checks were left to CI.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** No change by Aaron is recorded. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Not deployed. The notice was not seen on a phone screen.
 
@@ -821,7 +821,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **Prompts (exact):** the prompt of the previous entry ("yes update all make sure you're all done for my part ...").
 - **Output used:** `backend/worker/matches.js`, `backend/functions/config/match-weights.json`, `MatchScores.java`, small changes in the two Match repositories, `MatchQuestionsViewModel` and `MatchFragment` (Ary's screens). Branch `feature/e6.2-match-writer`.
 - **How it was tested or checked:** Server tests written first and seen failing; the Android tests (7) were written together with the code. Emulator smoke with the real Security Rules, in Node and in the Cloudflare runtime: only the two students read a Match, the answers stay private, a request survives a new score. `npm test`, Gradle lint, unit tests, checkstyle and build: passed.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Gathan asked whether the smoking and pets labels reveal an answer; Ary decided to keep them (PR #81). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. An automated security review found that an ended Match still received new scores (fixed with tests) and that the stored breakdown let a student infer answers of the other one (now levels instead of numbers; Ary's Match profile shows a word instead of a percentage and a bar). It needs the server key, which is on hold. The weights are placeholders. In a laptop measurement 100 new Matches took about 12 to 14 ms, above the 10 ms of the free plan; the CPU time on Cloudflare is not verified. Not tried on a phone.
 
@@ -847,7 +847,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   > yes all my suggestion better and all the comment fix it all and fix server key yes add the firebase_service_Account properly take control of my p
 - **Output used:** `backend/worker/chat-cleanup.js`, `scheduled.js`, `chat-photos.js`, one line in `firestore.rules`, tests, E5.2, `schema.md`. Branch `feature/e5.2-chat-retention`.
 - **How it was tested or checked:** Tests written first and seen failing. `npm test` and the emulator smoke (Node and Cloudflare runtime): passed.
-- **What the human changed or rejected:** TODO (owner).
+- **What the human changed or rejected:** Aaron asked for all review comments to be fixed. Ary confirmed that the 30 days count from the end of the Connection (PR #82). Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. An automated security review found that a photo of another chat could be deleted, that one failing chat blocked the rest and that a second "end" restarted the 30 days; all three fixed with tests. The rule is not deployed. The schedule is paused. Cloudinary is replaced by a fake in the tests; no real photo was deleted.
 
@@ -879,3 +879,16 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** Aaron made the service account and its key. The review points are from Gathan and Ary; Ary decided the 30 days for draft photos, the AI formats and the travel time on the card. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. The AI first saved the key in a new, wrong Worker (`jiran-listings-production`), because an older branch names the Worker differently; it saved the key in `jiran-api` and deleted that Worker about a minute later. The new Rules, index and Worker code are not deployed and the nightly job is paused. Cloudinary is a fake in the tests. No signed-in request was made to the live Worker.
+
+## 2026-12-24 · Fill in the AI log and the task records · E0.2, E3.4, E4.4, E6.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Fill in the open fields of this log and bring Aaron's task records up to date.
+- **Prompts (exact):**
+  > Fill in my AI log, update my jira respectively. then i should be done for my part individually
+- **Output used:** "What the human changed or rejected" in the entries above, from Aaron's recorded prompts, the task files and the comments on the pull requests; `TASK.md`, E4.4 and E6.2. Branch `feature/e2.1-draft-photos`.
+- **How it was tested or checked:** Each filled field was compared with its prompt, task file or pull request comment. Documents only, no code changed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** The AI did not fill in what Aaron understands. "No change by Aaron is recorded" does not mean that Aaron changed nothing. The online task board was not reachable, so it was not updated.
