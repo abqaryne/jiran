@@ -292,23 +292,29 @@ Initial transit waiting/timing semantics and fares must be inspected in the five
 real probes before feeding real class-time selections. Step-by-step transit and
 seeded UM shuttle composition remain separate P1/data work.
 
-### Proposed callable
+### `POST /transit-route` (built 23 Dec 2026, not deployed)
 
-Request:
-
-```json
-{"listingId":"fixture-listing","departTime":"2026-11-16T08:00:00+08:00"}
-```
-
-Fixture response:
+Request `{"listingId":"l1","roomId":"r1"}`; the same sign-in, access checks and errors as `POST /commute`. For leaving now.
+Response (example values, not a real trip):
 
 ```json
-{"status":"unavailable","steps":[],"reason":"missing_schedule","isEstimate":true}
+{"dataSource":"estimate","isEstimate":true,"status":"available","faculty":"law","originPrecision":"area_center",
+ "departTime":"2026-12-24T00:00:00.000Z","arriveTime":"2026-12-24T00:30:00.000Z","durationSeconds":1800,"distanceMetres":3100,
+ "perTripCostSen":100,"fareStatus":"known","costSource":"...","transferCount":0,"routeSource":"...","warnings":[],
+ "origin":{"latitude":3.1,"longitude":101.6},"destination":{"latitude":3.12,"longitude":101.65},
+ "steps":[
+  {"type":"walk","from":null,"to":"Stop A","durationSeconds":300,"distanceMetres":350},
+  {"type":"bus","line":"T000","from":"Stop A","to":"Stop B","departTime":"...","arriveTime":"...","waitSeconds":300,
+   "durationSeconds":900,"distanceMetres":2400,"isEstimated":false,
+   "stops":[{"name":"Stop A","latitude":3.1,"longitude":101.6},{"name":"Stop B","latitude":3.12,"longitude":101.65}]},
+  {"type":"walk","from":"Stop B","to":null,"durationSeconds":300,"distanceMetres":350}]}
 ```
 
-Available steps must specify walk/board/alight/transfer/shuttle legs, stops,
-scheduled departures and arrivals for the requested reference departure, total one-way time/fare and source. No class-start or campus-day dependency. P0 basic instructions come from supported legs in E3.3/E4.2; this P1 interface adds the full route page. Label seeded UM
-shuttle information as scheduled, not live; do not invent missing routes.
+- `type`: `walk`, `bus`, `rail` or `shuttle`. `from`/`to` are null at the origin and the destination. Board at the first stop, alight at the last.
+- No trip: `{"status":"unavailable","reason":"missing_schedule","steps":[], ...}` (or another reason of the commute list). A provider failure is 503, never "no route".
+- `perTripCostSen` null with `fareStatus: "unavailable"` when any leg has no known fare.
+- `origin` is the Listing's own point (often the centre of its area), never the Unit.
+- There is no road shape: the map can only join the stops with straight lines and should say so. Times are scheduled, not live.
 
 ## computeMatchScores — implemented local fixture interface, FR3.2
 

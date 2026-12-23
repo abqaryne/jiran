@@ -69,6 +69,9 @@ async function main() {
     ['Room of another Listing', '/commute', {listingId: 'w-active', roomId: 'w-draft-room'}, viewer.token, 403],
     ['unknown Listing', '/commute', {listingId: 'w-none', roomId: 'w-room'}, viewer.token, 403],
     ['no faculty', '/commute', one, other.token, 409],
+    ['route page without a token', '/transit-route', one, null, 401],
+    ['route page with an unverified email', '/transit-route', one, unverified.token, 403],
+    ['route page of a Room of another Listing', '/transit-route', {listingId: 'w-active', roomId: 'w-draft-room'}, viewer.token, 403],
     ['cards without a token', '/commute/cards', {listingIds: ['w-active']}, null, 401],
     ['cards with an unverified email', '/commute/cards', {listingIds: ['w-active']}, unverified.token, 403],
     ['cards with one draft', '/commute/cards', {listingIds: ['w-active', 'w-draft']}, viewer.token, 403],
@@ -86,6 +89,9 @@ async function main() {
   const cards = await call('/commute/cards', {listingIds: ['w-active']}, viewer.token);
   assert.equal(cards.status, 200, JSON.stringify(cards.body));
   assert.equal(cards.body.cards[0].durationSeconds, 300);
+  const route = await call('/transit-route', one, viewer.token);
+  assert.equal(route.status, 200, JSON.stringify(route.body)); // Available or not depends on the time of day.
+  assert.ok(Array.isArray(route.body.steps));
   console.log(`PASS: Worker refuses ${denied.length} kinds of request before routing and answers a verified student`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

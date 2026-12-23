@@ -7,6 +7,6 @@ const listingApi = listings.createListingWorker();
 export default {
   fetch(request, env) {
     const {pathname} = new URL(request.url);
-    return (pathname.startsWith('/commute') ? commuteApi : listingApi).fetch(request, env);
+    return (pathname.startsWith('/commute') || pathname === '/transit-route' ? commuteApi : listingApi).fetch(request, env);
   },
 };

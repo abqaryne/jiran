@@ -165,3 +165,46 @@ test('leaving now still works when the clock moves during the request',async()=>
   expect(status).toBe(200);
   expect(body.options[0].status).toBe('available');
 });
+
+describe('transit route page',()=>{
+  // Kerinchi to Law at 08:00 on a weekday, on the real timetable.
+  test('lists every leg with stops, departures, total time and fare from one shared plan',async()=>{
+    const s=setup();
+    const {status,body}=await s.call('/transit-route',one);
+    expect(status).toBe(200);
+    expect(body).toMatchObject({dataSource:'estimate',isEstimate:true,status:'available',faculty:'law',originPrecision:'area_center',
+      departTime:'2026-12-24T00:00:00.000Z',origin:{latitude:3.11297,longitude:101.66673},destination:{latitude:expect.any(Number)}});
+    const rides=body.steps.filter(step=>step.type!=='walk');
+    expect(rides.length).toBeGreaterThan(0);
+    expect(body.transferCount).toBe(rides.length-1);
+    for(const ride of rides) {
+      expect(ride.stops.length).toBeGreaterThan(1);
+      expect(ride.stops[0]).toEqual({name:ride.from,latitude:expect.any(Number),longitude:expect.any(Number)});
+      expect(Date.parse(ride.departTime)).toBeGreaterThanOrEqual(NOW);
+      expect(Date.parse(ride.arriveTime)).toBeGreaterThanOrEqual(Date.parse(ride.departTime));
+    }
+    expect(Date.parse(body.arriveTime)-NOW).toBe(body.durationSeconds*1000);
+    expect(body.fareStatus).toBe(body.perTripCostSen===null?'unavailable':'known');
+    const list=(await s.call('/commute',one)).body.options[1];
+    expect(body).toMatchObject({durationSeconds:list.durationSeconds,perTripCostSen:list.perTripCostSen});
+  });
+  test('no scheduled trip is said plainly, without steps',async()=>{
+    const {status,body}=await setup({now:()=>Date.parse('2026-12-24T03:00:00+08:00')}).call('/transit-route',one);
+    expect(status).toBe(200);
+    expect(body).toMatchObject({status:'unavailable',reason:'missing_schedule',steps:[]});
+    expect(body.durationSeconds).toBeUndefined();
+  });
+  test('the same checks as the commute list come before any routing call',async()=>{
+    const s=setup({status:403});
+    expect((await s.call('/transit-route',one)).status).toBe(403);
+    expect((await s.call('/transit-route',{listingId:'l1'})).status).toBe(400);
+    const other=setup();
+    expect((await other.call('/transit-route',{listingId:'l1',roomId:'other'})).status).toBe(403);
+    const full=setup({env:{COMMUTE_LIMITER:{limit:async()=>({success:false})}}});
+    expect((await full.call('/transit-route',one)).status).toBe(429);
+    for(const run of [s,other,full]) expect(run.calls.ors).toHaveLength(0);
+  });
+  test('provider failure is an error, not "no route"',async()=>{
+    expect((await setup({ors:()=>new Response('{}',{status:500})}).call('/transit-route',one)).status).toBe(503);
+  });
+});

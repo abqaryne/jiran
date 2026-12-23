@@ -608,3 +608,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Not deployed, no live openrouteservice call, not run on a device. The provider's terms on caching could not be read. `RoomsViewModel` and the two fragments are Gathan's screens.
+
+## 2026-12-23 · Step-by-step public transport route · E4.4
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Build Aaron's row of E4.4, the server route with legs, stops, departures, time and fare.
+- **Prompts (exact):**
+  > fix all of this
+
+  (same screenshot as the E6.2 entry of this date)
+- **Output used:** `POST /transit-route` in `backend/worker/commute.js`, its tests, the contract in `api-contracts.md`. Branch `feature/e4.4-transit-route`.
+- **How it was tested or checked:** Four tests written first and seen failing. `npm test`: 622 passed. `worker-smoke.cjs` on the emulators: passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. Not deployed. Ary's map page is not part of this work.
