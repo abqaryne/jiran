@@ -18,6 +18,19 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** Not written by Ilham: on 21 Dec 2026 Ilham asked the AI to complete the log, so what Ilham understands is not verified. Topics Ilham should be able to explain: why only the Worker calls Gemini and the app never does; why the key goes in the `x-goog-api-key` header and not the URL; what `{ok, data, aiGenerated}` and `{ok: false, reason}` are for and what the app does on `ok: false`.
 - **Limits:** No live call, so 3 request fields and the key header are not confirmed against the current API reference. Free quota, latency and Malay quality not measured. The free-tier data terms conflict with the private contract check (ADR-0005); Ary had not decided yet (Ary answered on 8 Dec 2026, see the next entry). The Claude column is not measured (no free plan).
 
+## 23 Dec 2026 · Publication follow-up
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Submit the prepared draft pull requests and ask Ary to confirm the AI response format.
+- **Prompt (verbatim excerpt):**
+  > now pr finished tasks. also check comments
+- **Output used:** Opened drafts #83–#87 for the provider, Match reasons, contracts and reports, then #88–#92 for assumptions, API formats, video, report and log review. Posted [the E0.6 question](https://github.com/abqaryne/jiran/pull/62#issuecomment-7988470878).
+- **How it was tested or checked:** Confirmed the ten draft numbers, source and target branches, open status and comment URL with GitHub CLI. No product code changed.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Drafts await review. No merge, deployment or human approval is implied.
+
 ## 2026-12-09 · E8.1 Write Ary's Gemini answers into the docs · AI (supports FR6.1, FR6.2, FR3.2)
 
 - **Human owner:** Ilham
@@ -478,16 +491,3 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** The GitHub connector initially refused new PRs and comments. The team must decide how to meet Appendix 2(b)’s prompt requirement before submission. Earlier Git revisions may contain longer prompts.
-
-### 23 Dec 2026 · Publication follow-up
-
-- **Human owner:** Ilham
-- **AI tool and model:** Codex (GPT-6)
-- **Task:** Submit the prepared draft pull requests and ask Ary to confirm the AI response format.
-- **Prompt (verbatim excerpt):**
-  > now pr finished tasks. also check comments
-- **Output used:** Opened drafts #83–#87 for the provider, Match reasons, contracts and reports, then #88–#92 for assumptions, API formats, video, report and log review. Posted [the E0.6 question](https://github.com/abqaryne/jiran/pull/62#issuecomment-7988470878).
-- **How it was tested or checked:** Confirmed the ten draft numbers, source and target branches, open status and comment URL with GitHub CLI. No product code changed.
-- **What the human changed or rejected:** TODO (Ilham)
-- **What the human understands and can explain:** TODO (Ilham)
-- **Limits:** Drafts await review. No merge, deployment or human approval is implied.
