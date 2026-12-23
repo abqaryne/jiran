@@ -189,8 +189,8 @@ until E2.2 implements the publication gate. Query own Listings by `ownerUid`;
 future public search must filter `status == active` and `expiresAt > now`. Drafts have no expiry timestamp.
 Listing writes validate allowed fields, integer sen, coordinates, immutable
 identity/creation time and server update time. Photo URLs must use the Listing's
-Cloudinary path. Initial `residentUids` is `[ownerUid]` and client updates cannot
-change it. Live provider verification remains pending.
+Cloudinary path. Initial `residentUids` is `[ownerUid]`; since E5.3 the Host may append
+one eligible person at a time. Live provider verification remains pending.
 
 **E2.3 Subtask 3 (23 Nov 2026, prototype for review):** verified UM Hosts may edit
 their published Listings without changing identity, creation time, sample flag or
@@ -239,7 +239,7 @@ zero-vacancy detection remains in the repository/E5.3. Changes are local, not de
 | Field Name | Type | Required | Who May Write | Notes |
 |---|---|---|---|---|
 | `exactAddress` | string | Yes | Host | The exact Unit: block, floor and door number (e.g. "A-12-03"). Since 11 Nov 2026 the Building's street address is the public `buildingAddress`. `NFR2`, `E2.1` |
-| `residentUids` | array<string> | Yes | Host / Server | Array of Auth UIDs of residents currently living in this listing unit (including the Host). `NFR2`, `[PROPOSED]` |
+| `residentUids` | array<string> | Yes | Host / Server | Array of Auth UIDs of residents of this listing unit (including the Host), at most 10. The Host may append one eligible person at a time when marking a Room occupied (same condition as `rooms.occupiedByUid`); removing someone is server-only (E7.4). `NFR2` |
 
 ---
 
@@ -304,7 +304,7 @@ Worker-owned Connection document.
 - **Purpose:** Individual rooms within a posted listing. Room search operates on vacant room cards.
 - **Document ID:** `{roomId}` (auto-generated ID).
 - **Used by:** Module 2 (FR2.1, FR2.2), Module 4 (FR4.2).
-- **Access Rule:** Same visibility as the parent Listing: Rooms of a draft are readable only by its Host; Rooms of an active, closed or expired Listing by verified UM students. Writable only by the Host of the associated listing (`isListingHost(listingId)`), with field checks (`validRoom`, 21 Nov 2026): exact fields, type and status values, `priceSen` an integer from 0 to the Unit's `totalRentSen`, `occupiedByUid` only on an occupied Room, `listingId` and `createdAt` unchanged on update, `updatedAt` = request time. The sum over all Rooms is not checked by Rules (section 5).
+- **Access Rule:** Same visibility as the parent Listing: Rooms of a draft are readable only by its Host; Rooms of an active, closed or expired Listing by verified UM students. The named occupant may also query their Room by `occupiedByUid` and write `movedInAt` once (E5.3). Otherwise writable only by the Host of the associated listing (`isListingHost(listingId)`), with field checks (`validRoom`, 21 Nov 2026): exact fields, type and status values, `priceSen` an integer from 0 to the Unit's `totalRentSen`, `occupiedByUid` only on an occupied Room, `listingId` and `createdAt` unchanged on update, `updatedAt` = request time. The sum over all Rooms is not checked by Rules (section 5).
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
@@ -313,7 +313,8 @@ Worker-owned Connection document.
 | `type` | string | Yes | Host | Room type: `"master"`, `"medium"`, `"small"`. `FR2.1`, `E2.2` |
 | `priceSen` | number | Yes | Host | Monthly room rent price in integer sen (RM). Price Rule: sum of all room prices for listing <= `listings.totalRentSen`. `FR2.1`, `E2.2` |
 | `status` | string | Yes | Host | Room status: `"vacant"`, `"occupied"`. `FR2.1`, `E2.3` |
-| `occupiedByUid` | string | No | Host | Auth UID of resident occupying the room (if signed-in user). `[PROPOSED]` |
+| `occupiedByUid` | string | No | Host | Auth UID of the person the Host named (E5.3). Only the Host, or a person with an active Connection with the Host, or with an accepted request for this Listing while no Connection document exists yet; never on a draft. Absent when the occupant has no Jiran account. |
+| `movedInAt` | timestamp | No | Named occupant only | E5.3 move-in confirmation, server time, written once by `occupiedByUid`. The Host cannot write or keep it for another person; it goes away when the Room changes occupant. **Household membership needs `status = 'occupied'`, `occupiedByUid` and `movedInAt` together** (E7.2, server). |
 | `createdAt` | timestamp | Yes | Host (on create) | Creation timestamp. `[PROPOSED]` |
 | `updatedAt` | timestamp | Yes | Host | Last update timestamp. `[PROPOSED]` |
 
