@@ -279,7 +279,6 @@ Example match (actual result also has seven factor records and reason codes):
 {
   "candidateId":"sample-a","status":"scored",
   "scoreBasisPoints":10000,"score":100,"missingFactors":[],
-  "overlappingClassDays":[1,3],
   "factors":[{"factor":"sleep","weightBasisPoints":2000,"similarityBasisPoints":10000}],
   "reasons":[{"factor":"sleep","code":"similar"}]
 }
@@ -287,8 +286,8 @@ Example match (actual result also has seven factor records and reason codes):
 
 The pure `rankMatches({subject,candidates,config})` engine requires explicit
 versioned weights. Seven named integer weights, each 0..10000, must sum to 10000.
-There is no production default. Input profiles have `id`, normalized `answers`,
-and nullable `classDays` (unique ISO weekdays 1..7). Proposed normalization:
+There is no production default. Input profiles have `id` and normalized
+`answers`; any other field is ignored. There is no class timetable since 10 Nov 2026. Proposed normalization:
 
 | Factor | Input | Similarity before basis-point rounding |
 |---|---|---|
@@ -307,17 +306,15 @@ present values fail even if their weight is zero; absence is never incompatibili
 Sort scored candidates by descending score, then ASCII candidate ID; unscored
 candidates sort last by ID. Exclude the subject, reject duplicate IDs, cap the
 candidate array at 100. IDs use 1..128 ASCII letters, digits, underscore or hyphen.
-Day intersections are sorted; unknown weekdays produce null, known no overlap
-produces `[]`. Class overlap does not alter the score.
 
 Factor output contains weight and similarity only, never raw answers. Rule reason
 codes for known positive-weight factors are `similar` (≥7500), `different`
 (≤2500), otherwise `partial_overlap`. These codes support deterministic fallback
-rendering and Ilham's explanation; they do not unlock contact access. No exact
-class times, addresses, phone/email or other profile fields are projected.
+rendering and Ilham's explanation; they do not unlock contact access. No
+addresses, phone/email or other profile fields are projected.
 
 Questionnaire mapping, interpretation of preferences, visibility of each factor
-breakdown/day overlap, survey-derived weights and candidate eligibility need
+breakdown, survey-derived weights and candidate eligibility need
 Ary/Gathan/Aly/Ilham agreement before production use. Similarity is not a hard
 smoking/pet preference filter. No production reader is implemented: an adapter must
 load only authorized candidates and apply privacy policies before scoring or
@@ -330,8 +327,7 @@ and `MatchSummary` for the fixture contract above. The repository and developer
 activity are gated to emulator builds; liveDebug/release do not invoke fixture
 Functions. The parser accepts the current `normalized-v1` envelope, validates
 bounded integer basis points and score percentage consistency, seven canonical
-factors with weights summing 10000, missing-answer/reason membership, unique IDs
-and ISO overlap days. It preserves server order and copies typed immutable lists;
+factors with weights summing 10000, missing-answer/reason membership and unique IDs. It preserves server order and copies typed immutable lists;
 it does not compute new scores or retain raw maps/contact fields. Native labels
 identify synthetic unapproved weights and rule-generated reasons without AI.
 This is a tested developer handoff, not the final Match product screen or an
@@ -349,8 +345,8 @@ Fixture response:
 ```
 
 The production endpoint is not implemented. After questionnaire scales/weights are agreed, return only permitted candidate
-fields, deterministic scores, factor breakdown and overlapping class days. Never
-return private contact data or raw timetables. Define candidate limits, missing
+fields, deterministic scores and the factor breakdown. Never
+return private contact data. Define candidate limits, missing
 answers, tie sorting and weight normalization before implementation. Ilham's
 explanation reads this breakdown; rule-generated reasons cover AI failure.
 

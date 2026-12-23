@@ -563,3 +563,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Findings from reading code only, not QA acceptance: assumption #9 match weights are still not set (tests use synthetic-v1); a single-value budget inside a range scores 0 (design decision open); E3.4 is not wired to the Rooms screen and has no shared cache; E3.3 cost sources are validated but optional.
+
+## 2026-12-23 · Remove the class days from the match score · E6.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Finish the open E6.2 item from a status table of Aaron's tasks (screenshot).
+- **Prompts (exact):**
+  > fix all of this
+
+  (with a screenshot of the status table for E0.2, E0.6, E3.3, E3.4, E6.2 and E4.4)
+- **Output used:** `classDays` and `overlappingClassDays` removed from `backend/functions/src/match.js`, the match fixture, `match-smoke.cjs`, `api-contracts.md`, `schema.md`, the Android `MatchSummary` parser, the match preview screen and its strings. Branch `feature/e6.2-drop-class-days`.
+- **How it was tested or checked:** The tests were changed first and failed (6 backend, 3 Android). After the change: `npm test` 553 passed; `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` BUILD SUCCESSFUL. The emulator smoke script and the instrumented `MatchIntegrationTest` were changed but not run.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. The match weights are still placeholders (assumption #9).
