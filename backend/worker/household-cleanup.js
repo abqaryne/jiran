@@ -31,32 +31,40 @@ async function cleanupClosedHouseholds(store, {now = new Date(), maxDeletes = 10
       result.deletedDocuments++;
     }
   }
-  try {
-    for (const candidate of await store.expired(cutoff, 25)) {
-      const household = await store.getDocument(candidate.name);
-      if (!household || household.fields?.status?.stringValue !== 'closed') continue;
-      const closedAt = new Date(household.fields?.closedAt?.timestampValue);
-      if (!Number.isFinite(closedAt.getTime()) || closedAt > cutoff) continue;
-      const id = household.name.split('/').pop();
-      for (const collection of ['expenses', 'chores']) {
-        // Always query the first remaining page; deleting must not skip documents via offsets.
-        for (;;) {
-          const linked = await store.linked(collection, id, 50);
-          if (!linked.length) break;
-          for (const doc of linked) await removeTree(doc);
-        }
+  async function removeHousehold(candidate) {
+    const household = await store.getDocument(candidate.name);
+    if (!household || household.fields?.status?.stringValue !== 'closed') return;
+    const closedAt = new Date(household.fields?.closedAt?.timestampValue);
+    if (!Number.isFinite(closedAt.getTime()) || closedAt > cutoff) return;
+    const id = household.name.split('/').pop();
+    for (const collection of ['expenses', 'chores']) {
+      // Always query the first remaining page; deleting must not skip documents via offsets.
+      for (;;) {
+        const linked = await store.linked(collection, id, 50);
+        if (!linked.length) break;
+        for (const doc of linked) await removeTree(doc);
       }
-      for (const member of household.fields.memberUids?.arrayValue?.values || []) {
-        if (result.deletedDocuments >= maxDeletes) throw budget;
-        if (await store.clearMembership(member.stringValue, id)) result.deletedDocuments++;
-      }
-      await removeTree(household);
-      result.deletedHouseholds++;
     }
-  } catch (error) {
-    if (error !== budget) throw error;
-    result.incomplete = true;
+    for (const member of household.fields.memberUids?.arrayValue?.values || []) {
+      if (result.deletedDocuments >= maxDeletes) throw budget;
+      if (await store.clearMembership(member.stringValue, id)) result.deletedDocuments++;
+    }
+    await removeTree(household);
+    result.deletedHouseholds++;
   }
+  let firstError;
+  for (const candidate of await store.expired(cutoff, 25)) {
+    try {
+      await removeHousehold(candidate);
+    } catch (error) {
+      if (error === budget) {
+        result.incomplete = true;
+        break;
+      }
+      firstError ??= error; // One broken Household must not keep the others past their retention.
+    }
+  }
+  if (firstError) throw firstError;
   return result;
 }
 
@@ -79,12 +87,12 @@ function createHouseholdCleanupStore({projectId, accessToken, fetchImpl = global
     if (!response.ok) throw new Error(`Household cleanup Firestore HTTP ${response.status}`);
     return response.status === 204 ? {} : response.json();
   }
-  function scoped(name) {
-    if (!name.startsWith(root + '/') || name.includes('?') || name.includes('#')) {
-      throw new TypeError('Unscoped document');
-    }
+  function scoped(name, parent = root) {
+    if (typeof name !== 'string' || !name.startsWith(parent + '/')) throw new TypeError('Unscoped document');
     return name;
   }
+  // Clients choose expense and chore IDs. Unencoded, "..\\users\\x" in a URL would reach another person's data.
+  const urlPath = name => root + scoped(name).slice(root.length).split('/').map(encodeURIComponent).join('/');
   async function query(collectionId, filters, limit) {
     const rows = await request(root + ':runQuery', {structuredQuery: {
       from: [{collectionId}], where: filters.length === 1 ? filters[0]
@@ -98,7 +106,7 @@ function createHouseholdCleanupStore({projectId, accessToken, fetchImpl = global
       filter('closedAt', 'LESS_THAN_OR_EQUAL', {timestampValue: cutoff.toISOString()})], limit),
     linked: (collection, id, limit) => query(collection,
       [filter('householdId', 'EQUAL', {stringValue: id})], limit),
-    getDocument: name => request(scoped(name)),
+    getDocument: name => request(urlPath(name)),
     deleteDocument: doc => request(root + ':commit', {writes: [{delete: scoped(doc.name),
       currentDocument: {updateTime: doc.updateTime}}]}),
     async clearMembership(uid, id) {
@@ -111,14 +119,17 @@ function createHouseholdCleanupStore({projectId, accessToken, fetchImpl = global
     async *children(name) {
       let collectionToken;
       do {
-        const collections = await request(scoped(name) + ':listCollectionIds', {
+        const collections = await request(urlPath(name) + ':listCollectionIds', {
           pageSize: 50, ...(collectionToken ? {pageToken: collectionToken} : {})});
         for (const collection of collections.collectionIds || []) {
           let pageToken;
           do {
-            const page = await request(scoped(name) + '/' + encodeURIComponent(collection)
+            const page = await request(urlPath(name) + '/' + encodeURIComponent(collection)
               + '?pageSize=50&showMissing=true' + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''));
-            for (const doc of page?.documents || []) yield doc;
+            for (const doc of page?.documents || []) {
+              scoped(doc.name, `${name}/${collection}`);
+              yield doc;
+            }
             pageToken = page?.nextPageToken;
           } while (pageToken);
         }

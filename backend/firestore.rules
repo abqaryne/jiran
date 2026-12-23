@@ -598,7 +598,8 @@ service cloud.firestore {
 
     match /households/{householdId} {
       allow read: if isVerifiedUmUser() && request.auth.uid in resource.data.memberUids;
-      allow create: if isVerifiedUmUser() && validHousehold(request.resource.data, householdId)
+      allow create: if isVerifiedUmUser() && householdId.matches('[A-Za-z0-9_-]{1,128}')
+        && validHousehold(request.resource.data, householdId)
         && request.resource.data.memberUids == [request.auth.uid]
         && request.resource.data.hostUid == request.auth.uid
         && request.resource.data.status == 'active' && request.resource.data.rules == []
@@ -652,7 +653,7 @@ service cloud.firestore {
     }
     match /expenses/{expenseId} {
       allow read: if isHouseholdMember(resource.data.householdId);
-      allow create: if writableHousehold(request.resource.data.householdId)
+      allow create: if writableHousehold(request.resource.data.householdId) && expenseId.matches('[A-Za-z0-9_-]{1,128}')
         && validExpense(request.resource.data, expenseId) && request.resource.data.createdAt == request.time;
       allow update: if writableHousehold(resource.data.householdId)
         && request.resource.data.householdId == resource.data.householdId
@@ -676,7 +677,7 @@ service cloud.firestore {
     }
     match /chores/{choreId} {
       allow read: if isHouseholdMember(resource.data.householdId);
-      allow create: if writableHousehold(request.resource.data.householdId)
+      allow create: if writableHousehold(request.resource.data.householdId) && choreId.matches('[A-Za-z0-9_-]{1,128}')
         && validChore(request.resource.data, choreId) && request.resource.data.createdAt == request.time;
       allow update: if writableHousehold(resource.data.householdId)
         && request.resource.data.householdId == resource.data.householdId

@@ -694,8 +694,8 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   > keep continue
 
   (same prompt as the E5.1 and E2.2 entries of this date)
-- **Output used:** `backend/worker/scheduled.js`, `index.mjs`, `wrangler.toml`; one fix in `household-cleanup.js` (redirect mode). Branch `feature/e7.2-cleanup-cron`.
-- **How it was tested or checked:** Unit tests written first and seen failing. The smoke test in the Cloudflare runtime failed with the merged cleanup and passes after the fix. `npm test`: 686 passed. Request and Cron limits read in the Cloudflare documentation on this date.
+- **Output used:** `backend/worker/scheduled.js`, `index.mjs`, `wrangler.toml`; fixes in `household-cleanup.js` (redirect mode; encoded IDs; one broken Household no longer blocks the rest); ID pattern in `firestore.rules`. Branch `feature/e7.2-cleanup-cron`.
+- **How it was tested or checked:** Unit tests written first and seen failing. The smoke test in the Cloudflare runtime failed with the merged cleanup and passes after the fix. An automated security review of the first commit found the unencoded IDs; both findings were reproduced in failing tests before the fix, and the Rules smoke test now holds an expense named like a path. `npm test`: 694 passed. Request and Cron limits read in the Cloudflare documentation on this date.
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review; it deletes data with a key that bypasses the Security Rules. Not deployed.
