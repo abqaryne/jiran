@@ -205,3 +205,7 @@ Session scope from Ilham: finish everything assigned to Ilham strictly within Ar
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** No new live calls. Four recorded HTTP 503 responses. Human checks of the draft references, upload and access checks, retention decision and QA remain unverified.
+- **Follow-up prompt (exact):** `CONTINEUE THE WORK AND THE QUEUE`
+- **Follow-up output used:** Reconciled E8.2 with Aaron's open route artifacts in `origin/pr-74` and `origin/pr-76`. Confirmed PR #74's existing `contract-worker.test.js` checks all ten generated PDFs against the original text fixtures and parser. Updated `TASKS/E8/E8.2.md` only.
+- **Follow-up checks:** Offline source comparison was attempted. The archived PR test is the project's authoritative PDF/parser check and covers all ten samples. `git diff --check` result: not yet run after this edit.
+- **Follow-up limits:** Open PRs are not merged or deployed. No live Gemini call or human reference review was performed. TODO (Ilham) for human changes and understanding.
