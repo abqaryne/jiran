@@ -654,3 +654,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Ilham has not been asked yet, so the agreement is not recorded. No AI Worker route exists.
+
+## 2026-12-23 · Worker endpoint that creates a Connection · E5.1 (row 2)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Build Aaron's row of E5.1, the endpoint of ADR-0007, and connect the app to it.
+- **Prompts (exact):**
+  > keep continue
+
+  (after a status report that named E5.1 as the next open item of Aaron)
+- **Output used:** `backend/worker/connections.js`, `admin-token.js`, `index.mjs`; Android `WorkerApi` (moved out of `CommuteApi`), `WorkerConnectionGateway`, one line in `MessagesFragment` and `RequestDetailFragment`; contract, task file, deploy steps. Branch `feature/e5.1-connection-endpoint`.
+- **How it was tested or checked:** Tests written first and seen failing. `npm test`: 659 passed. `worker-smoke.cjs` against the real Security Rules, in Node and in the Cloudflare runtime: passed, including that the first name is hidden before and after a Connection. Gradle lint, unit tests, checkstyle and build: successful.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review, above all `admin-token.js`: its key bypasses the Security Rules. No key was created and nothing was deployed.

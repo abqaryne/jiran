@@ -9,6 +9,7 @@ const assert = require('node:assert/strict');
 const {spawn, execFileSync} = require('node:child_process');
 const path = require('node:path');
 const {createCommuteWorker} = require('../worker/commute');
+const {createConnectionWorker} = require('../worker/connections');
 
 const project = process.env.GCLOUD_PROJECT || 'demo-jiran';
 const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';
@@ -76,11 +77,13 @@ async function check(runtime) {
     const grid = value => body.sources.map(() => body.destinations.map(() => value));
     return Response.json({durations: grid(300), distances: grid(400)});
   }});
+  const connectionWorker = createConnectionWorker();
   const env = {MODE: 'local', FIREBASE_PROJECT_ID: project, ORS_API_KEY: 'not-a-real-key'};
   const call = async (route, body, token) => {
     const request = new Request(`http://127.0.0.1:8787${route}`, {method: 'POST',
       headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})}, body: JSON.stringify(body)});
-    const response = runtime ? await fetch(request) : await worker.fetch(request, env);
+    const response = runtime ? await fetch(request)
+      : await (route === '/connections' ? connectionWorker : worker).fetch(request, env);
     return {status: response.status, body: await response.json()};
   };
   const viewer = await account(true), other = await account(true), unverified = await account(false);
@@ -112,6 +115,7 @@ async function check(runtime) {
     const result = await call(path, body, token);
     assert.equal(result.status, status, `${label}: ${JSON.stringify(result)}`);
   }
+  await checkConnections({call, host: other, student: viewer, unverified});
   assert.equal(providerCalls, 0, 'A refused request must not reach the routing provider');
 
   if (runtime) {
@@ -134,5 +138,46 @@ async function check(runtime) {
   assert.equal(route.status, 200, JSON.stringify(route.body)); // Available or not depends on the time of day.
   assert.ok(Array.isArray(route.body.steps));
   console.log(`PASS: Worker refuses ${denied.length} kinds of request before routing and answers a verified student`);
+}
+/** E5.1: only an accepted request or Match connects two people, and only then the first name opens. */
+async function checkConnections({call, host, student, unverified}) {
+  const stranger = await account(true);
+  const pair = (one, two) => [one.uid, two.uid].sort().join('_');
+  const request = status => ({listingId: 'w-active', hostUid: host.uid, requesterUid: student.uid, status});
+  const listing = {source: 'listingRequest', id: `w-active_${student.uid}`};
+  const matchPath = `matches/${pair(student, stranger)}`, match = {source: 'match', id: pair(student, stranger)};
+  const sides = (statusA, statusB) => { const [uidA, uidB] = [student.uid, stranger.uid].sort(); return {uidA, uidB, statusA, statusB}; };
+  const name = async (owner, reader) => (await fetch(`${base}/users/${owner.uid}/private/contact`,
+    {headers: {Authorization: `Bearer ${reader.token}`}, signal: AbortSignal.timeout(10000)})).status;
+  const expectStatus = async (label, body, who, status) => {
+    const result = await call('/connections', body, who?.token);
+    assert.equal(result.status, status, `${label}: ${JSON.stringify(result)}`);
+    return result.body;
+  };
+  await seed(`users/${host.uid}/private/contact`, {firstName: 'Sample'});
+  await seed(`listingRequests/${listing.id}`, request('pending'));
+  await seed(matchPath, sides('requested', 'none'));
+  await expectStatus('no token', listing, null, 401);
+  await expectStatus('unverified email', listing, unverified, 403);
+  await expectStatus('pending request', listing, host, 409);
+  await expectStatus('Match without an answer', match, student, 409);
+  await expectStatus('unknown request', {source: 'listingRequest', id: `w-none_${student.uid}`}, student, 403);
+  assert.equal(await name(host, student), 403, 'No name before the Connection');
+
+  await seed(`listingRequests/${listing.id}`, request('accepted'));
+  await expectStatus('stranger', listing, stranger, 403);
+  assert.equal(await name(host, student), 403, 'Accepting alone opens no name');
+  assert.deepEqual(await expectStatus('accepted request', listing, host, 200), {pairId: pair(host, student), status: 'active'});
+  assert.equal(await name(host, student), 200, 'The Connection opens the first name');
+  assert.equal(await name(host, stranger), 403, 'and only for that person');
+  await expectStatus('asking again', listing, student, 200);
+  await seed(matchPath, sides('requested', 'accepted'));
+  await expectStatus('accepted Match', match, stranger, 200);
+
+  await seed(`connections/${pair(host, student)}`, {pairId: pair(host, student), uidA: [host.uid, student.uid].sort()[0],
+    uidB: [host.uid, student.uid].sort()[1], source: 'listingRequest', status: 'ended'});
+  await expectStatus('ended Connection', listing, host, 409);
+  assert.equal(await name(host, student), 403, 'An ended Connection hides the name again');
+  console.log('PASS: only an accepted request or Match creates a Connection; an ended one stays ended');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

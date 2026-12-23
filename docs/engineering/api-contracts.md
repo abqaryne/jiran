@@ -4,7 +4,7 @@ Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single co
 
 | Path | Transport | State |
 |---|---|---|
-| Production: `/commute`, `/commute/cards`, `/transit-route`, `/listings`, `/listings/{id}/photos` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
+| Production: `/commute`, `/commute/cards`, `/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
 | `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
 | AI functions, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
 
@@ -220,6 +220,24 @@ Access: the Worker has no admin key. It reads with the caller's own token, so th
 openrouteservice before that read succeeds. `backend/scripts/worker-smoke.cjs` tests each refusal on the emulators.
 Cache: route facts are shared in Workers KV for 7 days. The key holds the data version, the profile and both points rounded to 4 decimals; no user, Listing, Room or time.
 A cache failure only costs a new lookup. Timetable answers are not cached because they depend on the time of asking.
+
+## `POST /connections` of the `jiran-api` Worker, FR3.3 (E5.1, built 23 Dec 2026, not deployed)
+
+Creates `connections/{pairId}` (ADR-0007), the document that opens the first name, the opted-in phone and the chat. Code: `backend/worker/connections.js`; app: `WorkerConnectionGateway`.
+
+Request, after the accept is saved: `{"source":"listingRequest","id":"<listingId>_<requesterUid>"}` or `{"source":"match","id":"<uidA>_<uidB>"}`.
+Response `{"pairId":"<uidA>_<uidB>","status":"active"}`; the chat has the same ID. Either of the two people may call it, and calling again gives the same answer, so a failed call can be repeated.
+
+| HTTP | `error` | When |
+|---|---|---|
+| 400 / 401 | `invalid-request` / `authentication-required` | Wrong body / no valid token |
+| 403 | `access-denied` | Email not verified, not one of the two people, unknown request, or the Listing has another Host now |
+| 409 | `not-accepted` | The request is not `accepted`, or the Match is not one side `requested` and the other `accepted` |
+| 409 | `connection-ended` | One of them ended this Connection; asking again never reopens it |
+| 503 | `server-key-not-configured` and others | Server key missing or refused, or the database failed |
+
+Every fact is read with the caller's own token, so Rules prove who asks. Only the final create uses the server key (Worker secret
+`FIREBASE_SERVICE_ACCOUNT`), with a precondition that it cannot overwrite. The combined field `matches.status` is not changed.
 
 ## getCommuteOptions — target production contract, FR4.1–4.3
 

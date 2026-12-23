@@ -24,7 +24,7 @@ public final class WorkerCommuteLookup implements CommuteLookup {
             callback.success(found);
             return;
         }
-        api.cards(groups.get(index), new CommuteApi.Callback<Map<String, Estimate>>() {
+        api.cards(groups.get(index), new WorkerApi.Callback<Map<String, Estimate>>() {
             @Override
             public void success(Map<String, Estimate> value) {
                 found.putAll(value);
@@ -32,8 +32,8 @@ public final class WorkerCommuteLookup implements CommuteLookup {
             }
 
             @Override
-            public void failure(CommuteApi.Problem problem) {
-                callback.failure(problem == CommuteApi.Problem.NETWORK ? Problem.NETWORK : Problem.UNAVAILABLE);
+            public void failure(WorkerApi.Problem problem) {
+                callback.failure(problem == WorkerApi.Problem.NETWORK ? Problem.NETWORK : Problem.UNAVAILABLE);
             }
         });
     }

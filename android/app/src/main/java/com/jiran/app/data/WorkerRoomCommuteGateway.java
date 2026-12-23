@@ -6,14 +6,14 @@ public final class WorkerRoomCommuteGateway implements RoomCommuteGateway {
 
     @Override
     public void load(String listingId, String roomId, Callback callback) {
-        api.options(listingId, roomId, new CommuteApi.Callback<CommuteSummary>() {
+        api.options(listingId, roomId, new WorkerApi.Callback<CommuteSummary>() {
             @Override
             public void success(CommuteSummary value) {
                 callback.success(value);
             }
 
             @Override
-            public void failure(CommuteApi.Problem problem) {
+            public void failure(WorkerApi.Problem problem) {
                 if (canRetry(problem)) {
                     callback.failure();
                 } else {
@@ -23,8 +23,8 @@ public final class WorkerRoomCommuteGateway implements RoomCommuteGateway {
         });
     }
 
-    static boolean canRetry(CommuteApi.Problem problem) {
-        return problem != CommuteApi.Problem.NOT_CONFIGURED && problem != CommuteApi.Problem.DENIED
-                && problem != CommuteApi.Problem.FACULTY_REQUIRED;
+    static boolean canRetry(WorkerApi.Problem problem) {
+        return problem != WorkerApi.Problem.NOT_CONFIGURED && problem != WorkerApi.Problem.DENIED
+                && problem != WorkerApi.Problem.CONFLICT;
     }
 }
