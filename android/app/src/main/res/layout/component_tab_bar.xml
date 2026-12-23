@@ -17,7 +17,6 @@
     android:paddingEnd="@dimen/spacing_16">
 
     <LinearLayout
-        android:id="@+id/tab_bar_pill"
         android:layout_width="0dp"
         android:layout_height="@dimen/tab_bar_height"
         android:layout_marginEnd="@dimen/spacing_12"
