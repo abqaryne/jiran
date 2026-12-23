@@ -22,4 +22,5 @@
     <string name="ai_report_discard">Discard saved note</string>
     <string name="ai_report_discard_title">Discard this saved note?</string>
     <string name="ai_report_discard_message">This removes the copy saved on this phone. It does not delete a report already sent.</string>
+    <string name="ai_report_discard_failed">Could not remove the saved note. It is still here. Try again.</string>
 </resources>

@@ -164,6 +164,7 @@ public final class AiReportSheet extends BottomSheetDialogFragment {
             int message = R.string.ai_report_failed;
             if (problem == AiReportRepository.Problem.SIGN_IN) { message = R.string.ai_report_sign_in; }
             if (problem == AiReportRepository.Problem.UNCONFIRMED) { message = R.string.ai_report_unconfirmed; }
+            if (problem == AiReportRepository.Problem.LOCAL_DISCARD) { message = R.string.ai_report_discard_failed; }
             binding.aiReportProblem.setText(getString(message));
         }
     }

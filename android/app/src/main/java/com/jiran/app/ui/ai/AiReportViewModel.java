@@ -78,7 +78,7 @@ public final class AiReportViewModel extends ViewModel {
     public boolean discard() {
         if (!canDiscard()) { return false; }
         if (draft.notes != null && !draft.notes.discard(draft.id)) {
-            draft.problem = AiReportRepository.Problem.FAILED;
+            draft.problem = AiReportRepository.Problem.LOCAL_DISCARD;
             changed();
             return false;
         }

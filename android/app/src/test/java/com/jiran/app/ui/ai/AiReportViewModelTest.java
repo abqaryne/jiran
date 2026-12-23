@@ -12,6 +12,8 @@ import com.jiran.app.domain.ai.AiReport;
 import org.junit.rules.TemporaryFolder;
 import org.junit.Rule;
 import org.junit.Test;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public final class AiReportViewModelTest {
     @Rule public InstantTaskExecutorRule instant = new InstantTaskExecutorRule();
@@ -266,5 +268,34 @@ public final class AiReportViewModelTest {
         assertTrue(reopened.discard());
         assertEquals("", restart().note());
         assertEquals(2, repository.sends);
+    }
+
+    @Test public void discardKeepsNoteWhenItsSavedFileCannotBeRemoved() throws Exception {
+        AiReportViewModel first = restart();
+        first.type("Keep this note");
+        first.send();
+        repository.callback.queued();
+        AiReportViewModel reopened = restart();
+        Path folder = Files.list(phone.getRoot().toPath().resolve("ai-reports")).findFirst().get();
+        Path saved = Files.list(folder).findFirst().get();
+        Files.move(saved, folder.resolve("moved"));
+        Files.createDirectory(saved);
+        Files.writeString(saved.resolve("child"), "busy");
+        assertFalse(reopened.discard());
+        assertEquals(AiReportRepository.Problem.LOCAL_DISCARD, reopened.problem());
+        assertEquals("Keep this note", reopened.note());
+    }
+
+    @Test public void discardIsUnavailableWhileRetryIsInFlight() {
+        AiReportViewModel first = restart();
+        first.type("Retry me");
+        first.send();
+        repository.callback.queued();
+        AiReportViewModel reopened = restart();
+        assertTrue(reopened.send());
+        assertFalse(reopened.canDiscard());
+        assertFalse(reopened.discard());
+        repository.callback.failed(AiReportRepository.Problem.FAILED);
+        assertTrue(reopened.canDiscard());
     }
 }

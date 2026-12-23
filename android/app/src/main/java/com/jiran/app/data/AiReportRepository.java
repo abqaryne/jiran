@@ -5,7 +5,7 @@ import com.jiran.app.domain.ai.AiReport;
 /** E8.4: sends a report about a wrong AI result to {@code aiReports} (schema 2.17). Create only; the app never reads one. */
 public interface AiReportRepository {
 
-    enum Problem { SIGN_IN, FAILED, UNCONFIRMED }
+    enum Problem { SIGN_IN, FAILED, UNCONFIRMED, LOCAL_DISCARD }
 
     /**
      * {@link #sent} or {@link #failed} is the server's answer. {@link #queued} may come first, when there is no answer
