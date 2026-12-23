@@ -185,7 +185,7 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 **E2.1 implementation (9 Nov 2026):** new Listings are private drafts, readable
 only by their verified UM Host. Create the Listing and `private/location` in one
 atomic commit. Client creation of active Listings and draft publication remain denied
-until E2.2 implements the publication gate. Query own Listings by `ownerUid`;
+to clients; only the Worker publishes, after the checks of E2.2 (`publish.js`). Query own Listings by `ownerUid`;
 future public search must filter `status == active` and `expiresAt > now`. Drafts have no expiry timestamp.
 Listing writes validate allowed fields, integer sen, coordinates, immutable
 identity/creation time and server update time. Photo URLs must use the Listing's

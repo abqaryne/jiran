@@ -10,6 +10,7 @@ const {spawn, execFileSync} = require('node:child_process');
 const path = require('node:path');
 const {createCommuteWorker} = require('../worker/commute');
 const {createConnectionWorker} = require('../worker/connections');
+const {createPublishWorker, PUBLISH_PATH} = require('../worker/publish');
 
 const project = process.env.GCLOUD_PROJECT || 'demo-jiran';
 const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';
@@ -17,7 +18,7 @@ assert.equal(project, 'demo-jiran', 'Local project only');
 assert.equal(authHost, '127.0.0.1:9099', 'Local emulator only');
 const base = `http://127.0.0.1:8080/v1/projects/${project}/databases/(default)/documents`;
 const field = value => typeof value === 'string' ? {stringValue: value}
-  : typeof value === 'boolean' ? {booleanValue: value} : {doubleValue: value};
+  : typeof value === 'boolean' ? {booleanValue: value} : typeof value === 'object' ? value : {doubleValue: value};
 
 async function post(url, body, token) {
   const response = await fetch(url, {method: 'POST', signal: AbortSignal.timeout(10000),
@@ -77,13 +78,13 @@ async function check(runtime) {
     const grid = value => body.sources.map(() => body.destinations.map(() => value));
     return Response.json({durations: grid(300), distances: grid(400)});
   }});
-  const connectionWorker = createConnectionWorker();
+  const connectionWorker = createConnectionWorker(), publishWorker = createPublishWorker();
   const env = {MODE: 'local', FIREBASE_PROJECT_ID: project, ORS_API_KEY: 'not-a-real-key'};
   const call = async (route, body, token) => {
     const request = new Request(`http://127.0.0.1:8787${route}`, {method: 'POST',
       headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})}, body: JSON.stringify(body)});
     const response = runtime ? await fetch(request)
-      : await (route === '/connections' ? connectionWorker : worker).fetch(request, env);
+      : await (PUBLISH_PATH.test(route) ? publishWorker : route === '/connections' ? connectionWorker : worker).fetch(request, env);
     return {status: response.status, body: await response.json()};
   };
   const viewer = await account(true), other = await account(true), unverified = await account(false);
@@ -116,6 +117,7 @@ async function check(runtime) {
     assert.equal(result.status, status, `${label}: ${JSON.stringify(result)}`);
   }
   await checkConnections({call, host: other, student: viewer, unverified});
+  await checkPublication({call, host: other, student: viewer, unverified});
   assert.equal(providerCalls, 0, 'A refused request must not reach the routing provider');
 
   if (runtime) {
@@ -179,5 +181,50 @@ async function checkConnections({call, host, student, unverified}) {
   await expectStatus('ended Connection', listing, host, 409);
   assert.equal(await name(host, student), 403, 'An ended Connection hides the name again');
   console.log('PASS: only an accepted request or Match creates a Connection; an ended one stays ended');
+}
+/** E2.2: a draft becomes public only through the Worker, and only when it is complete. */
+async function checkPublication({call, host, student, unverified}) {
+  const whole = value => ({integerValue: String(value)});
+  const id = `w-publish-${Date.now()}`, photo = {arrayValue: {values: [field('sample-photo')]}};
+  const draft = extra => seed(`listings/${id}`, {ownerUid: host.uid, status: 'draft', totalRentSen: whole(150000), photoUrls: photo, ...extra});
+  const room = (name, priceSen, status) => seed(`rooms/${id}-${name}`, {listingId: id, priceSen: whole(priceSen), status});
+  const read = async (path, who) => {
+    const response = await fetch(`${base}/${path}`, {headers: {Authorization: `Bearer ${who.token}`}, signal: AbortSignal.timeout(10000)});
+    return {status: response.status, fields: (await response.json()).fields};
+  };
+  const publish = async (label, who, status, error, listingId = id) => {
+    const result = await call(`/listings/${listingId}/publish`, {}, who?.token);
+    assert.equal(result.status, status, `${label}: ${JSON.stringify(result)}`);
+    if (error) assert.equal(result.body.error, error, label);
+  };
+  await draft({photoUrls: {arrayValue: {}}});
+  await publish('no token', null, 401);
+  await publish('unverified email', unverified, 403);
+  await publish('another student', student, 403);
+  await publish('unknown Listing', host, 403, 'access-denied', 'w-none');
+  await publish('no photo', host, 409, 'photo-required');
+  await draft();
+  await publish('no Rooms', host, 409, 'vacant-room-required');
+  await room('master', 100000, 'occupied');
+  await publish('no vacant Room', host, 409, 'vacant-room-required');
+  await room('small', 50001, 'vacant');
+  await publish('one sen over the rent', host, 409, 'rent-exceeded');
+  await room('small', 50000, 'vacant');
+  assert.equal((await read(`listings/${id}`, student)).status, 403, 'A draft stays private');
+  assert.equal((await read(`rooms/${id}-small`, student)).status, 403, 'and so do its Rooms');
+
+  await publish('complete draft', host, 200);
+  const listing = await read(`listings/${id}`, student);
+  assert.equal(listing.fields?.status?.stringValue, 'active', 'Every verified student can read it now');
+  assert.equal((await read(`rooms/${id}-small`, student)).status, 200);
+  const days = (Date.parse(listing.fields.expiresAt.timestampValue) - Date.now()) / 86400000;
+  assert.ok(Math.abs(days - 30) < 0.01, `Expires after ${days} days`);
+  assert.equal(listing.fields.totalRentSen.integerValue, '150000', 'Other fields are untouched');
+  await publish('publishing again', host, 200);
+  await publish('someone else, once public', student, 403);
+  assert.equal((await read(`listings/${id}`, student)).fields.expiresAt.timestampValue, listing.fields.expiresAt.timestampValue, 'Same expiry');
+  await seed(`listings/${id}`, {ownerUid: host.uid, status: 'closed', totalRentSen: whole(150000), photoUrls: photo});
+  await publish('closed Listing', host, 409, 'draft-required');
+  console.log('PASS: only the Host publishes, and only a draft with a photo, a priced vacant Room and prices within the rent');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

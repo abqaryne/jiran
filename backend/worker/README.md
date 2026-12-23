@@ -6,6 +6,7 @@ One Worker serves every route; `index.mjs` sends each path to its file.
 |---|---|---|
 | `/commute`, `/commute/cards`, `/transit-route` | `commute.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/connections` | `connections.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/listings/{id}/publish` | `publish.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/listings`, `/listings/{id}/photos` | `listings.js` | below |
 
 `http.js` holds what they share: sign-in header, reads with the caller's own token, errors.
@@ -22,7 +23,7 @@ npx wrangler@4.153.0 secret put FIREBASE_SERVICE_ACCOUNT --env production
 ```
 
 1. The first deploy creates the KV namespace and prints the URL `https://jiran-api.<account>.workers.dev`. Until the key is set, commute routes answer 503.
-   `FIREBASE_SERVICE_ACCOUNT` is the JSON key of a **new** service account in `jiran-mad` with only the role *Cloud Datastore User*. It bypasses the Security Rules, so keep the file outside the repository and delete it after `secret put`. Without it `/connections` answers 503.
+   `FIREBASE_SERVICE_ACCOUNT` is the JSON key of a **new** service account in `jiran-mad` with only the role *Cloud Datastore User*. It bypasses the Security Rules, so keep the file outside the repository and delete it after `secret put`. Without it `/connections` and `/listings/{id}/publish` answer 503.
 2. Listing photos also need the four `CLOUDINARY_*` secrets below; AI routes will need `GEMINI_API_KEY`.
 3. Check it: `curl -i -X POST <URL>/commute` must answer 401.
 4. Write the URL in [E0.2](../../TASKS/E0/E0.2.md) and build the app with `-PlistingApiBaseUrl=<URL>` (the property serves all routes).

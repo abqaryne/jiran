@@ -4,7 +4,7 @@ Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single co
 
 | Path | Transport | State |
 |---|---|---|
-| Production: `/commute`, `/commute/cards`, `/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
+| Production: `/commute`, `/commute/cards`, `/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
 | `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
 | AI functions, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
 
@@ -238,6 +238,25 @@ Response `{"pairId":"<uidA>_<uidB>","status":"active"}`; the chat has the same I
 
 Every fact is read with the caller's own token, so Rules prove who asks. Only the final create uses the server key (Worker secret
 `FIREBASE_SERVICE_ACCOUNT`), with a precondition that it cannot overwrite. The combined field `matches.status` is not changed.
+
+## `POST /listings/{id}/publish` of the `jiran-api` Worker, FR2.1 (E2.2, built 23 Dec 2026, not deployed)
+
+Makes a draft public for 30 days. Code: `backend/worker/publish.js`; app: `WorkerListingPublisher`. Request: `{}`. Response: `{"listingId":"<id>","status":"active"}`.
+Publishing an active Listing again gives the same answer and does not extend it.
+
+| HTTP | `error` | When |
+|---|---|---|
+| 400 / 401 | `invalid-request` / `authentication-required` | Body is not `{}` / no valid token |
+| 403 | `access-denied` | Email not verified, not the Host, or unknown Listing |
+| 409 | `photo-required` | No photo |
+| 409 | `vacant-room-required` | No vacant Room with a price above zero |
+| 409 | `rent-exceeded` | All Room prices, vacant and occupied, add up to more than the Unit rent |
+| 409 | `too-many-rooms` | More than 100 Rooms |
+| 409 | `draft-required` | The Listing is closed or expired; that is a reopen in My Listing |
+| 409 | `listing-changed` | The Listing changed during the check; ask again |
+| 503 | `server-key-not-configured` and others | Server key missing or refused, or the database failed |
+
+The Listing and its Rooms are read with the Host's own token. Only the final write uses the server key; it changes `status`, `expiresAt` and `updatedAt`, and fails if the Listing changed after it was read.
 
 ## getCommuteOptions — target production contract, FR4.1–4.3
 

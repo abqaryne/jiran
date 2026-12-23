@@ -669,3 +669,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review, above all `admin-token.js`: its key bypasses the Security Rules. No key was created and nothing was deployed.
+
+## 2026-12-23 · Publish a Listing · E2.2 (subtask 3)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Build the server check that lets a draft Listing become public, and connect the Rooms editor to it.
+- **Prompts (exact):**
+  > keep continue
+
+  (same prompt as the E5.1 entry of this date; the AI chose this story because no Listing could leave `draft`)
+- **Output used:** `backend/worker/publish.js`, `index.mjs`; Android `ListingPublisher`, `WorkerListingPublisher`, new states in `RoomPricesViewModel` and `RoomPricesFragment`; contract, task file with access table. Branch `feature/e2.2-publish-listing`.
+- **How it was tested or checked:** Unit tests written first and seen failing. `npm test`: 681 passed. `worker-smoke.cjs` against the real Security Rules, in Node and in the Cloudflare runtime: passed. Gradle lint, unit tests, checkstyle and build: successful.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review; the editor is Gathan's screen. Not tried on a device and not deployed. The total is checked at publication only.
