@@ -368,9 +368,9 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **Human owner:** Ilham
 - **AI tool and model:** Codex (GPT-5.6-luna)
 - **Task:** Apply Ary's recorded decision to retain the tested direct response formats and remove the stale wrapper constraint.
-- **Prompts (exact):** `Resume E0.6 ... Apply Ary's decision to your E0.6 task constraint and stale AI notes in your branch. Match the three tested response formats including failure/fallback flags.`
+- **Prompt summary (abridged):** `Resume E0.6 ... Apply Ary's decision to your E0.6 task constraint and stale AI notes in your branch. Match the three tested response formats including failure/fallback flags.`
 - **Output used:** Updated `TASKS/E0/E0.6.md`, `docs/engineering/api-contracts.md` and the E0.6 row in `TASK.md`.
-- **How it was tested or checked:** Compared `e936a6f` task, contract and `ai-contract-examples.test.js` evidence. Existing contract test result and final Android result were not rerun in this resumed session.
+- **How it was tested or checked:** Compared `e936a6f` task, contract and `ai-contract-examples.test.js` evidence. Codex (GPT-6) checked the function name and retained the three-sentence limit against the original constraint. Existing contract test result and final Android result were not rerun in this resumed session.
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** Aaron and Ilham's agreement remains not recorded. No live claims, deployment or external comments.
