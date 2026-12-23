@@ -1,0 +1,124 @@
+package com.jiran.app.ui.evaluate;
+
+import android.view.View;
+import android.widget.LinearLayout;
+import com.jiran.app.R;
+import com.jiran.app.data.CommuteSummary;
+import com.jiran.app.data.GroupRepository;
+import com.jiran.app.data.UnitEvaluationRepository;
+import com.jiran.app.databinding.ItemGroupRowBinding;
+import com.jiran.app.domain.balance.MoneyFormat;
+import com.jiran.app.domain.group.GroupRules;
+import com.jiran.app.domain.group.RentGroup;
+import com.jiran.app.domain.unit.EvaluationRules;
+import com.jiran.app.domain.unit.UnitEvaluation;
+import com.jiran.app.ui.common.BadgeView;
+import com.jiran.app.ui.common.InfoBannerView;
+
+/** E9.1 Evaluation result (Figma 39:901): a price per room, who picks it, and the student's own rent and commute. */
+public class EvaluationFragment extends UnitScreenFragment {
+    @Override protected int title() { return R.string.evaluate_prices; }
+
+    @Override protected void render(GroupRepository.Loaded group, UnitEvaluationRepository.Loaded data) {
+        UnitEvaluation unit = data.evaluation(evaluationId());
+        if (unit == null) {
+            showOnly(R.string.evaluate_missing, InfoBannerView.Kind.INFO);
+            return;
+        }
+        LinearLayout content = screen.groupContent;
+        content.removeAllViews();
+        text(content, unit.buildingName, R.style.TextAppearance_Jiran_Section, R.dimen.spacing_4);
+        addTotal(content, unit);
+        for (int i = 0; i < unit.rooms.size(); i++) { addRoom(content, data, unit, i); }
+        text(content, getString(R.string.evaluate_note, MoneyFormat.ringgit(unit.rentSen)),
+                R.style.TextAppearance_Jiran_Meta, R.dimen.spacing_12);
+        addMine(content, data, unit);
+        addFooter(group, unit);
+    }
+
+    private void addTotal(LinearLayout content, UnitEvaluation unit) {
+        long total = EvaluationRules.totalSen(unit);
+        long left = unit.rentSen - total;
+        ItemGroupRowBinding row = row(content, getString(R.string.evaluate_total, MoneyFormat.ringgit(total),
+                MoneyFormat.ringgit(unit.rentSen)), "");
+        row.getRoot().setBackground(null);
+        row.rowTexts.setPadding(0, 0, 0, 0);
+        row.rowBadge.setVisibility(View.VISIBLE);
+        row.rowBadge.setStatus(left == 0 ? BadgeView.Status.SUCCESS : BadgeView.Status.DANGER);
+        row.rowBadge.setIcon(left == 0 ? R.drawable.ic_check : R.drawable.ic_error);
+        row.rowBadge.setText(left == 0 ? getString(R.string.evaluate_adds_up) : left > 0
+                ? getString(R.string.evaluate_short, MoneyFormat.ringgit(left))
+                : getString(R.string.evaluate_over, MoneyFormat.ringgit(-left)));
+    }
+
+    private void addRoom(LinearLayout content, UnitEvaluationRepository.Loaded data, UnitEvaluation unit, int index) {
+        UnitEvaluation.Room room = unit.rooms.get(index);
+        String holder = holder(data, room.assignedUid);
+        boolean mine = data.myUid.equals(room.assignedUid);
+        ItemGroupRowBinding row = iconRow(content, mine ? R.drawable.ic_radio_button_checked
+                : R.drawable.ic_radio_button_unchecked, roomName(room.type), mine
+                ? getString(R.string.evaluate_you_pick) : holder == null ? getString(R.string.evaluate_free)
+                : getString(R.string.evaluate_other_picks, holder));
+        row.rowIcon.setBackground(null);
+        if (mine) { row.rowIcon.setColorFilter(requireContext().getColor(R.color.color_brand_primary)); }
+        String price = MoneyFormat.ringgit(room.priceSen);
+        row.rowPrice.setVisibility(View.VISIBLE);
+        row.rowPrice.setText(price);
+        row.rowPrice.setContentDescription(getString(R.string.evaluate_edit_price, roomName(room.type), price));
+        row.rowPrice.setOnClickListener(button -> askAmount(roomName(room.type), room.priceSen, unit.rentSen, null,
+                value -> units.save(EvaluationRules.price(current(), index, value))));
+        tap(row, () -> {
+            if (EvaluationRules.taken(current(), index, data.myUid)) {
+                toast(getString(R.string.evaluate_taken, holder));
+            } else {
+                units.save(EvaluationRules.pick(current(), index, data.myUid));
+            }
+        });
+    }
+
+    private UnitEvaluation current() { return units.data().evaluation(evaluationId()); }
+
+    private String holder(UnitEvaluationRepository.Loaded data, String uid) {
+        for (RentGroup.Person person : data.people) {
+            if (person.uid.equals(uid)) { return person.name; }
+        }
+        return uid == null ? null : getString(R.string.group_waiting_someone);
+    }
+
+    private void addMine(LinearLayout content, UnitEvaluationRepository.Loaded data, UnitEvaluation unit) {
+        text(content, getString(R.string.evaluate_yours), R.style.TextAppearance_Jiran_Label, R.dimen.spacing_20);
+        LinearLayout card = card(content);
+        UnitEvaluation.Room room = unit.roomOf(data.myUid);
+        ItemGroupRowBinding rent = row(card, room == null ? getString(R.string.evaluate_no_room) : roomName(room.type), "");
+        rent.rowTexts.setPadding(0, 0, 0, 0);
+        if (room != null) {
+            rent.rowAmount.setVisibility(View.VISIBLE);
+            rent.rowAmount.setText(getString(R.string.evaluate_month, MoneyFormat.ringgit(room.priceSen)));
+        }
+        ItemGroupRowBinding trip = row(card, getString(R.string.evaluate_transit),
+                tripText(data.commute(unit.id, data.myUid)));
+        trip.getRoot().setBackground(null);
+        trip.rowTexts.setPadding(0, 0, 0, 0);
+    }
+
+    private String tripText(CommuteSummary summary) {
+        CommuteSummary.Option transit = TripText.transit(summary);
+        return transit == null ? getString(R.string.evaluate_no_trip) : transit.perTripCostSen == null
+                ? getString(R.string.evaluate_trip_no_fare, TripText.minutes(transit))
+                : getString(R.string.evaluate_trip, TripText.minutes(transit), MoneyFormat.ringgit(transit.perTripCostSen));
+    }
+
+    private void addFooter(GroupRepository.Loaded data, UnitEvaluation unit) {
+        RentGroup group = data.group;
+        boolean attached = group != null && group.target != null && group.target.id.equals(unit.id);
+        if (group == null) {
+            primary(getString(R.string.evaluate_need_group), true, () -> open(R.id.groupCreateFragment));
+        } else {
+            primary(getString(attached ? R.string.evaluate_attached : R.string.evaluate_attach),
+                    !attached && group.status == RentGroup.Status.FORMING && EvaluationRules.addsUp(unit),
+                    () -> model.save(GroupRules.target(model.data().group, current()), this::openGroup));
+        }
+        secondary(getString(R.string.evaluate_directions),
+                () -> open(R.id.evaluationCommuteFragment, args(unit.id)));
+    }
+}

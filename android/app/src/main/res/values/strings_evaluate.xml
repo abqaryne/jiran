@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E9.1 Evaluate a Unit (Figma "Evaluate unit · …"). -->
+<resources>
+    <string name="evaluate_title">Evaluate a Unit</string>
+    <string name="evaluate_entry">Building, rent, rooms and deposit</string>
+    <string name="evaluate_building">Building</string>
+    <string name="evaluate_building_error">Choose the building</string>
+    <string name="evaluate_rent">Unit rent (RM per month)</string>
+    <string name="evaluate_rent_error">Enter the rent for the whole Unit</string>
+    <string name="evaluate_deposit">Deposit in RM (optional)</string>
+    <string name="evaluate_deposit_error">Enter a valid amount or leave it empty</string>
+    <string name="evaluate_rooms">Rooms in the Unit</string>
+    <string name="evaluate_rooms_error">Add 1 to 8 rooms</string>
+    <string name="evaluate_less">Fewer: %1$s</string>
+    <string name="evaluate_more">More: %1$s</string>
+    <string name="evaluate_private">Only you and your group can see this. It never becomes a listing.</string>
+    <string name="evaluate_submit">See room prices</string>
+    <string name="evaluate_prices">Room prices</string>
+    <string name="evaluate_total">%1$s of %2$s</string>
+    <string name="evaluate_adds_up">Adds up</string>
+    <string name="evaluate_short">%1$s left</string>
+    <string name="evaluate_over">%1$s too much</string>
+    <string name="evaluate_you_pick">You pick this</string>
+    <string name="evaluate_other_picks">%1$s picks this</string>
+    <string name="evaluate_free">Tap to pick this room</string>
+    <string name="evaluate_taken">%1$s picked this room. Choose another one.</string>
+    <string name="evaluate_edit_price">Change the price of the %1$s, now %2$s</string>
+    <string name="evaluate_note">Suggested by room size (1.3 / 1.0 / 0.7). Edit any price, the total must stay %1$s.</string>
+    <string name="evaluate_yours">Your room and commute</string>
+    <string name="evaluate_no_room">Pick a room to see your price</string>
+    <string name="evaluate_month">%1$s / month</string>
+    <string name="evaluate_transit">Est. commute · Public transport</string>
+    <string name="evaluate_trip">%1$d min · %2$s / trip</string>
+    <string name="evaluate_trip_no_fare">%1$d min · no fare estimate</string>
+    <string name="evaluate_no_trip">Not available</string>
+    <string name="evaluate_attach">Attach to group</string>
+    <string name="evaluate_attached">In your group</string>
+    <string name="evaluate_need_group">Create a group</string>
+    <string name="evaluate_directions">See how to get there</string>
+    <string name="evaluate_commute_title">How to get there</string>
+    <string name="evaluate_commute_body">From %1$s to your faculty. One-way estimates for leaving now.</string>
+    <string name="evaluate_commute_none">There is no travel estimate for this Unit yet.</string>
+    <string name="evaluate_missing">This Evaluation is no longer available.</string>
+    <string name="evaluate_error">Could not load the Evaluation. Check your connection and try again.</string>
+</resources>

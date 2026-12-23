@@ -2,6 +2,7 @@ package com.jiran.app.ui.group;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.annotation.StyleRes;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -19,15 +21,20 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jiran.app.R;
 import com.jiran.app.data.GroupRepository;
 import com.jiran.app.data.GroupSource;
 import com.jiran.app.databinding.FragmentGroupScreenBinding;
+import com.jiran.app.databinding.ItemGroupFieldBinding;
 import com.jiran.app.databinding.ItemGroupRowBinding;
+import com.jiran.app.domain.balance.MoneyFormat;
 import com.jiran.app.domain.group.RentGroup;
+import com.jiran.app.domain.profile.Ringgit;
 import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.InfoBannerView;
 import com.jiran.app.ui.common.JiranSnackbar;
+import java.util.function.Consumer;
 
 /**
  * E9.2: what every Group screen shares, so each screen only writes its own content: the top bar, the sample note, the
@@ -223,6 +230,33 @@ public abstract class GroupScreenFragment extends Fragment {
     protected void tap(ItemGroupRowBinding row, Runnable action) {
         row.getRoot().setOnClickListener(view -> action.run());
         row.getRoot().setForeground(requireContext().getDrawable(ripple()));
+    }
+
+    /** Asks for a room price. A wrong amount keeps the dialog open; {@code swap} adds a "Swap rooms" button. */
+    protected void askAmount(CharSequence title, long startSen, long maxSen, @Nullable Runnable swap,
+            Consumer<Long> done) {
+        ItemGroupFieldBinding field = ItemGroupFieldBinding.inflate(getLayoutInflater());
+        field.getRoot().setHint(getString(R.string.group_price_hint));
+        field.fieldInput.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        field.fieldInput.setText(Ringgit.toInput(startSen));
+        LinearLayout frame = new LinearLayout(requireContext());
+        frame.setPadding(size(R.dimen.spacing_24), 0, size(R.dimen.spacing_24), 0);
+        frame.addView(field.getRoot(), below(R.dimen.spacing_8));
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext()).setTitle(title)
+                .setView(frame).setNegativeButton(R.string.group_cancel, null)
+                .setPositiveButton(R.string.group_save, null);
+        if (swap != null) { builder.setNeutralButton(R.string.group_swap, (dialog, which) -> swap.run()); }
+        AlertDialog dialog = builder.create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+            Long price = Ringgit.toSen(String.valueOf(field.fieldInput.getText()));
+            if (price == null || price > maxSen) {
+                field.getRoot().setError(getString(R.string.group_price_wrong, MoneyFormat.ringgit(maxSen)));
+                return;
+            }
+            dialog.dismiss();
+            done.accept(price);
+        });
     }
 
     private int ripple() {

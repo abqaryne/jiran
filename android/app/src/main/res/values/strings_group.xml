@@ -173,6 +173,7 @@
     <string name="group_waiting">Waiting for %1$s</string>
     <string name="group_say_in">I\'m in</string>
     <string name="group_waiting_you">Accept the room prices first</string>
+    <string name="group_waiting_someone">Another member</string>
     <string name="group_waiting_people">Waiting for another member</string>
     <string name="group_choose_host">Choose who signs</string>
 

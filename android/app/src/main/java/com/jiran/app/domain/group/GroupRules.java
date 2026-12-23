@@ -6,6 +6,8 @@ import com.jiran.app.domain.group.RentGroup.Person;
 import com.jiran.app.domain.group.RentGroup.SplitOption;
 import com.jiran.app.domain.group.RentGroup.Status;
 import com.jiran.app.domain.listing.RoomPriceRule;
+import com.jiran.app.domain.unit.EvaluationRules;
+import com.jiran.app.domain.unit.UnitEvaluation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -95,6 +97,28 @@ public final class GroupRules {
         next.target = unit;
         next.splitOption = SplitOption.ROOM_TYPE;
         return rooms(next);
+    }
+
+    /**
+     * An Evaluation as the Target Unit. When every member already picked a room there and those prices make the whole
+     * rent, the Group keeps them; otherwise it starts from the default split.
+     */
+    public static RentGroup target(RentGroup group, UnitEvaluation unit) {
+        RentGroup next = target(group, EvaluationRules.target(unit));
+        long total = 0;
+        for (Member member : next.members) {
+            UnitEvaluation.Room room = unit.roomOf(member.person.uid);
+            if (room == null) { return next; }
+            total += room.priceSen;
+        }
+        if (total != unit.rentSen) { return next; }
+        next.splitOption = SplitOption.CUSTOM;
+        for (Member member : next.members) {
+            UnitEvaluation.Room room = unit.roomOf(member.person.uid);
+            member.roomType = room.type;
+            member.priceSen = room.priceSen;
+        }
+        return next;
     }
 
     /** Hands out rooms in Unit order. With more people than rooms, the first rooms are shared. */

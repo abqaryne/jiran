@@ -1741,3 +1741,15 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why any price change resets every acceptance and how the total stays exact.
 - **Limits:** nothing is saved on the server and the Group is lost when the app closes; no Rules or emulator tests in this part.
+
+## 2026-12-23 · E9.1 Evaluate form and result with sample data
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** row 2 of E9.1: the Evaluate form, the Room prices result and the commute page, opened from "Pick a Unit".
+- **Prompts (exact):** the same as the E9.2 entry above; no separate prompt.
+- **Output used:** `domain/unit/*`, `data/UnitEvaluationRepository.java`, debug and release `UnitEvaluationSource.java`, sample data, `ui/evaluate/*`, `TASKS/E9/E9.1.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (366 unit tests, 8 new). Walked in the real app on the Pixel 9 emulator: form errors, building picker, result, picking a room, a taken room, the commute page and attaching to a Group. No backend file changed, so backend tests were not run. Not verified: TalkBack, large fonts, rotation, editing a price on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the total must be exact and why one room holds one member.
+- **Limits:** travel times and people are fictional; nothing is saved on the server.
