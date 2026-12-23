@@ -384,11 +384,11 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
 | `groupId` | string | Yes | Member (on create) | Unique group ID. `PRD Section 8` |
-| `memberUids` | array<string> | Yes | Member | Array of member Auth UIDs. 1 member while forming (the creator), at most `maxMembers`; 2 or more to confirm. `FR3.3`, `E9.2` |
+| `memberUids` | array<string> | Yes | Creator | Starts as `[createdByUid]`; the creator accepts or declines join requests and is the only client allowed to change the roster. A student's first Group membership is not client-added at creation. At most `maxMembers`; 2 or more to confirm. `FR3.3`, `E9.2` |
 | `targetListingId` | string | No | Member | Foreign key to `listings/{listingId}` if targeting a Jiran listing. `FR3.3` |
 | `targetEvalId` | string | No | Member | Foreign key to `unitEvaluations/{evalId}` if targeting an evaluated unit. `[PROPOSED]` |
 | `maxMembers` | number | Yes | Creator | Maximum group size, integer 2 to 8, never below the current number of members. Replaces `spots`. `FR3.3`, `E9.2` `[PROPOSED]` |
-| `createdByUid` | string | Yes | Creator (on create) | The creator, who accepts or declines join requests. `E9.2` `[PROPOSED]` |
+| `createdByUid` | string | Yes | Creator (on create) | Immutable client-side. The creator, who accepts or declines join requests and alone may change `memberUids`. `E9.2` `[PROPOSED]` |
 | `name` | string | No | Creator | Optional group name, up to 60 characters. `[PROPOSED]` |
 | `inviteCode` | string | Yes | Server | 6-character code that lets a student send a join request. Not readable by non-members; checked by the server. `[PROPOSED]` |
 | `inviteExpiresAt` | timestamp | Yes | Server | The code is valid for 7 days; the creator can make a new one. A Group of one is dissolved when the code expires unused. `[PROPOSED]` |
@@ -422,7 +422,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `referenceUrl` | string | No | Creator | Text note typed by user (e.g., PropertyGuru note; never fetched by server). `FR2.3` |
 | `totalRentSen` | number | Yes | Creator | Total monthly unit rent in integer sen (RM). `FR2.3`, `E9.1` |
 | `depositSen` | number | No | Creator | Deposit amount in integer sen (RM). `FR2.3`, `E9.1` |
-| `rooms` | array<map> | Yes | Creator | `[{ type: string ("master"/"medium"/"small"), priceSen: number, assignedUid: string }]`. Sum must equal `totalRentSen`. `FR2.3`, `E9.1` |
+| `rooms` | array<map> | Yes | Creator | `[{ type: string ("master"/"medium"/"small"), priceSen: number, assignedUid?: string }]`. `assignedUid` may be absent, null, or empty until assigned; each non-empty UID may occur once. Sum must equal `totalRentSen`. `FR2.3`, `E9.1` |
 | `createdAt` | timestamp | Yes | Creator (on create) | Creation timestamp. `PRD Section 8` |
 | `expiresAt` | timestamp | Yes | Creator / Server | Auto-deletion timestamp (90 days if not attached to a Group). `PRD Section 8` `[PROPOSED]` |
 
@@ -613,7 +613,7 @@ In compliance with the **Retention Principle of PDPA 2010** (personal data must 
 | Collection / Data | PRD / ASSUMPTIONS Value | Schema Retention Policy Value | Deletion Mechanism `[OPEN QUESTION]` | PDPA 2010 Justification `[DRAFT]` |
 |---|---|---|---|---|
 | `contractChecks` | **30 days** (PRD FR6.2 / Section 8, ASSUMPTIONS #8) | **30 days** | `[OPEN QUESTION for Aaron]` | Analysis result is temporary. Tenancy agreements contain highly confidential terms; 30 days allows sufficient time for student review before permanent purge. |
-| Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | `[OPEN QUESTION for Aaron]` | Evaluations not linked to an active Group expire after 90 days as market prices change and search intent ends. |
+| Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | Worker cleanup service in `backend/worker/household-cleanup.js`; Cron/admin-auth integration remains Aaron's work | Evaluations not linked to a Group expire after 90 days as market prices change and search intent ends. |
 | Closed `listings` | **30 days** (PRD FR2.2 acceptance criteria: listing closes after 30 days if not renewed; ASSUMPTIONS #8) | **30 days** after closing/expiry | `[OPEN QUESTION for Aaron]` | Inactive/closed listings are purged 30 days after closing unless renewed by Host, preventing stale search results. |
 | Closed `households` | **6 months** (PRD FR5.1 acceptance criteria, ASSUMPTIONS #8) | **6 calendar months** after closure | Gathan: query/service; Aaron: Cron/admin token | Retained read-only for 6 months after household dissolution so former housemates can verify and settle lingering debt balances before complete purge. |
 | `chats` & messages | *Not explicitly specified in PRD* | **Duration of Connection + 30 days** (counted from `connections.endedAt`) | `[OPEN QUESTION for Aaron]` | Chat channels and messages are retained for 30 days after a Connection is closed/terminated to allow users to resolve pending viewing arrangements, deposit queries, or safety concerns before permanent purge in compliance with the PDPA 2010 Retention Principle. |
