@@ -802,3 +802,26 @@ Guardrails:\
 - **What the human changed or rejected:** TODO (Gathan)
 - **What the human understands and can explain:** TODO (Gathan)
 - **Limits:** The exact failing assertion was identified in `checkConnectionRules`: the verified `@example.com` test token was not a verified UM account, so the hardened `_connectionChecks` rule correctly returned 403 where the smoke expected 200. This local run used Node 26.13.0 although `backend/functions/package.json` specifies Node 22; Node 22 parity is not verified. Firebase CLI emitted metadata lookup warnings, but all four selected emulators ran under the demo project; no live Firebase project was accessed.
+
+## 2026-12-23 · Document server-handled Leave Group and review follow-ups · E9.2
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Following Ary's review comment on T2.3 PR #53, document the server-handled Group leave transition and the related creator-handoff and acceptance-authorization follow-ups in E9.2.
+- **Prompts (exact):**
+  > Following Ary's review comment on PR #53 T2.3(`abqaryne/jiran#53`), we are keeping the strict creator-only `memberUids` rule in `backend/firestore.rules` (do NOT weaken it or add a client-side self-removal rule). Instead, **Leave Group** will go through the server (Worker/Cloud Function) so the transition is atomic.
+  >
+  > Please:
+  >
+  > 1. Find the E9.2 task/spec file (e.g., under `TASKS/E9/` or wherever E9.2 is tracked) and document clearly that:
+  >    - **Leave Group** must go through the server (Worker/Cloud Function), not direct client-side Firestore writes to `memberUids`, because leaving must atomically remove the caller's UID, reset every remaining member's acceptance, and dissolve the Group if fewer than two members remain.
+  >    - Open follow-up items for E9.2 from PR #53 review:
+  >      - Transferring `createdByUid` (admin handoff) when the creator leaves, since `createdByUid` is immutable from the client.
+  >      - Restricting acceptance updates so a member can only change their own acceptance status (not another member's).
+  > 2. Confirm whether `backend/firestore.rules` stays completely untouched.
+  > 3. Run `git diff --check` and summarize the exact file(s) changed. Do not commit or push yet.
+- **Output used:** Added the server-only Leave Group requirement and acceptance-reset/dissolution rule to `TASKS/E9/E9.2.md`; added open creator-handoff and own-acceptance-only follow-ups to the same task file; appended this AI usage entry.
+- **How it was tested or checked:** Confirmed `backend/firestore.rules` has no working-tree change in this request. Final `git diff --check` is required after the documentation edits.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** This documents the server leave transition and follow-ups; it does not implement the Worker/Cloud Function, Group UI, creator handoff, acceptance Rules, or emulator tests.
