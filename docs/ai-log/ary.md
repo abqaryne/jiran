@@ -1814,3 +1814,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why the lines are straight and why an unknown fare is not RM 0.
 - **Limits:** stops, lines, times and fares in the sample are fictional.
+
+## 2026-12-23 · E10.2 Accessibility and polish
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** check touch sizes, contrast, large fonts, labels and states, and fix what was wrong.
+- **Prompts (exact):** the same as the T3.1 entry above, and:
+  > jangan di push dlu ya, nanti aja push nya
+- **Output used:** `styles_components.xml`, `JiranTabBar`, `ProfileText.faculty`, room card and Room details layouts, `ContrastTest`, `TASKS/E10/E10.2.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (393 unit tests, 2 new). A script walked the sample app on the Pixel 9 emulator at 100% and 200% font size. No backend file changed, so backend tests were not run. Not verified: TalkBack, a physical phone, rotation.
+- **What the human changed or rejected:** Ary asked not to push yet. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no Malay text; the states table was read from the code.

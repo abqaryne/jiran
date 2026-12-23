@@ -2,10 +2,12 @@ package com.jiran.app.ui.common;
 
 import android.content.Context;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
-import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
-
+import android.widget.TextView;
+import androidx.core.view.ViewCompat;
 import com.jiran.app.databinding.ComponentTabBarBinding;
 
 /**
@@ -24,6 +26,8 @@ public class JiranTabBar extends FrameLayout {
         void onPostClicked();
     }
 
+    /** The tabs have a fixed width, so a larger font would cut the labels. A long press shows the label large. */
+    private static final float MAX_LABEL_SCALE = 1f;
     private final ComponentTabBarBinding binding;
     private OnTabListener listener;
 
@@ -52,7 +56,13 @@ public class JiranTabBar extends FrameLayout {
         setSelectedTab(Tab.HOME);
     }
 
-    private void bind(View view, Tab tab) {
+    private void bind(ViewGroup view, Tab tab) {
+        TextView label = (TextView) view.getChildAt(1);
+        float scale = getResources().getConfiguration().fontScale;
+        if (scale > MAX_LABEL_SCALE) {
+            label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.getTextSize() * MAX_LABEL_SCALE / scale);
+        }
+        ViewCompat.setTooltipText(view, label.getText());
         view.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onTabSelected(tab);

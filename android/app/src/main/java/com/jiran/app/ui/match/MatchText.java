@@ -3,6 +3,7 @@ package com.jiran.app.ui.match;
 import android.content.Context;
 import com.jiran.app.R;
 import com.jiran.app.domain.match.MatchCandidate;
+import com.jiran.app.ui.profile.ProfileText;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,8 +27,9 @@ final class MatchText {
 
     static String facultyYear(Context context, MatchCandidate match) {
         if (match.faculty.isEmpty()) { return ""; }
-        return match.year > 0 ? context.getString(R.string.request_faculty_year_detail, match.faculty, match.year)
-                : match.faculty;
+        return match.year > 0 ? context.getString(R.string.request_faculty_year_detail,
+                        ProfileText.faculty(context, match.faculty), match.year)
+                : ProfileText.faculty(context, match.faculty);
     }
 
     static String tag(Context context, String key) {

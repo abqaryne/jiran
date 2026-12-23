@@ -18,6 +18,7 @@ import com.jiran.app.data.RequestsRepository;
 import com.jiran.app.databinding.FragmentRequestDetailBinding;
 import com.jiran.app.domain.request.ConnectionRequest;
 import com.jiran.app.ui.common.InfoBannerView;
+import com.jiran.app.ui.profile.ProfileText;
 
 /** E5.1 request detail (Figma "Request · Host view"). Shares the Messages ViewModel, so a decision updates both. */
 public class RequestDetailFragment extends Fragment {
@@ -78,8 +79,9 @@ public class RequestDetailFragment extends Fragment {
         binding.requestDetailAvatar.setInitial(request.initials);
         binding.requestDetailName.setText(RequestText.initialsWithDots(request));
         String facultyYear = request.faculty.isEmpty() ? ""
-                : request.year > 0 ? getString(R.string.request_faculty_year_detail, request.faculty, request.year)
-                : request.faculty;
+                : request.year > 0 ? getString(R.string.request_faculty_year_detail,
+                        ProfileText.faculty(requireContext(), request.faculty), request.year)
+                : ProfileText.faculty(requireContext(), request.faculty);
         String room = RequestText.room(requireContext(), request.roomType);
         binding.requestDetailMeta.setText(room == null ? facultyYear
                 : getString(R.string.request_meta_detail, facultyYear, room));
