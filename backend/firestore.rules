@@ -311,6 +311,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && request.resource.data.isSample == resource.data.isSample
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['coordinateSource'])
+        && (resource.data.status == 'draft' || request.resource.data.totalRentSen >= resource.data.totalRentSen)
         && validListingLifecycle(resource.data, request.resource.data);
       // Publication (including the priced vacant Room gate) belongs to E2.2.
       allow delete: if false;
@@ -404,7 +405,8 @@ service cloud.firestore {
     // --- 2.5 Rooms ---
     // E2.2: one Room's rent. Rules cannot add up all Rooms of a Listing, so the total
     // (sum of priceSen <= totalRentSen) is checked by the app on save and again by the
-    // server at publication; here each price is capped at the Unit rent.
+    // server at publication; here each price is capped at the Unit rent. After publication no client write may
+    // raise that total: no new Room, no higher price and no lower Unit rent.
     function validRoom(data, roomId) {
       let required = ['roomId', 'listingId', 'type', 'priceSen', 'status', 'createdAt', 'updatedAt'];
       return data.keys().hasAll(required)
@@ -451,12 +453,15 @@ service cloud.firestore {
       allow create: if isVerifiedUmUser() && isListingHost(request.resource.data.listingId)
         && validRoom(request.resource.data, roomId)
         && validOccupancy({}, request.resource.data)
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.status == 'draft'
         && request.resource.data.createdAt == request.time;
       allow update: if isVerifiedUmUser() && confirmsMoveIn(resource.data, request.resource.data);
       allow update: if isVerifiedUmUser() && isListingHost(resource.data.listingId)
         && validRoom(request.resource.data, roomId)
         && request.resource.data.listingId == resource.data.listingId
         && validOccupancy(resource.data, request.resource.data)
+        && (request.resource.data.priceSen <= resource.data.priceSen
+          || get(/databases/$(database)/documents/listings/$(resource.data.listingId)).data.status == 'draft')
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isVerifiedUmUser() && isListingHost(resource.data.listingId);
     }
