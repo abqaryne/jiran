@@ -54,6 +54,11 @@ test('stored Matches and the answer never contain a raw answer', async () => {
   const {refresh, writes} = setup({others: {amy: stored({budget: {mapValue: {fields: {minSen: int(41234), maxSen: int(56789)}}}})}});
   const text = JSON.stringify(await (await refresh()).json()) + JSON.stringify(writes());
   expect(text).not.toMatch(/41234|56789|minSen|answers/);
+  // How close each answer is, in numbers, would let the other student work the answer out.
+  expect(text).not.toMatch(/similarity/i);
+  const {fields} = writes()[0].update;
+  expect(Number(fields.scoreBasisPoints.integerValue) % 100).toBe(0);
+  expect(fields.score.doubleValue * 100).toBe(Number(fields.scoreBasisPoints.integerValue));
 });
 test('an existing Match keeps its request, message and dates; only the score fields change', async () => {
   const {refresh, writes} = setup({others: {amy: stored()}, matches: {amy_bea: {weightVersion: {stringValue: 'older'}}}});
@@ -91,6 +96,15 @@ test('an unchanged Match is not written again, so its AI reasons stay', async ()
   const again = setup({others: {amy: stored()}, matches: {amy_bea: saved}});
   expect(await (await again.refresh()).json()).toEqual({status: 'ok', matches: 1, changed: 0});
   expect(again.writes()).toEqual([]);
+});
+test('a new missing answer or another level is written; a change too small to show is not', async () => {
+  const first = setup({others: {amy: stored()}});
+  await first.refresh();
+  const matches = {amy_bea: first.writes()[0].update.fields};
+  const changed = async others => (await (await setup({others, matches}).refresh()).json()).changed;
+  expect(await changed({amy: stored({sleep: int(1)})})).toBe(0);
+  expect(await changed({amy: stored({noise: int(0)})})).toBe(1);
+  expect(await changed({amy: stored({pets: null})})).toBe(1);
 });
 test('a student with a missing answer has no score, never zero', async () => {
   const {refresh, writes} = setup({others: {amy: stored({pets: null})}});

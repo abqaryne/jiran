@@ -33,6 +33,9 @@
     <string name="match_state_connected">Connected</string>
     <string name="match_withdraw">Withdraw request</string>
 
+    <string name="match_level_similar">Similar</string>
+    <string name="match_level_partial">Close</string>
+    <string name="match_level_different">Different</string>
     <string name="match_factor_sleep">sleep time</string>
     <string name="match_factor_cleanliness">cleanliness</string>
     <string name="match_factor_noise">noise</string>

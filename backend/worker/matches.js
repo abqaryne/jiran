@@ -13,7 +13,7 @@ const CONFIG = {version, weights};
 /** Everything the score decides. The two sides, their messages and the dates belong to the students. */
 const SCORE_FIELDS = ['scoreBasisPoints', 'score', 'formulaVersion', 'weightVersion', 'factors', 'reasons',
   'aiReasons', 'aiGenerated', 'fallbackUsed'];
-const COMPARED = ['formulaVersion', 'weightVersion', 'factors', 'statusA', 'statusB'];
+const COMPARED = ['formulaVersion', 'weightVersion', 'scoreBasisPoints', 'reasons', 'statusA', 'statusB'];
 const ended = match => [match.statusA, match.statusB].some(side => side?.stringValue === 'rejected');
 
 function plain(value) {
@@ -31,30 +31,36 @@ function stored(value) {
 }
 const storedFields = object => Object.fromEntries(Object.entries(object).map(([key, value]) => [key, stored(value)]));
 
-const score = (subject, candidates) => rankMatches({subject, candidates, config: CONFIG});
+const compare = (subject, candidates) => rankMatches({subject, candidates, config: CONFIG});
 function readable(subject, candidate) {
-  try { score(subject, [candidate]); return true; } catch { return false; }
+  try { compare(subject, [candidate]); return true; } catch { return false; }
 }
 /** One pass for everybody: a request on the free plan has 10 ms. A profile the formula cannot read is left out. */
 function rank(subject, others) {
-  try { return score(subject, others); } catch { return score(subject, others.filter(other => readable(subject, other))); }
+  try { return compare(subject, others); } catch { return compare(subject, others.filter(other => readable(subject, other))); }
 }
-/** The server's part of a Match. Without a score the two score fields are absent: the app shows "Not enough data". */
+/** Whole percent: the decimals would help to work out single answers. */
+const shownScore = match => match.status === 'scored' ? Math.floor((match.scoreBasisPoints + 50) / 100) * 100 : null;
+/**
+ * The server's part of a Match. Both students read it, so it holds a level for each factor (the reason codes) and never
+ * how close the answers are in numbers. Without a score the two score fields are absent: the app shows "Not enough data".
+ */
 function scoreFields({formulaVersion, weightVersion}, match) {
-  const scored = match.status === 'scored';
-  return {...(scored ? {scoreBasisPoints: {integerValue: String(match.scoreBasisPoints)}, score: {doubleValue: match.score}} : {}),
-    ...storedFields({formulaVersion, weightVersion, factors: match.factors, reasons: match.reasons,
+  const score = shownScore(match);
+  return {...(score === null ? {} : {scoreBasisPoints: {integerValue: String(score)}, score: {doubleValue: score / 100}}),
+    ...storedFields({formulaVersion, weightVersion, factors: match.factors.map(({factor, weightBasisPoints}) => ({factor, weightBasisPoints})),
+      reasons: match.reasons,
       // Rule sentences in English until E6.3 writes AI reasons; aiGenerated keeps the label honest.
-      aiReasons: scored ? ruleReasons(safeBreakdown(match), 'en') : [], aiGenerated: false, fallbackUsed: scored})};
+      aiReasons: score === null ? [] : ruleReasons(safeBreakdown(match), 'en'), aiGenerated: false, fallbackUsed: score !== null})};
 }
-/** The same formula, weights and similarities give the same score and reasons. */
+/** True when both students would see the same score and levels as before. */
 function sameScore(before, {formulaVersion, weightVersion}, match) {
-  const rows = before.factors?.arrayValue?.values ?? [];
+  const score = shownScore(match), levels = before.reasons?.arrayValue?.values ?? [];
   return before.formulaVersion?.stringValue === formulaVersion && before.weightVersion?.stringValue === weightVersion
-    && rows.length === match.factors.length && match.factors.every(({factor, similarityBasisPoints}, index) => {
-      const row = rows[index].mapValue?.fields ?? {};
-      return row.factor?.stringValue === factor
-        && row.similarityBasisPoints?.integerValue === (similarityBasisPoints === null ? undefined : String(similarityBasisPoints));
+    && before.scoreBasisPoints?.integerValue === (score === null ? undefined : String(score))
+    && levels.length === match.reasons.length && match.reasons.every(({factor, code}, index) => {
+      const level = levels[index].mapValue?.fields ?? {};
+      return level.factor?.stringValue === factor && level.code?.stringValue === code;
     });
 }
 
@@ -79,7 +85,7 @@ function createMatchWorker({fetchImpl = (...args) => globalThis.fetch(...args), 
     const subject = {id: uid, answers: plain(own?.answers) ?? {}};
     // Compared with itself, a complete and valid profile always has a score.
     const twin = {...subject, id: `${uid.slice(0, 126)}-x`};
-    if (!readable(subject, twin) || score(subject, [twin]).matches[0].status !== 'scored') fail(409, 'answers-incomplete');
+    if (!readable(subject, twin) || compare(subject, [twin]).matches[0].status !== 'scored') fail(409, 'answers-incomplete');
     if (!env.MATCH_LIMITER) { if (!gateway.local) fail(503, 'service-unavailable'); }
     else if ((await env.MATCH_LIMITER.limit({key: uid})).success !== true) fail(429, 'too-many-requests');
 

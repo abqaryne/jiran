@@ -452,7 +452,7 @@ leaves the questions with all seven answers saved, and once when the Match list 
   the `answers` of the 100 most recently updated other profiles and writes `matches/{uidA_uidB}`.
 - A new Match starts with both sides `none`. On an existing one only the score fields change: requests, messages and dates stay.
   An unchanged score is not written again, and a Match that one of the two ended (`rejected`, or an ended Connection) gets no new score.
-- The breakdown lets a student infer answers of the other one (open decision in E6.2).
+- Stored for both students: the score in whole percent and one level for each factor (`reasons`). `factors` holds names and weights, not `similarityBasisPoints`.
 - A missing answer of the other student: no `score` and no `scoreBasisPoints`, never zero. A profile without answers is left out.
 - `aiReasons` holds the rule sentences in English with `aiGenerated: false`, `fallbackUsed: true` until E6.3 adds the AI call.
 - Weights: `backend/functions/config/match-weights.json`, still the placeholders `synthetic-v1` (assumption #9). A new version makes every

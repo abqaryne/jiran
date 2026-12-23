@@ -224,6 +224,7 @@ async function checkMatches({call, unverified}) {
   assert.ok((await refresh('all answers', one, 200)).changed >= 2);
   const match = idOf(one, two);
   for (const who of [one, two]) assert.equal((await read(`matches/${match}`, who)).fields?.scoreBasisPoints?.integerValue, '8500');
+  assert.doesNotMatch(JSON.stringify((await read(`matches/${match}`, one)).fields), /similarity/, 'Levels only, no numbers for one answer');
   assert.equal((await read(`matches/${match}`, draft)).status, 403, 'Only the two students read a Match');
   assert.equal((await read(`matchProfiles/${two.uid}`, one)).status, 403, 'and the answers stay private');
   assert.equal((await read(`matches/${idOf(one, draft)}`, one)).fields.scoreBasisPoints, undefined, 'No score for a draft');

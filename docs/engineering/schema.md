@@ -356,11 +356,11 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `uidA` | string | Yes | Server / User | First user Auth UID. `FR3.2`, `E6.2` |
 | `uidB` | string | Yes | Server / User | Second user Auth UID. `FR3.2`, `E6.2` |
 | `status` | string | Yes | Server | Combined state: `"match"`, `"requested"`, `"connected"`, `"rejected"`. `[PROPOSED]` |
-| `scoreBasisPoints` | number | Yes | Server | Deterministic weighted compatibility basis points (0–10000). Server-written. `FR3.2` |
+| `scoreBasisPoints` | number | Yes | Server | Deterministic weighted compatibility basis points (0–10000). Stored in whole percent (multiples of 100); absent when an answer is missing. Server-written. `FR3.2` |
 | `score` | number | Yes | Server | Compatibility score percentage (0.00–100.00, derived: `scoreBasisPoints / 100`). Server-written. `FR3.2` |
 | `formulaVersion` | string | Yes | Server | Formula version string (e.g. `"normalized-v1"`). `FR3.2` |
 | `weightVersion` | string | Yes | Server | Weight version string (e.g. `"synthetic-v1"` or `"draft-v1"`). `FR3.2` |
-| `factors` | array<map> | Yes | Server | `[{ factor: string, weightBasisPoints: number, similarityBasisPoints: number }]` for all 7 factors. `FR3.2` |
+| `factors` | array<map> | Yes | Server | `[{ factor: string, weightBasisPoints: number }]` for all 7 factors. The similarity of one answer is not stored: it would show how the other student answered (E6.2). `FR3.2` |
 | `reasons` | array<map> | Yes | Server | Deterministic rule reason codes: `[{ factor: string, code: string ("similar"/"different"/"partial_overlap") }]`. `FR3.2` |
 | `aiReasons` | array<string> | No | Server | AI-generated explanation strings (if AI call succeeded). `FR3.2` |
 | `aiGenerated` | boolean | Yes | Server | `true` if `aiReasons` are AI-generated; `false` if rule fallback was used. `FR3.2`, `FR6.3` |

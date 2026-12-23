@@ -823,7 +823,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **How it was tested or checked:** Server tests written first and seen failing; the Android tests (7) were written together with the code. Emulator smoke with the real Security Rules, in Node and in the Cloudflare runtime: only the two students read a Match, the answers stay private, a request survives a new score. `npm test`, Gradle lint, unit tests, checkstyle and build: passed.
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
-- **Limits:** Needs human review. An automated security review found that an ended Match still received new scores (fixed with tests) and that the stored breakdown lets a student infer answers of the other one (open decision for Gathan and Ary). It needs the server key, which is on hold. The weights are placeholders. In a laptop measurement 100 new Matches took about 12 to 14 ms, above the 10 ms of the free plan; the CPU time on Cloudflare is not verified. Not tried on a phone.
+- **Limits:** Needs human review. An automated security review found that an ended Match still received new scores (fixed with tests) and that the stored breakdown let a student infer answers of the other one (now levels instead of numbers; Ary's Match profile shows a word instead of a percentage and a bar). It needs the server key, which is on hold. The weights are placeholders. In a laptop measurement 100 new Matches took about 12 to 14 ms, above the 10 ms of the free plan; the CPU time on Cloudflare is not verified. Not tried on a phone.
 
 ## 2026-12-23 · Second deployment and review comments · E0.2, E8.2, E5.2
 
