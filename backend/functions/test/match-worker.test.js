@@ -20,7 +20,7 @@ function setup({mine = stored(), others = {}, matches = {}, status = [], env = {
     }
     if (action === 'runQuery') return Response.json(Object.entries(others).map(([uid, fields]) => ({document: {name: `${root}/matchProfiles/${uid}`, fields}})));
     if (action === 'batchGet') return Response.json(body.documents.map(name => matches[name.split('/').pop()]
-      ? {found: {name, fields: matches[name.split('/').pop()]}} : {missing: name}));
+      ? {found: {name, updateTime: '2026-12-23T00:00:00.000001Z', fields: matches[name.split('/').pop()]}} : {missing: name}));
     return Response.json({status: body.writes.map((_, index) => status[index] ? {code: status[index]} : {})});
   };
   const worker = createMatchWorker({fetchImpl});
@@ -57,10 +57,19 @@ test('an existing Match keeps its request, message and dates; only the score fie
   const {refresh, writes} = setup({others: {amy: stored()}, matches: {amy_bea: {weightVersion: {stringValue: 'older'}}}});
   expect((await refresh()).status).toBe(200);
   const [write] = writes();
-  expect(write.currentDocument).toEqual({exists: true});
+  expect(write.currentDocument).toEqual({updateTime: '2026-12-23T00:00:00.000001Z'});
   expect(write.updateTransforms).toBeUndefined();
   expect(write.updateMask.fieldPaths.sort()).toEqual(['aiGenerated', 'aiReasons', 'factors', 'fallbackUsed', 'formulaVersion', 'reasons', 'score', 'scoreBasisPoints', 'weightVersion']);
   expect(Object.keys(write.update.fields).every(key => write.updateMask.fieldPaths.includes(key))).toBe(true);
+});
+test.each(['statusA', 'statusB'])('a Match that one student ended (%s) gets no new score', async side => {
+  const {refresh, writes} = setup({others: {amy: stored()}, matches: {amy_bea: {weightVersion: {stringValue: 'older'}, [side]: {stringValue: 'rejected'}}}});
+  expect((await refresh()).status).toBe(200);
+  expect(writes()).toEqual([]);
+});
+test('a Match that changed since it was read, for example ended, is left alone', async () => {
+  const {refresh} = setup({others: {amy: stored()}, matches: {amy_bea: {weightVersion: {stringValue: 'older'}}}, status: [9]});
+  expect((await refresh()).status).toBe(200);
 });
 test('an unchanged Match is not written again, so its AI reasons stay', async () => {
   const first = setup({others: {amy: stored()}});

@@ -241,6 +241,11 @@ async function checkMatches({call, unverified}) {
   const {fields} = await read(`matches/${match}`, one);
   assert.equal(fields.scoreBasisPoints.integerValue, '10000');
   assert.deepEqual([fields[`status${side}`], fields[`message${side}`]], [field('requested'), field('Hello')]);
+  // One student passes: the other one learns nothing from later answers.
+  await seed(`matches/${match}`, {...fields, statusA: field('rejected')});
+  await save(two, answers({pets: field(true)}));
+  await refresh('after a pass', two, 200);
+  assert.equal((await read(`matches/${match}`, one)).fields.scoreBasisPoints.integerValue, '10000');
   console.log('PASS: Matches are scored by the server, private to the two students, and keep a request when the score changes');
 }
 /** E2.2: a draft becomes public only through the Worker, and only when it is complete. */

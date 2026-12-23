@@ -8,12 +8,13 @@ const {createAdminTokens} = require('./admin-token');
 const MATCHES_PATH = '/matches/refresh';
 const MAX_CANDIDATES = 100; // The limit of rankMatches.
 const MAX_ANSWER_BYTES = 1024 * 1024;
-const ALREADY_EXISTS = 6;
+const SETTLED = [6, 9]; // Created or changed by one of the two students since it was read: leave it as it is.
 const CONFIG = {version, weights};
 /** Everything the score decides. The two sides, their messages and the dates belong to the students. */
 const SCORE_FIELDS = ['scoreBasisPoints', 'score', 'formulaVersion', 'weightVersion', 'factors', 'reasons',
   'aiReasons', 'aiGenerated', 'fallbackUsed'];
-const COMPARED = ['formulaVersion', 'weightVersion', 'factors'];
+const COMPARED = ['formulaVersion', 'weightVersion', 'factors', 'statusA', 'statusB'];
+const ended = match => [match.statusA, match.statusB].some(side => side?.stringValue === 'rejected');
 
 function plain(value) {
   if (value?.mapValue) return Object.fromEntries(Object.entries(value.mapValue.fields ?? {}).map(([key, item]) => [key, plain(item)]));
@@ -94,23 +95,23 @@ function createMatchWorker({fetchImpl = (...args) => globalThis.fetch(...args), 
 
     const nameOf = ({people}) => `${gateway.root}/matches/${people.join('_')}`;
     const existing = new Map((await admin(gateway, token, 'batchGet', {documents: pairs.map(nameOf), mask: {fieldPaths: COMPARED}}))
-      .filter(row => row.found).map(row => [row.found.name, row.found.fields ?? {}]));
+      .filter(row => row.found).map(row => [row.found.name, {updateTime: row.found.updateTime, fields: row.found.fields ?? {}}]));
     const writes = [];
     for (const pair of pairs) {
       const name = nameOf(pair), before = existing.get(name), [uidA, uidB] = pair.people;
-      if (before && sameScore(before, ranked, pair.match)) continue;
+      if (before && (ended(before.fields) || sameScore(before.fields, ranked, pair.match))) continue;
       const fields = scoreFields(ranked, pair.match);
       if (!before) {
         writes.push({update: {name, fields: {...storedFields({matchId: `${uidA}_${uidB}`, uidA, uidB, status: 'match', statusA: 'none', statusB: 'none'}), ...fields}},
           updateTransforms: ['createdAt', 'updatedAt'].map(fieldPath => ({fieldPath, setToServerValue: 'REQUEST_TIME'})), currentDocument: {exists: false}});
       } else {
-        writes.push({update: {name, fields}, updateMask: {fieldPaths: SCORE_FIELDS}, currentDocument: {exists: true}});
+        writes.push({update: {name, fields}, updateMask: {fieldPaths: SCORE_FIELDS}, currentDocument: {updateTime: before.updateTime}});
       }
     }
     if (writes.length) {
       // Each write stands alone: the other student may create the same Match at this moment.
       const {status} = await admin(gateway, token, 'batchWrite', {writes});
-      if (status.some(({code}) => code && code !== ALREADY_EXISTS)) fail(503, 'database-unavailable');
+      if (status.some(({code}) => code && !SETTLED.includes(code))) fail(503, 'database-unavailable');
     }
     return {matches: pairs.length, changed: writes.length};
   }

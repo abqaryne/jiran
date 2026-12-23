@@ -451,7 +451,8 @@ leaves the questions with all seven answers saved, and once when the Match list 
 - The student's own answers are read with their token, so Rules prove who asks. The server key (`FIREBASE_SERVICE_ACCOUNT`) then reads
   the `answers` of the 100 most recently updated other profiles and writes `matches/{uidA_uidB}`.
 - A new Match starts with both sides `none`. On an existing one only the score fields change: requests, messages and dates stay.
-  An unchanged score is not written again.
+  An unchanged score is not written again, and a Match that one of the two ended (`rejected`) gets no new score.
+- The breakdown lets a student infer answers of the other one (open decision in E6.2).
 - A missing answer of the other student: no `score` and no `scoreBasisPoints`, never zero. A profile without answers is left out.
 - `aiReasons` holds the rule sentences in English with `aiGenerated: false`, `fallbackUsed: true` until E6.3 adds the AI call.
 - Weights: `backend/functions/config/match-weights.json`, still the placeholders `synthetic-v1` (assumption #9). A new version makes every
