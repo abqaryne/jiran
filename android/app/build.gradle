@@ -13,6 +13,8 @@ android {
     compileSdk = 37
 
     defaultConfig {
+        buildConfigField 'String', 'HOUSE_RULES_API_BASE_URL', groovy.json.JsonOutput.toJson(
+                providers.gradleProperty('houseRulesApiBaseUrl').getOrElse(''))
         applicationId = 'jiran.com'
         minSdk = 26
         targetSdk = 37
@@ -101,5 +103,6 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'androidx.arch.core:core-testing:2.2.0'
     androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
     androidTestImplementation 'androidx.test:runner:1.7.0'
 }

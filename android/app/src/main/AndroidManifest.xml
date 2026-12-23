@@ -11,6 +11,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".ui.unit.HouseRulesActivity" android:exported="false" android:theme="@style/Theme.Jiran" />
         <activity android:name=".ui.EmailPasswordActivity" android:exported="false" />
         <activity
             android:name=".ui.auth.AuthActivity"

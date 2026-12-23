@@ -1,0 +1,7 @@
+{
+  "name": "jiran-house-rules",
+  "private": true,
+  "dependencies": {
+    "jose": "6.2.13"
+  }
+}
