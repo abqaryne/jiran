@@ -892,3 +892,20 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** The AI did not fill in what Aaron understands. "No change by Aaron is recorded" does not mean that Aaron changed nothing. The online task board was not reachable, so it was not updated.
+
+## 2026-12-24 · Fourth deployment and removal of the key file · E0.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Deploy the server code and the Listing index of PR #97 with the nightly deletion off, delete the local key file, and prepare a prompt for the task board and study notes for Aaron.
+- **Prompts (exact):**
+  > in the calude there is connector connected properly pls do it and disperse my hours respecitvely f
+  >
+  > you answer all of them too humanize dform or if you really cant connect prepare the prompt for it ill connect to my chatbot in claude as its connected to it properly
+
+  > yes do the best possible production descisions
+- **Output used:** the live Worker (commit `0211110`, version `8ca52c85`), three live indexes, E0.2, `TASK.md`. The prompt and the study notes were given in the chat only.
+- **How it was tested or checked:** Wrangler dry run before the deployment. Live: all nine POST routes refuse a request without a token (401) and with a fake one (401 or 403); all seven secrets are still set.
+- **What the human changed or rejected:** Aaron approved the deployment and the deletion of the key file. Other changes: TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** No signed-in request was made. The Security Rules are not deployed and wait for Gathan's review. The AI did not divide Aaron's hours over tasks, because only Aaron knows them, and did not enter its study notes as Aaron's understanding.
