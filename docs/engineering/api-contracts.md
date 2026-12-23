@@ -4,7 +4,7 @@ Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single co
 
 | Path | Transport | State |
 |---|---|---|
-| Production: `/commute`, `/commute/cards`, `/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
+| Production: `/commute`, `/commute/cards`, `/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
 | `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
 | AI functions, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
 
@@ -257,6 +257,21 @@ Publishing an active Listing again gives the same answer and does not extend it.
 | 503 | `server-key-not-configured` and others | Server key missing or refused, or the database failed |
 
 The Listing and its Rooms are read with the Host's own token. Only the final write uses the server key; it changes `status`, `expiresAt` and `updatedAt`, and fails if the Listing changed after it was read.
+
+## `POST /chats/{pairId}/photos` of the `jiran-api` Worker, FR3.3 (E5.2, built 23 Dec 2026, not deployed)
+
+Stores one chat photo and returns its address; the app then sends it as a `photo` message. Code: `backend/worker/chat-photos.js`; app: `WorkerChatPhotoGateway`.
+Request: raw JPEG or PNG bytes, at most 2 MB, with the matching `Content-Type`. Response: `{"photoUrl":"https://res.cloudinary.com/..."}`.
+
+| HTTP | `error` | When |
+|---|---|---|
+| 400 / 413 | `invalid-photo` / `body-too-large` | The bytes are not a JPEG or PNG / more than 2 MB |
+| 401 / 403 | `authentication-required` / `access-denied` | No valid token / not one of the two people, email not verified, or no Connection |
+| 409 | `connection-ended` | The Connection has ended |
+| 429 | `too-many-requests` | More than 10 photos a minute from one student |
+| 503 | `service-unavailable` and others | Cloudinary is not configured or refused the photo, or the database failed |
+
+The photo's name is random, so the address shows neither person. Anyone who has the full address can open the photo.
 
 ## getCommuteOptions — target production contract, FR4.1–4.3
 

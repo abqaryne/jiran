@@ -50,6 +50,14 @@ final class WorkerApi {
     private WorkerApi() { }
 
     static <T> void post(String path, Map<String, Object> body, Parser<T> parser, Callback<T> callback) {
+        send(path, new JSONObject(body).toString().getBytes(StandardCharsets.UTF_8), "application/json", parser, callback);
+    }
+
+    static <T> void postJpeg(String path, byte[] jpeg, Parser<T> parser, Callback<T> callback) {
+        send(path, jpeg, "image/jpeg", parser, callback);
+    }
+
+    private static <T> void send(String path, byte[] bytes, String type, Parser<T> parser, Callback<T> callback) {
         URI base = endpoint();
         if (base == null) {
             callback.failure(Problem.NOT_CONFIGURED);
@@ -61,18 +69,18 @@ final class WorkerApi {
             return;
         }
         String uid = user.getUid();
-        byte[] bytes = new JSONObject(body).toString().getBytes(StandardCharsets.UTF_8);
         user.getIdToken(false).addOnCompleteListener(task -> {
             if (!task.isSuccessful() || task.getResult().getToken() == null || !isCurrent(uid)) {
                 callback.failure(Problem.AUTH);
                 return;
             }
             String token = task.getResult().getToken();
-            IO.execute(() -> send(base.resolve(path), token, bytes, uid, parser, callback));
+            IO.execute(() -> send(base.resolve(path), token, bytes, type, uid, parser, callback));
         });
     }
 
-    private static <T> void send(URI target, String token, byte[] body, String uid, Parser<T> parser, Callback<T> callback) {
+    private static <T> void send(URI target, String token, byte[] body, String type, String uid, Parser<T> parser,
+            Callback<T> callback) {
         T value = null;
         Problem problem = null;
         HttpURLConnection connection = null;
@@ -80,10 +88,10 @@ final class WorkerApi {
             connection = (HttpURLConnection) target.toURL().openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(10000);
-            connection.setReadTimeout(10000);
+            connection.setReadTimeout(30000);
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Authorization", "Bearer " + token);
-            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setRequestProperty("Content-Type", type);
             connection.setFixedLengthStreamingMode(body.length);
             connection.setDoOutput(true);
             try (OutputStream output = connection.getOutputStream()) {

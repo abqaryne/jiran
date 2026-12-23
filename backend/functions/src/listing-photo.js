@@ -24,7 +24,7 @@ async function uploadListingPhoto({bytes, contentType, publicId, config,
     throw new PhotoError('photo-upload-unavailable');
   }
   if (!(bytes instanceof Uint8Array) || !bytes.length || bytes.length > config.maxBytes
-      || !/^listings\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+$/.test(publicId)) {
+      || !/^(listings\/[A-Za-z0-9_-]+|chats)\/[A-Za-z0-9_-]+$/.test(publicId)) {
     throw new PhotoError('invalid-photo');
   }
   const jpeg = contentType === 'image/jpeg' && bytes[0] === 0xff

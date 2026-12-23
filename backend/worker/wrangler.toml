@@ -33,3 +33,12 @@ namespace_id = "1001"
 [env.production.ratelimits.simple]
 limit = 20
 period = 60
+
+# Photo uploads per student per minute (engineering bound, protects the free Cloudinary quota).
+[[env.production.ratelimits]]
+name = "PHOTO_LIMITER"
+namespace_id = "1002"
+
+[env.production.ratelimits.simple]
+limit = 10
+period = 60

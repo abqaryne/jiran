@@ -8,6 +8,7 @@
 const assert = require('node:assert/strict');
 const {spawn, execFileSync} = require('node:child_process');
 const path = require('node:path');
+const {createChatPhotoWorker, CHAT_PHOTO_PATH} = require('../worker/chat-photos');
 const {createCommuteWorker} = require('../worker/commute');
 const {createConnectionWorker} = require('../worker/connections');
 const {createScheduledCleanup} = require('../worker/scheduled');
@@ -79,13 +80,14 @@ async function check(runtime) {
     const grid = value => body.sources.map(() => body.destinations.map(() => value));
     return Response.json({durations: grid(300), distances: grid(400)});
   }});
-  const connectionWorker = createConnectionWorker(), publishWorker = createPublishWorker();
+  const connectionWorker = createConnectionWorker(), publishWorker = createPublishWorker(),
+    chatPhotoWorker = createChatPhotoWorker();
   const env = {MODE: 'local', FIREBASE_PROJECT_ID: project, ORS_API_KEY: 'not-a-real-key'};
   const call = async (route, body, token) => {
     const request = new Request(`http://127.0.0.1:8787${route}`, {method: 'POST',
       headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})}, body: JSON.stringify(body)});
     const response = runtime ? await fetch(request)
-      : await (PUBLISH_PATH.test(route) ? publishWorker : route === '/connections' ? connectionWorker : worker).fetch(request, env);
+      : await (CHAT_PHOTO_PATH.test(route) ? chatPhotoWorker : PUBLISH_PATH.test(route) ? publishWorker : route === '/connections' ? connectionWorker : worker).fetch(request, env);
     return {status: response.status, body: await response.json()};
   };
   const viewer = await account(true), other = await account(true), unverified = await account(false);
@@ -175,12 +177,18 @@ async function checkConnections({call, host, student, unverified}) {
   assert.equal(await name(host, student), 200, 'The Connection opens the first name');
   assert.equal(await name(host, stranger), 403, 'and only for that person');
   await expectStatus('asking again', listing, student, 200);
+  const photo = async (label, who, status) => assert.equal(
+    (await call(`/chats/${pair(host, student)}/photos`, {}, who?.token)).status, status, `chat photo: ${label}`);
+  await photo('no token', null, 401);
+  await photo('stranger', stranger, 403);
+  await photo('unverified email', unverified, 403);
   await seed(matchPath, sides('requested', 'accepted'));
   await expectStatus('accepted Match', match, stranger, 200);
 
   await seed(`connections/${pair(host, student)}`, {pairId: pair(host, student), uidA: [host.uid, student.uid].sort()[0],
     uidB: [host.uid, student.uid].sort()[1], source: 'listingRequest', status: 'ended'});
   await expectStatus('ended Connection', listing, host, 409);
+  await photo('ended Connection', host, 409);
   assert.equal(await name(host, student), 403, 'An ended Connection hides the name again');
   console.log('PASS: only an accepted request or Match creates a Connection; an ended one stays ended');
 }

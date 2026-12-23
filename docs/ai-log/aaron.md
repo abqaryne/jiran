@@ -699,3 +699,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review; it deletes data with a key that bypasses the Security Rules. Not deployed.
+
+## 2026-12-23 · Upload route for chat photos · E5.2 (row 3)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Build the Worker route the chat screen was waiting for and connect the app to it.
+- **Prompts (exact):**
+  > all agree cintinue
+
+  (after a report that named this route as one of the next items)
+- **Output used:** `backend/worker/chat-photos.js`, `index.mjs`, `wrangler.toml` (upload limit), one pattern in `listing-photo.js`; Android `WorkerChatPhotoGateway`, `WorkerApi.postJpeg`, one line in `ChatFragment`. Branch `feature/e5.2-chat-photos`.
+- **How it was tested or checked:** Tests written first and seen failing. `npm test`: 709 passed. Refusals tried against the real Security Rules in Node and in the Cloudflare runtime. Gradle lint, unit tests, checkstyle and build: successful. The Cloudinary answer was a fake one.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. No real upload was made. Anyone with the full address of a photo can open it.
