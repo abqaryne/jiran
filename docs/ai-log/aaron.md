@@ -917,7 +917,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **Task:** Deploy the Security Rules after Gathan's approval. The live project still had the prototype Rules, which refuse every product collection.
 - **Prompts (exact):**
   > gathan approved everything
-- **Output used:** branch `feature/e0.2-live-rules`: PR #97, #59, #62, #71 and `main` merged, with the conflicts resolved; the live Rules (commit `bd52665`).
+- **Output used:** branch `feature/e0.2-live-rules`: PR #97, #59, #62, #71, #73, #76 and `main` merged, with the conflicts resolved; the live Rules (commit `bd52665`).
 - **How it was tested or checked:** `npm test` (818), `npm run check`, the load fixture test, the emulator smoke (766 denied, 295 allowed; Node and Cloudflare runtime) and the Android lint, unit tests, checkstyle and build: passed. The first emulator runs stopped because the Functions emulator started too slowly; the run with a longer start limit passed. The live Rules were read back and equal the tested file; anonymous reads get 403.
 - **What the human changed or rejected:** Aaron reported Gathan's approval. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
