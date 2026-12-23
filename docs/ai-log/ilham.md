@@ -169,3 +169,18 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** Aaron review and Worker deployment remain pending. Survey-written requests remain unavailable. Live Gemini, real Firebase tokens, device interaction, and TalkBack were not verified.
+
+## 2026-12-23 · Search AI limiter review · FR6.1
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6)
+- **Task:** Apply the review request to use the shared `AI_LIMITER` on `/search-request`.
+- **Prompts (exact):**
+  > continue the work
+  >
+  > bro also are you sure youre not doing outside of ilham' jobscope?
+- **Output used:** `backend/worker/search.js`, `backend/worker/wrangler.toml`, `backend/functions/test/search-worker.test.js`, and E3.5 task record.
+- **How it was tested or checked:** `npm.cmd test -- --runInBand` passed 24 suites and 612 tests. Android checks were reused from the prior verified run with 384 passing tests, clean lint/Checkstyle and APK. `git diff --check` was run.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No deployment or live limiter was verified. The quota values are the shared PR-74 binding values and were not invented in this change.
