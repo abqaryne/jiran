@@ -70,4 +70,18 @@ async function uploadListingPhoto({bytes, contentType, publicId, config,
   }
 }
 
-module.exports = {PhotoError, signUpload, uploadListingPhoto};
+/** Removes an uploaded photo that no document points to. Best effort: a failure only leaves an unused image. */
+async function removePhoto({publicId, config, fetchImpl = globalThis.fetch, cryptoApi = globalThis.crypto, now = Date.now}) {
+  try {
+    const parameters = {public_id: publicId, timestamp: String(Math.floor(now() / 1000))};
+    const form = new FormData();
+    for (const [key, value] of Object.entries(parameters)) form.set(key, value);
+    form.set('signature', await signUpload(parameters, config.apiSecret, cryptoApi));
+    form.set('api_key', config.apiKey);
+    const response = await fetchImpl(`https://api.cloudinary.com/v1_1/${config.cloudName}/image/destroy`,
+      {method: 'POST', body: form, redirect: 'manual', signal: AbortSignal.timeout(10000)});
+    void response.body?.cancel().catch(() => {});
+  } catch { /* The caller already reports its own error. */ }
+}
+
+module.exports = {PhotoError, signUpload, uploadListingPhoto, removePhoto};

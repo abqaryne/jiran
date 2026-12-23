@@ -729,3 +729,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. It reads only the team's sample PDFs. The agreement of Ilham and Gathan is reported by Aaron, not recorded elsewhere. PRD FR6.2 is unchanged.
+
+## 2026-12-23 · Photo upload limit and cleanup · E2.1 (subtask 6)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Limit photo uploads and remove photos that no Listing points to.
+- **Prompts (exact):**
+  > all agree cintinue
+
+  (same prompt as the E5.2 and E8.2 entries of this date)
+- **Output used:** `backend/worker/listings.js`, `removePhoto` in `backend/functions/src/listing-photo.js`. Branch `feature/e2.1-upload-limits`.
+- **How it was tested or checked:** Tests written first and seen failing. `npm test`: 741 passed. Emulator smoke with the real Security Rules: passed. Cloudinary answers were fake.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review; this does not replace the review that subtask 6 asks for. No real Cloudinary call was made.

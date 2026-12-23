@@ -110,8 +110,12 @@ coordinates, never the Unit's precise door location.
 
 - Cloudinary photo URLs are public assets; draft document privacy does not make
   a known image URL private. Never send contracts through this route.
-- A provider success followed by a database failure can leave an orphan image.
-  There is no automatic retry. Cleanup/quota policy needs review before release.
+- When the database refuses a photo that was just uploaded, the Worker deletes the
+  image again (23 Dec 2026). After a timeout or a 5xx nobody knows whether it was
+  saved, so the image stays; it can be an orphan. There is no automatic retry.
+- One student can upload 10 photos a minute, Listing and chat together (`PHOTO_LIMITER`).
+- Drafts that a Host never publishes, and their photos, are kept: no retention
+  period is decided for them.
 - Live tokens, actual Cloudinary preset/Free-account behavior, Worker CPU,
   device integration and NFR1 load are **not verified**.
 - E1.3 readiness is not established. Building picker, screens, Rooms, price
