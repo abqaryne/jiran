@@ -92,13 +92,13 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E3.3](TASKS/E3/E3.3.md) | E3 - Find a Room flow | qa | api / logic | Aaron | start now, due 29 Nov | Per-trip commute modes and basic transit instructions; most fares wait for assumptions #3 to #5 |
 | [E3.4](TASKS/E3/E3.4.md) | E3 - Find a Room flow | inprogress | logic / ui | Aaron | 4 Dec | One-way estimate: server, cache and app data built; Gathan's card check and the deployment (E0.2) pending |
 | [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search |
-| [E4.1](TASKS/E4/E4.1.md) | E4 - Room Details flow | inreview | ui | Ary | 4 Dec | Room details; rent separate from per-trip commute |
-| [E4.2](TASKS/E4/E4.2.md) | E4 - Room Details flow | inprogress | ui | Ary | 7 Dec | Per-trip commute component updated; detail UI / instructions pending |
+| [E4.1](TASKS/E4/E4.1.md) | E4 - Room Details flow | qa | ui | Ary | 4 Dec | Room details; rent separate from per-trip commute |
+| [E4.2](TASKS/E4/E4.2.md) | E4 - Room Details flow | inprogress | ui | Ary | 7 Dec | Card on Room details built with sample data; waits for Aaron's endpoint and instructions |
 | [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | qa | ui / rules | Ary | 7 Dec | Send a request to the Host; sheet built, opens from Room details (E4.1) |
 | [E4.4](TASKS/E4/E4.4.md) | E4 - Room Details flow | backlog | api / ui | Aaron | 14 Dec | Full transit map/timeline (P1) |
 | [E5.1](TASKS/E5/E5.1.md) | E5 - Request and Chat flow | inprogress | ui / rules | Ary | 7 Dec | Requests inbox and Connection |
 | [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | qa | ui / persistence | Ary | 9 Dec | Chat and viewing; agreement card open (Ary), photos wait for the Worker route |
-| [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | backlog | ui / logic | Ary | 9 Dec | Move-in confirmation |
+| [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | inprogress | ui / logic | Ary | 9 Dec | Move-in confirmation; both steps built (Ary), Household creation is Dafi's row |
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | inreview | notification | Gathan | 13 Dec | Notifications (Row 1 in open PR; merge pending) |
 | [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | qa | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
 | [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function |
@@ -119,7 +119,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E9.2](TASKS/E9/E9.2.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / persistence | Ary | 19 Dec | Group, split options and member status |
 | [E9.3](TASKS/E9/E9.3.md) | E9 - Evaluate Unit and Group flows (P1) | backlog | ui | Ary | 20 Dec | Compare Units; Room prices and separate per-trip commute |
 | [E9.4](TASKS/E9/E9.4.md) | E9 - Evaluate Unit and Group flows (P1) | dropped | ui / persistence | Gathan | 20 Dec | Area page and building reviews: dropped on 11 Nov 2026 (no data before there are residents) |
-| [E10.1](TASKS/E10/E10.1.md) | E10 - Profile, privacy and polish (P1) | backlog | ui | Ary | 18 Dec | Profile and privacy settings; no campus-day field |
+| [E10.1](TASKS/E10/E10.1.md) | E10 - Profile, privacy and polish (P1) | inreview | ui | Ary | 18 Dec | Profile and privacy settings; no campus-day field |
 | [E10.2](TASKS/E10/E10.2.md) | E10 - Profile, privacy and polish (P1) | backlog | ui | Ary | 20 Dec | Polish: empty states, errors, accessibility |
 | [T1.1](TASKS/T1/T1.1.md) | T1 - Research and validation | inprogress | research | Aly | 8 Nov (launch 31 Oct) | Survey and interviews |
 | [T1.2](TASKS/T1/T1.2.md) | T1 - Research and validation | backlog | research | Aly | 15 Nov | Survey analysis |

@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.widget.FrameLayout;
 
 import androidx.annotation.DrawableRes;
+import androidx.core.content.ContextCompat;
 
 import com.jiran.app.R;
 import com.jiran.app.databinding.ComponentCommuteOptionBinding;
@@ -30,6 +31,7 @@ public class CommuteOptionView extends FrameLayout {
     public CommuteOptionView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         binding = ComponentCommuteOptionBinding.inflate(LayoutInflater.from(context), this, true);
+        tintCircle(false);
         if (attrs != null) {
             TypedArray array = context.obtainStyledAttributes(attrs, R.styleable.CommuteOptionView);
             int icon = array.getResourceId(R.styleable.CommuteOptionView_commuteIcon, 0);
@@ -56,11 +58,24 @@ public class CommuteOptionView extends FrameLayout {
         ViewAttrs.setTextOrHide(binding.note, note);
     }
 
+    /** Figma: Commute option. Blue note when selected; the icon circle is white on the grey fill, grey on white. */
+    @Override public void setSelected(boolean selected) {
+        super.setSelected(selected);
+        tintCircle(selected);
+        binding.note.setTextColor(ContextCompat.getColor(getContext(),
+                selected ? R.color.color_brand_primary : R.color.color_text_secondary));
+    }
+
+    private void tintCircle(boolean selected) {
+        binding.modeIcon.setBackgroundTintList(ContextCompat.getColorStateList(getContext(),
+                selected ? R.color.color_bg_fill : R.color.color_bg_surface));
+    }
+
     public void setTime(CharSequence time) {
         binding.time.setText(time);
     }
 
     public void setCost(CharSequence cost) {
-        binding.cost.setText(cost);
+        ViewAttrs.setTextOrHide(binding.cost, cost);
     }
 }

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E5.3 Move-in confirmation: the Host marks the Room occupied, the person confirms. -->
+<resources>
+    <string name="my_listing_mark_occupied">Mark occupied</string>
+    <string name="my_listing_waiting">Not confirmed yet</string>
+    <string name="my_listing_moved_in">Moved in</string>
+
+    <string name="occupied_title">Mark the %1$s occupied</string>
+    <string name="occupied_body">Pick who is moving in after signing the tenancy. They confirm on their phone and join the household.</string>
+    <string name="occupied_person">%1$s · %2$s</string>
+    <string name="occupied_connected">Connection since %1$s</string>
+    <string name="occupied_accepted">Request accepted %1$s</string>
+    <string name="occupied_without">Someone without Jiran</string>
+    <string name="occupied_without_body">Shown as \"Occupant of the %1$s\", no personal data</string>
+    <string name="occupied_loading">Loading your connections…</string>
+    <string name="occupied_load_error">Could not load your connections.</string>
+    <string name="occupied_empty">No connections to pick yet. Accept a request first, or pick someone without Jiran.</string>
+    <string name="occupied_confirm">Mark occupied</string>
+
+    <string name="move_in_the_host">The Host</string>
+    <string name="move_in_title">%1$s marked your room as occupied</string>
+    <string name="move_in_body">Confirm that you moved in. You then join the household and the Unit tab opens.</string>
+    <string name="move_in_card_body">%1$s, %2$s. Confirm your move-in.</string>
+    <string name="move_in_place">%1$s, %2$s</string>
+    <string name="move_in_occupied">%1$d of %2$d rooms occupied</string>
+    <string name="move_in_people">%1$s (Host), you</string>
+    <string name="move_in_split">Rent split</string>
+    <string name="move_in_split_body">By room price, utilities equally</string>
+    <string name="move_in_confirm">Confirm move-in</string>
+    <string name="move_in_later">Not yet</string>
+    <string name="move_in_close">Close</string>
+    <string name="move_in_retry">Try again</string>
+    <string name="move_in_loading">Loading your room…</string>
+    <string name="move_in_saving">Confirming…</string>
+    <string name="move_in_empty">No room is waiting for your confirmation.</string>
+    <string name="move_in_load_error">Could not load your room. Check your connection and try again.</string>
+    <string name="move_in_save_error">Your move-in was not saved. Check your connection and try again.</string>
+    <string name="move_in_conflict">The Host changed this room, so your move-in was not saved. Close this and ask the Host.</string>
+    <string name="move_in_done_title">You moved in</string>
+    <string name="move_in_done_body">Your move-in to %1$s is confirmed. Expenses, chores and house rules open in the Unit tab once your household is ready.</string>
+    <string name="move_in_open_unit">Open Unit tab</string>
+
+    <string name="gallery_move_in_preview">Confirm move-in preview (offline)</string>
+</resources>
