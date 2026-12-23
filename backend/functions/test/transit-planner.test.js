@@ -73,6 +73,35 @@ test('many near stops of one line do not hide a farther stop of another line',as
   data.trips.push(['bus:other','bus:T2','wd',data.stops.slice(3).map(([id],i)=>[id,h(20,i),h(20,i),3]),[]]);
   expect(await plan([expandFeed(data)])).toMatchObject({status:'available',steps:[{},{line:'T789'},{}]});
 });
+const LRT_NOTICE='LRT times for this date are not in our timetable yet, so the LRT is not included.';
+function rail(end,extra={}) {
+  return {source:{id:'rail',url:'https://example.test/rail',fetchedAt:'2026-12-23T00:00:00Z'},coverage:null,
+    stops:[['rail:a','Station A',3.101,101.6601],['rail:b','Station B',3.119,101.6501]],routes:[['rail:K','KJL',1]],
+    calendars:[['rail:wd',{...calendars[0][1],end:date(end)}]],exceptions:[],transferRules:[],
+    trips:[['rail:t','rail:K','rail:wd',[['rail:a',h(8,4),h(8,4),3],['rail:b',h(8,9),h(8,9),3]],[]]],...extra};
+}
+test('a trip after the last LRT date says that the LRT is not included',async()=>{
+  const result=await plan([expandFeed(bus()),expandFeed(rail('2026-12-22'))]);
+  expect(result.steps[1].type).toBe('bus');
+  expect(result.warnings).toContain(LRT_NOTICE);
+});
+test('the last LRT date is still included, by the date in Malaysia',async()=>{
+  const feeds=[expandFeed(bus()),expandFeed(rail('2026-12-23'))];
+  const result=await plan(feeds);
+  expect(result.steps[1].type).toBe('rail');
+  expect(result.warnings).not.toContain(LRT_NOTICE);
+  // 00:30 on 24 December in Malaysia is still 23 December in UTC.
+  const night=bus();night.trips[0][3]=[['bus:a',h(0,40),h(0,40),3],['bus:b',h(0,50),h(0,50),3]];
+  expect((await plan([expandFeed(night),feeds[1]],Date.parse('2026-12-24T00:30:00+08:00'))).warnings).toContain(LRT_NOTICE);
+});
+test('an extra LRT day after the calendar counts as published',async()=>{
+  const feeds=[expandFeed(bus()),expandFeed(rail('2026-12-22',{exceptions:[['rail:wd',[[date('2026-12-23'),true]]]]}))];
+  expect((await plan(feeds)).warnings).not.toContain(LRT_NOTICE);
+});
+test('no LRT notice where no station is within walking range',async()=>{
+  const far=rail('2026-12-22');for(const stop of far.stops) stop[2]+=0.5;
+  expect((await plan([expandFeed(bus()),expandFeed(far)])).warnings).not.toContain(LRT_NOTICE);
+});
 test.each(['law','fsktm'])('the bundled data finds a ride from Kerinchi to %s on a weekday morning',async faculty=>{
   const data=require('../config/transit-um.json'),faculties=require('../config/faculties.json').faculties;
   const feeds=[...data.feeds.map(expandFeed),shuttleFeed(require('../config/um-shuttle.json'))];

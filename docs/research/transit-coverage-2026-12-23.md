@@ -8,7 +8,7 @@ For assumption #5 and story E0.2. **Needs human review.** This is timetable evid
 |---|---|
 | Feeds | Prasarana `rapid-bus-kl`, `rapid-bus-mrtfeeder`, `rapid-rail-kl` through data.gov.my (CC BY 4.0), downloaded 23 Dec 2026, 03:21 UTC |
 | Archive SHA-256 | bus `8683ccf9…3a76dc7`, feeder `8304c2f8…57f8a`, rail `07dc2483…d015f1` |
-| Calendars end | bus 31 Mar 2027, feeder T815 22 and 24 Jan 2027, **rail 31 Dec 2026** (refresh before then, or the LRT disappears from the results) |
+| Calendars end | bus 31 Mar 2027, feeder T815 22 and 24 Jan 2027, **rail 31 Dec 2026** (after that the LRT is left out and the app says so) |
 | UM shuttle | T1.4 timetable (JPPHB, recorded 22 Dec 2026) |
 | Method | `createTransitPlanner`, leaving Thursday 24 Dec 2026 at 08:00, at most two rides, stops within 1 km in a straight line |
 | Limit of this check | Walking time here is a straight line at 1.2 m/s, for this check only. The app uses openrouteservice walking times, so its totals will differ |
@@ -42,5 +42,7 @@ Run this when a calendar above is about to end (four downloads per minute at mos
 1. Download the three archives from `https://api.data.gov.my/gtfs-static/prasarana?category=<feed>` and extract each one into its own folder named after the feed, under an ignored folder such as `.gradle/transit/`.
 2. `node backend/scripts/build-transit-data.cjs .gradle/transit <download time, ISO 8601>`
 3. `npm test --prefix backend/functions`, then deploy the Worker.
+
+Checked again on 23 Dec 2026: the official rail archive still ends on 31 Dec 2026, so a rebuild gives the same file. Do not extend its dates by hand. The Area to faculty journeys in the table above use buses only. Check again around 30 Dec 2026, and before 22 Jan 2027 for T815.
 
 A feed older than 120 days is not used; the app then says that the schedule is missing.

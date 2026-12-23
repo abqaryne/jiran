@@ -74,7 +74,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | ID | Milestone | Status | Category | Owner | Due | Title |
 |---|---|---|---|---|---|---|
 | [E0.1](TASKS/E0/E0.1.md) | E0 - Foundations and setup | done | process / infra | Aaron | 2 Nov | Repo and CI are healthy |
-| [E0.2](TASKS/E0/E0.2.md) | E0 - Foundations and setup | inprogress | infra | Aaron | 8 Nov | Firebase and the free server are ready; `jiran-api` is deployed (23 Dec 2026); a live commute check, indexes and the other keys are left |
+| [E0.2](TASKS/E0/E0.2.md) | E0 - Foundations and setup | inprogress | infra | Aaron | 8 Nov | Firebase and the free server are ready; `jiran-api` is deployed (23 Dec 2026); a live commute check, the service account and the live Rules are left |
 | [E0.3](TASKS/E0/E0.3.md) | E0 - Foundations and setup | qa | ui | Ary | 15 Nov | Design system and app shell |
 | [E0.4](TASKS/E0/E0.4.md) | E0 - Foundations and setup | done | process | Dafi | 30 Oct | Project management and docs |
 | [E0.5](TASKS/E0/E0.5.md) | E0 - Foundations and setup | qa | persistence / rules | Gathan | draft 8 Nov, merged 15 Nov | Data schema and rules; campus-day write removed, persistence QA pending |

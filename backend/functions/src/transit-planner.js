@@ -7,6 +7,7 @@ const MAX_STOPS = 16;
 const TRANSFER_BUFFER_SECONDS = 120;
 const START = 'journey:start', END = 'journey:end';
 const SHUTTLE_WARNING = 'The UM shuttle may not run on public holidays, semester breaks or study week. Check before you go.';
+const RAIL_ENDED_WARNING = 'LRT times for this date are not in our timetable yet, so the LRT is not included.';
 
 function straightMetres(a, b) {
   const rad = Math.PI / 180;
@@ -54,6 +55,11 @@ function shuttleFeed(data) {
 
 const FACTORS = {walk: 'walking-operational-zero', bus: 'uk-average-local-bus', shuttle: 'uk-average-local-bus', rail: 'uk-light-rail'};
 const emissionLegsFor = steps => steps.map(step => ({factorId: FACTORS[step.type], distanceMetres: step.distanceMetres}));
+/** The last date a service can run: the end of its calendar, or a later day that was added to it. */
+function lastServiceDay(feed, serviceId) {
+  const added = [...(feed.exceptions.get(serviceId) ?? [])].filter(([, runs]) => runs).map(([day]) => day);
+  return Math.max(feed.calendars.get(serviceId)?.end ?? -Infinity, ...added);
+}
 function localIso(millis) {
   return `${new Date(Math.ceil(millis / 1000) * 1000 + 8 * 3600000).toISOString().slice(0, 19)}+08:00`;
 }
@@ -81,6 +87,17 @@ function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feede
   for (const trip of trips.values()) for (const stop of trip.stops) {
     if (stop.pickup) note(boarding, stop.id, trip.routeId);
     if (stop.dropOff) note(alighting, stop.id, trip.routeId);
+  }
+  const railUntil = new Map(); // rail line -> last published date
+  for (const feed of feeds) for (const trip of feed.trips) {
+    if (routes.get(trip.routeId).kind !== 'rail') continue;
+    railUntil.set(trip.routeId, Math.max(railUntil.get(trip.routeId) ?? -Infinity, lastServiceDay(feed, trip.serviceId)));
+  }
+  /** True when a rail line near either end has no published date left, so its absence needs an explanation. */
+  function railEnded(access, egress, departure) {
+    const today = Date.parse(`${localIso(departure).slice(0, 10)}T00:00:00Z`);
+    const lines = [...access.flatMap(stop => [...boarding.get(stop.id)]), ...egress.flatMap(stop => [...alighting.get(stop.id)])];
+    return lines.some(line => railUntil.has(line) && railUntil.get(line) < today);
   }
   const stopList = index => [...index.keys()].map(id => stops.get(id));
   const boardable = stopList(boarding), alightable = stopList(alighting);
@@ -133,6 +150,7 @@ function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feede
     const warnings = ['Scheduled times, not live.', 'Ride distances are measured in straight lines between stops.'];
     if (rides.some(step => step.isEstimated)) warnings.push('Some times are estimated from how often the service runs or from the end of the trip.');
     if (rides.some(step => step.type === 'shuttle')) warnings.push(SHUTTLE_WARNING);
+    if (railEnded(access, egress, departure)) warnings.push(RAIL_ENDED_WARNING);
     const sources = [...new Set(rides.map(step => step.type === 'shuttle' ? 'UM shuttle timetable (JPPHB)' : 'Prasarana GTFS via data.gov.my, CC BY 4.0'))];
     return {status: 'available', durationSeconds: journey.durationSeconds,
       distanceMetres: steps.reduce((sum, step) => sum + step.distanceMetres, 0),

@@ -796,4 +796,19 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **How it was tested or checked:** The live Worker answers 401 without a token. The index was found by comparing the app's queries with the index file; the emulators do not report a missing index.
 - **What the human changed or rejected:** Aaron asked for the paused schedule before the deployment, added the openrouteservice key and reported that the app works. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
-- **Limits:** The live route store was still empty after Aaron's test, so a live commute is not verified. The indexes are not deployed.
+- **Limits:** The live route store was still empty after Aaron's test, so a live commute is not verified. The indexes were deployed later the same day.
+
+## 2026-12-23 · Notice when the LRT timetable has ended · E3.3
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Refresh the rail timetable, which ends on 31 Dec 2026. The official archive has no later dates, so the app now explains why the LRT is missing instead.
+- **Prompts (exact):**
+  > just keep going yes, gemini key ok to paste no one care
+
+  > yes update all make sure you're all done for my part excluding the video that can be done for later
+- **Output used:** `railEnded` in `backend/functions/src/transit-planner.js`, tests, E3.3, E0.2, the coverage check and `api-contracts.md`. Branch `feature/e3.3-lrt-notice`.
+- **How it was tested or checked:** Tests written first; the two that need the notice were seen failing. A rebuild from today's official files gave the same `transit-um.json`. With the real data the notice appears on 4 and 11 Jan 2027 and not on 28 and 31 Dec 2026. `npm test`: 767 passed. Emulator smoke with the real Security Rules, in Node and in the Cloudflare runtime, and the Worker dry run: passed. The Android code is unchanged and its checks were left to CI.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. Not deployed. The notice was not seen on a phone screen.

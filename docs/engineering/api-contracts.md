@@ -361,6 +361,7 @@ Response (example values, not a real trip):
 ```
 
 - `type`: `walk`, `bus`, `rail` or `shuttle`. `from`/`to` are null at the origin and the destination. Board at the first stop, alight at the last.
+- `warnings` says when the LRT is left out because its timetable has ended for that date. `/commute` carries the same text on the transit option.
 - No trip: `{"status":"unavailable","reason":"missing_schedule","steps":[], ...}` (or another reason of the commute list). A provider failure is 503, never "no route".
 - `perTripCostSen` null with `fareStatus: "unavailable"` when any leg has no known fare.
 - `origin` is the Listing's own point (often the centre of its area), never the Unit.
