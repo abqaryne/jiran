@@ -1,0 +1,25 @@
+FICTIONAL SAMPLE AGREEMENT - written by the Jiran team for testing the contract check (E8.2).
+All names, places and amounts are invented. This is not a real contract.
+
+ROOM TENANCY AGREEMENT 03
+
+1. Parties
+This agreement is between Landlord C (the Landlord) and Tenant C (the Tenant).
+2. Room and term
+The Tenant rents one master room at Residensi Contoh, Jalan Contoh 3, Kuala Lumpur, for 12 months.
+3. Rent
+The rent is RM 700 per month, due on the 1st day of each month.
+4. Late payment
+If the rent is late, the Tenant pays a late fee of RM 20 for each day it is late.
+5. Deposit
+The Tenant pays a deposit of RM 1400. The Landlord returns the deposit within 14 days after the room is inspected at the end of the tenancy, less the cost of any damage shown with receipts.
+6. Rent not paid
+If the rent is more than 3 days late, the Landlord may change the locks and remove the Tenant's belongings from the room without further notice.
+7. Repairs
+The Landlord repairs fixtures and appliances that break through normal use. The Tenant reports any fault within 3 days.
+8. Utilities
+The Tenant pays a share of the electricity, water and internet bills, divided equally between the rooms.
+9. Stamp duty
+The Tenant pays the stamp duty for this agreement.
+10. Ending the tenancy
+Either party may end this agreement by giving one month's written notice.

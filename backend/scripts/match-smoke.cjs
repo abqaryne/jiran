@@ -21,9 +21,8 @@ async function checkMatchCallable({token, unverifiedToken}) {
   assert.equal(result.formulaVersion,'normalized-v1');
   assert.equal(result.weightVersion,'synthetic-v1');
   assert.deepEqual(result.matches.map(m=>[m.candidateId,m.score]),[['sample-a',100],['sample-b',50]]);
-  assert.deepEqual(result.matches[0].overlappingClassDays,[1,3]);
   assert.deepEqual((await call({scenarioId:'ranked'}, token)).result,result);
-  assert.doesNotMatch(JSON.stringify(result), /"(?:email|phone|timetable|answers|uid)"/);
+  assert.doesNotMatch(JSON.stringify(result), /"(?:email|phone|timetable|answers|uid|classDays|overlappingClassDays)"/);
   const missing = (await call({scenarioId:'missing-answers'}, token)).result.matches[0];
   assert.equal(missing.score,null);
   assert.equal(missing.status,'insufficient_data');

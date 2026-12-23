@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  E5.2 viewing proposal card (Figma "Chat · Connection"): calendar icon, "Viewing · day, time", place,
+  then Suggest another time and Confirm for the other person, or a status badge.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_8"
+        android:layout_marginBottom="@dimen/spacing_8"
+        android:background="@drawable/bg_card_brand_tint"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_16">
+
+        <LinearLayout
+            android:id="@+id/chat_viewing_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="true"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="@dimen/icon_size"
+                android:layout_height="@dimen/icon_size"
+                android:layout_marginTop="2dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_event"
+                app:tint="@color/color_brand_primary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_12"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/chat_viewing_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+                <TextView
+                    android:id="@+id/chat_viewing_place"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+
+                <TextView
+                    android:id="@+id/chat_viewing_by"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/chat_viewing_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/chat_viewing_suggest"
+                style="@style/Widget.Jiran.Button.Soft.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/spacing_8"
+                android:maxLines="1"
+                android:text="@string/chat_viewing_suggest" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/chat_viewing_confirm"
+                style="@style/Widget.Jiran.Button.Primary.Small"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/chat_viewing_confirm" />
+        </LinearLayout>
+
+        <com.jiran.app.ui.common.BadgeView
+            android:id="@+id/chat_viewing_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12" />
+</LinearLayout>

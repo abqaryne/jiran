@@ -100,9 +100,7 @@ public final class FirestoreUnitDataSource implements UnitDataSource {
 
     @Override
     public void redeemInviteCode(String inviteCode, Callback<String> callback) {
-        // Server-side Worker endpoint (backend/worker/household-lifecycle.js) enforces
-        // atomic membership and 7-day expiry; client code queries are denied by Rules.
-        callback.onError(new UnsupportedOperationException(
-                "Invite code redemption requires the deployed Worker endpoint (E7.2 Row 2)."));
+        // Server-side Worker endpoint enforces atomic membership and 7-day expiry; client queries are denied by Rules.
+        callback.onError(new UnsupportedOperationException("Joining with an invite code is not available yet."));
     }
 }

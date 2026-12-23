@@ -22,16 +22,33 @@
         android:name="com.jiran.app.ui.home.HomeFragment"
         android:label="@string/home_title"
         tools:layout="@layout/fragment_placeholder" />
+    <fragment android:id="@+id/profileFragment"
+        android:name="com.jiran.app.ui.profile.ProfileFragment"
+        android:label="@string/own_profile_title" />
+    <fragment android:id="@+id/privacyFragment"
+        android:name="com.jiran.app.ui.profile.PrivacyFragment"
+        android:label="@string/privacy_title" />
     <fragment
         android:id="@+id/roomsFragment"
         android:name="com.jiran.app.ui.rooms.RoomsFragment"
         android:label="@string/rooms_title"
-        tools:layout="@layout/fragment_placeholder" />
+        tools:layout="@layout/fragment_rooms" />
+    <fragment
+        android:id="@+id/savedRoomsFragment"
+        android:name="com.jiran.app.ui.rooms.SavedRoomsFragment"
+        android:label="@string/saved_rooms_title"
+        tools:layout="@layout/fragment_saved_rooms" />
     <fragment
         android:id="@+id/matchFragment"
         android:name="com.jiran.app.ui.match.MatchFragment"
         android:label="@string/match_title"
         tools:layout="@layout/fragment_placeholder" />
+    <fragment android:id="@+id/roomDetailsFragment"
+        android:name="com.jiran.app.ui.rooms.RoomDetailsFragment"
+        android:label="@string/room_details_title"
+        tools:layout="@layout/fragment_room_details">
+        <argument android:name="roomId" app:argType="string" />
+    </fragment>
     <fragment android:id="@+id/messagesFragment"
         android:name="com.jiran.app.ui.messages.MessagesFragment"
         android:label="@string/messages_title" />
@@ -40,6 +57,15 @@
         android:label="@string/request_title">
         <argument android:name="requestId" app:argType="string" />
     </fragment>
+    <fragment android:id="@+id/chatFragment"
+        android:name="com.jiran.app.ui.chat.ChatFragment"
+        android:label="@string/chat_title_fallback">
+        <argument android:name="chatId" app:argType="string" />
+    </fragment>
+    <fragment android:id="@+id/moveInFragment"
+        android:name="com.jiran.app.ui.movein.MoveInFragment"
+        android:label="@string/move_in_confirm"
+        tools:layout="@layout/fragment_move_in" />
     <fragment android:id="@+id/matchQuestionsFragment"
         android:name="com.jiran.app.ui.match.MatchQuestionsFragment"
         android:label="@string/match_questions_title" />
