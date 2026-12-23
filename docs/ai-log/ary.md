@@ -1922,3 +1922,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary decided to take the estimate off the card. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the Figma Room card still shows the old line.
+
+## 2026-12-23 · E0.3 Tab bar matched to Figma, with a fade behind it
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** compare the tab bar with Figma, correct it and add a soft fade behind it.
+- **Prompts (exact):**
+  > eh navigation bar nya kita itu common di android sekarang ga si?
+
+  > iya tambahin gradasinya tapi kayaknya yang sekarang itu ga terlalu mirip sama yang ada di figma
+- **Output used:** `component_tab_bar.xml`, `JiranTabBar`, `bg_post_button.xml`, sizes and shadow colour, `ShellActivity` (page colour), `JiranSnackbar`, DESIGN.md. The AI proposed the fade; Ary agreed.
+- **How it was tested or checked:** compared with Figma "Tab bar" (62:2933) and "Post button" (62:2934). `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (400 unit tests). Checked on the Pixel 9 emulator: the four tabs, gesture and three-button navigation, a 360 dp wide screen, a message above the bar. Not verified: a physical phone, TalkBack.
+- **What the human changed or rejected:** Ary saw that the bar did not match Figma. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the active tab keeps its filled icon (DESIGN.md), while the Figma instance draws it outlined; the fade is not in Figma.

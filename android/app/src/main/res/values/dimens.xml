@@ -2,6 +2,7 @@
 <!-- Jiran spacing, radius and component sizes. Names match the Figma variables (spacing/*, radius/*). -->
 <resources>
     <!-- Spacing: 4 dp grid. 16 dp is the screen margin. -->
+    <dimen name="spacing_2">2dp</dimen>
     <dimen name="spacing_4">4dp</dimen>
     <dimen name="spacing_8">8dp</dimen>
     <dimen name="spacing_12">12dp</dimen>
@@ -43,8 +44,10 @@
     <dimen name="top_bar_height">60dp</dimen>
     <dimen name="tab_bar_height">60dp</dimen>
     <dimen name="post_button_size">60dp</dimen>
+    <dimen name="tab_icon_size">22dp</dimen>
+    <dimen name="post_icon_size">20dp</dimen>
     <!-- Bottom space a tab screen leaves under its content so the floating tab bar never covers it. -->
-    <dimen name="tab_content_bottom">112dp</dimen>
+    <dimen name="tab_content_bottom">128dp</dimen>
     <!-- E1.4: a Room card in the horizontal list on Home; the next card stays partly visible. -->
     <dimen name="home_room_card_width">196dp</dimen>
     <dimen name="icon_size">24dp</dimen>

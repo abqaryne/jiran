@@ -22,7 +22,7 @@ public final class JiranSnackbar {
         snackbar.setBackgroundTint(ContextCompat.getColor(anchor.getContext(), R.color.color_bg_ink));
         snackbar.setTextColor(ContextCompat.getColor(anchor.getContext(), R.color.color_text_on_brand));
         snackbar.setActionTextColor(ContextCompat.getColor(anchor.getContext(), R.color.color_text_on_brand));
-        View tabBar = anchor.getRootView().findViewById(R.id.tab_bar);
+        View tabBar = anchor.getRootView().findViewById(R.id.tab_bar_pill);
         if (tabBar != null && tabBar.isShown()) {
             snackbar.setAnchorView(tabBar); // Above the floating tab bar, not behind it.
         }

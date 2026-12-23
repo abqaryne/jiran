@@ -239,13 +239,4 @@
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Jiran.BottomSheet</item>
     </style>
 
-    <!-- ===== Post button (Figma: Post button). 60 dp blue circle with a floating shadow. ===== -->
-    <style name="Widget.Jiran.FloatingActionButton.Post" parent="Widget.MaterialComponents.FloatingActionButton">
-        <item name="backgroundTint">@color/color_brand_primary</item>
-        <item name="tint">@color/color_text_on_brand</item>
-        <item name="fabCustomSize">@dimen/post_button_size</item>
-        <item name="maxImageSize">@dimen/icon_size</item>
-        <item name="elevation">@dimen/elevation_floating</item>
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Jiran.Pill</item>
-    </style>
 </resources>

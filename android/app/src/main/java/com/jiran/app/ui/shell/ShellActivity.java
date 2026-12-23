@@ -140,6 +140,7 @@ public class ShellActivity extends AppCompatActivity {
                         || id == R.id.householdSettingsFragment || GROUP_SCREENS.contains(id)
                         ? View.GONE : View.VISIBLE);
             }
+            binding.tabBar.setPageColor(id == R.id.unitFragment ? R.color.color_bg_ground : R.color.color_bg_surface);
             if (id == R.id.homeFragment) {
                 binding.tabBar.setSelectedTab(JiranTabBar.Tab.HOME);
             } else if (id == R.id.roomsFragment) {
