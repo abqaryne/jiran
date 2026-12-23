@@ -385,7 +385,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `groupId` | string | Yes | Member (on create) | Unique group ID. `PRD Section 8` |
 | `memberUids` | array<string> | Yes | Member | Array of member Auth UIDs. 1 member while forming (the creator), at most `maxMembers`; 2 or more to confirm. `FR3.3`, `E9.2` |
 | `targetListingId` | string | No | Member | Foreign key to `listings/{listingId}` if targeting a Jiran listing. `FR3.3` |
-| `targetEvalId` | string | No | Member | Foreign key to `unitEvaluations/{evalId}` if targeting an evaluated unit. `[PROPOSED]` |
+| `targetEvalId` | string | No | Member | Foreign key to `unitEvaluations/{evalId}` if targeting an evaluated unit; the Rules require that it exists when it is set. `[PROPOSED]` |
 | `maxMembers` | number | Yes | Creator | Maximum group size, integer 2 to 8, never below the current number of members. Replaces `spots`. `FR3.3`, `E9.2` `[PROPOSED]` |
 | `createdByUid` | string | Yes | Creator (on create) | The creator, who accepts or declines join requests. `E9.2` `[PROPOSED]` |
 | `name` | string | No | Creator | Optional group name, up to 60 characters. `[PROPOSED]` |

@@ -86,8 +86,9 @@ describe('unit evaluations past their 90 days', () => {
     fields: {expiresAt, ...(groupId ? {groupId: {stringValue: groupId}} : {})}});
 
   /** Answers the four calls of this job as Firestore does, with ordering, a cursor and preconditions. */
-  function evaluations(list, groups = {}) {
+  function evaluations(list, groups = {}, {conflict = false} = {}) {
     const docs = new Map(list.map(doc => [doc.name, doc])), calls = [];
+    let open = 0; // Transactions that still hold their locks.
     const key = doc => doc.fields.expiresAt.timestampValue + doc.name;
     const fetchImpl = async (url, options) => {
       const body = JSON.parse(options.body), query = body.structuredQuery, from = query?.from[0].collectionId;
@@ -100,23 +101,38 @@ describe('unit evaluations past their 90 days', () => {
         return Response.json(found.length ? found.map(document => ({document})) : [{readTime: 'now'}]);
       }
       if (from === 'groups') {
+        expect(body.newTransaction).toEqual({readWrite: {}}); // A Group that picks one of these now makes the commit fail.
+        open++;
         const wanted = query.where.fieldFilter.value.arrayValue.values.map(value => value.stringValue);
-        return Response.json(Object.entries(groups).filter(([, target]) => wanted.includes(target))
-          .map(([id, target]) => ({document: {name: `${ROOT}/groups/${id}`, fields: {targetEvalId: {stringValue: target}}}})));
+        return Response.json([{transaction: 'tx'}, ...Object.entries(groups).filter(([, target]) => wanted.includes(target))
+          .map(([id, target]) => ({document: {name: `${ROOT}/groups/${id}`, fields: {targetEvalId: {stringValue: target}}}}))]);
       }
       if (from) return Response.json([]);
       if (url.endsWith(':batchGet')) {
         return Response.json(body.documents.map(name => (name.split('/').pop() in groups ? {found: {name}} : {missing: name})));
       }
+      expect(body.transaction).toBe('tx');
+      open--;
+      if (conflict) return new Response('{}', {status: 409});
       for (const write of body.writes) {
         expect(write.currentDocument).toEqual({updateTime: 'v'}); // Changed since it was read: do not delete.
         docs.delete(write.delete);
       }
       return Response.json({});
     };
-    return {fetchImpl, calls, left: () => [...docs.keys()].map(name => name.split('/').pop())};
+    return {fetchImpl, calls, open: () => open, left: () => [...docs.keys()].map(name => name.split('/').pop())};
   }
 
+  test('a Group that picks one during the check keeps it, and the run reports it', async () => {
+    const db = evaluations([evaluation('alone', at(-1))], {}, {conflict: true});
+    await expect(job(db.fetchImpl).run(env, NOW)).rejects.toThrow('retention-cleanup-failed');
+    expect(db.left()).toEqual(['alone']);
+  });
+  test('the locks are given back when nothing is deleted', async () => {
+    const db = evaluations([evaluation('target', at(-1))], {g2: 'target'});
+    expect(await job(db.fetchImpl).run(env, NOW)).toMatchObject({deletedUnitEvaluations: 0});
+    expect([db.left(), db.open()]).toEqual([['target'], 0]);
+  });
   test('only those without a Group are deleted', async () => {
     const db = evaluations([evaluation('alone', at(-1)), evaluation('today', at(0)), evaluation('not-yet', at(1)),
       evaluation('in-group', at(-1), 'g1'), evaluation('target', at(-1)), evaluation('group-gone', at(-1), 'g9'),

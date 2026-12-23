@@ -301,7 +301,15 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientC.delete(`unitEvaluations/${evaluationId}`), 'Nonmember cannot delete Unit Evaluation');
   await assertPermitted(clientA.set(`unitEvaluations/${evaluationId}`,
     {buildingName: 'Fictional Building A, edited'}, ['buildingName']), 'Creator edits own Unit Evaluation');
+  const target = (client, id, evalId) => client.set(`groups/${id}`, {targetEvalId: evalId}, ['targetEvalId']);
+  const secondGroupId = `target_group_${nonce}`;
+  await assertPermitted(clientA.set(`groups/${secondGroupId}`, {memberUids: [studentA.uid], targetEvalId: null}), 'Member creates a Group without a target');
+  await assertPermitted(target(clientA, secondGroupId, evaluationId), 'Member targets an existing Evaluation');
+  await assertDenied(target(clientA, secondGroupId, `gone_${nonce}`), 'Member targets an Evaluation that does not exist');
+  await assertDenied(clientA.set(`groups/new_${nonce}`, {memberUids: [studentA.uid], targetEvalId: `gone_${nonce}`}), 'Member creates a Group for an Evaluation that does not exist');
   await assertPermitted(clientA.delete(`unitEvaluations/${evaluationId}`), 'Creator deletes own Unit Evaluation');
+  await assertPermitted(clientA.set(`groups/${secondGroupId}`, {name: 'Fictional group'}, ['name']), 'Member edits a Group whose Evaluation is gone');
+  await assertPermitted(target(clientA, secondGroupId, null), 'Member clears the target');
 
   console.log('4. Testing Connection Unlocking Privacy (ADR-0007) and Connected Chats...');
   const pairId = studentA.uid < studentB.uid ? `${studentA.uid}_${studentB.uid}` : `${studentB.uid}_${studentA.uid}`;

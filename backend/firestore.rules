@@ -528,11 +528,20 @@ service cloud.firestore {
     }
 
     // --- 2.9 Groups ---
+    // E9.1: the nightly job deletes old Evaluations that no Group targets, so a Group may only pick one that still exists.
+    function groupTargetExists(before, after) {
+      let target = after.get('targetEvalId', null);
+      return target == null || target == before.get('targetEvalId', null)
+        || (target is string && exists(/databases/$(database)/documents/unitEvaluations/$(target)));
+    }
+
     match /groups/{groupId} {
       // Group renting together: readable and writable by group members
       allow read: if isVerifiedUmUser() && request.auth.uid in resource.data.memberUids;
-      allow create: if isVerifiedUmUser() && request.auth.uid in request.resource.data.memberUids;
-      allow update: if isVerifiedUmUser() && request.auth.uid in resource.data.memberUids;
+      allow create: if isVerifiedUmUser() && request.auth.uid in request.resource.data.memberUids
+        && groupTargetExists({}, request.resource.data);
+      allow update: if isVerifiedUmUser() && request.auth.uid in resource.data.memberUids
+        && groupTargetExists(resource.data, request.resource.data);
       allow delete: if false;
     }
 

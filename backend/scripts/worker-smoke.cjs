@@ -352,6 +352,26 @@ async function checkChatCleanup(exists) {
     [`chats/${id}b_x`, true], [`chats/${id}b_x/messages/m0`, true]]) assert.equal(await exists(path), kept, path);
   console.log('PASS: a chat is deleted 30 days after its Connection ended, and an active one stays');
 }
+/** E9.1: a Group picks an old Evaluation after the job looked for Groups and before it deletes. */
+async function checkEvaluationRace(exists) {
+  const id = `w-race-${Date.now()}`;
+  await seed(`unitEvaluations/${id}`, {expiresAt: {timestampValue: new Date(Date.now() - 86400000).toISOString()}});
+  let landed = false, first = false, write;
+  const fetchImpl = async (url, options) => {
+    if (!write && url.endsWith(':commit') && options.body.includes(id)) {
+      write = seed(`groups/${id}`, {targetEvalId: id}).then(() => { landed = true; });
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      first = landed;
+    }
+    return fetch(url, options);
+  };
+  const failed = await createScheduledCleanup({fetchImpl}).run({MODE: 'local', FIREBASE_PROJECT_ID: project}, new Date()).then(() => false, () => true);
+  assert.ok(write, 'The job tried to delete the Evaluation');
+  await write;
+  assert.equal(await exists(`unitEvaluations/${id}`), first, first ? 'The Group was first: the Evaluation stays' : 'The Group had to wait: the Rules now refuse this target');
+  if (first) assert.ok(failed);
+  console.log(`PASS: an Evaluation picked during the cleanup is never deleted under its Group (${first ? 'the job gave way' : 'the Group waited'})`);
+}
 /** E7.2: the nightly run deletes a Household six months after it closed, in more than one run when it is large. */
 async function checkCleanup(runtime) {
   const id = `w-old-${Date.now()}`, stamp = days => ({timestampValue: new Date(Date.now() - days * 86400000).toISOString()});
@@ -378,6 +398,7 @@ async function checkCleanup(runtime) {
   for (const path of [`contractChecks/${id}`, `unitEvaluations/${id}`, `households/${id}`, `chores/${id}`, `expenses/${id}-0`, `expenses/${id}-24`]) assert.equal(await exists(path), false, path);
   for (const path of [`contractChecks/${id}-recent`, `unitEvaluations/${id}-recent`, `unitEvaluations/${id}-target`, `unitEvaluations/${id}-linked`,
     `unitEvaluations/${id}-old-25`, `households/${id}-recent`, `chores/${id}-recent`]) assert.equal(await exists(path), true, path);
+  if (!runtime) await checkEvaluationRace(exists);
   if (!runtime) await checkChatCleanup(exists); // The clock of the bundled Worker cannot be moved.
   console.log(`PASS: the nightly cleanup removed an old Household in ${runs} runs and kept a recent one`);
 }

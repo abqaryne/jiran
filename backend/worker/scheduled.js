@@ -23,7 +23,10 @@ async function cleanupContractChecks(post, now) {
 const EVALUATION_PAGE = 25; // Firestore compares with at most 30 values in one query.
 const EVALUATION_PAGES = 6; // At most four requests each, so the Households keep their share of the run.
 
-/** The expired evaluations of one page that no Group uses: neither through their groupId nor as a Group's target. */
+/**
+ * The expired evaluations of one page that no Group uses: neither through their groupId nor as a Group's target. The
+ * targets are read in a transaction: a Group that picks one of them before the deletion makes that deletion fail.
+ */
 async function withoutGroup(post, root, page) {
   const groupOf = doc => {
     const id = doc.fields?.groupId?.stringValue;
@@ -33,12 +36,13 @@ async function withoutGroup(post, root, page) {
   const existing = new Set(groups.length ? (await post('batchGet', {documents: groups, mask: {fieldPaths: ['targetEvalId']}}))
     .filter(row => row.found).map(row => row.found.name) : []);
   const free = page.filter(doc => !existing.has(groupOf(doc)));
-  if (!free.length) return free;
+  if (!free.length) return {unused: free};
   const idOf = doc => doc.name.split('/').pop();
-  const targeting = documents(await post('runQuery', {structuredQuery: {from: [{collectionId: 'groups'}],
-    where: {fieldFilter: {field: {fieldPath: 'targetEvalId'}, op: 'IN', value: {arrayValue: {values: free.map(doc => ({stringValue: idOf(doc)}))}}}}}}));
-  const targets = new Set(targeting.map(group => group.fields.targetEvalId.stringValue));
-  return free.filter(doc => !targets.has(idOf(doc)));
+  const rows = await post('runQuery', {newTransaction: {readWrite: {}}, structuredQuery: {from: [{collectionId: 'groups'}],
+    where: {fieldFilter: {field: {fieldPath: 'targetEvalId'}, op: 'IN', value: {arrayValue: {values: free.map(doc => ({stringValue: idOf(doc)}))}}}}}});
+  if (!rows[0]?.transaction) throw new Error();
+  const targets = new Set(documents(rows).map(group => group.fields.targetEvalId.stringValue));
+  return {unused: free.filter(doc => !targets.has(idOf(doc))), transaction: rows[0].transaction};
 }
 
 /** Deletes unit evaluations past their expiresAt (90 days, schema 2.10) unless a Group uses them. */
@@ -48,9 +52,10 @@ async function cleanupUnitEvaluations(post, root, now) {
     const page = documents(await post('runQuery', expiredQuery('unitEvaluations', 'expiresAt', now, {limit: EVALUATION_PAGE,
       orderBy: ['expiresAt', '__name__'].map(fieldPath => ({field: {fieldPath}, direction: 'ASCENDING'})),
       ...(cursor ? {startAt: {values: [cursor.fields.expiresAt, {referenceValue: cursor.name}], before: false}} : {})})));
-    const unused = page.length ? await withoutGroup(post, root, page) : [];
+    const {unused, transaction} = page.length ? await withoutGroup(post, root, page) : {unused: []};
     // The precondition keeps an evaluation that was changed, for example linked to a Group, since it was read.
-    if (unused.length) await post('commit', {writes: unused.map(doc => ({delete: doc.name, currentDocument: {updateTime: doc.updateTime}}))});
+    // A commit without deletions gives the locks back.
+    if (transaction) await post('commit', {transaction, writes: unused.map(doc => ({delete: doc.name, currentDocument: {updateTime: doc.updateTime}}))});
     deleted += unused.length;
     if (page.length < EVALUATION_PAGE) return {deleted, complete: true};
     cursor = page[page.length - 1];
