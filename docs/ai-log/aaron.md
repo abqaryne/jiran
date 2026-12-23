@@ -714,3 +714,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. No real upload was made. Anyone with the full address of a photo can open it.
+
+## 2026-12-23 · Worker route for the contract check · E8.2 (subtask 3)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Take a sample agreement as PDF, run Ilham's `checkContract` on it, save the result and delete it after 30 days.
+- **Prompts (exact):**
+  > all agree cintinue
+
+  (answer to the proposal to accept PDFs only, no photos)
+- **Output used:** `backend/worker/contracts.js`, `contract-pdf.js`, `scheduled.js`, `index.mjs`, `wrangler.toml`; `backend/scripts/build-sample-contracts.cjs` and ten sample PDFs; stricter `contractChecks` rule; one line in `gemini-client.js`. Branch `feature/e8.2-contract-route`.
+- **How it was tested or checked:** Tests written first and seen failing. `npm test`: 735 passed. Full emulator smoke with the real Security Rules, in Node and in the Cloudflare runtime: passed. Gemini answers were fake; without a key the route answers `not-configured`.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. It reads only the team's sample PDFs. The agreement of Ilham and Gathan is reported by Aaron, not recorded elsewhere. PRD FR6.2 is unchanged.

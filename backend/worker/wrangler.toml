@@ -6,6 +6,8 @@ compatibility_date = "2026-10-23"
 [vars]
 MODE = "local"
 FIREBASE_PROJECT_ID = "demo-jiran"
+# ADR-0011: a setting, not code. The key is the secret GEMINI_API_KEY and never goes in this file.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # Deploy with: wrangler deploy --env production
 # Secrets are set with `wrangler secret put <NAME> --env production` and never written here (see README.md).
@@ -20,6 +22,7 @@ crons = ["*/10 18 * * *"]
 [env.production.vars]
 MODE = "production"
 FIREBASE_PROJECT_ID = "jiran-mad"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 # Shared route facts without any user data. Wrangler creates the namespace at the first deploy.
 [[env.production.kv_namespaces]]
@@ -41,4 +44,13 @@ namespace_id = "1002"
 
 [env.production.ratelimits.simple]
 limit = 10
+period = 60
+
+# AI checks per student per minute (engineering bound, protects the free Gemini quota).
+[[env.production.ratelimits]]
+name = "AI_LIMITER"
+namespace_id = "1003"
+
+[env.production.ratelimits.simple]
+limit = 5
 period = 60

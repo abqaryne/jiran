@@ -525,7 +525,7 @@ The server leave workflow must capture this snapshot atomically with roster remo
 | `flags` | array<map> | Yes | Server | `[{ level: string ("red_flag"/"check"/"ok"), clause: string, text: string }]`. Server-written. `FR6.2` |
 | `aiGenerated` | boolean | Yes | Server | `true`. Always flagged as AI-generated per FR6.3. `FR6.3` |
 | `createdAt` | timestamp | Yes | Owner (on create) | Check submission timestamp. `PRD Section 8` |
-| `deleteAfter` | timestamp | Yes | Owner / Server | Scheduled auto-deletion timestamp (30 days from creation). `FR6.2`, `PRD Section 8` |
+| `deleteAfter` | timestamp | Yes | Owner / Server | Auto-deletion timestamp: 30 days from creation, checked by the Rules; the nightly Worker run deletes it (`scheduled.js`). `FR6.2`, `PRD Section 8` |
 
 ---
 
@@ -611,7 +611,7 @@ In compliance with the **Retention Principle of PDPA 2010** (personal data must 
 
 | Collection / Data | PRD / ASSUMPTIONS Value | Schema Retention Policy Value | Deletion Mechanism `[OPEN QUESTION]` | PDPA 2010 Justification `[DRAFT]` |
 |---|---|---|---|---|
-| `contractChecks` | **30 days** (PRD FR6.2 / Section 8, ASSUMPTIONS #8) | **30 days** | `[OPEN QUESTION for Aaron]` | Analysis result is temporary. Tenancy agreements contain highly confidential terms; 30 days allows sufficient time for student review before permanent purge. |
+| `contractChecks` | **30 days** (PRD FR6.2 / Section 8, ASSUMPTIONS #8) | **30 days** | Aaron: nightly Worker run | Analysis result is temporary. Tenancy agreements contain highly confidential terms; 30 days allows sufficient time for student review before permanent purge. |
 | Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | `[OPEN QUESTION for Aaron]` | Evaluations not linked to an active Group expire after 90 days as market prices change and search intent ends. |
 | Closed `listings` | **30 days** (PRD FR2.2 acceptance criteria: listing closes after 30 days if not renewed; ASSUMPTIONS #8) | **30 days** after closing/expiry | `[OPEN QUESTION for Aaron]` | Inactive/closed listings are purged 30 days after closing unless renewed by Host, preventing stale search results. |
 | Closed `households` | **6 months** (PRD FR5.1 acceptance criteria, ASSUMPTIONS #8) | **6 calendar months** after closure | Gathan: query/service; Aaron: Cron/admin token | Retained read-only for 6 months after household dissolution so former housemates can verify and settle lingering debt balances before complete purge. |

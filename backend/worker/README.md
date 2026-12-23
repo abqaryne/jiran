@@ -6,6 +6,7 @@ One Worker serves every route; `index.mjs` sends each path to its file.
 |---|---|---|
 | `/commute`, `/commute/cards`, `/transit-route` | `commute.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/connections` | `connections.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/contract-checks` | `contracts.js` (with `contract-pdf.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/chats/{pairId}/photos` | `chat-photos.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/listings/{id}/publish` | `publish.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/listings`, `/listings/{id}/photos` | `listings.js` | below |
@@ -27,7 +28,7 @@ npx wrangler@4.153.0 secret put FIREBASE_SERVICE_ACCOUNT --env production
 1. The first deploy creates the KV namespace and prints the URL `https://jiran-api.<account>.workers.dev`. Until the key is set, commute routes answer 503.
    `FIREBASE_SERVICE_ACCOUNT` is the JSON key of a **new** service account in `jiran-mad` with only the role *Cloud Datastore User*. It bypasses the Security Rules, so keep the file outside the repository and delete it after `secret put`. Without it `/connections` and `/listings/{id}/publish` answer 503 and the nightly cleanup fails.
    The cleanup also needs its index: from `backend`, `firebase deploy --only firestore:indexes --project jiran-mad`.
-2. Listing and chat photos also need the four `CLOUDINARY_*` secrets below; AI routes will need `GEMINI_API_KEY`.
+2. Listing and chat photos also need the four `CLOUDINARY_*` secrets below; the contract check needs `GEMINI_API_KEY` (`secret put`, as above).
 3. Check it: `curl -i -X POST <URL>/commute` must answer 401.
 4. Write the URL in [E0.2](../../TASKS/E0/E0.2.md) and build the app with `-PlistingApiBaseUrl=<URL>` (the property serves all routes).
 5. After first use, look at the CPU time in the Cloudflare dashboard: the free plan allows 10 ms a request.

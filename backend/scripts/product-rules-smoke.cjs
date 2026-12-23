@@ -62,7 +62,7 @@ function makeClient(base, token, project) {
         fields: encodeFields(data),
       };
       const write = {update};
-      if (/^expenses\/[^/]+$/.test(path) && !data.createdAt && !maskFields) {
+      if (/^(expenses|contractChecks)\/[^/]+$/.test(path) && !data.createdAt && !maskFields) {
         write.updateTransforms = [{fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME'}];
       }
       if (/^listings\/[^/]+$/.test(path)) {
@@ -229,10 +229,17 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientB.get(`users/${studentA.uid}/private/photo`), 'Stranger reads Student A photo');
 
   console.log('3. Testing Contract Checks Privacy (ADR-0005)...');
-  await assertPermitted(
-    clientA.set(`contractChecks/cc_${nonce}`, {uid: studentA.uid, summary: 'OK'}),
-    'Student A creates contract check'
-  );
+  const contractCheck = {checkId: `cc_${nonce}`, uid: studentA.uid, summary: 'OK', aiGenerated: true,
+    flags: [{level: 'ok', clause: '1. Parties', text: 'A usual clause.'}], deleteAfter: new Date(Date.now() + 30 * 86400000)};
+  await assertPermitted(clientA.set(`contractChecks/cc_${nonce}`, contractCheck), 'Student A creates contract check');
+  for (const [label, change] of [['for Student B', {uid: studentB.uid}], ['without the AI mark', {aiGenerated: false}],
+    ['kept for a year', {deleteAfter: new Date(Date.now() + 365 * 86400000)}], ['with the file', {fileText: 'x'}],
+    ['with another ID', {checkId: 'other'}], ['with a chosen creation time', {createdAt: new Date(0)}]]) {
+    await assertDenied(clientA.set(`contractChecks/bad_${nonce}`, {...contractCheck, checkId: `bad_${nonce}`, ...change}),
+      `Student A creates a contract check ${label}`);
+  }
+  const {deleteAfter, ...undated} = contractCheck;
+  await assertDenied(clientA.set(`contractChecks/bad_${nonce}`, {...undated, checkId: `bad_${nonce}`}), 'Contract check without a deletion date');
   await assertPermitted(clientA.get(`contractChecks/cc_${nonce}`), 'Student A reads own contract check');
   await assertDenied(clientB.get(`contractChecks/cc_${nonce}`), 'Student B reads Student A contract check');
 

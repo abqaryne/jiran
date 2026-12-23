@@ -4,7 +4,7 @@ Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single co
 
 | Path | Transport | State |
 |---|---|---|
-| Production: `/commute`, `/commute/cards`, `/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
+| Production: `/commute`, `/commute/cards`, `/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
 | `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
 | AI functions, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
 
@@ -559,8 +559,20 @@ On failure there is no summary and no flags; the app shows a message and "Try ag
 ```json
 {"ok":false,"reason":"not-a-sample","notLegalAdvice":true}
 ```
-`contractCheckFields()` gives the stored fields; the caller adds `checkId`, `uid`, `createdAt`, `deleteAfter`. The route for the uploader's
-file (PDF or photo, at most 5 MB, read in memory, never a URL) is proposed in E8.2.
+`contractCheckFields()` gives the stored fields; the caller adds `checkId`, `uid`, `createdAt`, `deleteAfter`.
+
+**Route `POST /contract-checks`** (E8.2, built 23 Dec 2026, not deployed; `backend/worker/contracts.js`). Request: the bytes of a sample PDF with `Content-Type: application/pdf`.
+
+| HTTP | Answer | When |
+|---|---|---|
+| 200 | the success object above plus `checkId` | Checked, and saved in `contractChecks/{checkId}` for 30 days |
+| 200 | `{"ok":false,"reason":"...","notLegalAdvice":true}` | No result: `not-a-sample`, `invalid-input` (not a PDF), `unchecked-output`, or a reason of the AI provider. Nothing is saved |
+| 401 / 403 | `{"error":"..."}` | No valid token / email not verified |
+| 429 | `{"error":"too-many-requests"}` | More than 5 checks a minute from one student |
+| 503 | `{"error":"..."}` | The result could not be saved, or the Worker is not configured |
+
+PDF only for now: reading a photo would send it to Gemini before anyone knows that it is a sample, which ADR-0011 forbids. The Worker recognises the ten PDFs in
+`backend/functions/fixtures/contracts/` by their text; it is not a general PDF reader. The file is never stored. The result is written with the student's own token.
 
 ### Adding an AI route to the Worker
 

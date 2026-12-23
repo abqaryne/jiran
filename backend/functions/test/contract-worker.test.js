@@ -1,0 +1,93 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const {createContractWorker} = require('../../worker/contracts');
+const {pdfText} = require('../../worker/contract-pdf');
+const {buildPdf} = require('../../scripts/build-sample-contracts.cjs');
+const {splitClauses} = require('../src/contract-check');
+
+const folder = path.join(__dirname, '../fixtures/contracts');
+const names = fs.readdirSync(folder).filter(name => name.endsWith('.txt'));
+const sampleTexts = names.map(name => fs.readFileSync(path.join(folder, name), 'utf8'));
+const pdf = name => new Uint8Array(fs.readFileSync(path.join(folder, name.replace('.txt', '.pdf'))));
+const flat = text => text.replace(/\s+/g, ' ').trim();
+const part = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+const tokenOf = sub => `${part({alg: 'none'})}.${part({sub})}.sig`;
+const ROOT = 'projects/jiran-mad/databases/(default)/documents';
+const NOW = Date.parse('2026-12-23T04:00:00Z');
+
+function setup({profileStatus = 200, commitStatus = 200, admitted = true, answer, env = {}} = {}) {
+  const calls = {gemini: [], commits: []};
+  const fetchImpl = async (url, options) => {
+    const body = JSON.parse(options.body);
+    if (url.startsWith('https://generativelanguage.googleapis.com/')) {
+      calls.gemini.push({body, redirect: options.redirect});
+      const reply = answer ?? {summary: 'A sample summary.', flags: splitClauses(sampleTexts[0]).map(clause => ({clause: clause.number, level: 'ok', text: 'A usual clause.'}))};
+      return Response.json({candidates: [{content: {parts: [{text: JSON.stringify(reply)}]}}]});
+    }
+    const auth = options.headers.authorization;
+    if (url.endsWith(':commit')) { calls.commits.push({body, auth}); return Response.json({}, {status: commitStatus}); }
+    expect(body.documents).toEqual([`${ROOT}/users/amy/private/profile`]);
+    expect(auth).toBe(`Bearer ${tokenOf('amy')}`);
+    return Response.json([{missing: body.documents[0]}], {status: profileStatus});
+  };
+  const worker = createContractWorker({sampleTexts, fetchImpl, now: () => NOW});
+  const call = async ({body = pdf(names[0]), type = 'application/pdf', method = 'POST', url = '/contract-checks', auth = `Bearer ${tokenOf('amy')}`} = {}) => {
+    const response = await worker.fetch(new Request(`https://x.workers.dev${url}`, {method,
+      headers: {'content-type': type, ...(auth ? {authorization: auth} : {})}, ...(method === 'POST' ? {body} : {})}),
+    {MODE: 'production', FIREBASE_PROJECT_ID: 'jiran-mad', GEMINI_API_KEY: 'k', GEMINI_MODEL: 'gemini-3.5-flash-lite',
+      AI_LIMITER: {limit: async () => ({success: admitted})}, ...env});
+    return {status: response.status, body: await response.json()};
+  };
+  return {call, calls};
+}
+
+test.each(names)('the PDF of %s is up to date and gives back its text', name => {
+  const text = fs.readFileSync(path.join(folder, name), 'utf8').replace(/\r\n/g, '\n');
+  expect(Buffer.from(pdf(name)).toString('latin1')).toBe(buildPdf(text));
+  expect(flat(pdfText(pdf(name)))).toBe(flat(text));
+});
+test('a sample PDF is checked and only its result is saved, as the student, for 30 days', async () => {
+  const s = setup();
+  const {status, body} = await s.call();
+  expect(status).toBe(200);
+  expect(body).toMatchObject({ok: true, summary: 'A sample summary.', aiGenerated: true, notLegalAdvice: true});
+  expect(body.checkId).toMatch(/^[0-9a-f-]{36}$/);
+  expect(s.calls.gemini).toHaveLength(1);
+  expect(s.calls.gemini[0].redirect).toBe('manual'); // The Cloudflare runtime refuses 'error'.
+  const [{body: {writes: [write]}, auth}] = s.calls.commits;
+  expect(auth).toBe(`Bearer ${tokenOf('amy')}`);
+  expect(write.update.name).toBe(`${ROOT}/contractChecks/${body.checkId}`);
+  expect(Object.keys(write.update.fields).sort()).toEqual(['aiGenerated', 'checkId', 'deleteAfter', 'flags', 'summary', 'uid']);
+  expect(write.update.fields).toMatchObject({uid: {stringValue: 'amy'}, deleteAfter: {timestampValue: '2027-01-22T04:00:00.000Z'}});
+  expect(write.update.fields.flags.arrayValue.values[0]).toEqual({mapValue: {fields: {level: {stringValue: 'ok'}, clause: {stringValue: '1. Parties'}, text: {stringValue: 'A usual clause.'}}}});
+  expect(write).toMatchObject({currentDocument: {exists: false}, updateTransforms: [{fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME'}]});
+});
+test.each([
+  ['another agreement', {body: Buffer.from(buildPdf('1. Rent\nA private agreement.'), 'latin1')}, 'not-a-sample'],
+  ['a sample with one word changed', {body: Buffer.from(buildPdf(sampleTexts[0].replace(/\r\n/g, '\n').replace('RM 550', 'RM 551')), 'latin1')}, 'not-a-sample'],
+  ['a large PDF', {body: Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(70000)])}, 'not-a-sample'],
+  ['a file that is not a PDF', {body: Buffer.from('hello')}, 'invalid-input'],
+  ['a photo', {type: 'image/jpeg'}, 'invalid-input'],
+])('%s never reaches Gemini', async (label, request, reason) => {
+  const s = setup();
+  expect(await s.call(request)).toEqual({status: 200, body: {ok: false, reason, notLegalAdvice: true}});
+  expect(s.calls).toEqual({gemini: [], commits: []});
+});
+test('an answer that fails the code checks is neither shown nor saved', async () => {
+  const s = setup({answer: {summary: 'x', flags: []}});
+  expect((await s.call()).body).toEqual({ok: false, reason: 'unchecked-output', notLegalAdvice: true});
+  expect(s.calls.commits).toHaveLength(0);
+});
+test.each([
+  ['no token', {}, {auth: null}, 401], ['a refused token', {profileStatus: 401}, {}, 401], ['an unverified email', {profileStatus: 403}, {}, 403],
+  ['too many checks', {admitted: false}, {}, 429], ['a missing limiter', {env: {AI_LIMITER: undefined}}, {}, 503],
+  ['another method', {}, {method: 'GET'}, 405], ['a query', {}, {url: '/contract-checks?url=x'}, 404],
+])('%s is refused before Gemini', async (label, options, request, status) => {
+  const s = setup(options);
+  expect((await s.call(request)).status).toBe(status);
+  expect(s.calls.gemini).toHaveLength(0);
+});
+test('a result that cannot be saved is an error', async () => {
+  expect(await setup({commitStatus: 500}).call()).toEqual({status: 503, body: {error: 'database-unavailable'}});
+});
