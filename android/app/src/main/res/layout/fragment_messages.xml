@@ -93,6 +93,11 @@
             android:paddingEnd="@dimen/screen_margin"
             android:paddingBottom="@dimen/spacing_24">
 
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/messages_move_in"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
             <com.jiran.app.ui.common.InfoBannerView
                 android:id="@+id/messages_status"
                 android:layout_width="match_parent"
