@@ -909,3 +909,16 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** Aaron approved the deployment and the deletion of the key file. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** No signed-in request was made. The Security Rules are not deployed and wait for Gathan's review. The AI did not divide Aaron's hours over tasks, because only Aaron knows them, and did not enter its study notes as Aaron's understanding.
+
+## 2026-12-24 · Security Rules live and one merged branch · E0.2, E2.2, E9.1
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Deploy the Security Rules after Gathan's approval. The live project still had the prototype Rules, which refuse every product collection.
+- **Prompts (exact):**
+  > gathan approved everything
+- **Output used:** branch `feature/e0.2-live-rules`: PR #97, #59, #62, #71 and `main` merged, with the conflicts resolved; the live Rules (commit `bd52665`).
+- **How it was tested or checked:** `npm test` (818), `npm run check`, the load fixture test, the emulator smoke (766 denied, 295 allowed; Node and Cloudflare runtime) and the Android lint, unit tests, checkstyle and build: passed. The first emulator runs stopped because the Functions emulator started too slowly; the run with a longer start limit passed. The live Rules were read back and equal the tested file; anonymous reads get 403.
+- **What the human changed or rejected:** Aaron reported Gathan's approval. Other changes: TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. Gathan's approval is not recorded on GitHub. For Groups the AI combined Gathan's rule that only the creator changes the members (`main`) with the Evaluation check of PR #96; Gathan has not seen that combination. No signed-in request was made to the live project. The nightly deletion is still off.
