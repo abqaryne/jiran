@@ -85,3 +85,26 @@ coordinates, never the Unit's precise door location.
 
 References: [Firestore REST authentication](https://firebase.google.com/docs/firestore/use-rest-api)
 and [Cloudinary signatures](https://cloudinary.com/documentation/authentication_signatures).
+
+## E7.5 scheduled chore reminders
+
+The separate entry point `chores.mjs` has no HTTP handler. Run `npm ci` in backend/worker.
+The local emulator smoke test runs the same scheduling logic against demo-jiran without FCM.
+The production-only trigger in wrangler.chores.toml runs hourly. Dates use Kuala Lumpur time.
+Expiry advances after midnight. Starting at 08:00, each due chore gets a notification
+keyed by chore, local day and assignee. The transaction reads the Household and the chore
+again before committing. An existing notification suppresses duplicate pushes.
+
+Aaron must review the Firestore and FCM permissions, free-tier read and subrequest budgets,
+and production trigger before activation. No deployment was performed. Supply GOOGLE_CLIENT_EMAIL
+and GOOGLE_PRIVATE_KEY (PKCS8) only through Worker secrets scoped to the dedicated production
+Worker. Never add them to the app, wrangler files or repository. The production project is
+jiran-mad. Keep the public Listings Worker separate from these privileged credentials.
+
+Only type and targetId go into the [FCM HTTP v1](https://firebase.google.com/docs/cloud-messaging/send/v1-api)
+data payload. Android checks the signed-in user's membership and assignment again before
+displaying a generic notification. Permission and token registration happen on opening Chores
+in a live build. The debug build never requests an FCM token. The emulator cannot demonstrate
+device push delivery. Delivery is best effort after the inbox write. A transport failure after
+that write leaves the inbox item and is not automatically retried. Check free-tier limits
+before increasing the test population.

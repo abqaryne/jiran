@@ -1,0 +1,7 @@
+{
+  "name": "jiran-worker",
+  "private": true,
+  "dependencies": {
+    "jose": "6.2.13"
+  }
+}

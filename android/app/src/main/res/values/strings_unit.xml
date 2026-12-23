@@ -45,8 +45,6 @@
     <string name="unit_status_closed">Closed</string>
 
     <!-- Chores / House rules P1 placeholders -->
-    <string name="unit_chores_empty_title">Chores coming soon</string>
-    <string name="unit_chores_empty_body">Recurring chore rotation is part of E7.5 (P1).</string>
     <string name="unit_rules_empty_title">House rules coming soon</string>
     <string name="unit_rules_empty_body">Shared house rules and acceptances are part of E7.6 (P1).</string>
 

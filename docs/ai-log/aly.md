@@ -4,3 +4,42 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 [README.md](README.md). Do not guess or invent: write `not recorded` when something was not kept.
 
 No entries yet.
+
+## 2026-12-23 · E7.5 Recurring chores · FR5.2
+
+- **Human owner:** Aly Zakki Yaza
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Start recurring chores on an isolated feature branch.
+- **Prompts (exact):**
+  > Okay, let's start E7.5 Chores. Follow the master prompt and Figma design, and make sure my T2.1 changes are safe when you update the repo. Does my team says anything about pushing in branch?
+- **Output used:** ChoreRotation.java, ChoreRotationTest.java, TASK.md, TASKS/E7/E7.5.md. Local branch feature/e7-5-chores based on 229be4f.
+- **How it was tested or checked:** Eight rotation tests passed including roster changes and overdue reassignment. Android lintDebug (0 errors, 141 warnings), testDebugUnitTest, checkstyleMain and assembleDebug passed. Node 22 npm test passed 566 tests. Checked T2.1 file hashes.
+- **What the human changed or rejected:** TODO (Aly)
+- **What the human understands and can explain:** TODO (Aly)
+- **Limits:** Java scheduling only. No screen, persistence integration or push delivery yet. No emulator or device verification.
+
+## 2026-12-23 · E7.5 Chores UI, Firestore and reminders · FR5.2
+
+- **Human owner:** Aly Zakki Yaza
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Complete the local Chores implementation on feature/e7-5-chores.
+- **Prompts (exact):**
+  > Okay, let's continue with the complete E7.5 Chores implementation, including the Figma UI, Firestore integration and reminders. Follow the master prompt and don't push anything yet.
+- **Output used:** Unit tab, ChoresActivity, ChoresViewModel, ChoreStore, ChoreMessagingService, XML and build files, scheduled Worker and dependencies, emulator scripts, Android and JS tests, TASK.md, E7.5 task and docs/team/aly/e7-5 evidence.
+- **How it was tested or checked:** Added missing Espresso dependency, corrected a test that only inspected the first row, and fixed offline handling after the loading test exposed a premature error. On Android 17 both final integration tests passed twice. Compared five screenshots against the Figma layout and corrected low-contrast icons. Android lintDebug (0 errors, 138 warnings), testDebugUnitTest including eight rotation cases, checkstyleMain and assembleDebug passed. Node 22 passed 576 tests. Local auth and Firestore passed 60 additional access cases, the existing rules suite and the reminder transaction smoke test. Checked that the scheduled entry refuses local activation.
+- **What the human changed or rejected:** TODO (Aly)
+- **What the human understands and can explain:** TODO (Aly)
+- **Limits:** No physical device, full Unit walkthrough, live FCM, deployment or production credentials. Team review needed for activation and delivery limits. No push.
+
+## 2026-12-23 · E7.5 Local commit and PR draft
+
+- **Human owner:** Aly Zakki Yaza
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Prepare the recurring chores change for review.
+- **Prompts (exact):**
+  > Okay, let's commit E7.5 following the team's format and prepare the draft PR. Don't push anything yet, show me the PR description first.
+- **Output used:** E7.5 local commit and a local draft following the repository PR template.
+- **How it was tested or checked:** Reviewed branch, changed paths, existing test output and T2.1 checksums. No feature changes in this step.
+- **What the human changed or rejected:** TODO (Aly)
+- **What the human understands and can explain:** TODO (Aly)
+- **Limits:** No push or GitHub PR. Human review and live delivery verification pending.

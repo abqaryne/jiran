@@ -26,11 +26,10 @@ import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.JiranSnackbar;
 import java.util.List;
 
-/** Unit tab: Household Money (E7.3, FR5.1), plus P1 placeholders for Chores (E7.5) and House rules (E7.6). */
+/** Unit tab: Household Money (E7.3, FR5.1), Chores (E7.5) and House rules placeholder (E7.6). */
 public class UnitFragment extends Fragment {
     private static final String SUBTAB_KEY = "unit_subtab";
     private static final int TAB_MONEY = 0;
-    private static final int TAB_CHORES = 1;
     private static final int TAB_RULES = 2;
 
     private FragmentUnitBinding binding;
@@ -86,7 +85,12 @@ public class UnitFragment extends Fragment {
                 new JoinHouseholdSheet().show(getChildFragmentManager(), JoinHouseholdSheet.TAG));
 
         binding.unitSubtabMoney.setOnClickListener(v -> selectSubTab(TAB_MONEY));
-        binding.unitSubtabChores.setOnClickListener(v -> selectSubTab(TAB_CHORES));
+        binding.unitSubtabChores.setOnClickListener(v -> {
+            if (model.household() != null) {
+                startActivity(new Intent(requireContext(), ChoresActivity.class)
+                        .putExtra(ChoresActivity.HOME, model.household().householdId));
+            }
+        });
         binding.unitSubtabRules.setOnClickListener(v -> selectSubTab(TAB_RULES));
 
         binding.unitAddExpenseBtn.setOnClickListener(v ->
@@ -176,10 +180,9 @@ public class UnitFragment extends Fragment {
 
     private void renderSubTabs() {
         styleTab(binding.unitSubtabMoney, selectedSubTab == TAB_MONEY);
-        styleTab(binding.unitSubtabChores, selectedSubTab == TAB_CHORES);
+        styleTab(binding.unitSubtabChores, false);
         styleTab(binding.unitSubtabRules, selectedSubTab == TAB_RULES);
         binding.unitSectionMoney.setVisibility(selectedSubTab == TAB_MONEY ? View.VISIBLE : View.GONE);
-        binding.unitSectionChores.setVisibility(selectedSubTab == TAB_CHORES ? View.VISIBLE : View.GONE);
         binding.unitSectionRules.setVisibility(selectedSubTab == TAB_RULES ? View.VISIBLE : View.GONE);
     }
 
