@@ -1,12 +1,31 @@
-name = "jiran-listings"
+name = "jiran-api"
 main = "index.mjs"
 compatibility_date = "2026-10-23"
 
+# Default: local development with the emulators. Never deployed.
 [vars]
 MODE = "local"
 FIREBASE_PROJECT_ID = "demo-jiran"
 
-# No credentials or deploy scripts. Production activation requires team review.
+# Deploy with: wrangler deploy --env production
+# Secrets are set with `wrangler secret put <NAME> --env production` and never written here (see README.md).
+[env.production]
+name = "jiran-api"
+workers_dev = true
+
 [env.production.vars]
 MODE = "production"
 FIREBASE_PROJECT_ID = "jiran-mad"
+
+# Shared route facts without any user data. Wrangler creates the namespace at the first deploy.
+[[env.production.kv_namespaces]]
+binding = "COMMUTE_CACHE"
+
+# Commute requests per student per minute (engineering bound, protects the free routing quota).
+[[env.production.ratelimits]]
+name = "COMMUTE_LIMITER"
+namespace_id = "1001"
+
+[env.production.ratelimits.simple]
+limit = 20
+period = 60

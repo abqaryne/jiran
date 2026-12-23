@@ -1,3 +1,32 @@
+# `jiran-api`: the Jiran Worker
+
+One Worker serves every route; `index.mjs` sends each path to its file.
+
+| Routes | File | Contract |
+|---|---|---|
+| `/commute`, `/commute/cards`, `/transit-route` | `commute.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/listings`, `/listings/{id}/photos` | `listings.js` | below |
+
+`http.js` holds what they share: sign-in header, reads with the caller's own token, errors.
+
+## Deploy (free plan)
+
+Needs the team's Cloudflare account **on the Free plan** and an openrouteservice key. From this directory:
+
+```powershell
+npx wrangler@4.153.0 login
+npx wrangler@4.153.0 deploy --env production
+npx wrangler@4.153.0 secret put ORS_API_KEY --env production
+```
+
+1. The first deploy creates the KV namespace and prints the URL `https://jiran-api.<account>.workers.dev`. Until the key is set, commute routes answer 503.
+2. Listing photos also need the four `CLOUDINARY_*` secrets below; AI routes will need `GEMINI_API_KEY`.
+3. Check it: `curl -i -X POST <URL>/commute` must answer 401.
+4. Write the URL in [E0.2](../../TASKS/E0/E0.2.md) and build the app with `-PlistingApiBaseUrl=<URL>` (the property serves all routes).
+5. After first use, look at the CPU time in the Cloudflare dashboard: the free plan allows 10 ms a request.
+
+Never write a key in a file of this repository, a command line or a log; `secret put` asks for it.
+
 # E2.1 subtask 1: Listing drafts and photos
 
 **Needs human review.** JavaScript Worker for FR2.1/NFR2; prepared locally,

@@ -623,3 +623,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Not deployed. Ary's map page is not part of this work.
+
+## 2026-12-23 · Prepare the `jiran-api` Worker for deployment · E0.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Close the open E0.2 items that do not need an account: Worker name and settings, smoke test in CI, free limits, coverage result, deploy steps.
+- **Prompts (exact):**
+  > fix all of this
+
+  (same screenshot as the E6.2 entry of this date)
+- **Output used:** `backend/worker/wrangler.toml` and `README.md`, `--runtime` mode of `backend/scripts/worker-smoke.cjs`, two CI steps, `docs/research/free-plan-limits-2026-12-23.md`, `ASSUMPTIONS.md` row 11. Branch `feature/e0.2-jiran-api-worker`.
+- **How it was tested or checked:** `wrangler deploy --dry-run --env production` succeeded and listed the KV namespace and the limiter. `worker-smoke.cjs` passed in Node and in the Cloudflare runtime (`wrangler dev`) against the Auth and Firestore emulators. The CI workflow itself has not run.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. **Nothing was deployed** and no key exists. The openrouteservice limits come from a search excerpt because its pages came back empty.

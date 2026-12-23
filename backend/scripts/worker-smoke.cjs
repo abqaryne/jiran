@@ -2,8 +2,12 @@
 /**
  * The Worker's routes against the real Security Rules and Auth emulator. Only the routing provider is replaced.
  * Run from backend: firebase emulators:exec --project demo-jiran --only auth,firestore "node scripts/worker-smoke.cjs"
+ * With --runtime the bundled Worker runs in the Cloudflare runtime (wrangler dev) without a routing key: every refusal is
+ * the same, and a valid student gets past sign-in and the Rules and is told that routing is not configured.
  */
 const assert = require('node:assert/strict');
+const {spawn, execFileSync} = require('node:child_process');
+const path = require('node:path');
 const {createCommuteWorker} = require('../worker/commute');
 
 const project = process.env.GCLOUD_PROJECT || 'demo-jiran';
@@ -35,7 +39,34 @@ async function account(verify) {
   return {token: login.idToken, uid: localId};
 }
 
+/** Starts the bundled Worker in the Cloudflare runtime and returns its address and how to stop it. */
+async function startRuntime() {
+  const windows = process.platform === 'win32';
+  const child = spawn('npx --yes wrangler@4.153.0 dev --ip 127.0.0.1 --port 8787',
+    {cwd: path.join(__dirname, '../worker'), shell: true, detached: !windows, stdio: 'ignore'});
+  const stop = () => {
+    try {
+      if (windows) execFileSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], {stdio: 'ignore'});
+      else process.kill(-child.pid);
+    } catch { /* already stopped */ }
+  };
+  for (let attempt = 0; attempt < 90; attempt++) {
+    try {
+      await fetch('http://127.0.0.1:8787/', {signal: AbortSignal.timeout(1000)});
+      return stop;
+    } catch { await new Promise(resolve => setTimeout(resolve, 500)); }
+  }
+  stop();
+  throw new Error('wrangler dev did not start');
+}
+
 async function main() {
+  const runtime = process.argv.includes('--runtime');
+  const stop = runtime ? await startRuntime() : () => {};
+  try { await check(runtime); } finally { stop(); }
+}
+
+async function check(runtime) {
   let providerCalls = 0;
   const worker = createCommuteWorker({fetchImpl: async (url, options) => {
     if (!String(url).startsWith('https://api.openrouteservice.org/') && !String(url).startsWith('https://api.heigit.org/')) return fetch(url, options);
@@ -46,9 +77,10 @@ async function main() {
     return Response.json({durations: grid(300), distances: grid(400)});
   }});
   const env = {MODE: 'local', FIREBASE_PROJECT_ID: project, ORS_API_KEY: 'not-a-real-key'};
-  const call = async (path, body, token) => {
-    const response = await worker.fetch(new Request(`http://127.0.0.1:8787${path}`, {method: 'POST',
-      headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})}, body: JSON.stringify(body)}), env);
+  const call = async (route, body, token) => {
+    const request = new Request(`http://127.0.0.1:8787${route}`, {method: 'POST',
+      headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})}, body: JSON.stringify(body)});
+    const response = runtime ? await fetch(request) : await worker.fetch(request, env);
     return {status: response.status, body: await response.json()};
   };
   const viewer = await account(true), other = await account(true), unverified = await account(false);
@@ -81,6 +113,15 @@ async function main() {
     assert.equal(result.status, status, `${label}: ${JSON.stringify(result)}`);
   }
   assert.equal(providerCalls, 0, 'A refused request must not reach the routing provider');
+
+  if (runtime) {
+    for (const [route, body] of [['/commute', one], ['/transit-route', one], ['/commute/cards', {listingIds: ['w-active']}]]) {
+      const result = await call(route, body, viewer.token);
+      assert.deepEqual(result, {status: 503, body: {error: 'routing-not-configured'}}, route);
+    }
+    console.log(`PASS: in the Cloudflare runtime ${denied.length} kinds of request are refused and a verified student is accepted`);
+    return;
+  }
 
   const options = await call('/commute', one, viewer.token);
   assert.equal(options.status, 200, JSON.stringify(options.body));
