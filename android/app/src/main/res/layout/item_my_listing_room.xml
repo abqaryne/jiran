@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One Room on My listing (Figma "My listing" rooms): type dot, name, status badge, monthly price. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_divider_bottom"
@@ -14,19 +15,44 @@
         android:layout_height="10dp"
         android:importantForAccessibility="no" />
 
-    <TextView
-        android:id="@+id/my_listing_room_name"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/spacing_8"
         android:layout_weight="1"
-        android:textAppearance="@style/TextAppearance.Jiran.Label" />
+        android:orientation="vertical"
+        android:paddingTop="@dimen/spacing_8"
+        android:paddingBottom="@dimen/spacing_8">
+
+        <TextView
+            android:id="@+id/my_listing_room_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+        <TextView
+            android:id="@+id/my_listing_room_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Jiran.Meta"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <com.jiran.app.ui.common.BadgeView
         android:id="@+id/my_listing_room_badge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/spacing_8" />
+
+    <!-- E5.3: a vacant Room opens "Mark room occupied"; the arrow keeps its space on occupied rows. -->
+    <ImageView
+        android:id="@+id/my_listing_room_more"
+        android:layout_width="@dimen/icon_size_small"
+        android:layout_height="@dimen/icon_size_small"
+        android:layout_marginStart="@dimen/spacing_4"
+        android:importantForAccessibility="no"
+        app:srcCompat="@drawable/ic_expand_more"
+        app:tint="@color/color_text_secondary" />
 
     <TextView
         android:id="@+id/my_listing_room_price"

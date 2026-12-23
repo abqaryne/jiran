@@ -94,6 +94,15 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/listingRequests/$(listingId + '_' + request.auth.uid)).data.status == 'accepted';
     }
 
+    // E5.3: who the Host may name as the occupant of a Room. An accepted request counts only until the Worker has
+    // created the Connection (E5.1); an ended Connection blocks the person.
+    function mayMoveIn(listingId, hostUid, uid) {
+      let link = /databases/$(database)/documents/connections/$(pairId(hostUid, uid));
+      let accepted = /databases/$(database)/documents/listingRequests/$(listingId + '_' + uid);
+      return (exists(link) && get(link).data.status == 'active')
+        || (!exists(link) && exists(accepted) && get(accepted).data.status == 'accepted');
+    }
+
     // --- Diagnostic Collection ---
     match /_connectionChecks/{userId} {
       allow read, delete: if isVerifiedOwner(userId);
@@ -271,6 +280,15 @@ service cloud.firestore {
     }
 
 
+    // E5.3: unchanged, or one eligible person appended. Removing a resident is server-only (E7.4).
+    function validResidents(before, after, listingId) {
+      return after == before
+        || (after.size() == before.size() + 1
+          && after == before.concat([after[after.size() - 1]])
+          && !(after[after.size() - 1] in before)
+          && mayMoveIn(listingId, request.auth.uid, after[after.size() - 1]));
+    }
+
     // --- 2.3 Listings and Exact Location ---
     match /listings/{listingId} {
       // Drafts never appear in public search; queries must constrain status or ownerUid.
@@ -310,7 +328,7 @@ service cloud.firestore {
           && request.resource.data.residentUids == [request.auth.uid];
         allow update: if isVerifiedUmUser() && isListingHost(listingId)
           && validListingLocation(request.resource.data)
-          && request.resource.data.residentUids == resource.data.residentUids;
+          && validResidents(resource.data.residentUids, request.resource.data.residentUids, listingId);
         allow delete: if false;
       }
     }
@@ -389,7 +407,7 @@ service cloud.firestore {
     function validRoom(data, roomId) {
       let required = ['roomId', 'listingId', 'type', 'priceSen', 'status', 'createdAt', 'updatedAt'];
       return data.keys().hasAll(required)
-        && data.keys().hasOnly(required.concat(['occupiedByUid']))
+        && data.keys().hasOnly(required.concat(['occupiedByUid', 'movedInAt']))
         && data.roomId == roomId && roomId.matches('[A-Za-z0-9_-]{1,128}')
         && data.listingId is string && data.listingId.matches('[A-Za-z0-9_-]{1,128}')
         && data.type in ['master', 'medium', 'small']
@@ -397,20 +415,47 @@ service cloud.firestore {
         && data.priceSen <= get(/databases/$(database)/documents/listings/$(data.listingId)).data.totalRentSen
         && data.status in ['vacant', 'occupied']
         && (!('occupiedByUid' in data) || (data.status == 'occupied' && listingText(data.occupiedByUid, 128)))
+        && (!('movedInAt' in data) || ('occupiedByUid' in data && data.movedInAt is timestamp))
         && data.createdAt is timestamp && data.updatedAt == request.time;
     }
 
+    // E5.3: the Host names an eligible person (or nobody) and can never write the person's move-in confirmation.
+    function validOccupancy(before, after) {
+      let listing = get(/databases/$(database)/documents/listings/$(after.listingId)).data;
+      let occupant = after.get('occupiedByUid', '');
+      return before.get('occupiedByUid', '') == occupant
+        ? after.get('movedInAt', null) == before.get('movedInAt', null)
+        : !('movedInAt' in after)
+          && (occupant == '' || occupant == listing.ownerUid
+            || (listing.status != 'draft' && mayMoveIn(after.listingId, listing.ownerUid, occupant)));
+    }
+
+    function confirmsMoveIn(before, after) {
+      let listing = get(/databases/$(database)/documents/listings/$(before.listingId)).data;
+      return before.status == 'occupied' && before.get('occupiedByUid', '') == request.auth.uid
+        && !('movedInAt' in before)
+        && after.diff(before).affectedKeys().hasOnly(['movedInAt', 'updatedAt'])
+        && after.movedInAt == request.time && after.updatedAt == request.time
+        && listing.status != 'draft'
+        && mayMoveIn(before.listingId, listing.ownerUid, request.auth.uid);
+    }
+
     match /rooms/{roomId} {
+      // E5.3: the named occupant finds the Room that waits for their confirmation (query by occupiedByUid).
+      allow read: if isVerifiedUmUser() && resource.data.occupiedByUid == request.auth.uid;
       // Same visibility as the parent Listing: draft Rooms only for the Host.
       allow read: if isVerifiedUmUser()
         && (get(/databases/$(database)/documents/listings/$(resource.data.listingId)).data.status != 'draft'
           || get(/databases/$(database)/documents/listings/$(resource.data.listingId)).data.ownerUid == request.auth.uid);
       allow create: if isVerifiedUmUser() && isListingHost(request.resource.data.listingId)
         && validRoom(request.resource.data, roomId)
+        && validOccupancy({}, request.resource.data)
         && request.resource.data.createdAt == request.time;
+      allow update: if isVerifiedUmUser() && confirmsMoveIn(resource.data, request.resource.data);
       allow update: if isVerifiedUmUser() && isListingHost(resource.data.listingId)
         && validRoom(request.resource.data, roomId)
         && request.resource.data.listingId == resource.data.listingId
+        && validOccupancy(resource.data, request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isVerifiedUmUser() && isListingHost(resource.data.listingId);
     }
