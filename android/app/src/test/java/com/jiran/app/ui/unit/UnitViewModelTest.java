@@ -221,7 +221,7 @@ public class UnitViewModelTest {
     }
 
     @Test
-    public void hostHandoverAndNoSuccessorPrepareMoveOutWithSnapshot() {
+    public void hostHandoverAndNoSuccessorShowUnavailableMessageWithoutDismissing() {
         FakeUnitDataSource source = activeHouseholdSource("u1", "u2", "u3");
         UnitViewModel model = new UnitViewModel(source);
         model.load();
@@ -229,17 +229,17 @@ public class UnitViewModelTest {
         model.addExpense("Wifi", 9000L, "u1",
                 Arrays.asList("u1", "u2", "u3"), UnitViewModel.SplitMode.EQUAL, null, null);
 
-        assertNull(model.requestMoveOut("u2"));
-        String handoverMsg = model.consumeStatusMessage();
-        assertNotNull(handoverMsg);
-        assertTrue(handoverMsg.contains("RM 60"));
+        String handoverErr = model.requestMoveOut("u2");
+        assertNotNull(handoverErr);
+        assertTrue(handoverErr.contains("not available yet"));
 
-        assertNull(model.requestMoveOut(null));
-        String noSuccessorMsg = model.consumeStatusMessage();
-        assertNotNull(noSuccessorMsg);
-        assertTrue(noSuccessorMsg.contains("No successor"));
+        String noSuccessorErr = model.requestMoveOut(null);
+        assertNotNull(noSuccessorErr);
+        assertTrue(noSuccessorErr.contains("not available yet"));
 
-        assertNotNull(model.requestMoveOut("stranger"));
+        String invalidErr = model.requestMoveOut("stranger");
+        assertNotNull(invalidErr);
+        assertTrue(invalidErr.contains("Check your selection"));
     }
 
     @Test

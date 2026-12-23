@@ -47,3 +47,5 @@
 - **What the human changed or rejected:** TODO (Dafi)
 - **What the human understands and can explain:** TODO (Dafi) — review `MoveOutPolicy.planMoveOut` (4 actions: `MEMBER_LEAVES`, `HANDOVER_HOST`, `CLOSE_LISTING_AND_STAY`, `CLOSE_HOUSEHOLD`) and `validateRoomPriceUpdate` (vacant price limit within Unit rent and member acceptance check for other rooms).
 - **Limits:** Stacked on `feature/e7.3-expenses-ui`. Not verified: emulator/device walkthrough, Figma side-by-side screenshots, server-side roster removal / Room vacancy / Listing closure / `balanceHistory/{uid}` persistence (E7.2 Row 2), and Aly's QA acceptance checks. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).
+
+- **Review fixes (2026-12-23):** Removed developer text and sheet auto-dismiss when multi-member move-out is unavailable, replaced raw exception messages in `UnitViewModel` with plain student-facing messages, and removed automatic Host successor pre-selection in `MoveOutSheet`. Re-ran Android checks (`BUILD SUCCESSFUL in 1m 19s`).

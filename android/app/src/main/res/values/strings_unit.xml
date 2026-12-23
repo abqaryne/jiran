@@ -85,7 +85,8 @@
     <string name="move_out_unsettled_warning">You have an unsettled balance (%1$s). It stays recorded until settled, and you keep read-only access to your own history.</string>
     <string name="move_out_settled_ok">Your balance is settled (RM 0).</string>
     <string name="move_out_handover_label">Hand over the Host role</string>
-    <string name="move_out_handover_hint">Pick the housemate who takes over as Host. If nobody accepts, the Listing closes and the Household stays.</string>
+    <string name="move_out_handover_hint">Ask a housemate if they agree to take over as Host, or choose Nobody to close the Listing.</string>
+    <string name="move_out_handover_required">Choose a housemate who agreed to be Host, or select Nobody (close Listing).</string>
     <string name="move_out_handover_none">Nobody (close Listing)</string>
     <string name="move_out_room_note">Your Room becomes vacant at its previous price. Other members\' prices only change if each accepts.</string>
     <string name="move_out_submit">Confirm move out</string>
