@@ -1828,6 +1828,21 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** no Malay text; the states table was read from the code.
 
+## 2026-12-23 · Review of the open team PRs and English-only decision
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** review the open PRs of the team, post comments, and record that the interface is English only at launch.
+- **Prompts (exact):**
+  > abis itu coba review pr yang sudah buka
+
+  > iya inggris aja dlu, buat 50 contoh itu kita masih coba cari lebih respon surveynya, dna pembekuan scope itu maksudnya apa
+- **Output used:** comments on PRs #43, #46, #47, #49 and #53; PRD (accessibility and future work), `DESIGN.md`, `TASKS/E10/E10.2.md`.
+- **How it was tested or checked:** the code of the PRs was read, and test merges with Ary's branch were compiled locally: Aaron's stack passed 409 unit tests, Dafi's needs a change in a sample class, Ilham's needs sample entries. Not verified: backend tests were not run locally (CI was green), no PR was tried on a device.
+- **What the human changed or rejected:** Ary chose English only for now. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the comments were written by the AI and posted from Ary's account.
+
 ## 2026-12-24 · T3.1 Sample data for the AI search
 
 - **Human owner:** Ary
