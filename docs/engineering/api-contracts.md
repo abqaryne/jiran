@@ -172,6 +172,57 @@ See [source values and boundaries](../research/emission-methodology.md). The cal
 factor-to-mode mapping, actual occupancy and any provider distance-rounding mismatch.
 This is not a Malaysian emissions measurement or total lifecycle CO2e estimate.
 
+## Commute routes of the `jiran-api` Worker, FR4.1–4.3 (built 23 Dec 2026, not deployed)
+
+Code: `backend/worker/commute.js`. Android: `CommuteApi.options` (every mode for one Room, for E4.2) and `WorkerCommuteLookup` (Room cards, E3.4).
+Both are `POST`, JSON in and out, with `Authorization: Bearer <Firebase ID token>`. The faculty comes from the caller's profile
+and the origin from the Listing, so the app sends only IDs. Any other body field is refused.
+
+`POST /commute`, request `{"listingId":"l1","roomId":"r1"}`. Response (example values, not real estimates):
+
+```json
+{"dataSource":"estimate","isEstimate":true,"status":"ok","selectedMode":"walking","comparisonLimited":true,
+ "faculty":"law","originPrecision":"area_center","departTime":"2026-12-24T00:00:00.000Z",
+ "assumptionVersion":"2026-12-23","partialProviderFailure":false,
+ "options":[
+  {"mode":"walking","status":"available","durationSeconds":1500,"distanceMetres":1900,"perTripCostSen":0,"fareStatus":"known",
+   "co2GramsPerTrip":0,"emissionSource":"...","routeSource":"...","costSource":"..."},
+  {"mode":"transit","status":"unavailable","reason":"missing_schedule"},
+  {"mode":"e_hailing","status":"available","durationSeconds":420,"distanceMetres":2600,"perTripCostSen":null,"fareStatus":"unavailable",
+   "warnings":["Waiting for pickup is not included."]},
+  {"mode":"driving","status":"unavailable","reason":"vehicle_unavailable"}]}
+```
+
+- Always four options in that order. An available transit option also has `steps`: `{type:"walk",from,to,durationSeconds,distanceMetres}` (`from`/`to` null at the origin and destination) or
+  `{type:"bus"|"rail"|"shuttle",line,from,to,departTime,arriveTime,waitSeconds,durationSeconds,distanceMetres,isEstimated}`.
+- `originPrecision`: `area_center` (the Listing uses the centre of its area) or `unspecified`. Never the exact Unit.
+- Driving is offered only when the caller's private profile has `hasCar: true`.
+
+`POST /commute/cards`, request `{"listingIds":["l1","l2"]}` (1 to 30, no repeats). Response, in request order:
+
+```json
+{"dataSource":"estimate","isEstimate":true,"faculty":"law","routeSource":"...","cards":[
+  {"listingId":"l1","status":"available","mode":"walking","durationSeconds":1500,"distanceMetres":1900,"perTripCostSen":0},
+  {"listingId":"l2","status":"unavailable","reason":"missing_route"}]}
+```
+
+The selected mode is the lowest known fare. Walking costs RM 0, so it is the selected mode whenever a walking path exists and cards need no other lookup.
+**A far Room therefore shows a long walk on its card.** If that is not wanted, Ary changes the selection rule in the PRD first.
+
+| HTTP | `error` | When |
+|---|---|---|
+| 400 / 415 | `invalid-request` / `json-required` | Wrong body or content type |
+| 401 | `authentication-required` | No token or a token Firestore refuses |
+| 403 | `access-denied` | Email not verified, a Listing or Room the caller may not read or that does not exist, a Room of another Listing. One such Listing refuses the whole `cards` request |
+| 409 | `faculty-required` | No faculty in the caller's profile |
+| 429 | `limit-reached` | Per-user request limit |
+| 503 / 504 | several | Routing or database not available, or not configured / too slow |
+
+Access: the Worker has no admin key. It reads with the caller's own token, so the Security Rules decide, and nothing is sent to
+openrouteservice before that read succeeds. `backend/scripts/worker-smoke.cjs` tests each refusal on the emulators.
+Cache: route facts are shared in Workers KV for 7 days. The key holds the data version, the profile and both points rounded to 4 decimals; no user, Listing, Room or time.
+A cache failure only costs a new lookup. Timetable answers are not cached because they depend on the time of asking.
+
 ## getCommuteOptions — target production contract, FR4.1–4.3
 
 **Per-trip (Ary, 11 Nov 2026).** The fixture preview and the internal service above already use this shape; the production wire format is not frozen and Aaron owns producer/parser agreement. See [PRD](../product/PRD.md#module-4-apartment-to-faculty-commute-guide) and [file migration](../plans/2026-11-11-commute-per-trip.md).

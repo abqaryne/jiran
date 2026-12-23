@@ -149,6 +149,40 @@ public final class CommuteSummaryTest {
         assertThrows(IllegalArgumentException.class, () -> CommuteSummary.from(live));
     }
 
+    private Map<String, Object> estimate() {
+        Map<String, Object> raw = valid();
+        raw.remove("scenarioId");
+        raw.put("dataSource", "estimate");
+        raw.put("faculty", "fsktm");
+        raw.put("originPrecision", "area_center");
+        raw.put("departTime", "2026-12-24T00:00:00.000Z");
+        return raw;
+    }
+
+    @Test
+    public void readsAServerEstimateWithItsOriginPrecision() {
+        CommuteSummary result = CommuteSummary.from(estimate());
+        assertNull(result.scenarioId);
+        assertEquals("fsktm", result.faculty);
+        assertEquals("2026-12-24T00:00:00.000Z", result.departTime);
+        assertTrue(result.originIsAreaCenter);
+        Map<String, Object> other = estimate();
+        other.put("originPrecision", "unspecified");
+        assertFalse(CommuteSummary.from(other).originIsAreaCenter);
+    }
+
+    @Test
+    public void rejectsAServerEstimateWithoutFacultyOrKnownPrecision() {
+        for (String field : new String[]{"faculty", "originPrecision", "departTime"}) {
+            Map<String, Object> raw = estimate();
+            raw.remove(field);
+            assertThrows(IllegalArgumentException.class, () -> CommuteSummary.from(raw));
+        }
+        Map<String, Object> exact = estimate();
+        exact.put("originPrecision", "exact");
+        assertThrows(IllegalArgumentException.class, () -> CommuteSummary.from(exact));
+    }
+
     @Test
     public void rejectsMalformedNumbers() {
         for (Object value : new Object[]{-1, 250.5, "250", Double.NaN, 1.0e20}) {

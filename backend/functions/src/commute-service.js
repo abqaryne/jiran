@@ -38,7 +38,8 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
   return async function computeCommute(request) {
     const {uid}=session(request);
     if (typeof uid!=='string' || !uid || uid.length>128) fail('unauthenticated','Authentication required');
-    const input=body(request.data,now());
+    const clock=now(); // One clock per request: "now" must not become the past while it runs.
+    const input=body(request.data,clock);
     const controller=new AbortController();
     const signal=controller.signal;
     const expiresAt=performance.now()+timeoutMs;
@@ -64,7 +65,7 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
       const destination={latitude:context.destination?.latitude,longitude:context.destination?.longitude};
       try {
         if (typeof context.drivingAllowed!=='boolean') throw new Error();
-        validateRouteRequest({origin,destination,travelMode:'TRANSIT',departTime:input.departTime},now());
+        validateRouteRequest({origin,destination,travelMode:'TRANSIT',departTime:input.departTime},clock);
       } catch { fail('failed-precondition','Commute context unavailable'); }
       const drivingAllowed=context.drivingAllowed;
       let assumptions;
@@ -83,7 +84,7 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
         if (!Number.isSafeInteger(departure) || Math.abs(departure)>8640000000000000) throw new Error();
         const query={origin,destination,travelMode,departTime:new Date(departure).toISOString(),
           ...(travelMode==='DRIVE'?{trafficAware}:{})};
-        validateRouteRequest(query,now());
+        validateRouteRequest(query,clock);
         const key=JSON.stringify(query);
         if (!jobs.has(key)) jobs.set(key,{query,modes:[]});
         jobs.get(key).modes.push(mode);

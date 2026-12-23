@@ -7,13 +7,20 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Immutable, validated response for the local fixture preview, in the per-trip format (PRD Module 4, 11 Nov 2026):
+ * Immutable, validated response of the commute API or of the local fixture preview, in the per-trip format (PRD Module 4, 11 Nov 2026):
  * one-way time and fare per mode, no monthly total and no arrival-before-class logic.
  */
 public final class CommuteSummary {
     private static final List<String> MODES = Arrays.asList("walking", "transit", "e_hailing", "driving");
     private static final long MAX_SAFE_INTEGER = 9007199254740991L;
+    /** Fixture scenario, or null for a server estimate. */
     public final String scenarioId;
+    /** Faculty key the server used, or null for a fixture. */
+    public final String faculty;
+    /** ISO time the estimate is for, or null for a fixture. */
+    public final String departTime;
+    /** True when the origin is the centre of the area, not the Building. */
+    public final boolean originIsAreaCenter;
     /** "ok" when a mode has a known fare, "no_known_fare" otherwise. */
     public final String status;
     /** Lowest known one-way fare among available modes, or null. */
@@ -23,10 +30,23 @@ public final class CommuteSummary {
     public final List<Option> options;
 
     private CommuteSummary(Map<?, ?> raw) {
-        require("fixture".equals(raw.get("dataSource")) && Boolean.TRUE.equals(raw.get("isEstimate")));
+        require(Boolean.TRUE.equals(raw.get("isEstimate")));
         text(raw.get("assumptionVersion"));
-        scenarioId = text(raw.get("scenarioId"));
-        require(Arrays.asList("per-trip", "no-known-fare", "missing-data").contains(scenarioId));
+        if ("estimate".equals(raw.get("dataSource"))) {
+            scenarioId = null;
+            faculty = text(raw.get("faculty"));
+            departTime = text(raw.get("departTime"));
+            String precision = text(raw.get("originPrecision"));
+            require(Arrays.asList("area_center", "unspecified").contains(precision));
+            originIsAreaCenter = "area_center".equals(precision);
+        } else {
+            require("fixture".equals(raw.get("dataSource")));
+            scenarioId = text(raw.get("scenarioId"));
+            require(Arrays.asList("per-trip", "no-known-fare", "missing-data").contains(scenarioId));
+            faculty = null;
+            departTime = null;
+            originIsAreaCenter = false;
+        }
         status = text(raw.get("status"));
         require(raw.get("comparisonLimited") instanceof Boolean);
         comparisonLimited = (Boolean) raw.get("comparisonLimited");

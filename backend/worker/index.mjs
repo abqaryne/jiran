@@ -1,3 +1,12 @@
+import commute from './commute.js';
 import listings from './listings.js';
 
-export default listings.createListingWorker();
+const commuteApi = commute.createCommuteWorker();
+const listingApi = listings.createListingWorker();
+
+export default {
+  fetch(request, env) {
+    const {pathname} = new URL(request.url);
+    return (pathname.startsWith('/commute') ? commuteApi : listingApi).fetch(request, env);
+  },
+};

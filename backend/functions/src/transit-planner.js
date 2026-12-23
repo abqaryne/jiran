@@ -52,6 +52,8 @@ function shuttleFeed(data) {
     })};
 }
 
+const FACTORS = {walk: 'walking-operational-zero', bus: 'uk-average-local-bus', shuttle: 'uk-average-local-bus', rail: 'uk-light-rail'};
+const emissionLegsFor = steps => steps.map(step => ({factorId: FACTORS[step.type], distanceMetres: step.distanceMetres}));
 function localIso(millis) {
   return `${new Date(Math.ceil(millis / 1000) * 1000 + 8 * 3600000).toISOString().slice(0, 19)}+08:00`;
 }
@@ -128,7 +130,6 @@ function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feede
     const rides = steps.filter(step => step.type !== 'walk');
     // Only feeder buses (T routes) have a published flat fare here. One unknown leg makes the whole fare unknown.
     const fareKnown = feederBusFareSen !== null && rides.every(step => step.type === 'bus' && /^T\d+$/.test(step.line));
-    const factor = {walk: 'walking-operational-zero', bus: 'uk-average-local-bus', shuttle: 'uk-average-local-bus', rail: 'uk-light-rail'};
     const warnings = ['Scheduled times, not live.', 'Ride distances are measured in straight lines between stops.'];
     if (rides.some(step => step.isEstimated)) warnings.push('Some times are estimated from how often the service runs or from the end of the trip.');
     if (rides.some(step => step.type === 'shuttle')) warnings.push(SHUTTLE_WARNING);
@@ -138,7 +139,7 @@ function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feede
       transitFareSen: fareKnown ? feederBusFareSen * rides.length : null,
       ...(fareKnown ? {transitFareSource: feederBusFareSource} : {}),
       source: `${sources.join('; ')}; walking by openrouteservice.org, OpenStreetMap contributors`, warnings, steps,
-      emissionLegs: steps.map(step => ({factorId: factor[step.type], distanceMetres: step.distanceMetres}))};
+      emissionLegs: emissionLegsFor(steps)};
   }};
 }
-module.exports = {expandFeed, shuttleFeed, createTransitPlanner, straightMetres};
+module.exports = {expandFeed, shuttleFeed, createTransitPlanner, straightMetres, emissionLegsFor};

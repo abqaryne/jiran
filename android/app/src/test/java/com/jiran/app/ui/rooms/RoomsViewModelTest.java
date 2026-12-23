@@ -21,6 +21,77 @@ public final class RoomsViewModelTest {
     @Rule
     public InstantTaskExecutorRule instant = new InstantTaskExecutorRule();
 
+    private static final CommuteLookup NO_COMMUTE =
+            (rooms, faculty, callback) -> callback.failure(CommuteLookup.Problem.UNAVAILABLE);
+
+    private static CommuteLookup.Estimate walk(int minutes) {
+        return new CommuteLookup.Estimate("walking", minutes, minutes * 80, 0L);
+    }
+
+    private static VacantRoomCard room(String id, String faculty) {
+        return new VacantRoomCard("r-" + id, "l-" + id, "small", 45000L, "Home", "kerinchi", "Kerinchi",
+                null, true, 2000L, false, "any", Collections.emptyList(), faculty, null, null);
+    }
+
+    @Test
+    public void roomsShowAtOnceAndEstimatesFillInAfterwards() {
+        FakeRepository repo = new FakeRepository();
+        final CommuteLookup.Callback[] pending = new CommuteLookup.Callback[1];
+        RoomsViewModel viewModel = new RoomsViewModel(repo, (rooms, faculty, callback) -> pending[0] = callback);
+        viewModel.load();
+        repo.loadCallback.success(new RoomsRepository.Loaded("fsktm", Arrays.asList(room("1", "fsktm"), room("2", "fsktm"))));
+        assertEquals(RoomsViewModel.State.CONTENT, viewModel.getState().getValue());
+        assertFalse(viewModel.getRooms().getValue().get(0).hasCommuteEstimate());
+        pending[0].success(Collections.singletonMap("l-1", walk(12)));
+        assertTrue(viewModel.getRooms().getValue().get(0).hasCommuteEstimate());
+        assertEquals(Integer.valueOf(960), viewModel.getRooms().getValue().get(0).commuteDistanceMeters);
+        assertFalse(viewModel.getRooms().getValue().get(1).hasCommuteEstimate());
+    }
+
+    @Test
+    public void aFailedBackgroundEstimateKeepsTheRooms() {
+        FakeRepository repo = new FakeRepository();
+        RoomsViewModel viewModel = new RoomsViewModel(repo, NO_COMMUTE);
+        viewModel.load();
+        repo.loadCallback.success(new RoomsRepository.Loaded("fsktm", Arrays.asList(room("1", "fsktm"))));
+        assertEquals(RoomsViewModel.State.CONTENT, viewModel.getState().getValue());
+        assertEquals(RoomsViewModel.ErrorReason.NONE, viewModel.getErrorReason().getValue());
+    }
+
+    @Test
+    public void noFacultyMeansNoLookupAndAnOldAnswerIsIgnored() {
+        FakeRepository repo = new FakeRepository();
+        final java.util.List<CommuteLookup.Callback> calls = new java.util.ArrayList<>();
+        RoomsViewModel viewModel = new RoomsViewModel(repo, (rooms, faculty, callback) -> calls.add(callback));
+        viewModel.load();
+        repo.loadCallback.success(new RoomsRepository.Loaded(null, Arrays.asList(room("1", null))));
+        assertTrue(calls.isEmpty());
+        viewModel.load();
+        repo.loadCallback.success(new RoomsRepository.Loaded("fsktm", Arrays.asList(room("1", "fsktm"))));
+        viewModel.load();
+        repo.loadCallback.success(new RoomsRepository.Loaded("law", Arrays.asList(room("1", "law"))));
+        calls.get(0).success(Collections.singletonMap("l-1", walk(12)));
+        assertFalse(viewModel.getRooms().getValue().get(0).hasCommuteEstimate());
+    }
+
+    @Test
+    public void clearingTheTravelFilterDuringItsLookupWins() {
+        FakeRepository repo = new FakeRepository();
+        final CommuteLookup.Callback[] pending = new CommuteLookup.Callback[1];
+        RoomsViewModel viewModel = new RoomsViewModel(repo, (rooms, faculty, callback) -> pending[0] = callback);
+        viewModel.load();
+        repo.loadCallback.success(new RoomsRepository.Loaded("fsktm", Arrays.asList(room("1", "fsktm"))));
+        RoomFilter travel = new RoomFilter.Builder().maxTravelMinutes(5).build();
+        viewModel.applyFilter(travel);
+        viewModel.clearFilters();
+        pending[0].failure(CommuteLookup.Problem.NETWORK);
+        assertEquals(RoomsViewModel.State.CONTENT, viewModel.getState().getValue());
+        viewModel.applyFilter(travel);
+        viewModel.clearFilters();
+        pending[0].success(Collections.singletonMap("l-1", walk(12)));
+        assertEquals(1, viewModel.getRooms().getValue().size());
+    }
+
     private static final class FakeRepository implements RoomsRepository {
         Callback<Loaded> loadCallback;
         Callback<Void> saveCallback;
@@ -75,7 +146,7 @@ public final class RoomsViewModelTest {
     @Test
     public void loadTransitionsFromLoadingToContentSortedNewestFirst() {
         FakeRepository repo = new FakeRepository();
-        RoomsViewModel viewModel = new RoomsViewModel(repo);
+        RoomsViewModel viewModel = new RoomsViewModel(repo, NO_COMMUTE);
 
         viewModel.load();
         assertEquals(RoomsViewModel.State.LOADING, viewModel.getState().getValue());
@@ -96,7 +167,7 @@ public final class RoomsViewModelTest {
     @Test
     public void loadEmptyAndFailureStates() {
         FakeRepository repo = new FakeRepository();
-        RoomsViewModel viewModel = new RoomsViewModel(repo);
+        RoomsViewModel viewModel = new RoomsViewModel(repo, NO_COMMUTE);
 
         viewModel.load();
         repo.loadCallback.success(new RoomsRepository.Loaded("FSKTM", Collections.emptyList()));
@@ -114,7 +185,7 @@ public final class RoomsViewModelTest {
     @Test
     public void toggleSavePersistsAndUpdatesSavedListAndHandlesFailureRollback() {
         FakeRepository repo = new FakeRepository();
-        RoomsViewModel viewModel = new RoomsViewModel(repo);
+        RoomsViewModel viewModel = new RoomsViewModel(repo, NO_COMMUTE);
 
         VacantRoomCard target = room("room-1", 2000L, false);
         viewModel.load();
@@ -169,9 +240,9 @@ public final class RoomsViewModelTest {
         assertEquals(Integer.valueOf(1), viewModel.getActiveFilterCount().getValue());
         assertEquals(RoomsViewModel.State.LOADING, viewModel.getState().getValue());
 
-        Map<String, Integer> minutes = new HashMap<>();
-        minutes.put("l-1", 12);
-        minutes.put("l-2", 35);
+        Map<String, CommuteLookup.Estimate> minutes = new HashMap<>();
+        minutes.put("l-1", walk(12));
+        minutes.put("l-2", walk(35));
         lookupCallback[0].success(minutes);
 
         assertEquals(RoomsViewModel.State.CONTENT, viewModel.getState().getValue());

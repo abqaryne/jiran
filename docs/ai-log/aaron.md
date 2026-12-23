@@ -593,3 +593,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Faculty and shuttle stop points come from OpenStreetMap and are not verified entrances. The RM1.00 feeder fare was seen only in a search excerpt. The rail timetable ends on 31 Dec 2026 and must be refreshed. The shuttle data comes from Dafi's branch, which is not merged.
+
+## 2026-12-23 · Commute estimate for the app, with a shared cache · E3.4
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Close Aaron's two open E3.4 rows: give the app the mode, one-way time and fare, and add the cache.
+- **Prompts (exact):**
+  > fix all of this
+
+  (same screenshot as the E6.2 entry of this date)
+- **Output used:** `backend/worker/commute.js`, `http.js`, `index.mjs`, `listings.js` (shared helpers moved out); `backend/scripts/worker-smoke.cjs` and its CI step; a fix in `commute-service.js`; Android `CommuteApi`, `CommuteCards`, `WorkerCommuteLookup`, `CommuteLookup`, `CardCommuteLookup`, `CommuteSummary`, `RoomsViewModel` and one line in `RoomsFragment` and `SavedRoomsFragment`; `api-contracts.md`. Branch `feature/e3.4-commute-api`.
+- **How it was tested or checked:** Tests written first and seen failing. `npm test`: 618 passed. `worker-smoke.cjs` on the Auth and Firestore emulators: passed; it first failed and showed that every request with a moving clock was refused, which was then fixed with a unit test. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug`: BUILD SUCCESSFUL.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. Not deployed, no live openrouteservice call, not run on a device. The provider's terms on caching could not be read. `RoomsViewModel` and the two fragments are Gathan's screens.
