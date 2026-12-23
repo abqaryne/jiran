@@ -75,6 +75,11 @@ test.each([['ended', 0], ['active', 1]])('a connected Match whose Connection is 
   expect(await (await refresh()).json()).toEqual({status: 'ok', matches: 1, changed: count});
   expect(writes()).toHaveLength(count);
 });
+test('two students whose Connection was ended are not matched again', async () => {
+  const {refresh, writes} = setup({others: {amy: stored(), cat: stored()}, connections: {amy_bea: 'ended'}});
+  expect(await (await refresh()).json()).toEqual({status: 'ok', matches: 2, changed: 1});
+  expect(writes().map(write => write.update.name.split('/').pop())).toEqual(['bea_cat']);
+});
 test('a Match that changed since it was read, for example ended, is left alone', async () => {
   const {refresh} = setup({others: {amy: stored()}, matches: {amy_bea: {weightVersion: {stringValue: 'older'}}}, status: [9]});
   expect((await refresh()).status).toBe(200);

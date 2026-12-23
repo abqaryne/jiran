@@ -100,8 +100,8 @@ function createMatchWorker({fetchImpl = (...args) => globalThis.fetch(...args), 
       const before = existing.get(nameOf(pair));
       return !before || !(ended(before.fields) || sameScore(before.fields, ranked, pair.match));
     });
-    // A Connection that one of the two ended also ends the updates, whichever way they had connected.
-    const known = changed.filter(pair => existing.has(nameOf(pair))).map(({people}) => `${gateway.root}/connections/${people.join('_')}`);
+    // A Connection that one of the two ended also ends the updates and any new Match, whichever way they had connected.
+    const known = changed.map(({people}) => `${gateway.root}/connections/${people.join('_')}`);
     const closed = new Set(known.length ? (await admin(gateway, token, 'batchGet', {documents: known, mask: {fieldPaths: ['status']}}))
       .filter(row => row.found && row.found.fields?.status?.stringValue !== 'active').map(row => row.found.name.split('/').pop()) : []);
     const writes = [];
