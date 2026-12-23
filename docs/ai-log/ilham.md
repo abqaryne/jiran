@@ -70,6 +70,45 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The open choices were taken from the written docs, at Ilham's request: the name `flags` from schema 2.14 and PRD Section 8, the samples-only rule from ADR-0011. That code splits the clauses was chosen by the AI because the docs say nothing about it. The agreements and reference answers were written by the AI, not by hand by Ilham; Ilham and Aly have not checked them. Rents and other amounts in them are invented, not estimates. The guard values (text length, 40 clauses, summary lengths) are proposed by the AI. The number check accepts any number that appears somewhere in the agreement, so it misses a real number used in the wrong clause. The Worker upload route is not built (proposed to Aaron). The retention conflict (PRD file deletion vs schema "not retained") is flagged to Gathan, not decided. Flags found and false alarms are not counted (E8.5).
 
+## 2026-12-22 · E3.5 filter names follow RoomFilter · FR6.1
+
+- **Human owner:** Ilham
+- **AI tool and model:** Claude Code desktop app (Claude Opus 5.5), in the E3.5 session, on a request relayed by Ilham's E8.1 session
+- **Task:** Check PR #34 and its comments, and fix what is needed: Ary's comment asked for the search output fields to match Gathan's `RoomFilter` (#33).
+- **Prompt (verbatim excerpt):**
+  > check all the pr and the comments first. fix whats needed
+- **Output used:** `backend/functions/src/search-request.js` and its tests: `minRentSen`, `maxRentSen`, `forGender`, `maxTravelSeconds` renamed to `minBudgetSen`, `maxBudgetSen`, `genderFilter`, `maxTravelMinutes` (whole minutes, no seconds conversion); the keys Gemini answers with were renamed the same way. `parseSearchRequest` section in `docs/engineering/api-contracts.md`; E3.5 subtask 5 marked done. Branch `feature/e3.5-roomfilter-names`, not pushed.
+- **How it was tested or checked:** `npm test` in `backend/functions` on 22 Dec 2026: 23 suites, 556 tests passed (26 in `search-request.test.js`). The area and amenity values were compared by eye with `FiltersBottomSheet.java` on `main`: they are the same. No live Gemini call.
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** The Android side does not call `parseSearchRequest` yet, so the JSON-to-`RoomFilter` mapping is not tested end to end. The renamed prompt keys were not tried on the live API.
+
+## 2026-12-22 · E8.1 Speed and Malay/English quality on 20 sample requests · supporting work (FR6.1)
+
+- **Human owner:** Ilham
+- **AI tool and model:** Claude Code desktop app (Claude Opus 5.6)
+- **Task:** Do the follow-up Ary asked for on PR #29: measure Gemini's speed and Malay quality on 20 sample requests.
+- **Prompt (verbatim excerpt):**
+  > have you fixed everything asked from arys comments
+- **Output used:** New: `backend/functions/fixtures/search-sample-requests.json`, `backend/scripts/gemini-measure.cjs`, `backend/functions/test/search-sample-requests.test.js`. Changed: `docs/research/ai-provider.md`, `docs/product/ASSUMPTIONS.md` row #10, `TASKS/E8/E8.1.md`. Branch `feature/e8.1-measure-samples`.
+- **How it was tested or checked:** Two live runs of the 20 requests on `gemini-3.5-flash-lite` with Ilham's free-tier key (44 calls): 19 and 17 right, all answered, median 1,326 ms and 1,277 ms. Between the runs only the waiting time between requests was changed. `npm test` in `backend/functions`: 24 suites, 579 tests passed (23 new). Android checks not run (no Android change).
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** The requests and expected answers were written by the AI before the first run and are not checked by a human. They are not survey answers and not the E8.5 evaluation. Times were measured from a laptop, not the Worker. The three misread requests are reported, not fixed.
+
+## 2026-12-22 · E8.5 AI evaluation for the report · FR6.1, FR6.2, FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Claude Code desktop app (Claude Opus 5.6), in a session started by another Claude Code session. Model under test: `gemini-3.5-flash-lite`
+- **Task:** Measure search accuracy on 50 requests and flags found and false alarms on the 10 sample agreements, and prepare the match reason rating sheet.
+- **Session brief (verbatim excerpt):**
+  > This session's story: E8.5 AI evaluation for the report.
+- **Output used:** On branch `feature/e8.5-ai-evaluation`. New: `backend/functions/fixtures/search-evaluation-requests.json`, `backend/functions/fixtures/match-rating-pairs.json`, `backend/scripts/ai-evaluate.cjs`, `backend/scripts/ai-evaluation-score.cjs`, `backend/scripts/rating-sheet.cjs`, `backend/functions/test/ai-evaluation.test.js`, `docs/research/ai-evaluation.md` and the folder `docs/research/ai-evaluation/`. Changed: `TASKS/E8/E8.5.md`, its row in `TASK.md`, `docs/README.md`. PR: the pull request of this branch.
+- **How it was tested or checked:** One live run on 22 Dec 2026 with Ilham's free-tier key, 81 calls (61 search, 10 contracts, 10 match reasons): search 44 of 50 correct (88%, target 90% not met), contracts 17 of 29 risky clauses found and 3 false alarms with 4 agreements unanswered, 9 of 10 match explanations written by the AI. The requests, expected answers and scoring were committed (9bac4ff) before the run. `npm test` in `backend/functions`: 25 suites, 637 tests passed (58 new). Android checks not run (no Android change).
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** The AI wrote the 50 requests, the expected filters, the 10 pairs and the scoring rules; no human has checked them. They are not survey answers, although PRD section 6 asks for survey-written requests. The contract results are provisional because the AI also drafted the reference answers. The parent session, not Ilham, cleared the 10 match reason calls from the written rules (Q2 in the Gemini questions document). No Malay speaker has checked the Malay reasons. No student has rated the reasons, so the mean is not recorded. One run from a laptop, not the Worker.
+
 ## 2026-12-22 · E8.3 Upload and result screens · FR6.2, FR6.3
 
 - **Human owner:** Ilham
@@ -96,19 +135,6 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The Rules are a prototype and need Gathan's review; they are not deployed. The AI chose: no reporter UID, an ID only for contract checks, a required note of at most 500 characters, the 5-second wait, the info icon, and all help and error texts. The label is on the contract result only, because no Android screen shows AI search filters or AI match reasons yet. The contract check is still a stub, so the real app cannot reach the label or the report link. Not verified: TalkBack, large fonts, a docked keyboard, a real device, and a queued report after the app restarts. No live Gemini call was made.
 
-## 2026-12-22 · E3.5 filter names follow RoomFilter · FR6.1
-
-- **Human owner:** Ilham
-- **AI tool and model:** Claude Code desktop app (Claude Opus 5.5), in the E3.5 session, on a request relayed by Ilham's E8.1 session
-- **Task:** Check PR #34 and its comments, and fix what is needed: Ary's comment asked for the search output fields to match Gathan's `RoomFilter` (#33).
-- **Prompt (verbatim excerpt):**
-  > check all the pr and the comments first. fix whats needed
-- **Output used:** `backend/functions/src/search-request.js` and its tests: `minRentSen`, `maxRentSen`, `forGender`, `maxTravelSeconds` renamed to `minBudgetSen`, `maxBudgetSen`, `genderFilter`, `maxTravelMinutes` (whole minutes, no seconds conversion); the keys Gemini answers with were renamed the same way. `parseSearchRequest` section in `docs/engineering/api-contracts.md`; E3.5 subtask 5 marked done. Branch `feature/e3.5-roomfilter-names`, not pushed.
-- **How it was tested or checked:** `npm test` in `backend/functions` on 22 Dec 2026: 23 suites, 556 tests passed (26 in `search-request.test.js`). The area and amenity values were compared by eye with `FiltersBottomSheet.java` on `main`: they are the same. No live Gemini call.
-- **What the human changed or rejected:** TODO (ilham)
-- **What the human understands and can explain:** TODO (ilham)
-- **Limits:** The Android side does not call `parseSearchRequest` yet, so the JSON-to-`RoomFilter` mapping is not tested end to end. The renamed prompt keys were not tried on the live API.
-
 ## 2026-12-22 · E3.5 AI search screen and Worker route · FR6.1
 
 - **Human owner:** Ilham
@@ -122,6 +148,155 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The Worker is not deployed and has no key, so the installed app shows "AI search is not available". No live Gemini call was made for this work, and no real Firebase token was used. The token check and the route need Aaron's review; `SearchReading` and `PlainSearchViewModel` need Ilham's. There is no limit per student yet. The AI chose the route path, the body limit, the language word list, the same-amount warning, and the texts not drawn in Figma; each is marked in the E3.5 task file. Subtask 3 (50 requests by surveyed students) is not done. Not verified: a real phone and TalkBack.
 
+## 2026-12-23 · E8.5 report tables · FR6.1, FR6.2, FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Prepare the Section 5 contribution and verify scoring from the saved run.
+- **Session brief (verbatim excerpt):**
+  > Goal: Complete Ilham’s required dated evaluation tables for the report using the original run and verify scoring.
+- **Output used:** docs/team/ilham/e8.5-report.md, backend/functions/test/ai-evaluation.test.js, TASK.md and TASKS/E8/E8.5.md. No PR opened.
+- **How it was tested or checked:** Offline report and ratings commands reproduced 44/50 correct searches, 17/29 detections, 3/63 false alarms and zero completed rating sheets. `npm.cmd test` passed all 640 tests in 25 suites using the existing sibling Jest installation. Android checks passed 317 tests with zero failures or errors, lint reported no errors, Checkstyle was clean, and the debug APK was produced.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** AI-drafted requests differ from the survey-written set required by the PRD. Reference review, Malay review, student ratings, report assembly and QA are not verified. No live calls or changes to the original data.
+
+## 2026-12-23 · E8.3 manifest review resolution · FR6.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Resolve Ary's review request while preserving both debug contract and post previews.
+- **Prompt:** Omitted by owner request. See the task description above.
+- **Output used:** Moved only the existing `ContractCheckPreviewActivity` manifest block below `PostPreviewActivity`. Updated `TASKS/E8/E8.3.md` with the review resolution.
+- **How it was tested or checked:** LF-normalized disposable `git merge-file -p` using base `589897a`, this branch, and `bd2d79f` exited 0 with no conflicts and found exactly one each of `MoveInPreviewActivity`, `ContractCheckPreviewActivity` and `PostPreviewActivity`. `gradlew.bat --offline --max-workers=2 lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed with `BUILD SUCCESSFUL`.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Device screenshots and QA were not rerun. No merge or push was performed.
+
+## 2026-12-23 · E8.4 smoke-check ordering review
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Continue the E8.4 review by preserving both report Rules checks in the smoke script.
+- **Prompt:** Omitted by owner request. See the task description above.
+- **Output used:** Moved the existing `checkAiReportRules` invocation intact to immediately before `checkReportRules` in `backend/scripts/product-rules-smoke.cjs`. Updated `TASKS/E8/E8.4.md` with the review follow-up.
+- **How it was tested or checked:** `node --check` and `npm test` run after the change.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No Rules, Android, merge, deployment or live operation changes. Exact test output is recorded by the coordinating session.
+
+## 2026-12-23 · E8.4 import conflict review
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Continue E8.4 queue work and preserve the AI report import while Aaron's Worker contract repository changes are integrated.
+- **Prompt (verbatim excerpt):**
+  > commit, push, and pr for every finished task
+- **Output used:** Moved only `FirestoreAiReportRepository` above `ContractCheckRepository` in `ContractResultFragment.java`. No functionality or teammate code was changed.
+- **How it was tested or checked:** Android Gradle checks requested by the coordinating session. Backend checks reused unchanged.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** PR #76 integration and push are handled by the coordinator. No merge or live operation was performed.
+
+## 2026-12-23 · Plain-language search verification · FR6.1
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6)
+- **Task:** Compare E3.5 with E3.2 filter definitions and verify English and Malay manual fallback.
+- **Prompt:** Omitted by owner request. See the task description above.
+- **Output used:** `PlainSearchViewModelTest.java`, `TASKS/E3/E3.5.md`, and `TASK.md`.
+- **How it was tested or checked:** Compared `RoomFilter`, `FiltersBottomSheet`, `SearchReading`, and the draft confirmation flow. Existing Android XML reports show 8 `PlainSearchViewModelTest` tests with 0 failures, including English and Malay fallback. `npm.cmd test` passed 24 suites and 610 tests. `git diff --check` passed.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Aaron review and Worker deployment remain pending. Survey-written requests remain unavailable. Live Gemini, real Firebase tokens, device interaction, and TalkBack were not verified.
+
+## 2026-12-23 · Search AI limiter review · FR6.1
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6)
+- **Task:** Apply the review request to use the shared `AI_LIMITER` on `/search-request`.
+- **Prompt:** Omitted by owner request. See the task description above.
+- **Output used:** `backend/worker/search.js`, `backend/worker/wrangler.toml`, `backend/functions/test/search-worker.test.js`, and E3.5 task record.
+- **How it was tested or checked:** `npm.cmd test -- --runInBand` passed 24 suites and 612 tests. Android checks were reused from the prior verified run with 384 passing tests, clean lint/Checkstyle and APK. `git diff --check` was run.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No deployment or live limiter was verified. The quota values are the shared PR-74 binding values and were not invented in this change.
+
+## 2026-12-23 · E8.1 provider evidence · FR6.1, FR6.2, FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Reconcile provider documentation with the saved E8.5 evaluation.
+- **Session brief (verbatim excerpt):**
+  > Goal: Complete outstanding Ilham-owned provider documentation with existing E8.5 evidence only.
+- **Output used:** `docs/research/ai-provider.md`, `TASKS/E8/E8.1.md`, `TASK.md` and this entry. Local branch `feature/e8.1-evidence`. PR not recorded.
+- **How it was tested or checked:** Compared ff156d5 with the saved contract timings and ran `node scripts/ai-evaluate.cjs report` offline. `npm.cmd test` passed 637 tests across 25 suites with the sibling worktree's Jest dependencies. The sandbox could not see the SDK. With local SDK access, `gradlew.bat --offline --max-workers=2 lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (53 tasks). Gradle packaged libdatastore_shared_counter.so unstripped.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No credentials accessed, deployment, live calls or Claude run. Production secret and review pending with Aaron. Survey inputs, human reference review, student ratings and QA not verified.
+
+## 2026-12-23 · Android Match reasons · E6.3 / FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Display validated AI reasons with the shared AI-generated label and report action, preserve score and rule fallback.
+- **Prompt:** Omitted by owner request. See the task description above.
+- **Output used:** Android Match reader, `MatchReasons`, UI wiring, tests, E6.3 task records. No PR or external send.
+- **How it was tested or checked:** Existing reports show 388 Android tests with 0 failures/errors, 0 lint errors, clean Checkstyle, APK present, and 610 backend tests passed. `git diff --check` is run before commit.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Device rendering, Figma comparison, live Gemini, production writes, report submission, Malay speaker review and user ratings are not verified. Aaron’s E6.2 writer and an agreed Android rating contract remain pending.
+
+## 2026-12-23 · PR #81 compatibility check · E6.3 / FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Continue E6.3 only, compare Android reader fallback behavior with Aaron's open E6.2 writer, add focused tests for scored rule-only and null-score fields, update stale task wording, and commit locally.
+- **Session brief (verbatim excerpt):**
+  > Check Ilham's Android reader
+- **Output used:** One Android unit test, E6.3 task wording and this log entry. No Aaron code was edited.
+- **How it was tested or checked:** Existing Android and backend results were retained from the prior unchanged build. `git diff --check` was run before the local commit.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** PR #81 remains open. Gemini integration, language/quota decisions, device rendering and rating submission are not verified.
+
+### E6.3 follow-up · 23 Dec 2026
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Confirm the fallback decision and verify the test result for 285e09d.
+- **Prompt (verbatim excerpt):**
+  > Keep rule text only until Ary and Aaron decide.
+- **Output used:** Keep rule text until Ary and Aaron decide. The separate E0.6 format question is pending. The longer prompt above was a session instruction.
+- **How it was tested or checked:** Inspected the diff and test XML. One new test covers two cases. Android reported 389 tests with zero failures or errors. Git diff check passed.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No live verification. GitHub CLI signed out. No message posted.
+
+## 2026-12-23 · E8.2 sample evidence · FR6.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Reconcile E8.2 with the saved ten-agreement evaluation.
+- **Session brief (verbatim excerpt):**
+  > Goal: Check the written FR6.2 requirements and reconcile the task record with the measured ten samples.
+- **Output used:** Updated `TASKS/E8/E8.2.md` and `TASK.md` with provisional counts and the missing upload route. No PR opened.
+- **How it was tested or checked:** Recomputed the saved ff156d5 results via `node scripts/ai-evaluate.cjs report` in backend. Found 17/29 risky clauses and 3/63 false alarms across ten agreements. `npm.cmd test` passed 637 tests across 25 suites using the supplied sibling dependencies. The separate contract suite passed 52 tests. After a Gradle cache lock denial, the offline Android rerun with Android Studio Java and two workers passed lintDebug, testDebugUnitTest, checkstyleMain and assembleDebug. Gradle packaged libdatastore_shared_counter.so unstripped.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No new live calls. Four recorded HTTP 503 responses. Human checks of the draft references, upload and access checks, retention decision and QA remain unverified.
+
+## 2026-12-23 · Sample agreement verification · E8.2 FR6.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6 and GPT-5.6-luna)
+- **Task:** Compare the evaluation inputs with the sample PDFs in Aaron’s open PRs and correct the E8.2 status.
+- **Prompt:** Omitted by owner request. See the task description above.
+- **Output used:** Updated TASKS/E8/E8.2.md. Archived idle project sessions.
+- **How it was tested or checked:** Ran the project PDF parser offline against PRs #74 and #76. All ten sample texts matched in each after whitespace normalisation. Compared source agreements, references.json and contract-check.js byte for byte with 64e7a52. Git diff check passed. No application code changed.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No deployment, live request, phone test or human reference review.
 
 ## 2026-12-23 · E8.3 upload and result states · FR6.2
 
@@ -147,3 +322,159 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** PR #74 and PR #76 remain open. This isolated branch still uses the pending repository stub and makes no deployment claim. No merge, push, UI run or live call was performed.
+
+## 2026-12-23 · Offline AI report recovery · E8.4 / FR6.3
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Preserve submitted AI report notes across restart and rejection, isolate accounts and check labels.
+- **Session brief (verbatim excerpt):**
+  > Goal: Meet FR6.3 including the written requirement that an offline report note is never lost.
+- **Output used:** Android ReportNotes, AiReportSheet, AiReportViewModel, repository and resources, label and report tests, TASK.md and TASKS/E8/E8.4.md. Local branch feature/e8.4-reports. No PR opened.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Restart and accounts simulated in JUnit. Device, emulator, live delivery and human verification not verified. A lost acknowledgement leaves a local unconfirmed copy. Gathan owns Rules and retention review. E6.3 match UI remains separate.
+
+- **How it was tested or checked:** Offline Gradle lintDebug (0 errors, 141 warnings), testDebugUnitTest (including 14 report ViewModel, 6 report domain and 4 label tests), checkstyleMain and assembleDebug passed after allowing access to the Gradle cache lock. npm.cmd test passed 610 tests across 24 suites using sibling dependencies. Inspected search and contract label wiring and c9908b4.
+
+## 2026-12-23 · T1.3 assumption #10 · Research
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Reconcile Gemini free-tier cost, estimated project limits and saved sample evidence.
+- **Session brief (verbatim excerpt):**
+  > Goal: Reconcile only #10 provider cost and quota with the existing evidence.
+- **Output used:** #10 in `docs/product/ASSUMPTIONS.md`, `TASKS/T1/T1.3.md`, the T1.3 row in `TASK.md` and this entry. Local work only.
+- **How it was tested or checked:** Compared ADR-0011 and the PRD with the provider study and E8.5. Offline `node scripts/ai-evaluate.cjs report` reproduced 44/50, 17/29 and 3/63. `npm.cmd test` passed 637 tests in 25 suites using the supplied sibling dependencies. Offline Android lintDebug, testDebugUnitTest, checkstyleMain and assembleDebug passed on retry (53 tasks).
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No live calls or paid comparison. Exact limits, Worker latency, human review of samples and QA are not verified.
+
+## 2026-12-23 · E0.6 AI function contracts · FR6.1, FR6.2, FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Compare the three AI interfaces with E0.6 and document differences for Aaron.
+- **Session brief (verbatim excerpt):**
+  > Goal: Verify only Ilham’s three AI function shapes against existing agreements and implementations.
+- **Output used:** AI section of `docs/engineering/api-contracts.md`, `TASKS/E0/E0.6.md` and the E0.6 row of `TASK.md`. No PR opened.
+- **How it was tested or checked:** Compared the implementations and fixtures at `c9908b4` with evaluation calls at `ff156d5`. `npm.cmd test` passed all 610 tests across 24 suites using the sibling search worktree's Jest dependencies. Parsed 14 JSON examples and ran git diff --check successfully. Android gradlew --offline --max-workers=2 lintDebug testDebugUnitTest checkstyleMain assembleDebug started, final result not verified.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Aaron and Ilham's agreement is not recorded. Android stub parity, QA acceptance, live provider and deployment are not verified.
+
+## 2026-12-23 · T3.1 video rehearsal · FR6.1, FR6.2, FR6.3 and FR2.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Prepare the AI demo and technical handoff for Ilham to record.
+- **Session brief (verbatim excerpt):**
+  > Goal: Prepare Ilham’s assigned AI data flow script and required FR-labelled demonstration material.
+- **Output used:** [Script and capture references](../team/ilham/t3.1.md), [demo captions](../team/ilham/t3.1-demo.srt), [flow captions](../team/ilham/t3.1-flow.srt), T3.1 task file and TASK.md. Local branch only, no PR.
+- **How it was tested or checked:** Compared the nine fictional reference screens, Aaron’s slot, search route, contract stub and ff156d5 evaluation. Local script checked links and all 11 contiguous caption ranges against script rows (00:00–01:00 and 00:50–01:10). npm.cmd test passed 610 tests in 24 suites with sibling Jest dependencies. After a silent initial launch and a sandbox cache lock denial, the offline Gradle retry passed lintDebug (0 errors, 141 warnings), testDebugUnitTest (383 passed), checkstyleMain and assembleDebug. Gradle packaged libdatastore_shared_counter.so unstripped.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** One-minute demo split proposed. Personal recordings, spoken timing, team approval, integration and QA not verified. No live operations. Simulated search, separate contract previews and a Node evaluation on AI-drafted requests do not demonstrate live app integration or survey-based accuracy.
+
+## 2026-12-23 · T4.1 · Report sections 4 and 6
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Draft Ilham’s report passages and check evidence and word budgets.
+- **Session brief (verbatim excerpt):**
+  > Goal: Draft only Ilham’s section 4 AI statement and section 6 impact, limitations and future work.
+- **Output used:** [Draft](../team/ilham/report-draft.md), TASK.md, TASKS/T4/T4.1.md and this entry. No PR opened.
+- **How it was tested or checked:** Compared with ADR-0011, PRD, git show ff156d5 and c9908b4. Counted 52 and 147 words excluding headings and notes. Checked four local links. Backend npm.cmd test passed (637 tests across 25 suites, sibling dependencies). Offline Gradle lintDebug testDebugUnitTest checkstyleMain assembleDebug passed with local SDK (native library strip warning). Survey aggregate supplied by coordinator, 11 + 14 = 25, workbook not independently checked.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Human review, final evidence, student ratings, live integration, assembly and QA not verified. Aaron’s section needs shortening for the insert.
+
+## 2026-12-23 · Ilham jobdesk progress review · AI and report
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Check progress after Claude's handoff against the eight lead stories and six supporting tasks.
+- **Prompt (verbatim excerpt):**
+  > check progress for the tasks.
+- **Output used:** Progress summary in chat and this log entry. No story changes or new PR.
+- **How it was tested or checked:** Compared the owner file, task records, handoff, branches, evaluation report and GitHub PRs #41–45 and #49. npm test passed on #49 (610) and #45 (637). On #49 the offline Gradle run passed lintDebug, testDebugUnitTest (383), checkstyleMain and assembleDebug after the sandboxed run stalled.
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** ClickUp, survey distribution, live deployment and device behaviour not verified. Evaluation results read from #45, not rerun.
+
+## 2026-12-23 · Coordinate Ilham’s story sessions and check survey evidence · AI and report
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Separate the remaining assigned work by story and check the supplied survey against the evaluation requirements.
+- **Prompt (verbatim excerpt):**
+  > start with the master prompt on each task
+- **Output used:** Filled master and task prompts for separate local sessions on E6.3, E8.4, E8.1, E8.2, E8.3, E8.5, E3.5, T1.3, E0.6, T3.1, T4.1 and T4.2. Sent only aggregate evidence to the T4.1 session. No workbook copied into the repository.
+- **How it was tested or checked:** Compared the owner list and Ary’s task files. Inspected survey headers and counted the 31 responses. Of 30 current UM students (column B), 11 rated search importance 4 and 14 rated it 5 (column X). Individual story checks are recorded separately.
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** Survey feature preferences cannot replace written search requests or ratings of specific explanations. Personal survey distribution, team approvals, production deployment and human verification are not verified.
+
+## 2026-12-23 · Sequential task scheduling · Project process
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Pause parallel work and coordinate one story at a time around usage limits.
+- **Prompt (verbatim excerpt):**
+  > do one by one start from first one and finish it first
+- **Output used:** Local queue automation and sequential resumption of E3.5 after the E8.1 local work.
+- **How it was tested or checked:** Checked usage and confirmed all twelve sessions were idle before resuming E3.5 alone. E8.1 session reported local commit f354e53.
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** Future scheduler execution not verified. No product changes in this coordination entry.
+
+### 23 Dec 2026 · Scheduled continuation of the sequential queue
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6), GPT-5.6-Luna for routine session follow-ups
+- **Task:** Resume paused work after the usage reset.
+- **Prompt:** Omitted by owner request. See the task description above.
+- **Output used:** Verified E8.1 and E3.5 first. Resumed E6.3 (3abe29e) and then E8.5 (f0ab983) separately. All twelve task worktrees are clean. No push or deployment.
+- **How it was tested or checked:** Read existing Android XML reports and verified APK files. E3.5 had 384 tests, E6.3 388, E8.5 and T4.2 317 each, E0.6 383. No test failures, test errors, lint errors or Checkstyle violations in those reports. E6.3 and E8.5 sessions recorded 610 and 640 backend tests respectively. Checked local commit diffs and the section 6 survey aggregate.
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** Existing reports were checked separately, no integrated build. Human checks, ratings, video recording, appendix prerequisites, approvals, deployment and team integration remain pending.
+
+## 2026-12-23 · Pull and PR comment check · Project process
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Update local Git references and check feedback, then stop for the Codex update.
+- **Prompt (verbatim excerpt):**
+  > pull new changes
+- **Output used:** Fast-forwarded local main to bd2d79f. Current feature branch was already up to date. Reviewed GitHub feedback in chat only.
+- **How it was tested or checked:** Verified main and origin/main differ by zero commits, checked branch status, discussion, inline comments and open PR reviews.
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** No application changes or build. Local review fixes remain unpublished.
+
+## 2026-12-23 · T4.2 Appendix 2(b) prerequisite check · Report
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Check whether the six AI Usage Logs are ready for compilation.
+- **Session brief (verbatim excerpt):**
+  > Goal: Check whether all human fields and prompts are complete as required before compilation. Ary explicitly forbids adding logs to the appendix before every owner fills TODOs. If blocked, report missing items in chat only and log the check. No draft appendix, scripts or extra files.
+- **Output used:** Readiness findings in chat only. Appended this entry to `docs/ai-log/ilham.md`. No appendix or PR.
+- **How it was tested or checked:** Compared all six files with the log template, T4.2 constraints and acceptance criteria. Checked the story order against Ilham's README and TASK.md. Backend Jest passed 637 tests in 25 suites using the sibling worktree's installed dependencies.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Original conversation exports, personal verification and human authorship not verified. Compilation remains blocked.
+
+## 2026-12-23 · PR publication and log review · T4.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6 and GPT-5.6-luna)
+- **Task:** Publish finished changes, check PR feedback and retain only task-related prompt excerpts in Ilham’s log.
+- **Prompt (verbatim excerpt):**
+  > now pr finished tasks. also check comments
+- **Output used:** Updated branches for PRs #43, #44, #45 and #49 and pushed follow-up branches. Kept the task records and marked abbreviated or omitted prompts.
+- **How it was tested or checked:** Compared local and remote revisions, reviewed open comments and checked the prompt and output fields. No changes to other members’ records.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** The GitHub connector initially refused new PRs and comments. The team must decide how to meet Appendix 2(b)’s prompt requirement before submission. Earlier Git revisions may contain longer prompts.
