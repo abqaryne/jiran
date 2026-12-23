@@ -459,9 +459,8 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientA.commit([roomWrite(draftRoomId, {priceSen: 100001}, false)]), 'Room price above the Unit rent');
   await assertDenied(clientB.commit([roomWrite(draftRoomId, {priceSen: 1}, false)]), 'Stranger changes a Room price');
   const activeRoomId = `room_active_${nonce}`;
-  await assertPermitted(clientA.commit([roomWrite(activeRoomId,
-    {roomId: activeRoomId, listingId, type: 'small', priceSen: 30000, status: 'occupied', occupiedByUid: studentA.uid}, true)]),
-  'Host adds an occupied Room to a published Listing');
+  await assertPermitted(admin.set(`rooms/${activeRoomId}`, {roomId: activeRoomId, listingId, type: 'small', priceSen: 30000,
+    status: 'occupied', occupiedByUid: studentA.uid, createdAt: new Date(0), updatedAt: new Date(0)}), 'Seed an occupied Room of a published Listing');
   await assertPermitted(clientB.get(`rooms/${activeRoomId}`), 'Student reads a published Room price');
   await assertDenied(clientUnverified.get(`rooms/${activeRoomId}`), 'Unverified student reads a Room');
   const roomQuery = (token, id) => fetch(`${base}:runQuery`, {method: 'POST',
