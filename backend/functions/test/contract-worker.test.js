@@ -91,3 +91,39 @@ test.each([
 test('a result that cannot be saved is an error', async () => {
   expect(await setup({commitStatus: 500}).call()).toEqual({status: 503, body: {error: 'database-unavailable'}});
 });
+
+describe('text that the phone read from a photo', () => {
+  const type = 'text/plain; charset=utf-8';
+  const sample = sampleTexts[0].replace(/\r\n/g, '\n');
+  const send = async body => { const s = setup(); return {...await s.call({body, type}), gemini: s.calls.gemini}; };
+
+  test('small reading mistakes are accepted, and Gemini gets our own sample text', async () => {
+    const {body, gemini} = await send(sample.replace('wiring', 'wirlng').replace('Tenant).', 'Tenant ).').replace(/\n/g, ' \n').replace("month's", 'month’s'));
+    expect(body.ok).toBe(true);
+    const prompt = JSON.stringify(gemini[0].body);
+    expect(prompt).toContain('wiring');
+    expect(prompt).not.toContain('wirlng');
+  });
+  test('each sample is recognised as itself', () => {
+    const {createSampleFinder} = require('../../worker/contracts');
+    const find = createSampleFinder(sampleTexts);
+    for (const text of sampleTexts) expect(find(text.replace('Landlord', 'Landlrd'))).toBe(text);
+  });
+  test.each([['an accent', 'notice', 'notíce'], ['the letter O for a zero', 'AGREEMENT 01', 'AGREEMENT O1']])(
+    'a misreading that ML Kit really makes is accepted: %s', async (label, printed, read) => {
+      expect(sample).toContain(printed);
+      expect((await send(sample.replace(printed, read))).body.ok).toBe(true);
+    });
+  test.each([
+    ['a lost negation', sample.replace('is not refundable', 'is refundable')],
+    ['another amount', sample.replace('RM 1100', 'RM 1200')],
+    ['a missing half', sample.slice(0, sample.length / 2)],
+    ['a real-looking agreement', 'TENANCY AGREEMENT\n1. Rent\nThe rent is RM 550 per month for the room.'],
+    ['nothing', ' '],
+    ['too much text', 'word '.repeat(20000)],
+  ])('%s never reaches Gemini', async (label, text) => {
+    const {body, gemini} = await send(text);
+    expect(body).toEqual({ok: false, reason: 'not-a-sample', notLegalAdvice: true});
+    expect(gemini).toHaveLength(0);
+  });
+});

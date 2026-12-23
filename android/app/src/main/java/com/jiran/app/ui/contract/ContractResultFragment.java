@@ -14,7 +14,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jiran.app.R;
 import com.jiran.app.data.ContractCheckRepository;
-import com.jiran.app.data.PendingContractCheckRepository;
+import com.jiran.app.data.WorkerContractCheckRepository;
 import com.jiran.app.databinding.FragmentContractResultBinding;
 import com.jiran.app.databinding.ItemContractClauseBinding;
 import com.jiran.app.domain.contract.ContractFlag;
@@ -36,7 +36,7 @@ public class ContractResultFragment extends Fragment {
     private boolean leaving;
 
     protected ContractCheckRepository createRepository() {
-        return new PendingContractCheckRepository();
+        return new WorkerContractCheckRepository(requireContext());
     }
 
     /** Back to the chat or Profile the check was opened from. */

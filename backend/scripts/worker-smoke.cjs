@@ -248,9 +248,9 @@ async function checkContracts({runtime, student, stranger, unverified}) {
   const reply = {summary: 'A sample summary.', flags: splitClauses(text).map(({number}) => ({clause: number, level: 'check', text: 'Ask about this.'}))};
   const worker = createContractWorker({sampleTexts: [text], fetchImpl: (url, options) => String(url).startsWith('http://127.0.0.1:8080/')
     ? fetch(url, options) : Promise.resolve(Response.json({candidates: [{content: {parts: [{text: JSON.stringify(reply)}]}}]}))});
-  const check = async (body, who) => {
+  const check = async (body, who, type = 'application/pdf') => {
     const request = new Request('http://127.0.0.1:8787/contract-checks', {method: 'POST', body,
-      headers: {'Content-Type': 'application/pdf', ...(who ? {Authorization: `Bearer ${who.token}`} : {})}});
+      headers: {'Content-Type': type, ...(who ? {Authorization: `Bearer ${who.token}`} : {})}});
     const response = runtime ? await fetch(request)
       : await worker.fetch(request, {MODE: 'local', FIREBASE_PROJECT_ID: project, GEMINI_API_KEY: 'not-a-real-key', GEMINI_MODEL: 'gemini-3.5-flash-lite'});
     return {status: response.status, body: await response.json()};
@@ -258,6 +258,9 @@ async function checkContracts({runtime, student, stranger, unverified}) {
   assert.equal((await check(pdf, null)).status, 401);
   assert.equal((await check(pdf, unverified)).status, 403);
   assert.equal((await check('%PDF-1.4\n(1. Rent) Tj\n', student)).body.reason, 'not-a-sample');
+  const photo = value => check(value, student, 'text/plain; charset=utf-8'); // What the phone read from a photo.
+  assert.equal((await photo(text.replace('RM 1100', 'RM 1200'))).body.reason, 'not-a-sample');
+  assert.equal((await photo(text.replace('wiring', 'wirlng'))).body.reason, runtime ? 'not-configured' : undefined);
   const result = await check(pdf, student);
   if (runtime) { // The sample is recognised in the bundle; the check stops at the missing key.
     assert.deepEqual(result, {status: 200, body: {ok: false, reason: 'not-configured', notLegalAdvice: true}});

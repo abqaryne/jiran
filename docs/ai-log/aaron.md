@@ -744,3 +744,16 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review; this does not replace the review that subtask 6 asks for. No real Cloudinary call was made.
+
+## 2026-12-23 · Photos in the contract check · E8.2 (subtask 3)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Accept a photo of a sample agreement as well as a PDF, and connect Ilham's screens to the Worker.
+- **Prompts (exact):**
+  > do the respective prs so all my parts are finish then give me checklist of all the remaining things i need to do left, then update the repsecitvee jira.. ary: PDF and photo
+- **Output used:** `backend/worker/contracts.js`, `WorkerContractCheckRepository`, `ContractPhotoReader`, one line in each of Ilham's two contract fragments, ML Kit text recognition 16.0.1. Branch `feature/e8.2-contract-photo`, which contains the commits of PR #43.
+- **How it was tested or checked:** Tests written first and seen failing. ML Kit read tilted pictures of the ten samples on an Android emulator. The first run showed two misreadings that my comparison refused (an accent, and the letter O for a zero); fixed, then all ten were recognised. `npm test`: 751 passed. Gradle lint, unit tests, checkstyle and build: passed. Emulator smoke with the real Security Rules, in Node and in the Cloudflare runtime: passed.
+- **What the human changed or rejected:** Ary's decision "PDF and photo", reported by Aaron, replaces the PDF-only version. Other changes: TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. No photo from a real camera, no live Gemini call and no run of the whole flow against a Worker. ML Kit adds about 42 MB to the debug APK.

@@ -17,7 +17,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import com.jiran.app.R;
 import com.jiran.app.data.ContractCheckRepository;
-import com.jiran.app.data.PendingContractCheckRepository;
+import com.jiran.app.data.WorkerContractCheckRepository;
 import com.jiran.app.databinding.FragmentContractUploadBinding;
 import com.jiran.app.domain.contract.ContractFile;
 import com.jiran.app.ui.common.JiranSnackbar;
@@ -41,7 +41,7 @@ public class ContractUploadFragment extends Fragment {
     private Uri photoUri;
 
     protected ContractCheckRepository createRepository() {
-        return new PendingContractCheckRepository();
+        return new WorkerContractCheckRepository(requireContext());
     }
 
     protected void openResult() {

@@ -57,6 +57,10 @@ final class WorkerApi {
         send(path, jpeg, "image/jpeg", parser, callback);
     }
 
+    static <T> void post(String path, byte[] body, String type, Parser<T> parser, Callback<T> callback) {
+        send(path, body, type, parser, callback);
+    }
+
     private static <T> void send(String path, byte[] bytes, String type, Parser<T> parser, Callback<T> callback) {
         URI base = endpoint();
         if (base == null) {

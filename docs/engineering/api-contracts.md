@@ -561,18 +561,21 @@ On failure there is no summary and no flags; the app shows a message and "Try ag
 ```
 `contractCheckFields()` gives the stored fields; the caller adds `checkId`, `uid`, `createdAt`, `deleteAfter`.
 
-**Route `POST /contract-checks`** (E8.2, built 23 Dec 2026, not deployed; `backend/worker/contracts.js`). Request: the bytes of a sample PDF with `Content-Type: application/pdf`.
+**Route `POST /contract-checks`** (E8.2, built 23 Dec 2026, not deployed; `backend/worker/contracts.js`). Request, one of:
+
+- a PDF: its bytes, at most 64 KB, with `Content-Type: application/pdf`;
+- a photo: the text that the phone read from it, at most 8 KB, with `Content-Type: text/plain; charset=utf-8`. The photo itself is never sent; `image/*` answers `invalid-input`.
 
 | HTTP | Answer | When |
 |---|---|---|
 | 200 | the success object above plus `checkId` | Checked, and saved in `contractChecks/{checkId}` for 30 days |
-| 200 | `{"ok":false,"reason":"...","notLegalAdvice":true}` | No result: `not-a-sample`, `invalid-input` (not a PDF), `unchecked-output`, or a reason of the AI provider. Nothing is saved |
+| 200 | `{"ok":false,"reason":"...","notLegalAdvice":true}` | No result: `not-a-sample`, `invalid-input` (neither of the two), `unchecked-output`, or a reason of the AI provider. Nothing is saved |
 | 401 / 403 | `{"error":"..."}` | No valid token / email not verified |
 | 429 | `{"error":"too-many-requests"}` | More than 5 checks a minute from one student |
 | 503 | `{"error":"..."}` | The result could not be saved, or the Worker is not configured |
 
-PDF only for now: reading a photo would send it to Gemini before anyone knows that it is a sample, which ADR-0011 forbids. The Worker recognises the ten PDFs in
-`backend/functions/fixtures/contracts/` by their text; it is not a general PDF reader. The file is never stored. The result is written with the student's own token.
+The phone reads a photo with ML Kit (`ContractPhotoReader`), because Gemini may not see a file before anyone knows that it is a sample (ADR-0011). The Worker recognises the ten samples in
+`backend/functions/fixtures/contracts/` by their text; it is not a general PDF reader. For photo text at least 90% of the words must match, and every number and every "no", "not", "never" and "without" exactly. Gemini always gets the team's own copy of the sample, not the text that was sent. The file is never stored. The result is written with the student's own token.
 
 ### Adding an AI route to the Worker
 
