@@ -607,6 +607,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **How it was tested or checked:** Tests written first and seen failing. `npm test`: 618 passed. `worker-smoke.cjs` on the Auth and Firestore emulators: passed; it first failed and showed that every request with a moving clock was refused, which was then fixed with a unit test. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug`: BUILD SUCCESSFUL.
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
+- **Added the same day:** after `main` was merged in, `WorkerRoomCommuteGateway` and `CommuteSummary.Option.steps` connect Ary's E4.2 card (one line in `RoomDetailsFragment`). Prompt: "login already make the respective prs make sure my part 100% is finish". Tests first, then the Gradle checks.
 - **Limits:** Needs human review. Not deployed, no live openrouteservice call, not run on a device. The provider's terms on caching could not be read. `RoomsViewModel` and the two fragments are Gathan's screens.
 
 ## 2026-12-23 · Step-by-step public transport route · E4.4

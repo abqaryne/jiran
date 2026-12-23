@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E10.1 Profile, Edit profile and Privacy. -->
+<resources>
+    <string name="own_profile_title">Profile</string>
+    <string name="own_profile_edit">Edit</string>
+    <string name="own_profile_study">%1$s · UM verified</string>
+    <string name="own_profile_error">Could not load your profile. Check your internet and try again.</string>
+    <string name="own_profile_saved_rooms">Saved rooms</string>
+    <string name="own_profile_saved_rooms_detail">Rooms you bookmarked</string>
+    <string name="own_profile_listing_detail">Rooms you offer as a Host</string>
+    <string name="own_profile_privacy_detail">What others see at each stage</string>
+    <string name="own_profile_contract">Contract check</string>
+    <string name="own_profile_notifications">Notifications</string>
+    <string name="own_profile_not_yet">Not available yet</string>
+    <string name="profile_edit_title">Edit profile</string>
+    <string name="profile_edit_save">Save</string>
+
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_intro">A Match sees very little. More opens up only when both of you agree. Pick a stage to see what others see.</string>
+    <string name="privacy_stage_match">Match</string>
+    <string name="privacy_stage_request">Connection request</string>
+    <string name="privacy_stage_connection">Connection</string>
+    <string name="privacy_stage_household">Household</string>
+    <string name="privacy_shown">Shown</string>
+    <string name="privacy_hidden">Hidden</string>
+    <string name="privacy_initials">Initials</string>
+    <string name="privacy_study">Faculty and year</string>
+    <string name="privacy_tags">Lifestyle tags</string>
+    <string name="privacy_tags_none">You have not added any</string>
+    <string name="privacy_first_name">First name</string>
+    <string name="privacy_address">Exact Unit address</string>
+    <string name="privacy_address_shown">For your own Listing, after you accept a request</string>
+    <string name="privacy_after_connection">Only after you are connected</string>
+    <string name="privacy_phone_none">You have not added a number</string>
+    <string name="privacy_phone_off">You are not sharing it</string>
+    <string name="privacy_budget_detail">Used for your Match score, never shown</string>
+    <string name="privacy_photo_detail">You have no photo in Jiran</string>
+    <string name="privacy_your_choice">Your choice</string>
+    <string name="privacy_share_phone">Share my number with Connections</string>
+    <string name="privacy_phone_add">Add phone number</string>
+    <string name="privacy_phone_change">Change phone number</string>
+    <string name="privacy_phone_dialog">Your phone number</string>
+    <string name="privacy_phone_dialog_detail">Connections see it only while sharing is on. People in your Household can always see it.</string>
+    <string name="privacy_phone_hint">For example 012-345 6789</string>
+    <string name="privacy_phone_invalid">Enter 8 to 15 digits</string>
+    <string name="privacy_phone_cancel">Cancel</string>
+    <string name="privacy_save_failed">Could not save. Nothing changed.</string>
+    <string name="privacy_note">The switch applies at once, also to people you are already connected with. The server enforces it, not only this screen.</string>
+    <string name="privacy_retention">We keep your data only as long as the feature needs it: contract check results 30 days, a closed Household 6 months, an unattached evaluation 90 days, a listing 30 days.</string>
+</resources>
