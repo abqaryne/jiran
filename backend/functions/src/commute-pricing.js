@@ -42,6 +42,8 @@ function priceRoutes(input) {
         || route.warnings.some(value=>typeof value!=='string' || value.length > 2000))) invalid();
     if (route.trafficFallback !== undefined && typeof route.trafficFallback!=='boolean') invalid();
     if (route.source !== undefined && !source(route.source)) invalid();
+    if (route.transitFareSource !== undefined && !source(route.transitFareSource)) invalid();
+    if (route.steps !== undefined && (!Array.isArray(route.steps) || route.steps.length > 20 || !route.steps.every(object))) invalid();
     if (route.emissionProfile != null) {
       if (route.status!=='available' || assumptions[route.mode]?.emissionFactor!==undefined) invalid();
       calculateTripEmissions({...route.emissionProfile,distanceMetres:route.distanceMetres});
@@ -56,8 +58,8 @@ function priceRoutes(input) {
     const result={mode,status:'available',durationSeconds:route.durationSeconds,distanceMetres:route.distanceMetres};
     if (mode==='walking') { result.perTripCostSen=0; result.costSource='Walking has no fare'; }
     else if (mode==='transit' && route.transitFareSen != null) {
-      result.perTripCostSen=route.transitFareSen; result.costSource='Google Maps transit fare';
-    } else if (!config || (mode==='transit' && config.perTripCostSen===undefined)) return {mode,status:'unavailable',reason:'missing_fare_assumption'};
+      result.perTripCostSen=route.transitFareSen; result.costSource=route.transitFareSource?.trim() ?? 'Google Maps transit fare';
+    } else if (!config || (mode==='transit' && config.perTripCostSen===undefined)) result.perTripCostSen=null; // Keep the known time; an unknown fare is never RM 0.
     else if (mode==='transit') { result.perTripCostSen=config.perTripCostSen; result.costSource=config.source.trim(); }
     else if (mode==='e_hailing') {
       result.perTripCostSen=money((BigInt(config.baseSen)*1000n+BigInt(route.distanceMetres)*BigInt(config.rateSenPerKm))
@@ -75,6 +77,7 @@ function priceRoutes(input) {
       legs:route.emissionProfile.legs.map(leg=>({...leg}))};
     if (route.warnings !== undefined) result.warnings=[...route.warnings];
     if (route.trafficFallback !== undefined) result.trafficFallback=route.trafficFallback;
+    if (route.steps !== undefined) result.steps=structuredClone(route.steps);
     if (route.source !== undefined) result.routeSource=route.source.trim();
     return result;
   });

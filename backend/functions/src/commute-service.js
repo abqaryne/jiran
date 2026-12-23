@@ -25,7 +25,7 @@ function body(data,clock) {
 }
 function providerFact(raw,mode) {
   if (!object(raw)) throw new TypeError('Invalid route facts');
-  const fields=['status','reason','durationSeconds','distanceMetres','transitFareSen','source','warnings','trafficFallback'];
+  const fields=['status','reason','durationSeconds','distanceMetres','transitFareSen','transitFareSource','steps','source','warnings','trafficFallback'];
   return {mode,...Object.fromEntries(fields.filter(key=>Object.hasOwn(raw,key)).map(key=>[key,raw[key]]))};
 }
 
@@ -91,10 +91,9 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
       try {
         add('walking','WALK',input.departure);
         add('transit','TRANSIT',input.departure);
-        if (drivingAllowed && assumptions.driving) add('driving','DRIVE',input.departure);
-        else routes.push(unavailable('driving',drivingAllowed?'missing_fare_assumption':'vehicle_unavailable'));
-        if (assumptions.e_hailing) add('e_hailing','DRIVE',input.departure+assumptions.e_hailing.pickupSeconds*1000);
-        else routes.push(unavailable('e_hailing','missing_fare_assumption'));
+        if (drivingAllowed) add('driving','DRIVE',input.departure);
+        else routes.push(unavailable('driving','vehicle_unavailable'));
+        add('e_hailing','DRIVE',input.departure+(assumptions.e_hailing?.pickupSeconds??0)*1000);
       } catch { fail('failed-precondition','Commute routing inputs unavailable'); }
       active();
       const admitted=await consumeQuota({uid,maxProviderCalls:jobs.size,signal});
@@ -109,6 +108,9 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
         return job.modes.map(mode=>{
           try {
             const route=providerFact(raw,mode);
+            if (mode==='e_hailing' && route.status==='available' && !assumptions.e_hailing) {
+              route.warnings=[...(route.warnings??[]),'Waiting for pickup is not included.'];
+            }
             priceRoutes({routes:[route],assumptions});
             return route;
           } catch { return unavailable(mode,'provider_unavailable'); }

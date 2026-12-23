@@ -89,7 +89,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E2.4](TASKS/E2/E2.4.md) | E2 - Host Listing flow | qa | data | Gathan | 29 Nov | Fictional seed listings; merged with [PR #21](https://github.com/abqaryne/jiran/pull/21) (8 Dec 2026), Aly QA pending |
 | [E3.1](TASKS/E3/E3.1.md) | E3 - Find a Room flow | inreview | ui | Gathan | 2 Dec | Rooms screen; monthly rent and separate one-way commute estimates |
 | [E3.2](TASKS/E3/E3.2.md) | E3 - Find a Room flow | inprogress | ui / logic | Gathan | 3 Dec | Filters; Room rent budget and one-way travel time |
-| [E3.3](TASKS/E3/E3.3.md) | E3 - Find a Room flow | inprogress | api / logic | Aaron | start now, due 29 Nov | Per-trip commute modes and basic transit instructions; legacy migration pending |
+| [E3.3](TASKS/E3/E3.3.md) | E3 - Find a Room flow | qa | api / logic | Aaron | start now, due 29 Nov | Per-trip commute modes and basic transit instructions; most fares wait for assumptions #3 to #5 |
 | [E3.4](TASKS/E3/E3.4.md) | E3 - Find a Room flow | inprogress | logic / ui | Aaron | 4 Dec | One-way Room card component updated; product binding / cache pending |
 | [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search |
 | [E4.1](TASKS/E4/E4.1.md) | E4 - Room Details flow | inreview | ui | Ary | 4 Dec | Room details; rent separate from per-trip commute |

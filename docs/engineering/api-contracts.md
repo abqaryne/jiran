@@ -112,14 +112,15 @@ no configuration/rates are implicitly loaded or considered approved. Fields:
 | Mode | Required values when configured | Per-trip sen formula |
 |---|---|---|
 | walking | No fare configuration needed | 0 |
-| transit | Optional sourced `perTripCostSen` fallback | Known provider fare (including explicit zero), otherwise fallback; unknown stays unavailable |
+| transit | Optional sourced `perTripCostSen` fallback | Known route fare (including explicit zero) with its `transitFareSource`, otherwise fallback; otherwise unknown |
 | e_hailing | `baseSen`, `rateSenPerKm`, positive `multiplierBasisPoints`, `pickupSeconds`, `source` | (baseSen + metres × rateSenPerKm / 1000) × multiplierBasisPoints / 10000 |
 | driving | `fuelMillilitresPerKm`, `fuelSenPerLitre`, `parkingSenPerTrip`, `tollsSenPerTrip`, `source` | metres × fuelMillilitresPerKm × fuelSenPerLitre / 1000000 + parkingSenPerTrip + tollsSenPerTrip |
 
 All numeric inputs are safe nonnegative integers. Required zero pickup/parking/
-toll values must be explicit. E-hailing pickup seconds are added to the duration. Round the final per-trip rational amount half-up using BigInt,
+toll values must be explicit. Without a fare or config the mode stays available with
+`perTripCostSen: null` and its known time (23 Dec 2026). E-hailing pickup seconds are added to the duration. Round the final per-trip rational amount half-up using BigInt,
 including the multiplier before rounding. Overflow/malformed inputs fail. Missing
-road config returns `missing_fare_assumption`, not free travel. No live Grab fare
+road config is an unknown fare, not free travel. No live Grab fare
 or hidden surge default is claimed. This module prices one one-way trip only; there is no
 monthly composition (PRD, 11 Nov 2026).
 

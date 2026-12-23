@@ -578,3 +578,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. The match weights are still placeholders (assumption #9).
+
+## 2026-12-23 · Free routing, timetable planner and shuttle data · E3.3
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Close the open E3.3 items: openrouteservice adapter, UM shuttle as data, open fare checks in `ASSUMPTIONS.md`.
+- **Prompts (exact):**
+  > fix all of this
+
+  (same screenshot as the E6.2 entry of this date)
+- **Output used:** `backend/functions/src/ors-client.js`, `transit-planner.js`, changes in `commute-pricing.js`, `commute-service.js`, `commute.js`, `gtfs-journey.js`; `backend/scripts/build-transit-data.cjs`; data in `backend/functions/config` (`transit-um.json`, `um-shuttle.json`, `faculties.json`, `commute-assumptions.json`); `docs/research/transit-coverage-2026-12-23.md`; `ASSUMPTIONS.md` rows 3 to 5. Branch `feature/e3.3-free-routing`.
+- **How it was tested or checked:** Tests written first and seen failing. The planner's queue was replaced by a heap: the answers for 136 area, faculty and time combinations were the same before and after. `npm test` in `backend/functions` passes. No live openrouteservice call was made (no key).
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. Faculty and shuttle stop points come from OpenStreetMap and are not verified entrances. The RM1.00 feeder fare was seen only in a search excerpt. The rail timetable ends on 31 Dec 2026 and must be refreshed. The shuttle data comes from Dafi's branch, which is not merged.
