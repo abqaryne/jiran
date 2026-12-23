@@ -18,6 +18,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jiran.app.R;
 import com.jiran.app.data.AiReportRepository;
 import com.jiran.app.data.FirestoreAiReportRepository;
@@ -124,6 +125,14 @@ public final class AiReportSheet extends BottomSheetDialogFragment {
             @Override public void afterTextChanged(Editable text) { model.type(text.toString()); }
         });
         binding.aiReportSend.setOnClickListener(button -> model.send());
+        binding.aiReportDiscard.setOnClickListener(button -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.ai_report_discard_title)
+                .setMessage(R.string.ai_report_discard_message)
+                .setNegativeButton(R.string.report_close, null)
+                .setPositiveButton(R.string.ai_report_discard, (dialog, which) -> {
+                    model.discard();
+                    render();
+                }).show());
         model.changes().observe(getViewLifecycleOwner(), ignored -> render());
     }
 
@@ -146,6 +155,8 @@ public final class AiReportSheet extends BottomSheetDialogFragment {
         }
         binding.aiReportNoteLayout.setEnabled(!busy);
         binding.aiReportSend.setEnabled(model.canSend());
+        binding.aiReportDiscard.setVisibility(model.canDiscard() ? View.VISIBLE : View.GONE);
+        binding.aiReportDiscard.setEnabled(model.canDiscard());
         binding.aiReportSend.setText(busy ? R.string.report_sending : R.string.report_send);
         AiReportRepository.Problem problem = model.problem();
         binding.aiReportProblem.setVisibility(problem == null ? View.GONE : View.VISIBLE);

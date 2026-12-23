@@ -49,10 +49,16 @@ final class ReportNotes {
     }
 
     void accepted(String id) {
+        discard(id);
+    }
+
+    boolean discard(String id) {
+        if (id == null) { return true; }
         try {
             Files.deleteIfExists(directory.resolve(id));
+            return true;
         } catch (IOException ignored) {
-            // An undeleted copy can be retried only at the same create-only document path.
+            return false;
         }
     }
 }

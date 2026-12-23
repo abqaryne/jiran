@@ -224,4 +224,47 @@ public final class AiReportViewModelTest {
         assertEquals("Wrong", model.note());
         assertEquals(AiFeature.CONTRACT_CHECK, model.feature());
     }
+
+    @Test public void discardRemovesOnlyTheSavedCopyAndAllowsANewReport() {
+        openContract();
+        model.type("Fresh draft");
+        assertFalse(model.canDiscard());
+        AiReportViewModel first = restart();
+        first.type("Accepted before confirmation");
+        first.send();
+        repository.callback.queued();
+        AiReportViewModel reopened = restart();
+        assertTrue(reopened.discard());
+        assertEquals("", reopened.note());
+        assertEquals("", restart().note());
+        reopened.type("A new report");
+        assertTrue(reopened.send());
+        assertEquals(2, repository.sends);
+    }
+
+    @Test public void clearedSavedTextStillAllowsDiscardAndWrongAccountCannotDiscard() {
+        AiReportViewModel first = restart();
+        first.type("Saved note");
+        first.send();
+        repository.callback.queued();
+        AiReportViewModel reopened = restart();
+        reopened.type("");
+        assertTrue(reopened.canDiscard());
+        repository.account = "student-b";
+        assertFalse(reopened.canDiscard());
+        assertFalse(reopened.discard());
+    }
+
+    @Test public void discardAfterDeniedRetryDoesNotDeleteRemoteReport() {
+        AiReportViewModel first = restart();
+        first.type("Wrong result");
+        first.send();
+        repository.callback.queued();
+        AiReportViewModel reopened = restart();
+        reopened.send();
+        repository.callback.failed(AiReportRepository.Problem.FAILED);
+        assertTrue(reopened.discard());
+        assertEquals("", restart().note());
+        assertEquals(2, repository.sends);
+    }
 }

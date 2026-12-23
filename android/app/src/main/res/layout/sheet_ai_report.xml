@@ -120,5 +120,14 @@
             android:layout_marginTop="@dimen/spacing_20"
             android:enabled="false"
             android:text="@string/report_send" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ai_report_discard"
+            style="@style/Widget.Jiran.Button.Soft"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:text="@string/ai_report_discard"
+            android:visibility="gone" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

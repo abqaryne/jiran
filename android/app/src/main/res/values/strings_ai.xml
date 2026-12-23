@@ -19,4 +19,7 @@
     <string name="ai_report_failed">Could not send the report. Your note is still here. Try again.</string>
     <string name="ai_report_sign_in">You are signed out. Copy your note, log in with your UM student account and report again.</string>
     <string name="ai_report_unconfirmed">Delivery is unconfirmed. Your note is saved on this phone. You can try sending it again.</string>
+    <string name="ai_report_discard">Discard saved note</string>
+    <string name="ai_report_discard_title">Discard this saved note?</string>
+    <string name="ai_report_discard_message">This removes the copy saved on this phone. It does not delete a report already sent.</string>
 </resources>

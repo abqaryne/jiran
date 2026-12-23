@@ -70,6 +70,26 @@ public final class AiReportViewModel extends ViewModel {
 
     public boolean canSend() { return !sending && AiReport.validNote(draft.note); }
 
+    public boolean canDiscard() {
+        return !sending && draft.id != null && draft.notes != null && currentAccount();
+    }
+
+    /** Explicitly forgets only this phone's saved copy. It never deletes a Firestore report. */
+    public boolean discard() {
+        if (!canDiscard()) { return false; }
+        if (draft.notes != null && !draft.notes.discard(draft.id)) {
+            draft.problem = AiReportRepository.Problem.FAILED;
+            changed();
+            return false;
+        }
+        draft.id = null;
+        draft.note = "";
+        draft.problem = null;
+        draft.queued = false;
+        changed();
+        return true;
+    }
+
     public Notice takeNotice() {
         Notice value = notice;
         notice = Notice.NONE;
