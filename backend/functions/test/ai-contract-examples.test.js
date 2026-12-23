@@ -18,7 +18,7 @@ const overQuota = async () => new Response('{}', {status: 429});
 
 test('parseSearchRequest', async () => {
   const request = example('parseSearchRequest request');
-  const answer = {maxRentRm: 600, areaIds: ['kerinchi'], amenities: ['wifi'], unmatched: ['quiet']};
+  const answer = {maxBudgetRm: 600, areaIds: ['kerinchi'], amenities: ['wifi'], unmatched: ['quiet']};
   expect(await parseSearchRequest({...request, ...settings, fetchImpl: gemini(answer)}))
     .toEqual(example('parseSearchRequest response'));
   expect(await parseSearchRequest({...request, ...settings, fetchImpl: overQuota}))
