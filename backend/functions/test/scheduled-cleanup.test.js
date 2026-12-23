@@ -149,24 +149,23 @@ describe('unit evaluations past their 90 days', () => {
 describe('chats 30 days after their Connection ended', () => {
   const daysAgo = days => new Date(NOW.getTime() - days * 86400000).toISOString();
   const cloud = {...env, CLOUDINARY_CLOUD_NAME: 'sample', CLOUDINARY_API_KEY: 'key', CLOUDINARY_API_SECRET: 'secret'};
-  const uuid = number => `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
-  const name = (number, chat = 'old_pair') => `chats/${uuid(number)}-${createHmac('sha256', 'secret').update(`chat-photo:${chat}:${uuid(number)}`).digest('hex').slice(0, 32)}`;
-  const photo = (...args) => `https://res.cloudinary.com/sample/image/upload/v17/${name(...args)}.jpg`;
+  const tag = chat => `chat-${createHmac('sha256', 'secret').update(`chat-photos:${chat}`).digest('hex').slice(0, 32)}`;
 
-  /** connections: {id: days since the last change}; chats: {id: [photo URL or null for a text message]}. */
-  function chats(connections, stored, {removal = 200, left} = {}) {
+  /** connections: {id: days since the last change}; stored: {id: [photo URL or null for a text message]}; photos: what Cloudinary holds for each chat. */
+  function chats(connections, stored, {photos = {}, removal = 200, stuck = [], page = 1000} = {}) {
     const messages = new Map(Object.entries(stored).map(([id, list]) => [id, new Map(list.map((url, index) =>
       [`${ROOT}/chats/${id}/messages/m${String(index).padStart(3, '0')}`, url]))]));
-    const removed = [], calls = [];
+    const cloudinary = new Map(Object.entries(photos).map(([id, names]) => [tag(id), [...names]])), calls = [];
     const fetchImpl = async (url, options) => {
       calls.push(url);
       if (url.startsWith('https://api.cloudinary.com/')) {
         expect([options.method, options.redirect, options.headers.authorization]).toEqual(['DELETE', 'manual', `Basic ${btoa('key:secret')}`]);
-        const ids = new URL(url).searchParams.getAll('public_ids[]');
-        expect(url.length).toBeLessThan(6000); // A longer address may be refused.
+        const [, wanted] = /^https:\/\/api\.cloudinary\.com\/v1_1\/sample\/resources\/image\/tags\/(chat-[0-9a-f]{32})\?invalidate=true$/.exec(url);
         if (removal !== 200) return new Response('{}', {status: removal});
-        removed.push(...ids);
-        return Response.json({deleted: Object.fromEntries(ids.map(id => [id, [left].flat().includes(id) ? 'failed' : 'deleted']))});
+        const held = cloudinary.get(wanted) ?? [], removed = held.slice(0, page).filter(name => !stuck.includes(name));
+        const answer = Object.fromEntries(held.slice(0, page).map(name => [name, stuck.includes(name) ? 'failed' : 'deleted']));
+        cloudinary.set(wanted, held.filter(name => !removed.includes(name)));
+        return Response.json({deleted: answer, partial: held.length > page});
       }
       const body = JSON.parse(options.body), query = body.structuredQuery, from = query?.from[0].collectionId;
       if (from === 'connections') {
@@ -177,8 +176,7 @@ describe('chats 30 days after their Connection ended', () => {
       }
       if (from === 'messages') {
         const id = /\/chats\/([^/:]+):runQuery$/.exec(url)[1];
-        return Response.json([...messages.get(id)].slice(0, query.limit).map(([name, link]) => ({document: {name,
-          fields: link ? {attachmentUrl: {stringValue: link}} : {}}})));
+        return Response.json([...messages.get(id).keys()].slice(0, query.limit).map(name => ({document: {name}})));
       }
       if (from) return Response.json([]);
       if (url.endsWith(':batchGet')) return Response.json(body.documents.map(name => (messages.has(name.split('/').pop()) ? {found: {name}} : {missing: name})));
@@ -189,47 +187,40 @@ describe('chats 30 days after their Connection ended', () => {
       }
       return Response.json({});
     };
-    return {fetchImpl, calls, removed, left: () => [...messages.keys()].sort()};
+    return {fetchImpl, calls, photos: () => [...cloudinary.values()].flat(), left: () => [...messages.keys()].sort()};
   }
 
   test('deletes the photos, then the messages, then the chat; a recent one stays', async () => {
-    const db = chats({old_pair: 31, new_pair: 29, no_chat: 90}, {old_pair: [null, photo(1), photo(2)], new_pair: [photo(3, 'new_pair')], active_pair: [photo(4, 'active_pair')]});
+    const db = chats({old_pair: 31, new_pair: 29, no_chat: 90}, {old_pair: [null, 'x'], new_pair: ['x'], active_pair: ['x']},
+      {photos: {old_pair: ['sent', 'uploaded, never sent'], new_pair: ['new'], active_pair: ['active']}});
     expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1, incomplete: false});
     expect(db.left()).toEqual(['active_pair', 'new_pair']);
-    expect(db.removed).toEqual([name(1), name(2)]);
+    expect(db.photos()).toEqual(['new', 'active']);
   });
-  test('a photo of another chat, posted here by a student, is not deleted', async () => {
-    const db = chats({old_pair: 31}, {old_pair: [photo(1), photo(2, 'active_pair'), photo(3).replace(uuid(3), uuid(4)),
-      'https://res.cloudinary.com/sample/image/upload/v17/chats/-.jpg']});
+  test('the address of a photo of another chat, posted here by a student, changes nothing', async () => {
+    const db = chats({old_pair: 31}, {old_pair: ['https://res.cloudinary.com/sample/image/upload/v17/chats/other.jpg']}, {photos: {active_pair: ['chats/other']}});
     expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1});
-    expect(db.removed).toEqual([name(1)]);
+    expect(db.photos()).toEqual(['chats/other']);
   });
   test('a chat that fails does not block the next one, and the run still reports it', async () => {
-    const db = chats({a_pair: 31, old_pair: 31}, {a_pair: [photo(1, 'a_pair')], old_pair: [photo(2)]}, {left: name(1, 'a_pair')});
+    const db = chats({a_pair: 31, old_pair: 31}, {a_pair: ['x'], old_pair: ['x']}, {photos: {a_pair: ['a'], old_pair: ['b']}, stuck: ['a']});
     await expect(job(db.fetchImpl).run(cloud, NOW)).rejects.toThrow(/^retention-cleanup-failed$/);
     expect(db.left()).toEqual(['a_pair']);
   });
   test('a failure is also reported when the run ends at its request limit', async () => {
-    const pairs = ['a1', 'a2', 'a3', 'a4'], many = Array.from({length: 296}, (_, index) => `b${String(index).padStart(3, '0')}`);
-    const db = chats(Object.fromEntries([...pairs, ...many].map(id => [id, 31])), Object.fromEntries(pairs.map(id => [id, [photo(1, id)]])),
-      {left: pairs.slice(0, 3).map(id => name(1, id))});
+    const pairs = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'], many = Array.from({length: 293}, (_, index) => `b${String(index).padStart(3, '0')}`);
+    const db = chats(Object.fromEntries([...pairs, ...many].map(id => [id, 31])), Object.fromEntries(pairs.map(id => [id, ['x']])),
+      {photos: Object.fromEntries(pairs.map(id => [id, [id]])), stuck: pairs.slice(0, 6)});
     await expect(job(db.fetchImpl).run(cloud, NOW)).rejects.toThrow(/^retention-cleanup-failed$/);
-    expect(db.left()).toEqual(['a1', 'a2', 'a3']);
+    expect(db.left()).toEqual(pairs.slice(0, 6));
   });
-  test('a page full of photos is deleted in short requests, each photo once', async () => {
-    const links = Array.from({length: 99}, (_, index) => photo(index)), again = photo(0).replace('/v17/', '/v18/');
-    const db = chats({old_pair: 31}, {old_pair: [...links, again]});
+  test('more photos than one request deletes are all deleted before the messages', async () => {
+    const db = chats({old_pair: 31}, {old_pair: ['x']}, {photos: {old_pair: ['1', '2', '3', '4', '5']}, page: 2});
     expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1});
-    expect(db.removed).toEqual(links.map((_, index) => name(index)));
+    expect(db.photos()).toEqual([]);
   });
-  test('only a chat photo of this account is ever deleted', async () => {
-    const db = chats({old_pair: 31}, {old_pair: ['https://res.cloudinary.com/sample/image/upload/v17/listings/l1/room.jpg',
-      'https://res.cloudinary.com/other/image/upload/v17/' + name(1) + '.jpg', 'https://res.cloudinary.com/sample/image/upload/chats/../listings/x.jpg']});
-    expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1});
-    expect(db.removed).toEqual([]);
-  });
-  test.each([['refuses', {removal: 500}, cloud], ['leaves one photo', {left: name(1)}, cloud], ['has no keys', {}, env]])('when Cloudinary %s, the messages stay for the next run', async (_, options, settings) => {
-    const db = chats({old_pair: 31}, {old_pair: [photo(1)]}, options);
+  test.each([['refuses', {removal: 500}, cloud], ['leaves one photo', {stuck: ['1']}, cloud], ['has no keys', {}, env]])('when Cloudinary %s, the messages stay for the next run', async (_, options, settings) => {
+    const db = chats({old_pair: 31}, {old_pair: ['x']}, {photos: {old_pair: ['1']}, ...options});
     await expect(job(db.fetchImpl).run(settings, NOW)).rejects.toThrow(/^retention-cleanup-failed$/);
     expect(db.left()).toEqual(['old_pair']);
   });

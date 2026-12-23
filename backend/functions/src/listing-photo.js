@@ -14,7 +14,7 @@ async function signUpload(parameters, secret, cryptoApi = globalThis.crypto) {
 }
 
 /** Upload only local image bytes; remote URLs and client-selected parameters are forbidden. */
-async function uploadListingPhoto({bytes, contentType, publicId, config,
+async function uploadListingPhoto({bytes, contentType, publicId, tag, config,
   fetchImpl = globalThis.fetch, cryptoApi = globalThis.crypto, now = Date.now}) {
   if (!config || !/^[a-z0-9_-]+$/.test(config.cloudName || '')
       || typeof config.apiKey !== 'string' || !config.apiKey
@@ -34,7 +34,7 @@ async function uploadListingPhoto({bytes, contentType, publicId, config,
   if (!jpeg && !png) throw new PhotoError('invalid-photo');
 
   const parameters = {overwrite: 'false', public_id: publicId,
-    timestamp: String(Math.floor(now() / 1000)), upload_preset: config.uploadPreset};
+    timestamp: String(Math.floor(now() / 1000)), upload_preset: config.uploadPreset, ...(tag ? {tags: tag} : {})};
   const form = new FormData();
   for (const [key, value] of Object.entries(parameters)) form.set(key, value);
   form.set('signature', await signUpload(parameters, config.apiSecret, cryptoApi));

@@ -342,9 +342,9 @@ async function checkChatCleanup(exists) {
     await seed(`chats/${pair}`, {chatId: pair});
     await Promise.all(Array.from({length: 101}, (_, i) => seed(`chats/${pair}/messages/m${i}`, {kind: 'text'})));
   }
-  // The Rules tests leave photo messages behind. None carries our proof, so Cloudinary is never called.
-  const env = {MODE: 'local', FIREBASE_PROJECT_ID: project, CLOUDINARY_CLOUD_NAME: 'sample', CLOUDINARY_API_SECRET: 'fixture'};
-  const later = new Date(Date.now() + 31 * 86400000), run = now => createScheduledCleanup().run(env, now);
+  const env = {MODE: 'local', FIREBASE_PROJECT_ID: project, CLOUDINARY_CLOUD_NAME: 'sample', CLOUDINARY_API_KEY: 'fixture', CLOUDINARY_API_SECRET: 'fixture'};
+  const fetchImpl = (url, options) => (url.startsWith('http://127.0.0.1:8080/') ? fetch(url, options) : Promise.resolve(Response.json({deleted: {}, partial: false})));
+  const later = new Date(Date.now() + 31 * 86400000), run = now => createScheduledCleanup({fetchImpl}).run(env, now);
   await run(new Date());
   assert.equal(await exists(`chats/${id}a_x`), true, 'Kept for 30 days');
   for (let runs = 0; runs < 6 && await exists(`chats/${id}a_x`); runs++) await run(later);

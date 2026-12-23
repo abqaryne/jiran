@@ -1,5 +1,5 @@
 'use strict';
-const {createHmac} = require('node:crypto');
+const {createHash, createHmac} = require('node:crypto');
 const {createChatPhotoWorker} = require('../../worker/chat-photos');
 
 const part = value => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -10,11 +10,12 @@ const JPEG = new Uint8Array([255, 216, 255, 0]);
 const CLOUD = {CLOUDINARY_CLOUD_NAME: 'fixture-cloud', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's', CLOUDINARY_UPLOAD_PRESET: 'p'};
 
 function setup({connection = {uidA: text('amy'), uidB: text('ben'), status: text('active')}, readStatus = 200, admitted = true, env = {}} = {}) {
-  const uploads = [], reads = [], limiter = {limit: jest.fn(async () => ({success: admitted}))};
+  const uploads = [], forms = [], reads = [], limiter = {limit: jest.fn(async () => ({success: admitted}))};
   const fetchImpl = async (url, options) => {
     if (url.startsWith('https://api.cloudinary.com/')) {
       const id = options.body.get('public_id');
       uploads.push(id);
+      forms.push(Object.fromEntries(options.body));
       return Response.json({public_id: id, resource_type: 'image', format: 'jpg',
         secure_url: `https://res.cloudinary.com/fixture-cloud/image/upload/v1/${id}.jpg`});
     }
@@ -30,7 +31,7 @@ function setup({connection = {uidA: text('amy'), uidB: text('ben'), status: text
     {MODE: 'production', FIREBASE_PROJECT_ID: 'jiran-mad', PHOTO_LIMITER: limiter, ...CLOUD, ...env});
     return {status: response.status, body: await response.json()};
   };
-  return {call, uploads, reads, limiter};
+  return {call, uploads, forms, reads, limiter};
 }
 
 test('either person of an active Connection gets a photo URL that names nobody', async () => {
@@ -38,9 +39,11 @@ test('either person of an active Connection gets a photo URL that names nobody',
     const s = setup();
     const result = await s.call({uid});
     expect(result).toEqual({status: 200, body: {photoUrl: `https://res.cloudinary.com/fixture-cloud/image/upload/v1/${s.uploads[0]}.jpg`}});
-    // The last part proves to the nightly deletion which chat the photo belongs to, without showing it.
-    const [, id, proof] = /^chats\/([0-9a-f-]{36})-([0-9a-f]{32})$/.exec(s.uploads[0]);
-    expect(proof).toBe(createHmac('sha256', 's').update(`chat-photo:amy_ben:${id}`).digest('hex').slice(0, 32));
+    expect(s.uploads[0]).toMatch(/^chats\/[0-9a-f-]{36}$/);
+    // The tag tells the nightly deletion which chat the photo belongs to, also when it is never sent. It names nobody.
+    const {tags, timestamp, signature} = s.forms[0];
+    expect(tags).toBe(`chat-${createHmac('sha256', 's').update('chat-photos:amy_ben').digest('hex').slice(0, 32)}`);
+    expect(signature).toBe(createHash('sha256').update(`overwrite=false&public_id=${s.uploads[0]}&tags=${tags}&timestamp=${timestamp}&upload_preset=ps`).digest('hex'));
     expect(s.reads).toEqual([{name: `${ROOT}/connections/amy_ben`, auth: `Bearer ${tokenOf(uid)}`}]);
     expect(s.limiter.limit).toHaveBeenCalledWith({key: uid});
   }
