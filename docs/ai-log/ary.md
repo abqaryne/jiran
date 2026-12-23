@@ -1909,3 +1909,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary saw that the screen did not match Figma. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** rent share, chore and rule are fictional sample data; the real app has no source for them yet.
+
+## 2026-12-23 · E3.4 Travel time removed from the Room card
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** remove the estimated travel time from the listing card.
+- **Prompts (exact):**
+  > remove the estimated time on the listing card
+- **Output used:** `RoomCardView`, `RoomCardAdapter`, the card layout and strings; FR4.2 and related lines in the PRD, USER-FLOW, DESIGN and the task files. The whole line (time, distance, faculty) was removed.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (400 unit tests). Checked on the Pixel 9 emulator in the sample app: Home, Rooms and Room details. Not verified: a physical phone.
+- **What the human changed or rejected:** Ary decided to take the estimate off the card. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the Figma Room card still shows the old line.
