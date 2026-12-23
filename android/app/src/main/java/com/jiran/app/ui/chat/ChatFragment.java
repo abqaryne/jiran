@@ -26,6 +26,8 @@ import com.jiran.app.R;
 import com.jiran.app.data.ChatPhotoGateway;
 import com.jiran.app.data.ChatRepository;
 import com.jiran.app.data.FirestoreChatRepository;
+import com.jiran.app.data.GroupRepository;
+import com.jiran.app.data.GroupSource;
 import com.jiran.app.data.ListingPhotoReader;
 import com.jiran.app.databinding.FragmentChatBinding;
 import com.jiran.app.domain.chat.ChatMessage;
@@ -71,8 +73,21 @@ public class ChatFragment extends Fragment implements ChatAdapter.Actions {
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
     /** E8.3 contract check is not built yet. */
     protected void openContractCheck() { notify(R.string.chat_contract_later); }
-    /** E9.2 groups are not built yet. */
-    protected void openGroup() { notify(R.string.chat_group_later); }
+    /** "Form a group" opens the student's Group when there is one, because a student is in one Group at a time. */
+    protected void openGroup() {
+        GroupSource.repository().load(new GroupRepository.Callback<GroupRepository.Loaded>() {
+            @Override public void success(GroupRepository.Loaded data) {
+                if (binding == null) { return; }
+                openGroupScreen(data.group == null ? R.id.groupCreateFragment : R.id.groupFragment);
+            }
+            @Override public void failure(GroupRepository.Problem problem) {
+                if (binding == null) { return; }
+                ChatFragment.this.notify(problem == GroupRepository.Problem.UNAVAILABLE ? R.string.group_unavailable
+                        : R.string.group_error);
+            }
+        });
+    }
+    protected void openGroupScreen(int destination) { NavHostFragment.findNavController(this).navigate(destination); }
 
     ChatViewModel model() { return model; }
 

@@ -15,6 +15,8 @@
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.gallery.MoveInPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" />
+        <activity android:name=".ui.gallery.GroupPreviewActivity" android:exported="false"
+            android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.gallery.MyListingPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" />
         <activity android:name=".ui.gallery.RoomPricesPreviewActivity" android:exported="false"

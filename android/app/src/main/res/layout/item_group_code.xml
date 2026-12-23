@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E9.2 the invite code card with Copy and Share (Figma "Group · Invite to the group"). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_card_ground"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_20">
+
+        <TextView
+            android:id="@+id/code_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.2"
+            android:textAppearance="@style/TextAppearance.Jiran.Display" />
+
+        <TextView
+            android:id="@+id/code_valid"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_16"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/code_copy"
+            style="@style/Widget.Jiran.Button.Soft"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/group_code_copy" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/code_share"
+            style="@style/Widget.Jiran.Button.Primary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_12"
+            android:layout_weight="1"
+            android:text="@string/group_code_share" />
+    </LinearLayout>
+</LinearLayout>
