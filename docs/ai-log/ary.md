@@ -1711,3 +1711,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why an unknown fare is never shown as RM 0.
 - **Limits:** no real estimates until Aaron's endpoint; no transit instructions; the "Public transport" row opens nothing until E4.4.
+
+## 2026-12-23 · E10.1 Profile and privacy settings
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build the Profile and Privacy screens, Edit profile, and move Log out from Home.
+- **Prompts (exact):**
+  > oke intinya lanjut dh kerjain semua
+- **Output used:** `domain/profile/OwnProfile.java`, `StageView.java`, `PhoneNumber.java`; `ui/profile/ProfileFragment.java`, `PrivacyFragment.java`, `ProfileViewModel.java`, `ProfileText.java`; edit mode in the E1.3 setup files; `ProfileRepository` and its Firestore class; layouts, strings, navigation; eight emulator cases in `product-rules-smoke.cjs`; `TASKS/E10/E10.1.md`, `TASK.md`. Claude chose: a switch only for the phone number (the only choice the Rules read), a phone number dialog because no screen could store a number, and "Not available yet" on rows whose screens do not exist.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (327 unit tests, 10 new); `npm test` passed (556); emulator smoke passed with the new phone switch cases. Walked the real app on the Pixel 9 emulator against the Firebase emulator with a fictional student: Profile, all stages except Connection request, add a number, share it, edit, log out; checked the documents with the Admin SDK. This found and fixed a crash on opening Profile and an edit that shortened the saved full name. Not verified: TalkBack, large fonts, live project, error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** housemates can read a saved number even when sharing is off (Rules differ from the PRD, open point); no screen shows a Connection's number yet; Contract check and Notifications rows open nothing.
