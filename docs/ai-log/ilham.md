@@ -100,6 +100,21 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The open choices were taken from the written docs, at Ilham's request: the name `flags` from schema 2.14 and PRD Section 8, the samples-only rule from ADR-0011. That code splits the clauses was chosen by the AI because the docs say nothing about it. The agreements and reference answers were written by the AI, not by hand by Ilham; Ilham and Aly have not checked them. Rents and other amounts in them are invented, not estimates. The guard values (text length, 40 clauses, summary lengths) are proposed by the AI. The number check accepts any number that appears somewhere in the agreement, so it misses a real number used in the wrong clause. The Worker upload route is not built (proposed to Aaron). The retention conflict (PRD file deletion vs schema "not retained") is flagged to Gathan, not decided. Flags found and false alarms are not counted (E8.5).
 
+## 2026-12-23 · E8.3 manifest review resolution · FR6.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Resolve Ary's review request while preserving both debug contract and post previews.
+- **Prompts (exact):**
+  > continue the work
+  > bro also are you sure youre not doing outside of ilham' jobscope?
+  > Continue E8.3 FR6.2 only. Move just Ilham’s existing ContractCheckPreviewActivity block with its comment to another position, leaving all fields unchanged, so independent main insertion no longer conflicts. Verify both previews survive in a disposable three-way file comparison.
+- **Output used:** Moved only the existing `ContractCheckPreviewActivity` manifest block below `PostPreviewActivity`. Updated `TASKS/E8/E8.3.md` with the review resolution.
+- **How it was tested or checked:** LF-normalized disposable `git merge-file -p` using base `589897a`, this branch, and `bd2d79f` exited 0 with no conflicts and found exactly one each of `MoveInPreviewActivity`, `ContractCheckPreviewActivity` and `PostPreviewActivity`. `gradlew.bat --offline --max-workers=2 lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed with `BUILD SUCCESSFUL`.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Device screenshots and QA were not rerun. No merge or push was performed.
+
 ## 2026-12-22 · E8.3 Upload and result screens · FR6.2, FR6.3
 
 - **Human owner:** Ilham

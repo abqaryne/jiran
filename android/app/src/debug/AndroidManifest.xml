@@ -13,15 +13,15 @@
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.gallery.SendRequestPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
-        <!-- Debug only. Exported so "adb shell am start -e scenario ..." can open each state for screenshots. -->
-        <activity android:name=".ui.gallery.ContractCheckPreviewActivity" android:exported="true"
-            android:theme="@style/Theme.Jiran" />
         <activity android:name=".ui.gallery.MyListingPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" />
         <activity android:name=".ui.gallery.RoomPricesPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.gallery.PostPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
+        <!-- Debug only. Exported so "adb shell am start -e scenario ..." can open each state for screenshots. -->
+        <activity android:name=".ui.gallery.ContractCheckPreviewActivity" android:exported="true"
+            android:theme="@style/Theme.Jiran" />
         <!-- Debug-only component gallery: every design system component in one scroll. Launcher: "Jiran UI". -->
         <activity
             android:name="com.jiran.app.ui.gallery.ComponentGalleryActivity"
