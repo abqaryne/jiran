@@ -511,7 +511,7 @@ because it always has rule reasons to fall back on. The app checks `aiGenerated`
 <!-- example: parseSearchRequest response -->
 ```json
 {"ok":true,
- "filters":{"minRentSen":null,"maxRentSen":60000,"roomTypes":[],"areaIds":["kerinchi"],"forGender":"any","amenities":["wifi"],"maxTravelSeconds":null},
+ "filters":{"minBudgetSen":null,"maxBudgetSen":60000,"roomTypes":[],"areaIds":["kerinchi"],"genderFilter":"any","amenities":["wifi"],"maxTravelMinutes":null},
  "unmatched":["quiet"],"requiresConfirmation":true,"aiGenerated":true}
 ```
 On failure the app opens the manual filters. `status` is present only after an HTTP error of the provider.
@@ -576,7 +576,7 @@ On failure there is no summary and no flags; the app shows a message and "Try ag
 | 503 | `{"error":"..."}` | The result could not be saved, or the Worker or its server key is not configured |
 
 The phone reads a photo with ML Kit (`ContractPhotoReader`), because Gemini may not see a file before anyone knows that it is a sample (ADR-0011). The Worker recognises the ten samples in
-`backend/functions/fixtures/contracts/` by their text; it is not a general PDF reader. Photo text must follow one sample from start to end; only single misread letters may differ, never a digit, a "no" or a whole word. Gemini always gets the team's own copy of the sample, not the text that was sent. The file is never stored. The result is written with the student's own token.
+`backend/functions/fixtures/contracts/` by their text; it is not a general PDF reader. Photo text must follow one sample from start to end; only single misread letters may differ, never a digit, a "no" or a whole word. Gemini always gets the team's own copy of the sample, not the text that was sent. The file is never stored. The result is written with the server key; Rules let no student write one (#95).
 
 ### Adding an AI route to the Worker
 

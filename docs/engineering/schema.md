@@ -383,11 +383,11 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
 | `groupId` | string | Yes | Member (on create) | Unique group ID. `PRD Section 8` |
-| `memberUids` | array<string> | Yes | Member | Array of member Auth UIDs. 1 member while forming (the creator), at most `maxMembers`; 2 or more to confirm. `FR3.3`, `E9.2` |
+| `memberUids` | array<string> | Yes | Creator | Starts as `[createdByUid]`; the creator accepts or declines join requests and is the only client allowed to change the roster. A student's first Group membership is not client-added at creation. At most `maxMembers`; 2 or more to confirm. `FR3.3`, `E9.2` |
 | `targetListingId` | string | No | Member | Foreign key to `listings/{listingId}` if targeting a Jiran listing. `FR3.3` |
 | `targetEvalId` | string | No | Member | Foreign key to `unitEvaluations/{evalId}` if targeting an evaluated unit; the Rules require that it exists when it is set. `[PROPOSED]` |
 | `maxMembers` | number | Yes | Creator | Maximum group size, integer 2 to 8, never below the current number of members. Replaces `spots`. `FR3.3`, `E9.2` `[PROPOSED]` |
-| `createdByUid` | string | Yes | Creator (on create) | The creator, who accepts or declines join requests. `E9.2` `[PROPOSED]` |
+| `createdByUid` | string | Yes | Creator (on create) | Immutable client-side. The creator, who accepts or declines join requests and alone may change `memberUids`. `E9.2` `[PROPOSED]` |
 | `name` | string | No | Creator | Optional group name, up to 60 characters. `[PROPOSED]` |
 | `inviteCode` | string | Yes | Server | 6-character code that lets a student send a join request. Not readable by non-members; checked by the server. `[PROPOSED]` |
 | `inviteExpiresAt` | timestamp | Yes | Server | The code is valid for 7 days; the creator can make a new one. A Group of one is dissolved when the code expires unused. `[PROPOSED]` |

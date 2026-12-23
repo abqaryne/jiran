@@ -107,7 +107,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E7.1](TASKS/E7/E7.1.md) | E7 - Household flow (Unit tab) | inreview | logic | Dafi | start now, due 29 Nov | Balance and settle-up logic |
 | [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules; Row 1 merged with [PR #22](https://github.com/abqaryne/jiran/pull/22) (8 Dec 2026); Aaron's nightly cleanup built, not deployed; Dafi Row 2 pending |
 | [E7.3](TASKS/E7/E7.3.md) | E7 - Household flow (Unit tab) | inreview | ui | Dafi | 12 Dec | Expenses and balances screens |
-| [E7.4](TASKS/E7/E7.4.md) | E7 - Household flow (Unit tab) | backlog | ui / logic | Dafi | 13 Dec | Move out |
+| [E7.4](TASKS/E7/E7.4.md) | E7 - Household flow (Unit tab) | inreview | ui / logic | Dafi | 13 Dec | Move out |
 | [E7.5](TASKS/E7/E7.5.md) | E7 - Household flow (Unit tab) | backlog | logic / ui | Aly | 13 Dec | Recurring chores |
 | [E7.6](TASKS/E7/E7.6.md) | E7 - Household flow (Unit tab) | backlog | logic / ui | Aly | 13 Dec | House rules |
 | [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | inprogress | ai / process | Ilham | 8 Nov | Choose and set up the AI provider |
@@ -128,7 +128,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [T1.5](TASKS/T1/T1.5.md) | T1 - Research and validation | backlog | process | Dafi | 15 Nov | Requirements freeze |
 | [T2.1](TASKS/T2/T2.1.md) | T2 - Testing and quality | backlog | qa | Aly | 15 Nov (plan), 27 Dec (run) | Test plan and integration tests |
 | [T2.2](TASKS/T2/T2.2.md) | T2 - Testing and quality | inprogress | qa | Aly | 27 Dec | NFR1: speed under load |
-| [T2.3](TASKS/T2/T2.3.md) | T2 - Testing and quality | inprogress | qa / rules | Gathan | 27 Dec | NFR2: privacy and security evidence |
+| [T2.3](TASKS/T2/T2.3.md) | T2 - Testing and quality | inprogress | qa / rules | Gathan | 27 Dec | NFR2: 31×7 read matrix; local smoke passed (701 denied, 243 allowed); checklist screenshots pending |
 | [T2.4](TASKS/T2/T2.4.md) | T2 - Testing and quality | backlog | qa / research | Aly | 27 Dec | Usability test |
 | [T2.5](TASKS/T2/T2.5.md) | T2 - Testing and quality | backlog | qa | Aly | 27 Dec | Release check |
 | [T3.1](TASKS/T3/T3.1.md) | T3 - Video | inprogress | video | Ary | 20 Dec | Script and screen captures |

@@ -134,6 +134,230 @@ async function createAuthUser(authBase, email, password, emailVerified = true) {
   }
 }
 
+async function checkT23AccessMatrix({authBase, base, prefix, project, admin, owner, ownerUid,
+  matchUser, matchUid, stranger, strangerUid, unverified, unverifiedUid, nonUm, nonUmUid,
+  assertDenied, assertPermitted, nonce}) {
+  const connectionUser = await createAuthUser(authBase, `matrix-connection-${nonce}@siswa.um.edu.my`, 'pass123');
+  const householdUser = await createAuthUser(authBase, `matrix-household-${nonce}@siswa.um.edu.my`, 'pass123');
+  const connectionClient = makeClient(base, connectionUser.token, project);
+  const householdClient = makeClient(base, householdUser.token, project);
+  const uidA = ownerUid;
+  const uidB = matchUid;
+  const uidD = connectionUser.uid;
+  const uidE = householdUser.uid;
+  const connectionId = uidA < uidD ? `${uidA}_${uidD}` : `${uidD}_${uidA}`;
+  const matchId = uidA < uidB ? `${uidA}_${uidB}` : `${uidB}_${uidA}`;
+  const householdId = `matrix_household_${nonce}`;
+  const groupId = `matrix_group_${nonce}`;
+  const listingId = `matrix_listing_${nonce}`;
+  const locationListingId = `matrix_location_listing_${nonce}`;
+  const rosterGroupId = `matrix_roster_group_${nonce}`;
+  const requestId = `${listingId}_${uidB}`;
+  const chatId = connectionId;
+  const setFixture = async (path, data) => {
+    const response = await admin.set(path, data);
+    assert.equal(response.status, 200, `Admin matrix fixture failed: ${path}`);
+  };
+  const stamp = new Date();
+
+  await setFixture(`connections/${connectionId}`, {pairId: connectionId,
+    uidA: uidA < uidD ? uidA : uidD, uidB: uidA < uidD ? uidD : uidA, status: 'active'});
+  await setFixture(`households/${householdId}`, {householdId, memberUids: [uidA, uidE],
+    hostUid: uidA, status: 'active'});
+  await setFixture(`users/${uidA}/private/membership`, {householdId});
+  await setFixture(`users/${uidE}/private/membership`, {householdId});
+  await setFixture(`groups/${groupId}`, {memberUids: [uidA, uidB], createdByUid: uidA});
+  await setFixture(`listings/${listingId}`, {listingId, ownerUid: uidA, status: 'active',
+    areaId: 'matrix-area', buildingName: 'Fictional Matrix Building', buildingAddress: 'Fictional street',
+    lat: 0, lng: 0, totalRentSen: 100000, depositSen: 0, genderPref: 'any', amenities: [],
+    photoUrls: [], isSample: true, createdAt: stamp, expiresAt: new Date(Date.now() + 86400000)});
+  await setFixture(`listings/${locationListingId}`, {listingId: locationListingId, ownerUid: uidA,
+    status: 'active', areaId: 'matrix-area', buildingName: 'Fictional Matrix Building',
+    lat: 0, lng: 0, totalRentSen: 100000, depositSen: 0, genderPref: 'any', amenities: [],
+    photoUrls: [], isSample: true, createdAt: stamp, expiresAt: new Date(Date.now() + 86400000)});
+  await setFixture(`listingRequests/${requestId}`, {requestId, listingId, hostUid: uidA,
+    requesterUid: uidB, message: 'Fictional request', status: 'pending', createdAt: stamp, updatedAt: stamp});
+  const locationRequestId = `${locationListingId}_${uidD}`;
+  await setFixture(`listingRequests/${locationRequestId}`, {requestId: locationRequestId,
+    listingId: locationListingId, hostUid: uidA, requesterUid: uidD,
+    message: 'Fictional accepted request', status: 'accepted', createdAt: stamp, updatedAt: stamp});
+
+  console.log('7a. Testing T2.3 Group roster ownership...');
+  const rosterPath = `groups/${rosterGroupId}`;
+  const creatorGroup = {groupId: rosterGroupId, createdByUid: uidA, memberUids: [uidA], status: 'forming'};
+  await assertPermitted(owner.set(rosterPath, creatorGroup),
+    'T2.3-GROUP-CREATOR-SELF-CREATE: creator starts as the only member');
+  await assertDenied(owner.set(`groups/forged_${nonce}`, {
+    groupId: `forged_${nonce}`, createdByUid: uidA, memberUids: [uidA, uidB],
+  }), 'T2.3-GROUP-CREATE-NONSELF: creator cannot create a pre-populated roster');
+  await assertDenied(owner.set(`groups/forged_creator_${nonce}`, {
+    groupId: `forged_creator_${nonce}`, createdByUid: uidB, memberUids: [uidA],
+  }), 'T2.3-GROUP-CREATE-FORGED-CREATOR: creator cannot claim another UID as creator');
+  await assertDenied(unverified.set(`groups/unverified_${nonce}`, {
+    groupId: `unverified_${nonce}`, createdByUid: unverifiedUid, memberUids: [unverifiedUid],
+  }), 'T2.3-GROUP-CREATE-UNVERIFIED: unverified user cannot create a Group');
+  await assertDenied(nonUm.set(`groups/nonum_${nonce}`, {
+    groupId: `nonum_${nonce}`, createdByUid: nonUmUid, memberUids: [nonUmUid],
+  }), 'T2.3-GROUP-CREATE-NONUM: non-UM user cannot create a Group');
+  await setFixture(rosterPath, {...creatorGroup, joinRequests: [{uid: uidB, requestedAt: stamp}]});
+  await assertPermitted(owner.set(rosterPath, {memberUids: [uidA, uidB]}, ['memberUids']),
+    'T2.3-GROUP-CREATOR-ACCEPTS: creator adds a join requester');
+  await assertPermitted(matchUser.get(rosterPath),
+    'T2.3-GROUP-ACCEPTED-MEMBER-READ: added member reads the Group');
+  await assertPermitted(matchUser.set(rosterPath, {name: 'Fictional group'}, ['name']),
+    'T2.3-GROUP-MEMBER-UPDATE: member updates a non-roster field');
+  await assertDenied(matchUser.set(rosterPath, {memberUids: [uidA, uidB, strangerUid]}, ['memberUids']),
+    'T2.3-GROUP-MEMBER-ADD: non-creator cannot add a UID');
+  await assertDenied(matchUser.set(rosterPath, {memberUids: [uidB]}, ['memberUids']),
+    'T2.3-GROUP-MEMBER-REMOVE-OTHER: non-creator cannot remove another member');
+  await assertDenied(matchUser.set(rosterPath, {memberUids: [uidA]}, ['memberUids']),
+    'T2.3-GROUP-MEMBER-REMOVE-SELF: non-creator cannot change the roster to leave');
+  await assertDenied(matchUser.set(rosterPath, {createdByUid: uidB}, ['createdByUid']),
+    'T2.3-GROUP-CREATOR-IMMUTABLE: member cannot transfer creator role');
+  await assertPermitted(owner.set(rosterPath, {memberUids: [uidA]}, ['memberUids']),
+    'T2.3-GROUP-CREATOR-REMOVE: creator changes the roster');
+  await assertDenied(matchUser.get(rosterPath),
+    'T2.3-GROUP-REMOVED-MEMBER-READ: removed member cannot read Group');
+  await assertDenied(owner.delete(rosterPath),
+    'T2.3-GROUP-CREATOR-DELETE: creator cannot delete Group');
+
+  const rows = [
+    {id: 'M01', path: '_connectionChecks/{uid}', actualPath: `_connectionChecks/${uidA}`,
+      data: {checkedAt: stamp}, allow: ['O']},
+    {id: 'M02', path: 'users/{uid}', actualPath: `users/${uidA}`,
+      data: {uid: uidA, initials: 'A.M.', gender: 'female', faculty: 'FSKTM', year: 2}, allow: ['S', 'M', 'C', 'H', 'O']},
+    {id: 'M03', path: 'users/{uid}/private/profile', actualPath: `users/${uidA}/private/profile`,
+      data: {fullName: 'Fictional Owner', privacy: {showPhoneToConnections: true}}, allow: ['O']},
+    {id: 'M04', path: 'users/{uid}/private/contact', actualPath: `users/${uidA}/private/contact`,
+      data: {firstName: 'Fictional'}, allow: ['C', 'H', 'O']},
+    {id: 'M05', path: 'users/{uid}/private/phone', actualPath: `users/${uidA}/private/phone`,
+      data: {phoneNumber: '+60000000000'}, allow: ['C', 'H', 'O']},
+    {id: 'M06', path: 'users/{uid}/private/membership', actualPath: `users/${uidA}/private/membership`,
+      data: {householdId}, allow: ['O']},
+    {id: 'M07', path: 'users/{uid}/private/timetable', actualPath: `users/${uidA}/private/timetable`,
+      data: {entries: []}, allow: ['H', 'O']},
+    {id: 'M08', path: 'users/{uid}/private/photo', actualPath: `users/${uidA}/private/photo`,
+      data: {photoUrl: 'https://example.invalid/fictional.jpg'}, allow: ['H', 'O']},
+    {id: 'M09', path: 'users/{uid}/fcmTokens/{tokenId}', actualPath: `users/${uidA}/fcmTokens/matrix-token`,
+      data: {token: 'fictional-token', platform: 'android', updatedAt: stamp}, allow: ['O']},
+    {id: 'M10', path: 'users/{uid}/savedRooms/{roomId}', actualPath: `users/${uidA}/savedRooms/matrix-room`,
+      data: {roomId: 'matrix-room', listingId, savedAt: stamp}, allow: ['O']},
+    {id: 'M11', path: 'areas/{areaId}', actualPath: `areas/matrix_${nonce}`,
+      data: {areaId: `matrix_${nonce}`, name: 'Fictional area', lat: 0, lng: 0}, allow: ['S', 'M', 'C', 'H', 'O']},
+    {id: 'M12', path: 'listings/{listingId}', actualPath: `listings/${listingId}`, seed: false,
+      allow: ['S', 'M', 'C', 'H', 'O']},
+    {id: 'M13', path: 'listings/{listingId}/private/location',
+      actualPath: `listings/${locationListingId}/private/location`,
+      data: {exactAddress: 'Fictional Unit 1', residentUids: [uidA]},
+      allow: ['C', 'O'], householdAllow: false},
+    {id: 'M14', path: 'listingRequests/{requestId}', actualPath: `listingRequests/${requestId}`,
+      data: {requestId, listingId, hostUid: uidA, requesterUid: uidB, message: 'Fictional request',
+        status: 'pending', createdAt: stamp, updatedAt: stamp}, allow: ['M', 'O']},
+    {id: 'M15', path: 'connections/{pairId}', actualPath: `connections/${connectionId}`,
+      data: {pairId: connectionId, uidA: uidA < uidD ? uidA : uidD,
+        uidB: uidA < uidD ? uidD : uidA, status: 'active'}, allow: ['C', 'O']},
+    {id: 'M16', path: 'rooms/{roomId}', actualPath: `rooms/matrix_room_${nonce}`,
+      data: {roomId: `matrix_room_${nonce}`, listingId, type: 'small', priceSen: 35000,
+        status: 'vacant', createdAt: stamp, updatedAt: stamp}, allow: ['S', 'M', 'C', 'H', 'O']},
+    {id: 'M17', path: 'matchProfiles/{uid}', actualPath: `matchProfiles/${uidA}`,
+      data: {uid: uidA, answers: {}, updatedAt: stamp}, allow: ['O']},
+    {id: 'M18', path: 'matches/{matchId}', actualPath: `matches/${matchId}`,
+      data: {matchId, uidA: uidA < uidB ? uidA : uidB, uidB: uidA < uidB ? uidB : uidA},
+      allow: ['M', 'O']},
+    {id: 'M19', path: 'groups/{groupId}', actualPath: `groups/${groupId}`,
+      data: {memberUids: [uidA, uidB], createdByUid: uidA}, allow: ['M', 'O']},
+    {id: 'M20', path: 'unitEvaluations/{evalId}', actualPath: `unitEvaluations/matrix_eval_${nonce}`,
+      data: {createdByUid: uidA, groupId}, allow: ['M', 'O']},
+    {id: 'M21', path: 'households/{householdId}', actualPath: `households/${householdId}`,
+      data: {householdId, memberUids: [uidA, uidE], hostUid: uidA, status: 'active'},
+      allow: ['H', 'O']},
+    {id: 'M22', path: 'households/{householdId}/balanceHistory/{uid}',
+      actualPath: `households/${householdId}/balanceHistory/${uidA}`,
+      data: {balanceSen: 0, capturedAt: stamp}, allow: ['O']},
+    {id: 'M23', path: 'expenses/{expenseId}', actualPath: `expenses/matrix_expense_${nonce}`,
+      data: {expenseId: `matrix_expense_${nonce}`, householdId}, allow: ['H', 'O']},
+    {id: 'M24', path: 'chores/{choreId}', actualPath: `chores/matrix_chore_${nonce}`,
+      data: {choreId: `matrix_chore_${nonce}`, householdId}, allow: ['H', 'O']},
+    {id: 'M25', path: 'contractChecks/{checkId}', actualPath: `contractChecks/matrix_check_${nonce}`,
+      data: {uid: uidA, summary: 'Fictional'}, allow: ['O']},
+    {id: 'M26', path: 'chats/{chatId}', actualPath: `chats/${chatId}`,
+      data: {chatId, participantUids: [uidA, uidD]}, allow: ['C', 'O']},
+    {id: 'M27', path: 'chats/{chatId}/messages/{messageId}',
+      actualPath: `chats/${chatId}/messages/matrix-message`,
+      data: {messageId: 'matrix-message', senderUid: uidA, kind: 'text', text: 'Fictional message',
+        attachmentType: 'none', sentAt: stamp}, allow: ['C', 'O']},
+    {id: 'M28', path: 'config/{docId}', actualPath: 'config/matrix',
+      data: {testSetting: 'fictional'}, allow: ['S', 'M', 'C', 'H', 'O']},
+    {id: 'M29', path: 'reports/{reportId}', actualPath: `reports/matrix_report_${nonce}`,
+      data: {reporterUid: uidA, targetId: listingId}, allow: []},
+    {id: 'M30', path: 'notifications/{notificationId}', actualPath: `notifications/matrix_notification_${nonce}`,
+      data: {recipientUid: uidA, read: false}, allow: ['O']},
+    {id: 'M31', path: '{unmatchedCollection}/{docId}', actualPath: `matrixUnknown/${nonce}`,
+      data: {private: true}, allow: []},
+  ];
+
+  const stages = [
+    {key: 'UV', label: 'unverified', client: unverified},
+    {key: 'NU', label: 'non-UM', client: nonUm},
+    {key: 'S', label: 'stranger', client: stranger},
+    {key: 'M', label: 'Match participant', client: matchUser},
+    {key: 'C', label: 'active Connection', client: connectionClient},
+    {key: 'H', label: 'Household member', client: householdClient},
+    {key: 'O', label: 'owner', client: owner},
+  ];
+  console.log('7a. Testing T2.3 diagnostic check UM-only ownership...');
+  const checkPath = `_connectionChecks/${ownerUid}`;
+  const ownWrite = (uid, create) => ({
+    update: {name: `${prefix}/_connectionChecks/${uid}`, fields: {}},
+    updateTransforms: [{fieldPath: 'checkedAt', setToServerValue: 'REQUEST_TIME'}],
+    ...(create ? {currentDocument: {exists: false}} : {updateMask: {fieldPaths: ['checkedAt']}}),
+  });
+  await assertPermitted(owner.commit([ownWrite(ownerUid, true)]),
+    'T2.3-DIAG-UM-OWNER-CREATE: verified UM owner creates check');
+  await assertPermitted(owner.get(checkPath), 'T2.3-DIAG-UM-OWNER-READ: verified UM owner reads check');
+  await assertPermitted(owner.commit([ownWrite(ownerUid, false)]),
+    'T2.3-DIAG-UM-OWNER-UPDATE: verified UM owner updates check');
+  const outsiderCheckPath = `_connectionChecks/${nonUmUid}`;
+  await setFixture(outsiderCheckPath, {checkedAt: stamp});
+  await assertDenied(nonUm.get(outsiderCheckPath),
+    'T2.3-DIAG-NONUM-READ: verified non-UM owner cannot read check');
+  await assertDenied(nonUm.commit([ownWrite(nonUmUid, true)]),
+    'T2.3-DIAG-NONUM-CREATE: verified non-UM owner cannot create check');
+  await assertDenied(nonUm.commit([ownWrite(nonUmUid, false)]),
+    'T2.3-DIAG-NONUM-UPDATE: verified non-UM owner cannot update check');
+  await assertDenied(nonUm.delete(outsiderCheckPath),
+    'T2.3-DIAG-NONUM-DELETE: verified non-UM owner cannot delete check');
+  const unverifiedCheckPath = `_connectionChecks/${unverifiedUid}`;
+  await setFixture(unverifiedCheckPath, {checkedAt: stamp});
+  await assertDenied(unverified.get(unverifiedCheckPath),
+    'T2.3-DIAG-UNVERIFIED-READ: unverified owner cannot read check');
+  await assertDenied(unverified.commit([ownWrite(unverifiedUid, true)]),
+    'T2.3-DIAG-UNVERIFIED-CREATE: unverified owner cannot create check');
+  await assertDenied(unverified.commit([ownWrite(unverifiedUid, false)]),
+    'T2.3-DIAG-UNVERIFIED-UPDATE: unverified owner cannot update check');
+  await assertDenied(unverified.delete(unverifiedCheckPath),
+    'T2.3-DIAG-UNVERIFIED-DELETE: unverified owner cannot delete check');
+  await assertPermitted(owner.delete(checkPath), 'T2.3-DIAG-UM-OWNER-DELETE: verified UM owner deletes check');
+
+  await assertDenied(unverified.set(`users/${unverifiedUid}`, {uid: unverifiedUid}),
+    'T2.3-BASELINE-UNVERIFIED-WRITE: unverified user cannot create a profile');
+  await assertDenied(nonUm.set(`users/${nonUmUid}`, {uid: nonUmUid}),
+    'T2.3-BASELINE-NONUM-WRITE: non-UM user cannot create a profile');
+
+  console.log('7. Testing T2.3 Collection x Stage read access matrix...');
+  for (const row of rows) {
+    if (row.data) await setFixture(row.actualPath, row.data);
+    for (const stage of stages) {
+      const caseId = `T2.3 ${row.id}-${stage.key}`;
+      if (row.allow.includes(stage.key)) {
+        await assertPermitted(stage.client.get(row.actualPath), `${caseId}: read ${row.path} as ${stage.label}`);
+      } else {
+        await assertDenied(stage.client.get(row.actualPath), `${caseId}: read ${row.path} as ${stage.label}`);
+      }
+    }
+  }
+}
+
 async function checkProductRules({authBase, firestoreHost, project}) {
   assert.equal(project, 'demo-jiran', 'Rules tests must never target a live project');
   assert.equal(firestoreHost, '127.0.0.1:8080', 'Rules tests require local Firestore');
@@ -223,8 +447,8 @@ async function checkProductRules({authBase, firestoreHost, project}) {
     'Student A creates own photo'
   );
 
-  await assertDenied(clientB.get(`users/${studentA.uid}/private/contact`), 'Stranger reads Student A contact');
-  await assertDenied(clientB.get(`users/${studentA.uid}/private/phone`), 'Stranger reads Student A phone');
+  await assertDenied(clientB.get(`users/${studentA.uid}/private/contact`), 'Stranger reads Student A contact before active Connection');
+  await assertDenied(clientB.get(`users/${studentA.uid}/private/phone`), 'Stranger reads Student A phone before active Connection');
   await assertDenied(clientB.get(`users/${studentA.uid}/private/timetable`), 'Stranger reads Student A timetable');
   await assertDenied(clientB.get(`users/${studentA.uid}/private/photo`), 'Stranger reads Student A photo');
 
@@ -246,6 +470,7 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   const evaluationGroupId = `evaluation_group_${nonce}`;
   const groupRes = await admin.set(`groups/${evaluationGroupId}`, {
     memberUids: [studentA.uid, studentB.uid],
+    createdByUid: studentA.uid,
     targetEvalId: evaluationId,
   });
   assert.equal(groupRes.status, 200, 'Admin setup evaluation Group must succeed');
@@ -303,10 +528,10 @@ async function checkProductRules({authBase, firestoreHost, project}) {
     {buildingName: 'Fictional Building A, edited'}, ['buildingName']), 'Creator edits own Unit Evaluation');
   const target = (client, id, evalId) => client.set(`groups/${id}`, {targetEvalId: evalId}, ['targetEvalId']);
   const secondGroupId = `target_group_${nonce}`;
-  await assertPermitted(clientA.set(`groups/${secondGroupId}`, {memberUids: [studentA.uid], targetEvalId: null}), 'Member creates a Group without a target');
+  await assertPermitted(clientA.set(`groups/${secondGroupId}`, {createdByUid: studentA.uid, memberUids: [studentA.uid], targetEvalId: null}), 'Member creates a Group without a target');
   await assertPermitted(target(clientA, secondGroupId, evaluationId), 'Member targets an existing Evaluation');
   await assertDenied(target(clientA, secondGroupId, `gone_${nonce}`), 'Member targets an Evaluation that does not exist');
-  await assertDenied(clientA.set(`groups/new_${nonce}`, {memberUids: [studentA.uid], targetEvalId: `gone_${nonce}`}), 'Member creates a Group for an Evaluation that does not exist');
+  await assertDenied(clientA.set(`groups/new_${nonce}`, {createdByUid: studentA.uid, memberUids: [studentA.uid], targetEvalId: `gone_${nonce}`}), 'Member creates a Group for an Evaluation that does not exist');
   await assertPermitted(clientA.delete(`unitEvaluations/${evaluationId}`), 'Creator deletes own Unit Evaluation');
   await assertPermitted(clientA.set(`groups/${secondGroupId}`, {name: 'Fictional group'}, ['name']), 'Member edits a Group whose Evaluation is gone');
   await assertPermitted(target(clientA, secondGroupId, null), 'Member clears the target');
@@ -757,6 +982,13 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertPermitted(clientB.get(`users/${studentA.uid}/private/timetable`), 'Co-household member B reads timetable');
   await assertPermitted(clientB.get(`users/${studentA.uid}/private/photo`), 'Co-household member B reads photo');
   await assertDenied(clientC.get(`users/${studentA.uid}/private/timetable`), 'Non-household member C reads timetable');
+
+  await checkT23AccessMatrix({
+    authBase, base, project, prefix: `projects/${project}/databases/(default)/documents`, admin,
+    owner: clientA, ownerUid: studentA.uid, matchUser: clientB, matchUid: studentB.uid,
+    stranger: clientC, strangerUid: studentC.uid, unverified: clientUnverified, unverifiedUid: unverified.uid,
+    nonUm: clientOutsider, nonUmUid: outsider.uid, assertDenied, assertPermitted, nonce,
+  });
 
   console.log(`\n========================================================`);
   console.log(`PASS: All NFR2 Security Rules checks succeeded!`);
