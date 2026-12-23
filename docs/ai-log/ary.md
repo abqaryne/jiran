@@ -1683,3 +1683,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the commute block is a placeholder until E3.4 and E4.2; reports have no moderator screen (console only); the Rules cannot stop one person reporting from several accounts.
+
+## 2026-12-23 · E4.2 Commute options card
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build the "Getting to [faculty]" card on Room details: one row per mode with one-way time, fare and CO₂, truthful "cheapest" labels, and all states, against a stub until Aaron's endpoint exists.
+- **Prompts (exact):**
+  > oke intinya lanjut dh kerjain semua
+- **Output used:** `data/RoomCommuteGateway.java`, `domain/rooms/CommuteRow.java`, `ui/rooms/RoomCommuteViewModel.java`, `ui/rooms/CommuteRowsView.java`, changes in `RoomDetailsFragment`, `CommuteOptionView`, `fragment_room_details.xml` and strings; debug `SampleRoomCommuteGateway`; `TASKS/E4/E4.2.md` (right Figma frame, States, hand-over), `TASK.md`. Claude chose: highlight walking when it is the lowest fare and label the lowest paid mode "Cheapest paid transport", weaker labels when a fare is unknown, leave Driving out for a student without a car, and show "not available yet" in the real app instead of the synthetic fixture.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (323 unit tests, 6 new). On the Pixel 9 emulator: offline preview with sample data (ready, loading, error, Try again) and the real app against the Firebase emulator with a fictional student (shows "not available yet"). No backend file changed, so backend tests were not run. Not verified: real route data, TalkBack, large fonts; the missing-route and unknown-fare rows are covered by unit tests only.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why an unknown fare is never shown as RM 0.
+- **Limits:** no real estimates until Aaron's endpoint; no transit instructions; the "Public transport" row opens nothing until E4.4.
