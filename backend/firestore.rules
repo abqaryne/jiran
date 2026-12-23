@@ -393,11 +393,12 @@ service cloud.firestore {
         request.auth.uid == resource.data.uidA
         || request.auth.uid == resource.data.uidB
       );
-      // Either user may end the connection
+      // Either user may end the connection, once: the nightly deletion of the chat counts 30 days from this change.
       allow update: if isVerifiedUmUser()
         && (request.auth.uid == resource.data.uidA || request.auth.uid == resource.data.uidB)
-        && request.resource.data.status == 'ended'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt']);
+        && resource.data.status == 'active' && request.resource.data.status == 'ended'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt'])
+        && request.resource.data.get('endedAt', request.time) == request.time;
     }
 
     // --- 2.5 Rooms ---

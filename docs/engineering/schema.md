@@ -293,7 +293,7 @@ Worker-owned Connection document.
 | `hostUid` | string | No | On create | Set when `source == "listingRequest"`; must equal `listings/{listingId}.ownerUid`. `FR3.3` |
 | `status` | string | Yes | On create / either person | `"active"` or `"ended"`. `FR3.3` |
 | `createdAt` | timestamp | Yes | On create | Creation timestamp. `[PROPOSED]` |
-| `endedAt` | timestamp | No | Either person | Set when `status` becomes `"ended"`; starts the chat retention period in section 3. `[PROPOSED]` |
+| `endedAt` | timestamp | No | Either person | Set once, with the server's time, when `status` becomes `"ended"`; starts the chat retention period in section 3. `[PROPOSED]` |
 
 > **Worker-Created (ADR-0007, Accepted 31 Oct 2026):** Only the Cloudflare Worker creates `connections` documents with admin access after verifying that the Host accepted the listing request or that both match statuses are accepted. Client-side `create` and `delete` are denied by Security Rules. Clients may only update `status` to `"ended"` and `endedAt` to close the connection.
 

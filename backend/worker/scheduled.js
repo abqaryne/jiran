@@ -94,8 +94,9 @@ function createScheduledCleanup({fetchImpl = (...args) => globalThis.fetch(...ar
         left = !complete;
       } catch { failed = true; }
       try {
-        const {deleted, complete} = await cleanupEndedChats({post, root, now, env, fetchImpl: limited});
+        const {deleted, failed: someFailed, complete} = await cleanupEndedChats({post, root, now, env, fetchImpl: limited});
         counts.deletedChats = deleted;
+        failed ||= someFailed;
         left ||= !complete;
       } catch { failed = true; }
       const store = createHouseholdCleanupStore({projectId, accessToken, fetchImpl: limited, ...(local ? {emulatorHost: EMULATOR} : {})});

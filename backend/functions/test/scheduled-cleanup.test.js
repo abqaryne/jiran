@@ -1,4 +1,5 @@
 'use strict';
+const {createHmac} = require('node:crypto');
 const {createScheduledCleanup} = require('../../worker/scheduled');
 
 const ROOT = 'projects/jiran-mad/databases/(default)/documents';
@@ -148,7 +149,9 @@ describe('unit evaluations past their 90 days', () => {
 describe('chats 30 days after their Connection ended', () => {
   const daysAgo = days => new Date(NOW.getTime() - days * 86400000).toISOString();
   const cloud = {...env, CLOUDINARY_CLOUD_NAME: 'sample', CLOUDINARY_API_KEY: 'key', CLOUDINARY_API_SECRET: 'secret'};
-  const photo = id => `https://res.cloudinary.com/sample/image/upload/v17/chats/${id}.jpg`;
+  const uuid = number => `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
+  const name = (number, chat = 'old_pair') => `chats/${uuid(number)}-${createHmac('sha256', 'secret').update(`chat-photo:${chat}:${uuid(number)}`).digest('hex').slice(0, 32)}`;
+  const photo = (...args) => `https://res.cloudinary.com/sample/image/upload/v17/${name(...args)}.jpg`;
 
   /** connections: {id: days since the last change}; chats: {id: [photo URL or null for a text message]}. */
   function chats(connections, stored, {removal = 200, left} = {}) {
@@ -189,19 +192,30 @@ describe('chats 30 days after their Connection ended', () => {
   }
 
   test('deletes the photos, then the messages, then the chat; a recent one stays', async () => {
-    const db = chats({old_pair: 31, new_pair: 29, no_chat: 90}, {old_pair: [null, photo('p1'), photo('p2')], new_pair: [photo('p3')], active_pair: [photo('p4')]});
+    const db = chats({old_pair: 31, new_pair: 29, no_chat: 90}, {old_pair: [null, photo(1), photo(2)], new_pair: [photo(3, 'new_pair')], active_pair: [photo(4, 'active_pair')]});
     expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1, incomplete: false});
     expect(db.left()).toEqual(['active_pair', 'new_pair']);
-    expect(db.removed).toEqual(['chats/p1', 'chats/p2']);
+    expect(db.removed).toEqual([name(1), name(2)]);
+  });
+  test('a photo of another chat, posted here by a student, is not deleted', async () => {
+    const db = chats({old_pair: 31}, {old_pair: [photo(1), photo(2, 'active_pair'), photo(3).replace(uuid(3), uuid(4)),
+      'https://res.cloudinary.com/sample/image/upload/v17/chats/-.jpg']});
+    expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1});
+    expect(db.removed).toEqual([name(1)]);
+  });
+  test('a chat that fails does not block the next one, and the run still reports it', async () => {
+    const db = chats({a_pair: 31, old_pair: 31}, {a_pair: [photo(1, 'a_pair')], old_pair: [photo(2)]}, {left: name(1, 'a_pair')});
+    await expect(job(db.fetchImpl).run(cloud, NOW)).rejects.toThrow(/^retention-cleanup-failed$/);
+    expect(db.left()).toEqual(['a_pair']);
   });
   test('only a chat photo of this account is ever deleted', async () => {
     const db = chats({old_pair: 31}, {old_pair: ['https://res.cloudinary.com/sample/image/upload/v17/listings/l1/room.jpg',
-      'https://res.cloudinary.com/other/image/upload/v17/chats/p1.jpg', 'https://res.cloudinary.com/sample/image/upload/chats/../listings/x.jpg']});
+      'https://res.cloudinary.com/other/image/upload/v17/' + name(1) + '.jpg', 'https://res.cloudinary.com/sample/image/upload/chats/../listings/x.jpg']});
     expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1});
     expect(db.removed).toEqual([]);
   });
-  test.each([['refuses', {removal: 500}, cloud], ['leaves one photo', {left: 'chats/p1'}, cloud], ['has no keys', {}, env]])('when Cloudinary %s, the messages stay for the next run', async (_, options, settings) => {
-    const db = chats({old_pair: 31}, {old_pair: [photo('p1')]}, options);
+  test.each([['refuses', {removal: 500}, cloud], ['leaves one photo', {left: name(1)}, cloud], ['has no keys', {}, env]])('when Cloudinary %s, the messages stay for the next run', async (_, options, settings) => {
+    const db = chats({old_pair: 31}, {old_pair: [photo(1)]}, options);
     await expect(job(db.fetchImpl).run(settings, NOW)).rejects.toThrow(/^retention-cleanup-failed$/);
     expect(db.left()).toEqual(['old_pair']);
   });

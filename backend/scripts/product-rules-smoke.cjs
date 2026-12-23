@@ -370,7 +370,14 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientC.get(`chats/${chatId}`), 'Stranger C reads chat');
 
   // Participant ends connection
-  await assertPermitted(clientA.set(`connections/${pairId}`, {status: 'ended'}, ['status']), 'Participant ends connection');
+  await assertDenied(clientA.set(`connections/${pairId}`, {status: 'ended', endedAt: new Date('2020-01-01T00:00:00Z')}, ['status', 'endedAt']), 'Participant ends connection with a time of their own');
+  await assertPermitted(clientA.commit([{update: {name: `${chatPrefix}/connections/${pairId}`, fields: encodeFields({status: 'ended'})},
+    updateMask: {fieldPaths: ['status']}, updateTransforms: stamp(['endedAt'])}]), 'Participant ends connection');
+  // A second end would restart the 30 days after which the chat is deleted.
+  for (const [client, who] of [[clientA, 'The same participant'], [clientB, 'The other participant']]) {
+    await assertDenied(client.commit([{update: {name: `${chatPrefix}/connections/${pairId}`, fields: encodeFields({status: 'ended'})},
+      updateMask: {fieldPaths: ['status']}, updateTransforms: stamp(['endedAt'])}]), `${who} ends an ended connection again`);
+  }
   await assertDenied(clientC.set(`connections/${pairId}`, {status: 'ended'}, ['status']), 'Stranger ends connection');
 
   console.log('5. Testing Listing Requests & Location Privacy...');

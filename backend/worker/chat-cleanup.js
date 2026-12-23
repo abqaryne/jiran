@@ -1,4 +1,6 @@
 'use strict';
+const {chatPhotoName} = require('./chat-photos');
+
 // E5.2: a chat is kept for 30 days after its Connection ended (schema section 3), then its photos, messages and the chat go.
 const RETENTION_MS = 30 * 86400000;
 const CONNECTION_PAGE = 300;
@@ -10,11 +12,16 @@ const query = (collectionId, options) => ({structuredQuery: {from: [{collectionI
 const documents = rows => rows.filter(row => row.document).map(row => row.document);
 const idOf = name => name.split('/').pop();
 
-/** The Cloudinary ID of a photo that POST /chats/{pairId}/photos uploaded, or null. A client may store any other address. */
-function chatPhotoId(url, cloudName) {
-  const prefix = `https://res.cloudinary.com/${cloudName}/image/upload/`;
-  if (typeof url !== 'string' || !cloudName || !url.startsWith(prefix)) return null;
-  return /^(?:v\d+\/)?(chats\/[A-Za-z0-9-]+)\.(?:jpe?g|png)$/.exec(url.slice(prefix.length))?.[1] ?? null;
+/** The Cloudinary IDs of the photos that were uploaded to this chat. A client may store any other address: it is skipped. */
+async function photosOf(messages, pairId, env) {
+  const urls = new Set(messages.map(({fields}) => fields?.attachmentUrl?.stringValue).filter(Boolean)), ids = [];
+  if (urls.size && !(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_SECRET)) throw new Error(); // Cannot tell which photos are ours.
+  const prefix = `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/image/upload/`;
+  for (const url of urls) {
+    const [, name, id] = (url.startsWith(prefix) && /^(?:v\d+\/)?(chats\/([0-9a-f-]{36})-[0-9a-f]{32})\.(?:jpe?g|png)$/.exec(url.slice(prefix.length))) || [];
+    if (name && name === await chatPhotoName(pairId, id, env.CLOUDINARY_API_SECRET)) ids.push(name);
+  }
+  return ids;
 }
 
 async function deletePhotos(ids, env, fetchImpl) {
@@ -29,11 +36,12 @@ async function deletePhotos(ids, env, fetchImpl) {
 }
 
 /**
- * The age comes from the database's own time of the last change, not from endedAt: a student writes that field.
+ * The age comes from the database's own time of the last change; Rules let a Connection end once and never change after.
  * The photos go before the messages that name them, and the chat last, so a run that stops can be continued.
+ * A chat that fails is left for the next run and does not block the others.
  */
 async function cleanupEndedChats({post, root, now, env, fetchImpl}) {
-  let used = 0, deleted = 0, cursor;
+  let used = 0, deleted = 0, failed = false, cursor;
   const enough = count => used + count <= MAX_REQUESTS;
   const send = (...args) => { used++; return post(...args); };
   while (enough(2)) {
@@ -44,19 +52,20 @@ async function cleanupEndedChats({post, root, now, env, fetchImpl}) {
     const chats = old.length ? (await send('batchGet', {documents: old.map(({name}) => `${root}/chats/${idOf(name)}`), mask: {fieldPaths: ['chatId']}}))
       .filter(row => row.found).map(row => row.found.name) : [];
     for (const chat of chats) {
-      for (let more = true; more;) {
-        if (!enough(3)) return {deleted, complete: false};
-        const messages = documents(await send('runQuery', query('messages', {select: {fields: [{fieldPath: 'attachmentUrl'}]}, limit: MESSAGE_PAGE}),
-          `/chats/${idOf(chat)}`));
-        const photos = [...new Set(messages.map(({fields}) => chatPhotoId(fields?.attachmentUrl?.stringValue, env.CLOUDINARY_CLOUD_NAME)).filter(Boolean))];
-        if (messages.some(({fields}) => fields?.attachmentUrl) && !env.CLOUDINARY_CLOUD_NAME) throw new Error(); // Cannot tell which photos are ours.
-        if (photos.length) { used++; await deletePhotos(photos, env, fetchImpl); }
-        more = messages.length === MESSAGE_PAGE;
-        await send('commit', {writes: [...messages.map(({name}) => name), ...(more ? [] : [chat])].map(name => ({delete: name}))});
-      }
-      deleted++;
+      try {
+        for (let more = true; more;) {
+          if (!enough(3)) return {deleted, failed, complete: false};
+          const messages = documents(await send('runQuery', query('messages', {select: {fields: [{fieldPath: 'attachmentUrl'}]}, limit: MESSAGE_PAGE}),
+            `/chats/${idOf(chat)}`));
+          const photos = await photosOf(messages, idOf(chat), env);
+          if (photos.length) { used++; await deletePhotos(photos, env, fetchImpl); }
+          more = messages.length === MESSAGE_PAGE;
+          await send('commit', {writes: [...messages.map(({name}) => name), ...(more ? [] : [chat])].map(name => ({delete: name}))});
+        }
+        deleted++;
+      } catch { failed = true; }
     }
-    if (page.length < CONNECTION_PAGE) return {deleted, complete: true};
+    if (page.length < CONNECTION_PAGE) return {deleted, failed, complete: true};
     cursor = page[page.length - 1].name;
   }
   return {deleted, complete: false};

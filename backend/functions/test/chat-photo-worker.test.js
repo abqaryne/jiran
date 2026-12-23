@@ -1,4 +1,5 @@
 'use strict';
+const {createHmac} = require('node:crypto');
 const {createChatPhotoWorker} = require('../../worker/chat-photos');
 
 const part = value => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -37,7 +38,9 @@ test('either person of an active Connection gets a photo URL that names nobody',
     const s = setup();
     const result = await s.call({uid});
     expect(result).toEqual({status: 200, body: {photoUrl: `https://res.cloudinary.com/fixture-cloud/image/upload/v1/${s.uploads[0]}.jpg`}});
-    expect(s.uploads[0]).toMatch(/^chats\/[0-9a-f-]{36}$/);
+    // The last part proves to the nightly deletion which chat the photo belongs to, without showing it.
+    const [, id, proof] = /^chats\/([0-9a-f-]{36})-([0-9a-f]{32})$/.exec(s.uploads[0]);
+    expect(proof).toBe(createHmac('sha256', 's').update(`chat-photo:amy_ben:${id}`).digest('hex').slice(0, 32));
     expect(s.reads).toEqual([{name: `${ROOT}/connections/amy_ben`, auth: `Bearer ${tokenOf(uid)}`}]);
     expect(s.limiter.limit).toHaveBeenCalledWith({key: uid});
   }

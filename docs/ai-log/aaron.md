@@ -845,8 +845,8 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **Task:** Answer Ary's review of PR #73: chat photos stayed on Cloudinary forever.
 - **Prompts (exact):**
   > yes all my suggestion better and all the comment fix it all and fix server key yes add the firebase_service_Account properly take control of my p
-- **Output used:** `backend/worker/chat-cleanup.js`, `scheduled.js`, tests, E5.2, `schema.md`. Branch `feature/e5.2-chat-retention`.
+- **Output used:** `backend/worker/chat-cleanup.js`, `scheduled.js`, `chat-photos.js`, one line in `firestore.rules`, tests, E5.2, `schema.md`. Branch `feature/e5.2-chat-retention`.
 - **How it was tested or checked:** Tests written first and seen failing. `npm test` and the emulator smoke (Node and Cloudflare runtime): passed.
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
-- **Limits:** Needs human review. The schedule is paused. Cloudinary is replaced by a fake in the tests; no real photo was deleted.
+- **Limits:** Needs human review. An automated security review found that a photo of another chat could be deleted, that one failing chat blocked the rest and that a second "end" restarted the 30 days; all three fixed with tests. The rule is not deployed. The schedule is paused. Cloudinary is replaced by a fake in the tests; no real photo was deleted.
