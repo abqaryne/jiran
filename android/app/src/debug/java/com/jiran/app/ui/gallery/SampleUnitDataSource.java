@@ -30,6 +30,7 @@ final class SampleUnitDataSource implements UnitDataSource {
     /** After Confirm move-in: a Unit of three with two shared expenses. */
     void moveIn(String name) {
         household = household(name, Arrays.asList(ME, "occupant_master", "occupant_medium"));
+        household.areaId = "pantai_dalam";
         expenses.clear();
         expenses.add(expense("sample-wifi", "Wifi", 9000, "occupant_master", 2));
         expenses.add(expense("sample-groceries", "Groceries", 6000, ME, 1));

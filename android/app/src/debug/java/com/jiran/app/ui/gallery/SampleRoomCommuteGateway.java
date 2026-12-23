@@ -35,7 +35,7 @@ final class SampleRoomCommuteGateway implements RoomCommuteGateway {
         }, 600);
     }
 
-    private static CommuteSummary summary(int metres) {
+    static CommuteSummary summary(int metres) {
         Map<String, Object> raw = new HashMap<>();
         raw.put("dataSource", "fixture");
         raw.put("scenarioId", "per-trip");

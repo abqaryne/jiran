@@ -23,6 +23,7 @@ import com.jiran.app.data.RoomRepository;
 import com.jiran.app.data.RoomsRepository;
 import com.jiran.app.data.SearchRequestRepository;
 import com.jiran.app.data.TransitRouteGateway;
+import com.jiran.app.data.UnitCommuteGateway;
 import com.jiran.app.domain.contract.ContractFile;
 import com.jiran.app.domain.request.ConnectionRequest;
 import com.jiran.app.domain.rooms.RoomDetails;
@@ -295,5 +296,12 @@ public final class SampleScreens {
 
     public static final class Unit extends UnitFragment {
         @Override protected UnitDataSource createDataSource() { return SampleUnitDataSource.INSTANCE; }
+
+        @Override protected ProfileRepository createProfileRepository() { return SampleProfileRepository.INSTANCE; }
+
+        /** Fictional: 1.2 km from the Unit to the faculty. */
+        @Override protected UnitCommuteGateway createCommuteGateway() {
+            return (householdId, callback) -> callback.success(SampleRoomCommuteGateway.summary(1200));
+        }
     }
 }

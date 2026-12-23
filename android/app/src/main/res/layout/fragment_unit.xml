@@ -294,6 +294,17 @@
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
+                    <!-- E7.3: the commute guide lives here once the student has a home (not on Home) -->
+                    <com.jiran.app.ui.common.ListRowView
+                        android:id="@+id/unit_commute"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        app:rowIcon="@drawable/ic_directions_bus"
+                        app:rowShowChevron="true"
+                        app:rowSubtitle="@string/unit_commute_detail"
+                        app:rowTitle="@string/room_details_commute_title_none" />
+
                     <!-- Expenses list -->
                     <TextView
                         android:layout_width="wrap_content"

@@ -1843,6 +1843,19 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the comments were written by the AI and posted from Ary's account.
 
+## 2026-12-23 · E7.3 "Getting to [faculty]" in the Unit tab
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build Ary's subtask of E7.3 with sample data; also keep short messages above the tab bar (they were hidden behind it).
+- **Prompts (exact):**
+  > iya kerjain E7.3 dulu, trus lanjut draf laporannya
+- **Output used:** `UnitCommuteGateway`, `UnitCommuteViewModel`, `UnitCommuteSheet`, `sheet_unit_commute.xml`, changes in `UnitFragment`, `TransitRouteFragment`, `JiranSnackbar` and the sample data. Claude chose a row that opens a sheet, because the screen is not drawn in Figma.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (397 unit tests, 4 new). Walked in the sample app on the Pixel 9 emulator: create a Household, confirm a move-in, open the guide and the route, go back, 200% font size. No backend file changed, so backend tests were not run. Not verified: TalkBack, a physical phone, real estimates.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** times, fares and CO₂ in the sample are fictional.
+
 ## 2026-12-24 · T3.1 Sample data for the AI search
 
 - **Human owner:** Ary

@@ -23,6 +23,8 @@ final class SampleTransitRouteGateway implements TransitRouteGateway {
         main.postDelayed(() -> callback.success(TransitRoute.from(raw)), 600);
     }
 
+    @Override public void loadForUnit(String householdId, Callback callback) { load(householdId, "", callback); }
+
     static Map<String, Object> trip(Instant leave, boolean available) {
         Map<String, Object> raw = new HashMap<>();
         raw.put("dataSource", "fixture");
