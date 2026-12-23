@@ -221,7 +221,7 @@ public final class UnitViewModel extends ViewModel {
         }
         String cleanDesc = description == null ? "" : description.trim();
         if (cleanDesc.isEmpty() || cleanDesc.length() > 200) {
-            return "Enter a short title (1â€“200 characters).";
+            return "Enter a short title (1–200 characters).";
         }
         List<Expense.Share> shares;
         try {
