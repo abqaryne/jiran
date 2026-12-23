@@ -71,7 +71,6 @@ public final class MoveOutSheet extends BottomSheetDialogFragment {
         binding.moveOutHostGroup.removeAllViews();
         chipToHostUid.clear();
         String me = model.currentUid();
-        boolean first = true;
         for (String uid : household.memberUids) {
             if (uid.equals(me)) {
                 continue;
@@ -82,10 +81,6 @@ public final class MoveOutSheet extends BottomSheetDialogFragment {
             chip.setCheckable(true);
             chip.setText(MoneyFormat.memberLabel(uid, me));
             chip.setEnsureMinTouchTargetSize(true);
-            if (first) {
-                chip.setChecked(true);
-                first = false;
-            }
             chipToHostUid.put(id, uid);
             binding.moveOutHostGroup.addView(chip);
         }
@@ -104,7 +99,13 @@ public final class MoveOutSheet extends BottomSheetDialogFragment {
         binding.moveOutError.setVisibility(View.GONE);
         String chosenHostUid = null;
         if (model.isHost() && !model.isLastMember()) {
-            chosenHostUid = chipToHostUid.get(binding.moveOutHostGroup.getCheckedChipId());
+            int checkedId = binding.moveOutHostGroup.getCheckedChipId();
+            if (checkedId == View.NO_ID) {
+                binding.moveOutError.setText(getString(R.string.move_out_handover_required));
+                binding.moveOutError.setVisibility(View.VISIBLE);
+                return;
+            }
+            chosenHostUid = chipToHostUid.get(checkedId);
         }
         String error = model.requestMoveOut(chosenHostUid);
         if (error != null) {

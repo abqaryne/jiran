@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E5.2 a line in the middle of the thread, for example "Aisyah confirmed the viewing." -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/chat_note"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:drawablePadding="@dimen/spacing_4"
+    android:gravity="center"
+    android:paddingTop="@dimen/spacing_8"
+    android:paddingBottom="@dimen/spacing_8"
+    android:textAppearance="@style/TextAppearance.Jiran.Meta" />

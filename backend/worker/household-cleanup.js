@@ -21,7 +21,7 @@ async function cleanupClosedHouseholds(store, {now = new Date(), maxDeletes = 10
     throw new TypeError('maxDeletes must be 1..1000');
   }
   const cutoff = retentionCutoff(now);
-  const result = {deletedDocuments: 0, deletedHouseholds: 0, incomplete: false};
+  const result = {deletedDocuments: 0, deletedHouseholds: 0, deletedUnitEvaluations: 0, incomplete: false};
   const budget = Symbol('budget');
   async function removeTree(doc) {
     for await (const child of store.children(doc.name)) await removeTree(child);
@@ -52,6 +52,31 @@ async function cleanupClosedHouseholds(store, {now = new Date(), maxDeletes = 10
       }
       await removeTree(household);
       result.deletedHouseholds++;
+    }
+    const evaluationPageSize = 25;
+    let evaluationCursor = null;
+    for (;;) {
+      const candidates = await store.expiredUnitEvaluations(now, evaluationPageSize, evaluationCursor);
+      for (const candidate of candidates) {
+        const evaluation = await store.getDocument(candidate.name);
+        if (!evaluation) continue;
+        const expiresAt = new Date(evaluation.fields?.expiresAt?.timestampValue);
+        if (!Number.isFinite(expiresAt.getTime()) || expiresAt > now) continue;
+        const evaluationId = evaluation.name.split('/').pop();
+        const groupId = evaluation.fields?.groupId?.stringValue;
+        if (groupId) {
+          if (!/^[A-Za-z0-9_-]{1,128}$/.test(groupId)) throw new TypeError('Invalid evaluation group id');
+          if (await store.getDocument(`${store.documentRoot}/groups/${groupId}`)) continue;
+        }
+        if ((await store.groupsTargetingEvaluation(evaluationId, 1)).length > 0) continue;
+        if (!evaluation.updateTime) continue;
+        if (result.deletedDocuments >= maxDeletes) throw budget;
+        await store.deleteDocument(evaluation);
+        result.deletedDocuments++;
+        result.deletedUnitEvaluations++;
+      }
+      if (candidates.length < evaluationPageSize) break;
+      evaluationCursor = candidates[candidates.length - 1];
     }
   } catch (error) {
     if (error !== budget) throw error;
@@ -85,17 +110,26 @@ function createHouseholdCleanupStore({projectId, accessToken, fetchImpl = global
     }
     return name;
   }
-  async function query(collectionId, filters, limit) {
+  async function query(collectionId, filters, limit, options = {}) {
     const rows = await request(root + ':runQuery', {structuredQuery: {
       from: [{collectionId}], where: filters.length === 1 ? filters[0]
-        : {compositeFilter: {op: 'AND', filters}}, limit}});
+        : {compositeFilter: {op: 'AND', filters}}, ...options, limit}});
     return rows.filter(row => row.document).map(row => row.document);
   }
   const filter = (fieldPath, op, value) => ({fieldFilter: {field: {fieldPath}, op, value}});
   const store = {
+    documentRoot: root,
     expired: (cutoff, limit) => query('households', [
       filter('status', 'EQUAL', {stringValue: 'closed'}),
       filter('closedAt', 'LESS_THAN_OR_EQUAL', {timestampValue: cutoff.toISOString()})], limit),
+    expiredUnitEvaluations: (cutoff, limit, cursor) => query('unitEvaluations', [
+      filter('expiresAt', 'LESS_THAN_OR_EQUAL', {timestampValue: cutoff.toISOString()})], limit, {
+      orderBy: [{field: {fieldPath: 'expiresAt'}, direction: 'ASCENDING'},
+        {field: {fieldPath: '__name__'}, direction: 'ASCENDING'}],
+      ...(cursor ? {startAt: {values: [cursor.fields.expiresAt, {referenceValue: cursor.name}], before: false}} : {}),
+    }),
+    groupsTargetingEvaluation: (evaluationId, limit) => query('groups',
+      [filter('targetEvalId', 'EQUAL', {stringValue: evaluationId})], limit),
     linked: (collection, id, limit) => query(collection,
       [filter('householdId', 'EQUAL', {stringValue: id})], limit),
     getDocument: name => request(scoped(name)),

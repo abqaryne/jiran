@@ -305,7 +305,7 @@ times, dates, task breakdown or Trello evidence were fabricated or posted.
 - **What the human understands and can explain:** TODO (owner). Read the cache
   module and tests; explain freshness expiry, single-flight, cooldowns and why
   synthetic keys do not prove live Firebase acceptance. Run the README commands.
-- **Limits:** Needs human review. No human review/testing/understanding claimed.
+- **Limits:** Needs human review. Budget rule (AI-proposed, owner to confirm): a single-value budget inside the other range now scores 10000, outside 0; range-vs-range unchanged (`backend/functions/src/match.js`). No human review/testing/understanding claimed.
   No live routing, deployment, revocation checks or production quota guarantee.
   Trello activity details and board/card were not supplied; nothing was posted.
 
@@ -546,3 +546,35 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Subject labels do not mean story acceptance or production readiness. Already-merged commits on main and teammates' commits are not renamed. No application code change or new application-test/CI result is claimed. Earlier hashes cited in historical evidence remain historical observations.
+
+## 2026-12-21 · Catch-up review, sync and verify, E6.2 pass · E6.2, E3.3, E3.4
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Sonnet 5.5).
+- **Task:** Summarise what changed since 27 Oct, plan Aaron's remaining work, verify main builds and tests, read E6.2/E3.3/E3.4 against their acceptance criteria, and add small tests for E6.2.
+- **Prompts (exact):**
+  > go and have a look of the jira and acheck the latest things that have been done ever scine the last time i've stepped here, and /plan out all the things thati can do for my part
+  > yes, start with the sync and verify step as Aaron
+  > keep contiuning the next pass e6.2, continue
+  > yes keep continuing until my part is finished
+  > 1. later 2. the best possible business application decisions 3. 4. make PR
+- **Output used:** Branch `feature/aaron-sync-verify` from origin/main (521a114). New tests in `backend/functions/test/match.test.js` (smoking/pets mismatch, ordinal mid-range values). This entry. Jira was not reachable (connector not authorised); the summary came from git history and task files.
+- **How it was tested or checked:** `npm test` in backend/functions: 19 suites, 414 tests passed before the change; `npx jest test/match.test.js`: 47 passed after it. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` with ANDROID_HOME set: BUILD SUCCESSFUL. Full `npm test` rerun after the new tests: 423 passed; after the budget change 425 passed. CI, emulator smoke and load tests were not run.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. Findings from reading code only, not QA acceptance: assumption #9 match weights are still not set (tests use synthetic-v1); a single-value budget inside a range scores 0 (design decision open); E3.4 is not wired to the Rooms screen and has no shared cache; E3.3 cost sources are validated but optional.
+
+## 2026-12-23 · Remove the class days from the match score · E6.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Finish the open E6.2 item from a status table of Aaron's tasks (screenshot).
+- **Prompts (exact):**
+  > fix all of this
+
+  (with a screenshot of the status table for E0.2, E0.6, E3.3, E3.4, E6.2 and E4.4)
+- **Output used:** `classDays` and `overlappingClassDays` removed from `backend/functions/src/match.js`, the match fixture, `match-smoke.cjs`, `api-contracts.md`, `schema.md`, the Android `MatchSummary` parser, the match preview screen and its strings. Branch `feature/e6.2-drop-class-days`.
+- **How it was tested or checked:** The tests were changed first and failed (6 backend, 3 Android). After the change: `npm test` 553 passed; `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` BUILD SUCCESSFUL. The emulator smoke script and the instrumented `MatchIntegrationTest` were changed but not run.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. The match weights are still placeholders (assumption #9).

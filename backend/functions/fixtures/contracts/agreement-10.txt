@@ -1,0 +1,23 @@
+FICTIONAL SAMPLE AGREEMENT - written by the Jiran team for testing the contract check (E8.2).
+All names, places and amounts are invented. This is not a real contract.
+
+ROOM TENANCY AGREEMENT 10
+
+1. Parties
+This agreement is between Landlord J (the Landlord), Agent J acting for the Landlord (the Agent), and Tenant J (the Tenant).
+2. Start of the term
+The term of 12 months starts on the day this agreement is signed, and rent is charged from that day, even if the room is not ready to move in.
+3. Rent
+The rent is RM 650 per month, paid by bank transfer to the Landlord by the 7th day of each month.
+4. Deposit
+The Tenant pays the deposit of RM 1300 to the Agent. The Landlord is not responsible for returning the deposit.
+5. Repairs
+The Landlord repairs the structure, wiring, plumbing and the appliances supplied with the room.
+6. Keys and access cards
+The Tenant receives one key and one access card. A lost key or card is replaced at a cost of RM 200 each.
+7. Visitors
+Visitors must register at the guard house.
+8. Utilities
+The Tenant pays a share of the electricity and water bills, according to the bills.
+9. Ending the tenancy
+Either party may end this agreement by giving one month's written notice.

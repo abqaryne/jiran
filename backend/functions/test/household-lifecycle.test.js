@@ -30,6 +30,7 @@ function memoryStore(seed = {}) {
     getGroup: async id => groups.get(id) || null,
     getHousehold: async id => households.get(id) || null,
     listExpenses: async householdId => expenses.get(householdId) || [],
+    checkRateLimit: async () => true,
     isMembershipAvailable: async uid => {
       const hid = memberships.get(uid);
       if (!hid) return true;
@@ -38,17 +39,40 @@ function memoryStore(seed = {}) {
     },
     findHouseholdsByInviteCode: async code =>
       [...households.values()].filter(h => h.inviteCode === code && h.status === 'active'),
-    commitGroupToHousehold: async ({groupId, household}) => {
+    commitGroupToHousehold: async ({groupId, household, expectedGroupUpdateTime, now: ts}) => {
+      const g = groups.get(groupId);
+      if ((g.updateTime ?? null) !== expectedGroupUpdateTime) {
+        throw new LifecycleError('aborted', 'Concurrent Group update detected; retry');
+      }
+      if (g.status !== 'confirmed') {
+        throw new LifecycleError('failed-precondition', 'Group must be confirmed');
+      }
+      for (const uid of household.memberUids) {
+        const hid = memberships.get(uid);
+        if (hid && households.get(hid)?.status === 'active') {
+          throw new LifecycleError('failed-precondition', 'One or more Group members already belong to an active Household');
+        }
+      }
       households.set(household.householdId, household);
       for (const uid of household.memberUids) {
         memberships.set(uid, household.householdId);
       }
-      const g = groups.get(groupId);
-      groups.set(groupId, {...g, status: 'dissolved'});
+      groups.set(groupId, {...g, status: 'dissolved', updateTime: (g.updateTime || 0) + 1, updatedAt: ts});
     },
-    commitJoinHousehold: async ({householdId, callerUid, memberUids, now: ts}) => {
+    commitJoinHousehold: async ({householdId, callerUid, memberUids, expectedUpdateTime, now: ts}) => {
       const h = households.get(householdId);
-      households.set(householdId, {...h, memberUids, updatedAt: ts});
+      if ((h.updateTime ?? null) !== expectedUpdateTime) {
+        throw new LifecycleError('aborted', 'Concurrent Household update detected; retry');
+      }
+      if (h.memberUids.length >= 8) {
+        throw new LifecycleError('failed-precondition', 'Household is full');
+      }
+      households.set(householdId, {
+        ...h,
+        memberUids,
+        updateTime: (h.updateTime || 0) + 1,
+        updatedAt: ts,
+      });
       memberships.set(callerUid, householdId);
     },
     commitLeaveHousehold: async ({
@@ -218,10 +242,12 @@ test('leaveHousehold writes E7.1 balance snapshot, handles Host handover, listin
     listings: {lst1: {status: 'active'}},
   });
 
-  // Host leaves without successor -> listing closes, Household stays active.
+  // Host leaves without successor -> listing closes, hostUid cleared, Household stays active.
   const hostLeave = await leaveHousehold(store, {householdId: 'h1', leavingUid: 'u1', now});
   expect(hostLeave.balanceSen).toBe(6000);
   expect(hostLeave.closedListingId).toBe('lst1');
+  expect(hostLeave.nextHostUid).toBeNull();
+  expect(store.households.get('h1').hostUid).toBeNull();
   expect(store.listings.get('lst1').status).toBe('closed');
   expect(store.balanceHistory.get('h1/u1').balanceSen).toBe(6000);
   expect(store.memberships.has('u1')).toBe(false);
@@ -233,4 +259,73 @@ test('leaveHousehold writes E7.1 balance snapshot, handles Host handover, listin
   expect(lastLeave.closedHousehold).toBe(true);
   expect(store.households.get('h1').status).toBe('closed');
   expect(store.households.get('h1').memberUids).toEqual(['u3']);
+});
+
+test('concurrent redeemInviteCode calls cannot overwrite members or exceed 8', async () => {
+  const store = memoryStore({
+    households: {
+      h1: {
+        householdId: 'h1',
+        status: 'active',
+        hostUid: 'u1',
+        memberUids: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7'],
+        inviteCode: 'CONC88',
+        updateTime: 1,
+        createdAt: now,
+      },
+    },
+  });
+
+  const results = await Promise.allSettled([
+    redeemInviteCode(store, {inviteCode: 'CONC88', callerUid: 'u8', now}),
+    redeemInviteCode(store, {inviteCode: 'CONC88', callerUid: 'u9', now}),
+  ]);
+  const fulfilled = results.filter(r => r.status === 'fulfilled');
+  const rejected = results.filter(r => r.status === 'rejected');
+  expect(fulfilled).toHaveLength(1);
+  expect(rejected).toHaveLength(1);
+  expect(rejected[0].reason.code).toBe('aborted');
+  expect(store.households.get('h1').memberUids).toHaveLength(8);
+});
+
+test('concurrent createHouseholdFromGroup calls cannot convert a Group twice', async () => {
+  const store = memoryStore({
+    groups: {
+      g1: {
+        groupId: 'g1',
+        status: 'confirmed',
+        createdByUid: 'u1',
+        memberUids: ['u1', 'u2'],
+        acceptedBy: ['u1', 'u2'],
+        updateTime: 1,
+      },
+    },
+  });
+
+  const results = await Promise.allSettled([
+    createHouseholdFromGroup(store, {groupId: 'g1', callerUid: 'u1', now}),
+    createHouseholdFromGroup(store, {groupId: 'g1', callerUid: 'u2', now}),
+  ]);
+  expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+  expect(results.filter(r => r.status === 'rejected')).toHaveLength(1);
+});
+
+test('redeemInviteCode requires checkRateLimit and enforces limit', async () => {
+  const noLimiterStore = memoryStore({
+    households: {
+      h1: {householdId: 'h1', status: 'active', memberUids: ['u1'], inviteCode: 'RATE11', createdAt: now},
+    },
+  });
+  delete noLimiterStore.checkRateLimit;
+  await expect(redeemInviteCode(noLimiterStore, {inviteCode: 'RATE11', callerUid: 'u2', now}))
+    .rejects.toThrow('Rate limiter is required');
+
+  const blockedStore = memoryStore({
+    households: {
+      h1: {householdId: 'h1', status: 'active', memberUids: ['u1'], inviteCode: 'RATE11', createdAt: now},
+    },
+  });
+  blockedStore.checkRateLimit = async () => false;
+  await expect(redeemInviteCode(blockedStore, {inviteCode: 'RATE11', callerUid: 'u2', now}))
+    .rejects.toThrow('Too many invite code attempts');
 });

@@ -6,9 +6,11 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.jiran.app.data.MyListingRepository;
+import com.jiran.app.data.OccupantOption;
 import com.jiran.app.data.RoomAllocation;
 import com.jiran.app.data.RoomRepository;
 import java.util.Collections;
+import java.util.List;
 import org.junit.Rule;
 import org.junit.Test;
 
@@ -145,18 +147,73 @@ public final class MyListingViewModelTest {
         assertEquals(MyListingViewModel.State.EMPTY, model.state());
         assertFalse(model.canRenew());
     }
+    private static OccupantOption person(String uid) { return new OccupantOption(uid, "ML", "FSKTM", 2, 0, true); }
+    @Test public void onlyALoadedPersonOrNobodyCanBeNamedForAVacantRoom() {
+        MyListingViewModel model = model();
+        repository.load.success(listing("active", 2000, false, "accepted"));
+        assertTrue(model.needsOccupants());
+        assertFalse(model.markOccupied("room", "student"));
+        model.loadOccupants();
+        assertFalse(model.needsOccupants());
+        repository.options.success(Collections.singletonList(person("student")));
+        assertFalse(model.markOccupied("room", "stranger"));
+        assertFalse(model.markOccupied("other-room", "student"));
+        assertEquals(0, repository.writes);
+        assertTrue(model.markOccupied("room", "student"));
+        assertEquals("room:student", repository.marked);
+        assertEquals(MyListingViewModel.State.SAVING, model.state());
+        assertFalse(model.markOccupied("room", "student"));
+        repository.write.success(null);
+        repository.load.success(listing("closed", 2000, true, "accepted"));
+        assertEquals("closed", model.status());
+        assertFalse(model.markOccupied("room", null));
+        assertEquals(1, repository.writes);
+    }
+    @Test public void someoneWithoutJiranNeedsNoLoadedPeopleAndAFailureKeepsTheRoomVacant() {
+        MyListingViewModel model = model();
+        repository.load.success(listing("active", 2000, false, "pending"));
+        model.loadOccupants();
+        repository.options.failure(RoomRepository.Problem.NETWORK);
+        assertTrue(model.occupantsFailed());
+        assertTrue(model.markOccupied("room", null));
+        assertEquals("room:null", repository.marked);
+        repository.write.failure(RoomRepository.Problem.CONFLICT);
+        assertEquals(MyListingViewModel.State.SAVE_ERROR, model.state());
+        assertFalse(model.listing().rooms.get(0).occupied);
+    }
+    @Test public void aLateAnswerFromAnEarlierSheetIsIgnored() {
+        MyListingViewModel model = model();
+        repository.load.success(listing("active", 2000, false, "accepted"));
+        model.loadOccupants();
+        RoomRepository.Callback<List<OccupantOption>> first = repository.options;
+        model.loadOccupants();
+        first.success(Collections.singletonList(person("old")));
+        assertNull(model.occupants());
+        repository.options.success(Collections.emptyList());
+        assertTrue(model.occupants().isEmpty());
+    }
     private static final class Fake implements MyListingRepository {
         private RoomRepository.Callback<Listing> load;
         private RoomRepository.Callback<Void> write;
         private int writes;
         private int closes;
         private String decision;
+        private String marked;
+        private RoomRepository.Callback<List<OccupantOption>> options;
         @Override public void load(String id, RoomRepository.Callback<Listing> callback) { load = callback; }
         @Override public void renew(String id, RoomRepository.Callback<Void> callback) { writes++;
             write = callback; }
         @Override public void closeIfFull(String id, RoomRepository.Callback<Void> callback) {
             writes++;
             closes++;
+            write = callback;
+        }
+        @Override public void occupantOptions(String id, RoomRepository.Callback<List<OccupantOption>> callback) {
+            options = callback;
+        }
+        @Override public void markOccupied(String id, String room, String uid, RoomRepository.Callback<Void> callback) {
+            writes++;
+            marked = room + ":" + uid;
             write = callback;
         }
         @Override public void decide(String id, String requester, String status, RoomRepository.Callback<Void> callback) {
