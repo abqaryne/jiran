@@ -107,6 +107,22 @@ public class UnitViewModelTest {
             }
             callback.onSuccess(null);
         }
+
+        @Override
+        public void redeemInviteCode(String code, Callback<String> callback) {
+            if ("JOIN99".equals(code)) {
+                householdId = "h_joined";
+                household = new Household();
+                household.householdId = householdId;
+                household.hostUid = "u_host";
+                household.name = "Joined Unit";
+                household.memberUids = Arrays.asList("u_host", uid);
+                household.status = "active";
+                callback.onSuccess(householdId);
+                return;
+            }
+            callback.onError(new IllegalStateException("Code not found"));
+        }
     }
 
     @Test
@@ -240,6 +256,19 @@ public class UnitViewModelTest {
         String invalidErr = model.requestMoveOut("stranger");
         assertNotNull(invalidErr);
         assertTrue(invalidErr.contains("Check your selection"));
+    }
+
+    @Test
+    public void redeemInviteCodeValidatesFormatAndJoinsHousehold() {
+        FakeUnitDataSource source = new FakeUnitDataSource();
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+
+        assertNotNull(model.redeemInviteCode("abc"));
+        assertNull(model.redeemInviteCode(" join99 "));
+        assertEquals(UnitViewModel.State.READY, model.state());
+        assertEquals("Joined Unit", model.household().name);
+        assertEquals(2, model.household().memberUids.size());
     }
 
     @Test
