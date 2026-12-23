@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E1.4 Home. -->
+<resources>
+    <string name="home_hello">Hi, %1$s</string>
+    <string name="home_notifications_new">Notifications, you have new ones</string>
+    <string name="home_start_title">Get started on Jiran</string>
+    <string name="home_start_body">Answer the housemate questions to see your matches</string>
+    <string name="home_start_action">Start</string>
+    <string name="home_continue_action">Continue</string>
+    <string name="home_find_room">Find a room</string>
+    <string name="home_find_room_body">Rooms near UM with travel time</string>
+    <string name="home_find_housemates">Find housemates</string>
+    <string name="home_find_housemates_body">Students who live like you</string>
+    <string name="home_join_code">Join a Household with a code</string>
+    <string name="home_unit_body">Expenses, chores and house rules</string>
+    <string name="home_new_rooms">New rooms</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_rooms_loading">Loading rooms</string>
+    <string name="home_rooms_empty">No vacant rooms right now. New ones show up here.</string>
+    <string name="home_rooms_error">Could not load rooms. Check your internet and try again.</string>
+</resources>
