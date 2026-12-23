@@ -96,10 +96,18 @@ function createMatchWorker({fetchImpl = (...args) => globalThis.fetch(...args), 
     const nameOf = ({people}) => `${gateway.root}/matches/${people.join('_')}`;
     const existing = new Map((await admin(gateway, token, 'batchGet', {documents: pairs.map(nameOf), mask: {fieldPaths: COMPARED}}))
       .filter(row => row.found).map(row => [row.found.name, {updateTime: row.found.updateTime, fields: row.found.fields ?? {}}]));
+    const changed = pairs.filter(pair => {
+      const before = existing.get(nameOf(pair));
+      return !before || !(ended(before.fields) || sameScore(before.fields, ranked, pair.match));
+    });
+    // A Connection that one of the two ended also ends the updates, whichever way they had connected.
+    const known = changed.filter(pair => existing.has(nameOf(pair))).map(({people}) => `${gateway.root}/connections/${people.join('_')}`);
+    const closed = new Set(known.length ? (await admin(gateway, token, 'batchGet', {documents: known, mask: {fieldPaths: ['status']}}))
+      .filter(row => row.found && row.found.fields?.status?.stringValue !== 'active').map(row => row.found.name.split('/').pop()) : []);
     const writes = [];
-    for (const pair of pairs) {
+    for (const pair of changed) {
+      if (closed.has(pair.people.join('_'))) continue;
       const name = nameOf(pair), before = existing.get(name), [uidA, uidB] = pair.people;
-      if (before && (ended(before.fields) || sameScore(before.fields, ranked, pair.match))) continue;
       const fields = scoreFields(ranked, pair.match);
       if (!before) {
         writes.push({update: {name, fields: {...storedFields({matchId: `${uidA}_${uidB}`, uidA, uidB, status: 'match', statusA: 'none', statusB: 'none'}), ...fields}},

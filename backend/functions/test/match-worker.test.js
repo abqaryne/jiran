@@ -9,7 +9,7 @@ const stored = (changes = {}) => {
 };
 
 /** A small Firestore: own answers by batchGet with the student's token, everything else with the server key. */
-function setup({mine = stored(), others = {}, matches = {}, status = [], env = {}, ownStatus = 200} = {}) {
+function setup({mine = stored(), others = {}, matches = {}, connections = {}, status = [], env = {}, ownStatus = 200} = {}) {
   const calls = [];
   const fetchImpl = async (url, options) => {
     const body = JSON.parse(options.body), action = String(url).split(':').pop().split('?')[0];
@@ -19,6 +19,8 @@ function setup({mine = stored(), others = {}, matches = {}, status = [], env = {
       return Response.json(body.documents.map(name => mine ? {found: {name, fields: mine}} : {missing: name}));
     }
     if (action === 'runQuery') return Response.json(Object.entries(others).map(([uid, fields]) => ({document: {name: `${root}/matchProfiles/${uid}`, fields}})));
+    if (action === 'batchGet' && body.documents[0].includes('/connections/')) return Response.json(body.documents.map(name => connections[name.split('/').pop()]
+      ? {found: {name, fields: {status: {stringValue: connections[name.split('/').pop()]}}}} : {missing: name}));
     if (action === 'batchGet') return Response.json(body.documents.map(name => matches[name.split('/').pop()]
       ? {found: {name, updateTime: '2026-12-23T00:00:00.000001Z', fields: matches[name.split('/').pop()]}} : {missing: name}));
     return Response.json({status: body.writes.map((_, index) => status[index] ? {code: status[index]} : {})});
@@ -66,6 +68,12 @@ test.each(['statusA', 'statusB'])('a Match that one student ended (%s) gets no n
   const {refresh, writes} = setup({others: {amy: stored()}, matches: {amy_bea: {weightVersion: {stringValue: 'older'}, [side]: {stringValue: 'rejected'}}}});
   expect((await refresh()).status).toBe(200);
   expect(writes()).toEqual([]);
+});
+test.each([['ended', 0], ['active', 1]])('a connected Match whose Connection is %s: %i new scores', async (state, count) => {
+  const {refresh, writes} = setup({others: {amy: stored()}, connections: {amy_bea: state},
+    matches: {amy_bea: {weightVersion: {stringValue: 'older'}, statusA: {stringValue: 'requested'}, statusB: {stringValue: 'accepted'}}}});
+  expect(await (await refresh()).json()).toEqual({status: 'ok', matches: 1, changed: count});
+  expect(writes()).toHaveLength(count);
 });
 test('a Match that changed since it was read, for example ended, is left alone', async () => {
   const {refresh} = setup({others: {amy: stored()}, matches: {amy_bea: {weightVersion: {stringValue: 'older'}}}, status: [9]});

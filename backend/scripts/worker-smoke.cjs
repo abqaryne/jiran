@@ -241,6 +241,13 @@ async function checkMatches({call, unverified}) {
   const {fields} = await read(`matches/${match}`, one);
   assert.equal(fields.scoreBasisPoints.integerValue, '10000');
   assert.deepEqual([fields[`status${side}`], fields[`message${side}`]], [field('requested'), field('Hello')]);
+  const connection = status => seed(`connections/${match}`, {pairId: match, uidA: [one.uid, two.uid].sort()[0], uidB: [one.uid, two.uid].sort()[1],
+    source: 'match', status});
+  await connection('ended');
+  await save(two, answers({pets: field(true)}));
+  await refresh('after an ended Connection', two, 200);
+  assert.equal((await read(`matches/${match}`, one)).fields.scoreBasisPoints.integerValue, '10000');
+  await connection('active');
   // One student passes: the other one learns nothing from later answers.
   await seed(`matches/${match}`, {...fields, statusA: field('rejected')});
   await save(two, answers({pets: field(true)}));
