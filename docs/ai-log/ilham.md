@@ -179,3 +179,19 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** PR #81 remains open. Gemini integration, language/quota decisions, device rendering and rating submission are not verified.
+
+### E6.3 follow-up · 23 Dec 2026
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Confirm the fallback decision and verify the test result for 285e09d.
+- **Prompts (exact):**
+  > continue
+  > Keep rule text only until Ary and Aaron decide.
+  > ask ary about this
+  > bro dont take okver my computer, do it from behind. im currently using it
+- **Output used:** Keep rule text until Ary and Aaron decide. The separate E0.6 format question is pending. The longer prompt above was a session instruction.
+- **How it was tested or checked:** Inspected the diff and test XML. One new test covers two cases. Android reported 389 tests with zero failures or errors. Git diff check passed.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No live verification. GitHub CLI signed out. No message posted.
