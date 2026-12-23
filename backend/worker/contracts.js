@@ -9,31 +9,32 @@ const MAX_PHOTO_TEXT_BYTES = 8 * 1024; // A sample has about 2 KB of text; the l
 const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 const flat = text => text.replace(/\s+/g, ' ').trim();
 const string = value => ({stringValue: value});
-const MIN_LIKENESS = 0.9; // The two most alike samples share 0.79 of their words.
-const EXACT = /^(\d+|not?|never|without)$/; // One of these read wrongly changes what a clause says.
+const MISREADINGS = [[1, 1], [1, 0], [0, 1], [2, 1], [1, 2], [2, 0]]; // Letters printed and letters read, for example "rn" and "m".
+const CLEAR = 4; // Letters that must be right after a misreading, so a whole other word never passes.
 
-/** Counts the words, and lists the ones that must match exactly. Linear, because the text comes from outside. */
-function profile(text) {
-  // Photos give accents ("notíce") and the letter O before a digit ("O5").
-  const plain = text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/\bo(?=\d)/g, '0');
-  const words = plain.match(/[a-z]+|\d+/g) || [];
-  const counts = new Map();
-  for (const word of words) counts.set(word, (counts.get(word) || 0) + 1);
-  return {total: words.length, counts, exact: words.filter(word => EXACT.test(word)).sort().join(' ')};
+/** Letters and digits only: photos lose spaces, add accents ("notíce") and give the letter O before a digit ("O5"). */
+const letters = text => text.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/\bo(?=\d)/g, '0').replace(/[^a-z0-9]/g, '');
+
+/** Walks both texts once, in order. Only single misread letters may differ, never a digit. */
+function sameExceptMisreadings(printed, read) {
+  let p = 0, r = 0;
+  while (p < printed.length || r < read.length) {
+    if (printed[p] === read[r]) { p++; r++; continue; }
+    const step = MISREADINGS.find(([a, b]) => !/\d/.test(printed.slice(p, p + a) + read.slice(r, r + b))
+      && (b || printed.slice(p, p + a) !== 'no') // A small word may get lost, but never "no".
+      && printed.slice(p + a, p + a + CLEAR) === read.slice(r + b, r + b + CLEAR));
+    if (!step) return false;
+    p += step[0]; r += step[1];
+  }
+  return true;
 }
 
-/** Finds the sample that a phone read from a photo. Letters may be misread; numbers and negations may not. */
+/** Finds the sample that a phone read from a photo, or null. */
 function createSampleFinder(sampleTexts) {
-  const samples = sampleTexts.map(text => ({text, ...profile(text)}));
+  const samples = sampleTexts.map(text => ({text, printed: letters(text)}));
   return read => {
-    const seen = profile(read);
-    const match = samples.find(sample => {
-      if (sample.exact !== seen.exact) return false;
-      let shared = 0;
-      for (const [word, count] of sample.counts) shared += Math.min(count, seen.counts.get(word) || 0);
-      return 2 * shared / (sample.total + seen.total) >= MIN_LIKENESS;
-    });
-    return match ? match.text : null;
+    const seen = letters(read);
+    return samples.find(({printed}) => sameExceptMisreadings(printed, seen))?.text ?? null;
   };
 }
 

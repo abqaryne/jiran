@@ -575,7 +575,7 @@ On failure there is no summary and no flags; the app shows a message and "Try ag
 | 503 | `{"error":"..."}` | The result could not be saved, or the Worker is not configured |
 
 The phone reads a photo with ML Kit (`ContractPhotoReader`), because Gemini may not see a file before anyone knows that it is a sample (ADR-0011). The Worker recognises the ten samples in
-`backend/functions/fixtures/contracts/` by their text; it is not a general PDF reader. For photo text at least 90% of the words must match, and every number and every "no", "not", "never" and "without" exactly. Gemini always gets the team's own copy of the sample, not the text that was sent. The file is never stored. The result is written with the student's own token.
+`backend/functions/fixtures/contracts/` by their text; it is not a general PDF reader. Photo text must follow one sample from start to end; only single misread letters may differ, never a digit, a "no" or a whole word. Gemini always gets the team's own copy of the sample, not the text that was sent. The file is never stored. The result is written with the student's own token.
 
 ### Adding an AI route to the Worker
 

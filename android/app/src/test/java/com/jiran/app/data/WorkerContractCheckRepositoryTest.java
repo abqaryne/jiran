@@ -22,6 +22,13 @@ public class WorkerContractCheckRepositoryTest {
     }
 
     @Test
+    public void aHugePhotoIsMadeSmallerBeforeItIsReadIntoMemory() {
+        assertEquals(1, ContractPhotoReader.sampleSize(4000, 3000));
+        assertEquals(2, ContractPhotoReader.sampleSize(8000, 6000));
+        assertEquals(16, ContractPhotoReader.sampleSize(50000, 50000));
+    }
+
+    @Test
     public void aFileLargerThanAnySampleIsNotReadFurtherOrSent() throws IOException {
         int most = WorkerContractCheckRepository.MAX_SAMPLE_BYTES;
         byte[] largest = new byte[most];

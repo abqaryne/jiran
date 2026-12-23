@@ -109,12 +109,18 @@ describe('text that the phone read from a photo', () => {
     const find = createSampleFinder(sampleTexts);
     for (const text of sampleTexts) expect(find(text.replace('Landlord', 'Landlrd'))).toBe(text);
   });
-  test.each([['an accent', 'notice', 'notíce'], ['the letter O for a zero', 'AGREEMENT 01', 'AGREEMENT O1']])(
+  test.each([['an accent', 'notice', 'notíce'], ['the letter O for a zero', 'AGREEMENT 01', 'AGREEMENT O1'],
+    ['a lost space and letter', 'one medium', 'onemedum'], ['a lost short word', 'room in a shared', 'room in shared'], ['a lost "in"', 'room in a', 'room a']])(
     'a misreading that ML Kit really makes is accepted: %s', async (label, printed, read) => {
       expect(sample).toContain(printed);
       expect((await send(sample.replace(printed, read))).body.ok).toBe(true);
     });
   test.each([
+    ['swapped amounts', sample.replace('RM 550', 'RM x').replace('RM 1100', 'RM 550').replace('RM x', 'RM 1100')],
+    ['swapped parties', sample.replace('The Tenant pays a deposit', 'The Landlord pays a deposit')],
+    ['an added word', sample.replace('The Tenant pays a deposit', 'Only the Tenant pays a deposit')],
+    ['an added clause', `${sample}\nAlso the Tenant pays for the roof.`],
+    ['a lost "no"', sample.replace('No smoking', 'smoking')],
     ['a lost negation', sample.replace('is not refundable', 'is refundable')],
     ['another amount', sample.replace('RM 1100', 'RM 1200')],
     ['a missing half', sample.slice(0, sample.length / 2)],

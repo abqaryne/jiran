@@ -5,10 +5,12 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.pdf.PdfRenderer;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
@@ -52,6 +54,22 @@ public class ContractPhotoReaderTest {
             }
         }
         assertEquals(Collections.emptyList(), wrong);
+    }
+
+    @Test
+    public void aSidewaysPhotoIsTurnedFirst() throws Exception {
+        File photo = photo("agreement-02");
+        Bitmap upright = BitmapFactory.decodeFile(photo.getPath());
+        Matrix left = new Matrix();
+        left.setRotate(-90);
+        try (FileOutputStream output = new FileOutputStream(photo)) {
+            Bitmap.createBitmap(upright, 0, 0, upright.getWidth(), upright.getHeight(), left, true)
+                    .compress(Bitmap.CompressFormat.JPEG, 80, output);
+        }
+        ExifInterface exif = new ExifInterface(photo.getPath());
+        exif.setAttribute(ExifInterface.TAG_ORIENTATION, String.valueOf(ExifInterface.ORIENTATION_ROTATE_90));
+        exif.saveAttributes();
+        assertEquals(exact(new String(asset("agreement-02.txt"), StandardCharsets.UTF_8)), exact(read(photo)));
     }
 
     @Test
