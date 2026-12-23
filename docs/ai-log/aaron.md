@@ -757,3 +757,15 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** Ary's decision "PDF and photo", reported by Aaron, replaces the PDF-only version. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. No photo from a real camera, no live Gemini call and no run of the whole flow against a Worker. ML Kit adds about 42 MB to the debug APK.
+
+## 2026-12-23 · Report sections and video script · T4.1 (subtask 5), T3.1 (subtask 3)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Rewrite Aaron's drafts, which still described the removed monthly and class-time design.
+- **Prompts (exact):** the prompt of the previous entry ("do the respective prs so all my parts are finish ...").
+- **Output used:** `docs/team/aaron/report-drafts.md`. Branch `feature/t4.1-aaron-drafts`.
+- **How it was tested or checked:** Word counts by script (limits 350 and 400). Two claims were wrong when compared with the code (which jobs use the server key, where photo location data is removed) and were corrected.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** AI-written draft. Aaron must rewrite it in their own words before the report uses it. The deployment and measured performance are missing.
