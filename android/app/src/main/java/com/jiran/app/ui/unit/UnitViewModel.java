@@ -8,7 +8,6 @@ import com.jiran.app.data.Household;
 import com.jiran.app.domain.balance.BalanceCalculator;
 import com.jiran.app.domain.balance.ExpenseSplitter;
 import com.jiran.app.domain.balance.InviteCodePolicy;
-import com.jiran.app.domain.balance.MoneyFormat;
 import com.jiran.app.domain.balance.MoveOutPolicy;
 import com.jiran.app.domain.balance.Transfer;
 import java.util.ArrayList;
@@ -185,7 +184,7 @@ public final class UnitViewModel extends ViewModel {
     public String redeemInviteCode(String rawCode) {
         String code = InviteCodePolicy.normalize(rawCode);
         if (!InviteCodePolicy.isValidFormat(code)) {
-            return "Enter a valid 6-character code (A–Z, 0–9).";
+            return "Enter a valid 6-character code (Aâ€“Z, 0â€“9).";
         }
         saving = true;
         errorMessage = null;
@@ -253,7 +252,7 @@ public final class UnitViewModel extends ViewModel {
         }
         String cleanDesc = description == null ? "" : description.trim();
         if (cleanDesc.isEmpty() || cleanDesc.length() > 200) {
-            return "Enter a short title (1–200 characters).";
+            return "Enter a short title (1Ã¢â‚¬â€œ200 characters).";
         }
         List<Expense.Share> shares;
         try {
@@ -267,7 +266,7 @@ public final class UnitViewModel extends ViewModel {
                 shares = ExpenseSplitter.splitEqual(amountSen, participantUids);
             }
         } catch (IllegalArgumentException invalid) {
-            return invalid.getMessage();
+            return "Check the expense title, amount, and shares, then try again.";
         }
         if (paidByUid == null || paidByUid.trim().isEmpty()) {
             return "Choose who paid.";
@@ -347,7 +346,7 @@ public final class UnitViewModel extends ViewModel {
         try {
             plan = MoveOutPolicy.planMoveOut(household, currentUid(), chosenHostUid, expenses);
         } catch (IllegalArgumentException invalid) {
-            return invalid.getMessage();
+            return "Could not prepare move out. Check your selection and try again.";
         }
         if (plan.action == MoveOutPolicy.Action.CLOSE_HOUSEHOLD) {
             saving = true;
@@ -369,19 +368,7 @@ public final class UnitViewModel extends ViewModel {
             });
             return null;
         }
-        String snapshot = MoneyFormat.ringgit(plan.leaverBalanceSen);
-        if (plan.action == MoveOutPolicy.Action.HANDOVER_HOST) {
-            statusMessage = "Host hand-over prepared (balance snapshot: " + snapshot
-                    + "). Server roster update arrives in E7.2 Row 2.";
-        } else if (plan.action == MoveOutPolicy.Action.CLOSE_LISTING_AND_STAY) {
-            statusMessage = "No successor picked: Listing closes and Household stays (balance snapshot: "
-                    + snapshot + "). Server update arrives in E7.2 Row 2.";
-        } else {
-            statusMessage = "Move-out prepared (balance snapshot: " + snapshot
-                    + "). Server roster update arrives in E7.2 Row 2.";
-        }
-        bump();
-        return null;
+        return "Moving out with other housemates is not available yet.";
     }
 
     public void deleteExpense(Expense target) {

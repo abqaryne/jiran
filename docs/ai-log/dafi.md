@@ -5,7 +5,7 @@
 - Output: Cloned repository jiran, processed bus schedule PDF, set up Git workspace.
 
 
-## 2026-12-21 · Balance and settle-up logic · FR5.1 (E7.1)
+## 2026-12-21 Â· Balance and settle-up logic Â· FR5.1 (E7.1)
 
 - **Human owner:** Dafi
 - **AI tool and model:** Antigravity (Gemini)
@@ -15,11 +15,11 @@
 - **Output used:** `android/app/src/main/java/com/jiran/app/domain/balance/{Transfer,ExpenseSplitter,BalanceCalculator}.java`, `android/app/src/test/java/com/jiran/app/domain/balance/{ExpenseSplitterTest,BalanceCalculatorTest}.java`, `TASKS/E7/E7.1.md`, `TASK.md`.
 - **How it was tested or checked:** Ran `android/gradlew.bat -p android lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` with Studio JBR (`D:\Android Studio\jbr`, OpenJDK 25.0.3) and SDK (`C:\Users\dafia\AppData\Local\Android\Sdk`): `BUILD SUCCESSFUL in 2m 54s` (249 total unit tests, 0 failures, 0 errors, 0 skipped; 13 new in `BalanceCalculatorTest`, 11 new in `ExpenseSplitterTest`). First Gradle attempt in sandbox timed out due to blocked SDK/cache access; initial `java` on PATH was JDK 16.
 - **What the human changed or rejected:** TODO (Dafi)
-- **What the human understands and can explain:** TODO (Dafi) — focus on integer-sen rounding remainder in join order, why `sum(balances) == 0` includes departed members referenced in unsettled expenses, and why exact zero-sum subset partitioning finds fewer transfers than greedy on cases like `{-6, -4, +3, +3, +4}`.
+- **What the human understands and can explain:** TODO (Dafi) â€” focus on integer-sen rounding remainder in join order, why `sum(balances) == 0` includes departed members referenced in unsettled expenses, and why exact zero-sum subset partitioning finds fewer transfers than greedy on cases like `{-6, -4, +3, +3, +4}`.
 - **Limits:** PR review (Ary), human review of core logic (Dafi), QA acceptance checks (Aly), UI integration (E7.3), and server departure snapshot wiring (E7.2 Row 2) are not verified yet. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).
 
 
-## 2026-12-21 · Expenses and balances screens (Unit tab) · FR5.1 (E7.3)
+## 2026-12-21 Â· Expenses and balances screens (Unit tab) Â· FR5.1 (E7.3)
 
 - **Human owner:** Dafi
 - **AI tool and model:** Antigravity (Gemini)
@@ -30,11 +30,11 @@
 - **Output used:** `MoneyFormat.java`, `UnitDataSource.java`, `FirestoreUnitDataSource.java`, `UnitViewModel.java`, `UnitFragment.java`, `AddExpenseSheet.java`, `BalancesSheet.java`, `CreateHouseholdSheet.java`, `fragment_unit.xml`, `item_expense.xml`, `item_balance_row.xml`, `sheet_add_expense.xml`, `sheet_balances.xml`, `sheet_create_household.xml`, `strings_unit.xml`, `MoneyFormatTest.java`, `UnitViewModelTest.java`, `TASKS/E7/E7.3.md`, `TASK.md`.
 - **How it was tested or checked:** Ran `android/gradlew.bat -p android --no-daemon lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` with Studio JBR (`D:\Android Studio\jbr`, OpenJDK 25.0.3) and SDK (`C:\Users\dafia\AppData\Local\Android\Sdk`): `BUILD SUCCESSFUL in 1m 2s` (53 tasks executed; 259 total unit tests, 0 failures, 0 errors, 0 skipped; 2 new in `MoneyFormatTest`, 8 new in `UnitViewModelTest`). Earlier runs caught an unescaped `%` in `strings_unit.xml` (`add_expense_custom_hint_percent`, fixed to `%%`) and OneDrive file locks under `android/app/build/intermediates/` (resolved by removing `android/app/build` before running `--no-daemon`).
 - **What the human changed or rejected:** TODO (Dafi)
-- **What the human understands and can explain:** TODO (Dafi) — review how `UnitViewModel` delegates all arithmetic to E7.1 (`ExpenseSplitter` and `BalanceCalculator`), how `MoneyFormat.memberLabel` hides personal data for `occupant_*` entries, and how `UnitFragment` handles loading, empty, error, closed, and no-Household states.
+- **What the human understands and can explain:** TODO (Dafi) â€” review how `UnitViewModel` delegates all arithmetic to E7.1 (`ExpenseSplitter` and `BalanceCalculator`), how `MoneyFormat.memberLabel` hides personal data for `occupant_*` entries, and how `UnitFragment` handles loading, empty, error, closed, and no-Household states.
 - **Limits:** Stacked on `feature/e7.1-balance-logic` (PR #31). Not verified: emulator/device walkthrough, Figma side-by-side screenshots, TalkBack/200% font scale, live Firestore integration, invite code redemption (E7.2 Row 2), edit-expense form, automatic Room price prefill (E5.3/E7.2 Row 2), Ary's Unit commute guide subtask, and Aly's QA acceptance checks. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).
 
 
-## 2026-12-22 · Move out flow and Host hand-over · FR5.1 (E7.4)
+## 2026-12-22 Â· Move out flow and Host hand-over Â· FR5.1 (E7.4)
 
 - **Human owner:** Dafi
 - **AI tool and model:** Antigravity (Gemini)
@@ -45,11 +45,12 @@
 - **Output used:** `MoveOutPolicy.java`, `MoveOutPolicyTest.java`, `MoveOutSheet.java`, `sheet_move_out.xml`, updates to `UnitDataSource.java`, `FirestoreUnitDataSource.java`, `UnitViewModel.java`, `UnitFragment.java`, `fragment_unit.xml`, `strings_unit.xml`, `UnitViewModelTest.java`, `TASKS/E7/E7.4.md`, `TASK.md`.
 - **How it was tested or checked:** Ran `android/gradlew.bat -p android --no-daemon lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` with Studio JBR (`D:\Android Studio\jbr`, OpenJDK 25.0.3) and SDK (`C:\Users\dafia\AppData\Local\Android\Sdk`) after wiping stale `android/app/build`: `BUILD SUCCESSFUL in 1m 7s` (53 tasks executed; 268 total unit tests, 0 failures, 0 errors, 0 skipped; 7 new in `MoveOutPolicyTest`, 2 new in `UnitViewModelTest`). Earlier runs hit stale `mergeDebugResources` cache under OneDrive sync; fixed by removing `android/app/build`.
 - **What the human changed or rejected:** TODO (Dafi)
-- **What the human understands and can explain:** TODO (Dafi) — review `MoveOutPolicy.planMoveOut` (4 actions: `MEMBER_LEAVES`, `HANDOVER_HOST`, `CLOSE_LISTING_AND_STAY`, `CLOSE_HOUSEHOLD`) and `validateRoomPriceUpdate` (vacant price limit within Unit rent and member acceptance check for other rooms).
+- **What the human understands and can explain:** TODO (Dafi) â€” review `MoveOutPolicy.planMoveOut` (4 actions: `MEMBER_LEAVES`, `HANDOVER_HOST`, `CLOSE_LISTING_AND_STAY`, `CLOSE_HOUSEHOLD`) and `validateRoomPriceUpdate` (vacant price limit within Unit rent and member acceptance check for other rooms).
 - **Limits:** Stacked on `feature/e7.3-expenses-ui`. Not verified: emulator/device walkthrough, Figma side-by-side screenshots, server-side roster removal / Room vacancy / Listing closure / `balanceHistory/{uid}` persistence (E7.2 Row 2), and Aly's QA acceptance checks. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).
 
+- **Review fixes (2026-12-23):** Removed developer text and sheet auto-dismiss when multi-member move-out is unavailable, replaced raw exception messages in `UnitViewModel` with plain student-facing messages, and removed automatic Host successor pre-selection in `MoveOutSheet`. Re-ran Android checks (`BUILD SUCCESSFUL in 1m 19s`).
 
-## 2026-12-22 · Household Group conversion, invite code redemption, and leave snapshot · FR5.1 (E7.2 Row 2)
+## 2026-12-22 Â· Household Group conversion, invite code redemption, and leave snapshot Â· FR5.1 (E7.2 Row 2)
 
 - **Human owner:** Dafi
 - **AI tool and model:** Antigravity (Gemini)
@@ -59,5 +60,7 @@
 - **Output used:** `backend/worker/household-lifecycle.js`, `backend/functions/test/household-lifecycle.test.js`, `InviteCodePolicy.java`, `InviteCodePolicyTest.java`, `JoinHouseholdSheet.java`, `sheet_join_household.xml`, updates to `UnitDataSource.java`, `FirestoreUnitDataSource.java`, `UnitViewModel.java`, `UnitFragment.java`, `strings_unit.xml`, `UnitViewModelTest.java`, `TASKS/E7/E7.2.md`.
 - **How it was tested or checked:** Ran `android/gradlew.bat -p android --no-daemon lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` with Studio JBR (`D:\Android Studio\jbr`, OpenJDK 25.0.3): `BUILD SUCCESSFUL in 1m 14s` (53 tasks executed; `InviteCodePolicyTest` 2/2 passed, `UnitViewModelTest` 11/11 passed). `npm test` in `backend/functions` could not run locally because Node.js/npm is not installed on this machine (runs in GitHub CI).
 - **What the human changed or rejected:** TODO (Dafi)
-- **What the human understands and can explain:** TODO (Dafi) — review `createHouseholdFromGroup` (atomic membership checks across all 2–8 members + dissolving Group), `redeemInviteCode` (7-day TTL, ambiguity check, max 8 members), and `leaveHousehold` (E7.1 balance snapshot + Host handover / Listing closure / last-member closure).
+- **What the human understands and can explain:** TODO (Dafi) â€” review `createHouseholdFromGroup` (atomic membership checks across all 2â€“8 members + dissolving Group), `redeemInviteCode` (7-day TTL, ambiguity check, max 8 members), and `leaveHousehold` (E7.1 balance snapshot + Host handover / Listing closure / last-member closure).
 - **Limits:** Stacked on `feature/e7.4-move-out`. Not verified locally: `npm test` (Node.js/npm absent locally), Worker HTTP route wiring, admin OAuth token injection (Aaron), live Firestore emulator / production deployment, and Aly's QA acceptance checks. Actual hours not recorded here (log in ClickUp).
+
+- **Review fixes (2026-12-23):** Removed developer text from `FirestoreUnitDataSource.redeemInviteCode`, cleared `hostUid` (`null`) in `leaveHousehold` when a Host leaves with no successor, passed `expectedUpdateTime` to `commitJoinHousehold` with a concurrent-join Jest test (`memberUids` <= 8, no overwrite), and documented invite-code regeneration after 7 days as unfinished in `TASKS/E7/E7.2.md`.

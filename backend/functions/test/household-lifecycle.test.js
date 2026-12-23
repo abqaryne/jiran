@@ -46,9 +46,20 @@ function memoryStore(seed = {}) {
       const g = groups.get(groupId);
       groups.set(groupId, {...g, status: 'dissolved'});
     },
-    commitJoinHousehold: async ({householdId, callerUid, memberUids, now: ts}) => {
+    commitJoinHousehold: async ({householdId, callerUid, memberUids, expectedUpdateTime, now: ts}) => {
       const h = households.get(householdId);
-      households.set(householdId, {...h, memberUids, updatedAt: ts});
+      if ((h.updateTime ?? null) !== expectedUpdateTime) {
+        throw new LifecycleError('aborted', 'Concurrent Household update detected; retry');
+      }
+      if (h.memberUids.length >= 8) {
+        throw new LifecycleError('failed-precondition', 'Household is full');
+      }
+      households.set(householdId, {
+        ...h,
+        memberUids,
+        updateTime: (h.updateTime || 0) + 1,
+        updatedAt: ts,
+      });
       memberships.set(callerUid, householdId);
     },
     commitLeaveHousehold: async ({
@@ -218,10 +229,12 @@ test('leaveHousehold writes E7.1 balance snapshot, handles Host handover, listin
     listings: {lst1: {status: 'active'}},
   });
 
-  // Host leaves without successor -> listing closes, Household stays active.
+  // Host leaves without successor -> listing closes, hostUid cleared, Household stays active.
   const hostLeave = await leaveHousehold(store, {householdId: 'h1', leavingUid: 'u1', now});
   expect(hostLeave.balanceSen).toBe(6000);
   expect(hostLeave.closedListingId).toBe('lst1');
+  expect(hostLeave.nextHostUid).toBeNull();
+  expect(store.households.get('h1').hostUid).toBeNull();
   expect(store.listings.get('lst1').status).toBe('closed');
   expect(store.balanceHistory.get('h1/u1').balanceSen).toBe(6000);
   expect(store.memberships.has('u1')).toBe(false);
@@ -233,4 +246,31 @@ test('leaveHousehold writes E7.1 balance snapshot, handles Host handover, listin
   expect(lastLeave.closedHousehold).toBe(true);
   expect(store.households.get('h1').status).toBe('closed');
   expect(store.households.get('h1').memberUids).toEqual(['u3']);
+});
+
+test('concurrent redeemInviteCode calls cannot overwrite members or exceed 8', async () => {
+  const store = memoryStore({
+    households: {
+      h1: {
+        householdId: 'h1',
+        status: 'active',
+        hostUid: 'u1',
+        memberUids: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7'],
+        inviteCode: 'CONC88',
+        updateTime: 1,
+        createdAt: now,
+      },
+    },
+  });
+
+  const results = await Promise.allSettled([
+    redeemInviteCode(store, {inviteCode: 'CONC88', callerUid: 'u8', now}),
+    redeemInviteCode(store, {inviteCode: 'CONC88', callerUid: 'u9', now}),
+  ]);
+  const fulfilled = results.filter(r => r.status === 'fulfilled');
+  const rejected = results.filter(r => r.status === 'rejected');
+  expect(fulfilled).toHaveLength(1);
+  expect(rejected).toHaveLength(1);
+  expect(rejected[0].reason.code).toBe('aborted');
+  expect(store.households.get('h1').memberUids).toHaveLength(8);
 });

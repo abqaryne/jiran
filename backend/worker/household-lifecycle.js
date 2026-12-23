@@ -164,10 +164,13 @@ async function redeemInviteCode(store, {inviteCode, callerUid, now = new Date()}
   if (members.length >= MAX_MEMBERS) fail('failed-precondition', 'Household is full');
 
   const nextMembers = [...members, callerUid];
+  // Pass expectedUpdateTime so the persistence adapter enforces an atomic transaction /
+  // currentDocument.updateTime precondition and re-checks memberUids.length < MAX_MEMBERS.
   await store.commitJoinHousehold({
     householdId: household.householdId,
     callerUid,
     memberUids: nextMembers,
+    expectedUpdateTime: household.updateTime ?? null,
     now,
   });
   return {householdId: household.householdId, memberUids: nextMembers};
@@ -211,8 +214,12 @@ async function leaveHousehold(store, {householdId, leavingUid, chosenHostUid = n
         fail('invalid-argument', 'Next Host must be a remaining Household member');
       }
       nextHostUid = chosenHostUid;
-    } else if (household.listingId) {
-      closeListingId = household.listingId;
+    } else {
+      // Leaving Host must no longer be recorded as Host when nobody accepts.
+      nextHostUid = null;
+      if (household.listingId) {
+        closeListingId = household.listingId;
+      }
     }
   } else if (chosenHostUid) {
     fail('permission-denied', 'Only the Host can hand over the Host role');
