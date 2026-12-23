@@ -1,0 +1,21 @@
+FICTIONAL SAMPLE AGREEMENT - written by the Jiran team for testing the contract check (E8.2).
+All names, places and amounts are invented. This is not a real contract.
+
+ROOM TENANCY AGREEMENT 04
+
+1. Parties
+This agreement is between Landlord D (the Landlord) and Tenant D (the Tenant).
+2. Term and renewal
+The term is 12 months. At the end of the term this agreement renews automatically for another 12 months unless the Tenant gives written notice at least 3 months before the end of the term.
+3. Rent
+The rent is RM 500 per month, paid by bank transfer by the 5th day of each month.
+4. Deposit
+The Tenant pays a deposit of RM 1000, returned within 14 days after the tenancy ends, less the cost of any damage.
+5. Cleaning fee
+A cleaning fee of RM 150 is deducted from the deposit when the tenancy ends, whatever the condition of the room.
+6. Repairs
+The Landlord repairs the structure and the appliances supplied. The Tenant pays for damage the Tenant causes.
+7. Notice
+To end this agreement the Tenant must give 3 months' written notice. The Landlord may end it by giving 7 days' notice.
+8. Utilities
+The Tenant pays a share of the electricity and water bills each month, according to the bills.

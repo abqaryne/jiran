@@ -17,28 +17,45 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.core.widget.TextViewCompat;
 import com.jiran.app.R;
+import com.jiran.app.data.ChatRepository;
 import com.jiran.app.data.ConnectionGateway;
+import com.jiran.app.data.FirestoreChatRepository;
 import com.jiran.app.data.FirestoreRequestsRepository;
 import com.jiran.app.data.RequestsRepository;
 import com.jiran.app.databinding.FragmentMessagesBinding;
+import com.jiran.app.databinding.ItemChatRowBinding;
 import com.jiran.app.databinding.ItemRequestReceivedBinding;
 import com.jiran.app.databinding.ItemRequestSentBinding;
+import com.jiran.app.domain.chat.ChatSummary;
 import com.jiran.app.domain.request.ConnectionRequest;
 import com.jiran.app.ui.auth.LauncherActivity;
+import com.jiran.app.ui.chat.ChatFragment;
+import com.jiran.app.ui.chat.ChatListViewModel;
+import com.jiran.app.ui.chat.ChatRows;
 import com.jiran.app.ui.common.InfoBannerView;
 import com.jiran.app.ui.common.JiranSnackbar;
+import com.jiran.app.ui.movein.MoveInCardFragment;
 import java.util.List;
 
-/** E5.1 Messages: Chats (E5.2) and Requests. Received requests are accepted or declined here or in the detail. */
+/**
+ * E5.1 and E5.2 Messages: Chats (one per Connection, newest first) and Requests. Received requests are accepted or
+ * declined here or in the detail.
+ */
 public class MessagesFragment extends Fragment {
     private static final String TAB = "tab";
     private FragmentMessagesBinding binding;
     private MessagesViewModel model;
-    private boolean requestsTab = true;
+    private ChatListViewModel chats;
+    private boolean requestsTab;
     private boolean leaving;
 
     protected RequestsRepository createRepository() { return new FirestoreRequestsRepository(); }
     protected ConnectionGateway createGateway() { return new ConnectionGateway.Unavailable(); }
+    protected ChatRepository createChatRepository() { return new FirestoreChatRepository(); }
+    protected void openChat(String chatId) {
+        NavHostFragment.findNavController(this).navigate(R.id.chatFragment, ChatFragment.args(chatId));
+    }
+    protected MoveInCardFragment createMoveInCard() { return new MoveInCardFragment(); }
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
     protected void openRequest(String id) {
         Bundle args = new Bundle();
@@ -58,7 +75,13 @@ public class MessagesFragment extends Fragment {
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
         model = viewModel(this, createRepository(), createGateway());
-        requestsTab = state == null || state.getBoolean(TAB, true);
+        chats = new ViewModelProvider(this, new ViewModelProvider.Factory() {
+            @NonNull @Override @SuppressWarnings("unchecked")
+            public <T extends ViewModel> T create(@NonNull Class<T> type) {
+                return (T) new ChatListViewModel(createChatRepository());
+            }
+        }).get(ChatListViewModel.class);
+        requestsTab = state != null && state.getBoolean(TAB, false);
     }
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -68,22 +91,33 @@ public class MessagesFragment extends Fragment {
     }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        if (getChildFragmentManager().findFragmentById(R.id.messages_move_in) == null) {
+            getChildFragmentManager().beginTransaction().add(R.id.messages_move_in, createMoveInCard()).commit();
+        }
         binding.messagesBack.setOnClickListener(button -> closeScreen());
         binding.messagesTabChats.setOnClickListener(tab -> selectTab(false));
         binding.messagesTabRequests.setOnClickListener(tab -> selectTab(true));
-        binding.messagesRetry.setOnClickListener(button -> model.reload());
+        binding.messagesRetry.setOnClickListener(button -> {
+            if (requestsTab) {
+                model.reload();
+            } else {
+                chats.reload();
+            }
+        });
         ViewCompat.setOnApplyWindowInsetsListener(view, (target, insets) -> {
             androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             target.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
         model.changes().observe(getViewLifecycleOwner(), ignored -> render());
+        chats.changes().observe(getViewLifecycleOwner(), ignored -> render());
         ViewCompat.requestApplyInsets(view);
     }
 
     @Override public void onStart() {
         super.onStart();
         if (model.state() != MessagesViewModel.State.LOADING && model.deciding() == null) { model.reload(); }
+        if (chats.state() != ChatListViewModel.State.LOADING) { chats.reload(); }
     }
 
     private void selectTab(boolean requests) {
@@ -94,7 +128,7 @@ public class MessagesFragment extends Fragment {
     private void render() {
         if (binding == null || leaving) { return; }
         MessagesViewModel.State state = model.state();
-        if (state == MessagesViewModel.State.AUTH) {
+        if (state == MessagesViewModel.State.AUTH || chats.state() == ChatListViewModel.State.AUTH) {
             leaving = true;
             startActivity(new Intent(requireContext(), LauncherActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
@@ -105,8 +139,13 @@ public class MessagesFragment extends Fragment {
                 : getString(R.string.messages_tab_requests_count, received.size()));
         tabStyle(binding.messagesTabChats, !requestsTab);
         tabStyle(binding.messagesTabRequests, requestsTab);
-        binding.messagesChatsEmpty.setVisibility(requestsTab ? View.GONE : View.VISIBLE);
         binding.messagesRequests.setVisibility(requestsTab && state == MessagesViewModel.State.READY ? View.VISIBLE : View.GONE);
+        if (!requestsTab) {
+            renderChats();
+            return;
+        }
+        binding.messagesChatsEmpty.setVisibility(View.GONE);
+        binding.messagesChats.setVisibility(View.GONE);
         renderStatus(state);
         if (state != MessagesViewModel.State.READY) { return; }
         binding.messagesReceived.removeAllViews();
@@ -116,6 +155,33 @@ public class MessagesFragment extends Fragment {
         List<ConnectionRequest> sent = model.sent();
         for (int i = 0; i < sent.size(); i++) { addSent(sent.get(i), i == sent.size() - 1); }
         if (sent.isEmpty()) { emptyRow(binding.messagesSent, R.string.messages_none_sent); }
+    }
+
+    private void renderChats() {
+        ChatListViewModel.State state = chats.state();
+        List<ChatSummary> list = chats.chats();
+        boolean ready = state == ChatListViewModel.State.READY;
+        int status = state == ChatListViewModel.State.LOADING ? R.string.chats_loading
+                : state == ChatListViewModel.State.ERROR ? R.string.chats_load_error : 0;
+        binding.messagesStatus.setVisibility(status == 0 ? View.GONE : View.VISIBLE);
+        if (status != 0) {
+            binding.messagesStatus.setKind(state == ChatListViewModel.State.ERROR
+                    ? InfoBannerView.Kind.WARNING : InfoBannerView.Kind.INFO);
+            binding.messagesStatus.setText(getString(status));
+        }
+        binding.messagesRetry.setVisibility(state == ChatListViewModel.State.ERROR ? View.VISIBLE : View.GONE);
+        binding.messagesChatsEmpty.setVisibility(ready && list.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.messagesChats.setVisibility(ready ? View.VISIBLE : View.GONE);
+        binding.messagesChats.removeAllViews();
+        if (!ready) { return; }
+        for (int i = 0; i < list.size(); i++) {
+            ChatSummary chat = list.get(i);
+            ItemChatRowBinding row = ItemChatRowBinding.inflate(getLayoutInflater(), binding.messagesChats, false);
+            ChatRows.bind(requireContext(), row, chat, chats.me());
+            if (i == list.size() - 1) { row.getRoot().setBackground(null); }
+            row.getRoot().setOnClickListener(item -> openChat(chat.chatId));
+            binding.messagesChats.addView(row.getRoot());
+        }
     }
 
     private void renderStatus(MessagesViewModel.State state) {

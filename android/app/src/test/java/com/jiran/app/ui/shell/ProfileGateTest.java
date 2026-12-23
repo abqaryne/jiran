@@ -19,6 +19,12 @@ public final class ProfileGateTest {
     @Before
     public void setUp() {
         ProfileRepository repository = new ProfileRepository() {
+            @Override public void loadOwn(OwnCallback callback) { }
+
+            @Override public void savePhoneShared(boolean shared, Callback callback) { }
+
+            @Override public void savePhone(String phoneNumber, Callback callback) { }
+
             @Override
             public String signUpName() {
                 return "";

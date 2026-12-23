@@ -1,0 +1,23 @@
+FICTIONAL SAMPLE AGREEMENT - written by the Jiran team for testing the contract check (E8.2).
+All names, places and amounts are invented. This is not a real contract.
+
+ROOM TENANCY AGREEMENT 01
+
+1. Parties
+This agreement is between Landlord A (the Landlord) and Tenant A, a university student (the Tenant).
+2. Room and term
+The Tenant rents one medium room in a shared unit at Residensi Contoh, Jalan Contoh 1, Kuala Lumpur, for 12 months.
+3. Rent
+The rent is RM 550 per month, paid by bank transfer on or before the 7th day of each month.
+4. Deposit
+The Tenant pays a deposit of RM 1100 before moving in. The deposit is not refundable in any case.
+5. Repairs
+The Landlord repairs the structure, wiring, plumbing and the appliances supplied with the room. The Tenant pays for damage the Tenant causes.
+6. Utilities
+The Tenant pays a fixed utilities fee of RM 60 per month. The Landlord may change this fee at any time.
+7. Entry by the Landlord
+The Landlord may enter the room at any time, with or without notice, for any reason.
+8. Ending the tenancy
+Either party may end this agreement by giving one month's written notice.
+9. House rules
+No smoking inside the unit. Quiet hours are from 11 pm to 7 am.

@@ -138,6 +138,29 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 |---|---|---|---|---|
 | `photoUrl` | string | No | Owner | Cloudinary image URL `[DRAFT]`. `[PROPOSED]` |
 
+#### Subcollection: `users/{uid}/fcmTokens/{tokenId}`
+- **Source:** PRD FR3.3, E5.4 (Notifications).
+- **Purpose:** Stores private per-user FCM device registration tokens for push delivery; deleted on logout so signed-out devices no longer receive pushes.
+- **Document ID:** `{tokenId}` (SHA-256 hex digest of the FCM token, matching `[A-Za-z0-9_.:-]{1,256}`).
+- **Access Rule:** Readable, creatable, updatable, and deletable strictly by the owner (`isOwner(uid)`).
+
+| Field Name | Type | Required | Who May Write | Notes |
+|---|---|---|---|---|
+| `token` | string | Yes | Owner | FCM device registration token (1–4096 chars). `E5.4` |
+| `platform` | string | Yes | Owner | Device platform (`"android"`). `E5.4` |
+| `updatedAt` | timestamp | Yes | Owner | Server timestamp of token registration/refresh. `E5.4` |
+#### Subcollection: `users/{uid}/savedRooms/{roomId}`
+- **Source:** PRD FR2.2, E3.1 (Saved rooms).
+- **Purpose:** Stores a student's bookmarked vacant rooms for quick access on the Saved rooms screen.
+- **Document ID:** `{roomId}` (matches `rooms/{roomId}`).
+- **Access Rule:** Readable and writable strictly by the owner (`isOwner(uid)`).
+
+| Field Name | Type | Required | Who May Write | Notes |
+|---|---|---|---|---|
+| `roomId` | string | Yes | Owner | Foreign key to `rooms/{roomId}`. `E3.1` |
+| `listingId` | string | Yes | Owner | Foreign key to `listings/{listingId}`. `E3.1` |
+| `savedAt` | timestamp | Yes | Owner | Server timestamp when saved. `E3.1` |
+
 ---
 
 ### 2.2 Collection: `areas`
@@ -166,8 +189,8 @@ until E2.2 implements the publication gate. Query own Listings by `ownerUid`;
 future public search must filter `status == active` and `expiresAt > now`. Drafts have no expiry timestamp.
 Listing writes validate allowed fields, integer sen, coordinates, immutable
 identity/creation time and server update time. Photo URLs must use the Listing's
-Cloudinary path. Initial `residentUids` is `[ownerUid]` and client updates cannot
-change it. Live provider verification remains pending.
+Cloudinary path. Initial `residentUids` is `[ownerUid]`; since E5.3 the Host may append
+one eligible person at a time. Live provider verification remains pending.
 
 **E2.3 Subtask 3 (23 Nov 2026, prototype for review):** verified UM Hosts may edit
 their published Listings without changing identity, creation time, sample flag or
@@ -216,7 +239,7 @@ zero-vacancy detection remains in the repository/E5.3. Changes are local, not de
 | Field Name | Type | Required | Who May Write | Notes |
 |---|---|---|---|---|
 | `exactAddress` | string | Yes | Host | The exact Unit: block, floor and door number (e.g. "A-12-03"). Since 11 Nov 2026 the Building's street address is the public `buildingAddress`. `NFR2`, `E2.1` |
-| `residentUids` | array<string> | Yes | Host / Server | Array of Auth UIDs of residents currently living in this listing unit (including the Host). `NFR2`, `[PROPOSED]` |
+| `residentUids` | array<string> | Yes | Host / Server | Array of Auth UIDs of residents of this listing unit (including the Host), at most 10. The Host may append one eligible person at a time when marking a Room occupied (same condition as `rooms.occupiedByUid`); removing someone is server-only (E7.4). `NFR2` |
 
 ---
 
@@ -281,7 +304,7 @@ Worker-owned Connection document.
 - **Purpose:** Individual rooms within a posted listing. Room search operates on vacant room cards.
 - **Document ID:** `{roomId}` (auto-generated ID).
 - **Used by:** Module 2 (FR2.1, FR2.2), Module 4 (FR4.2).
-- **Access Rule:** Same visibility as the parent Listing: Rooms of a draft are readable only by its Host; Rooms of an active, closed or expired Listing by verified UM students. Writable only by the Host of the associated listing (`isListingHost(listingId)`), with field checks (`validRoom`, 21 Nov 2026): exact fields, type and status values, `priceSen` an integer from 0 to the Unit's `totalRentSen`, `occupiedByUid` only on an occupied Room, `listingId` and `createdAt` unchanged on update, `updatedAt` = request time. The sum over all Rooms is not checked by Rules (section 5).
+- **Access Rule:** Same visibility as the parent Listing: Rooms of a draft are readable only by its Host; Rooms of an active, closed or expired Listing by verified UM students. The named occupant may also query their Room by `occupiedByUid` and write `movedInAt` once (E5.3). Otherwise writable only by the Host of the associated listing (`isListingHost(listingId)`), with field checks (`validRoom`, 21 Nov 2026): exact fields, type and status values, `priceSen` an integer from 0 to the Unit's `totalRentSen`, `occupiedByUid` only on an occupied Room, `listingId` and `createdAt` unchanged on update, `updatedAt` = request time. The sum over all Rooms is not checked by Rules (section 5).
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
@@ -290,7 +313,8 @@ Worker-owned Connection document.
 | `type` | string | Yes | Host | Room type: `"master"`, `"medium"`, `"small"`. `FR2.1`, `E2.2` |
 | `priceSen` | number | Yes | Host | Monthly room rent price in integer sen (RM). Price Rule: sum of all room prices for listing <= `listings.totalRentSen`. `FR2.1`, `E2.2` |
 | `status` | string | Yes | Host | Room status: `"vacant"`, `"occupied"`. `FR2.1`, `E2.3` |
-| `occupiedByUid` | string | No | Host | Auth UID of resident occupying the room (if signed-in user). `[PROPOSED]` |
+| `occupiedByUid` | string | No | Host | Auth UID of the person the Host named (E5.3). Only the Host, or a person with an active Connection with the Host, or with an accepted request for this Listing while no Connection document exists yet; never on a draft. Absent when the occupant has no Jiran account. |
+| `movedInAt` | timestamp | No | Named occupant only | E5.3 move-in confirmation, server time, written once by `occupiedByUid`. The Host cannot write or keep it for another person; it goes away when the Room changes occupant. **Household membership needs `status = 'occupied'`, `occupiedByUid` and `movedInAt` together** (E7.2, server). |
 | `createdAt` | timestamp | Yes | Host (on create) | Creation timestamp. `[PROPOSED]` |
 | `updatedAt` | timestamp | Yes | Host | Last update timestamp. `[PROPOSED]` |
 
@@ -319,7 +343,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 
 ### 2.8 Collection: `matches`
 - **Source:** PRD Section 8 (`matches` collection) and PRD Module 3 (FR3.2, FR3.3). Aligned with `backend/functions/src/match.js` and `docs/engineering/api-contracts.md`.
-- **Purpose:** Pairwise compatibility score, factor similarities, AI/rule match reasons, overlapping class days, and Connection request status. Proves Connection between roommate matches when `status == "connected"`.
+- **Purpose:** Pairwise compatibility score, factor similarities, AI/rule match reasons, and Connection request status. Proves Connection between roommate matches when `status == "connected"`.
 - **Document ID:** `{matchId}` (Alphabetically sorted `"{uidA}_{uidB}"`).
 
 > **Deterministic Document ID Note:** The document ID `{matchId}` is constructed by sorting the two participant Firebase Auth UIDs lexicographically/alphabetically (`uidA < uidB ? "${uidA}_${uidB}" : "${uidB}_${uidA}"`). This ensures a deterministic path for Security Rules lookups via `get()` without querying collections.
@@ -341,7 +365,6 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `aiReasons` | array<string> | No | Server | AI-generated explanation strings (if AI call succeeded). `FR3.2` |
 | `aiGenerated` | boolean | Yes | Server | `true` if `aiReasons` are AI-generated; `false` if rule fallback was used. `FR3.2`, `FR6.3` |
 | `fallbackUsed` | boolean | Yes | Server | `true` if rule-generated fallback reasons were used. `FR3.2` |
-| `overlappingClassDays` | array<number> \| null | No | Server | Always `null` since 10 Nov 2026: there is no class timetable. Kept only because `match.js` still returns it. `FR3.2` |
 | `statusA` | string | Yes | User A | User A side: `"none"`, `"requested"`, `"accepted"`, `"rejected"`. Rules (E6.4): `"requested"` only from `"none"` while the other side is `"none"`; `"accepted"` only from `"none"` when the other side is `"requested"`; `"rejected"` (Pass, decline or withdraw) only from `"none"` or `"requested"` while the other side has not accepted. Nothing reopens. `FR3.3`, `E5.1`, `E6.4` |
 | `statusB` | string | Yes | User B | User B side, same rules as `statusA`. `FR3.3`, `E5.1`, `E6.4` |
 | `messageA` | string | No | User A | Request message, 1 to 300 characters, written only together with `statusA: "requested"`. `FR3.3`, `E6.4` |
@@ -360,11 +383,11 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
 | `groupId` | string | Yes | Member (on create) | Unique group ID. `PRD Section 8` |
-| `memberUids` | array<string> | Yes | Member | Array of member Auth UIDs. 1 member while forming (the creator), at most `maxMembers`; 2 or more to confirm. `FR3.3`, `E9.2` |
+| `memberUids` | array<string> | Yes | Creator | Starts as `[createdByUid]`; the creator accepts or declines join requests and is the only client allowed to change the roster. A student's first Group membership is not client-added at creation. At most `maxMembers`; 2 or more to confirm. `FR3.3`, `E9.2` |
 | `targetListingId` | string | No | Member | Foreign key to `listings/{listingId}` if targeting a Jiran listing. `FR3.3` |
 | `targetEvalId` | string | No | Member | Foreign key to `unitEvaluations/{evalId}` if targeting an evaluated unit. `[PROPOSED]` |
 | `maxMembers` | number | Yes | Creator | Maximum group size, integer 2 to 8, never below the current number of members. Replaces `spots`. `FR3.3`, `E9.2` `[PROPOSED]` |
-| `createdByUid` | string | Yes | Creator (on create) | The creator, who accepts or declines join requests. `E9.2` `[PROPOSED]` |
+| `createdByUid` | string | Yes | Creator (on create) | Immutable client-side. The creator, who accepts or declines join requests and alone may change `memberUids`. `E9.2` `[PROPOSED]` |
 | `name` | string | No | Creator | Optional group name, up to 60 characters. `[PROPOSED]` |
 | `inviteCode` | string | Yes | Server | 6-character code that lets a student send a join request. Not readable by non-members; checked by the server. `[PROPOSED]` |
 | `inviteExpiresAt` | timestamp | Yes | Server | The code is valid for 7 days; the creator can make a new one. A Group of one is dissolved when the code expires unused. `[PROPOSED]` |
@@ -398,7 +421,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `referenceUrl` | string | No | Creator | Text note typed by user (e.g., PropertyGuru note; never fetched by server). `FR2.3` |
 | `totalRentSen` | number | Yes | Creator | Total monthly unit rent in integer sen (RM). `FR2.3`, `E9.1` |
 | `depositSen` | number | No | Creator | Deposit amount in integer sen (RM). `FR2.3`, `E9.1` |
-| `rooms` | array<map> | Yes | Creator | `[{ type: string ("master"/"medium"/"small"), priceSen: number, assignedUid: string }]`. Sum must equal `totalRentSen`. `FR2.3`, `E9.1` |
+| `rooms` | array<map> | Yes | Creator | `[{ type: string ("master"/"medium"/"small"), priceSen: number, assignedUid?: string }]`. `assignedUid` may be absent, null, or empty until assigned; each non-empty UID may occur once. Sum must equal `totalRentSen`. `FR2.3`, `E9.1` |
 | `createdAt` | timestamp | Yes | Creator (on create) | Creation timestamp. `PRD Section 8` |
 | `expiresAt` | timestamp | Yes | Creator / Server | Auto-deletion timestamp (90 days if not attached to a Group). `PRD Section 8` `[PROPOSED]` |
 
@@ -509,16 +532,14 @@ The server leave workflow must capture this snapshot atomically with roster remo
 ### 2.15 Collection: `chats` `[PROPOSED]`
 - **Source:** `[PROPOSED]` (Addresses PRD Open Question 5: "A store for chat is still missing").
 - **Purpose:** Private messaging channels between connected users or Host/applicant pairs.
-- **Document ID:** `{chatId}` (auto-generated ID or `"{uidA}_{uidB}"`).
+- **Document ID:** `{pairId}`, the same ID as `connections/{pairId}` (the two UIDs sorted and joined with `_`); one chat per Connection (E5.2, 16 Dec 2026).
 - **Used by:** Module 3 (FR3.3), Module 6 (FR6.2).
-- **Access Rule:** Readable strictly by participants in `participantUids`. Creation is permitted strictly for exactly two participants who have an active Connection (`connections/{pairId}` with status `"active"`). Strangers without an active Connection cannot create a chat channel.
+- **Access Rule:** Readable strictly by the two people named in the ID and `participantUids`. Creation is permitted strictly for exactly two participants who have an active Connection (`connections/{pairId}` with status `"active"`), with only `chatId`, `participantUids`, `createdAt` and `lastMessageAt` (server times). Strangers without an active Connection cannot create a chat channel. Sending moves only `lastMessageAt`, and only while the Connection is active; after it ends the chat is read-only.
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
 | `chatId` | string | Yes | Participant | Unique chat channel ID. `E5.2` `[PROPOSED]` |
 | `participantUids` | array<string> | Yes | Participant | UIDs of the two chat participants. `FR3.3`, `E5.2` `[PROPOSED]` |
-| `listingId` | string | No | Participant | Associated listing ID if chat originated from a room. `E5.2` `[PROPOSED]` |
-| `matchId` | string | No | Participant | Associated match ID. `E5.2` `[PROPOSED]` |
 | `createdAt` | timestamp | Yes | Participant | Channel creation timestamp. `E5.2` `[PROPOSED]` |
 | `lastMessageAt` | timestamp | Yes | Participant | Timestamp of latest message. `E5.2` `[PROPOSED]` |
 
@@ -530,10 +551,13 @@ The server leave workflow must capture this snapshot atomically with roster remo
 |---|---|---|---|---|
 | `messageId` | string | Yes | Sender (on create) | Unique message ID. `E5.2` `[PROPOSED]` |
 | `senderUid` | string | Yes | Sender (on create) | Auth UID of sender. `E5.2` `[PROPOSED]` |
-| `text` | string | Yes | Sender | Text content. `E5.2` `[PROPOSED]` |
-| `attachmentType` | string | No | Sender | Attachment type: `"photo"`, `"none"`. (Note: contract files are processed ephemerally from local file selection and never stored as chat attachments). `FR6.2` `[PROPOSED]` |
-| `attachmentUrl` | string | No | Sender | Cloudinary image URL `[DRAFT]` if photo attachment is present. `FR6.2` `[PROPOSED]` |
-| `sentAt` | timestamp | Yes | Sender (on create) | Sent timestamp. `E5.2` `[PROPOSED]` |
+| `kind` | string | Yes | Sender (on create) | `"text"`, `"photo"`, `"viewing"` or `"viewingAccepted"`. `E5.2` |
+| `text` | string | Yes | Sender | Up to 2000 characters; 1 or more (trimmed) for `text`, empty for the viewing kinds. `E5.2` |
+| `attachmentType` | string | Yes | Sender | `"photo"` for a photo, else `"none"`. Contract files are processed ephemerally from local file selection and never stored as chat attachments. `FR6.2` |
+| `attachmentUrl` | string | Photo only | Sender | `https://res.cloudinary.com/...` image URL. `FR6.2` |
+| `viewingAt` | timestamp | Viewing only | Sender | Proposed viewing time; later than the server time when sent. `FR3.3`, `E5.2` |
+| `replyTo` | string | No | Sender | On `viewing`: the proposal it changes. On `viewingAccepted` (required): the other person's proposal being confirmed. `E5.2` |
+| `sentAt` | timestamp | Yes | Sender (on create) | Server time. Messages are never updated or deleted by clients. `E5.2` |
 
 ---
 
@@ -552,15 +576,29 @@ The server leave workflow must capture this snapshot atomically with roster remo
 
 ### 2.17 Optional Collections `[PROPOSED]` & Deferred Collections
 
-#### `reports` `[PROPOSED]`
-- **Source:** `[PROPOSED]` (PRD Module 2 acceptance criteria: "users can report a listing or review").
-- **Purpose:** User reporting mechanism for inappropriate listings, reviews, or chat messages.
-- **Fields:** `reportId` (string), `reporterUid` (string), `targetType` (string: `"listing"`/`"review"`/`"user"`), `targetId` (string), `reason` (string), `createdAt` (timestamp), `resolved` (boolean).
+#### `reports`
+- **Source:** PRD Module 2 acceptance criteria ("users can report a listing or review"); listing reports built in E4.1.
+- **Purpose:** User reporting mechanism for inappropriate listings. Other target types (reviews, users) stay `[PROPOSED]` and are denied by Rules until a story adds them.
+- **Document ID:** `{listingId}_{reporterUid}`, so one student reports a Listing once.
+- **Fields:** `reporterUid` (string, the signed-in user), `targetType` (`"listing"`), `targetId` (string, the Listing ID), `reason` (`"not_real"`/`"money_before_viewing"`/`"not_a_room"`/`"other"`), `note` (optional string, 1 to 500 characters, trimmed), `resolved` (boolean, `false` on create), `createdAt` (server timestamp).
+- **Access:** create only, by a verified student who is not the Host, on a Listing that exists and is not a draft. Nobody reads, updates or deletes from the app; moderators use the console (E4.1 Access table).
 
-#### `notifications` `[PROPOSED]`
-- **Source:** `[PROPOSED]` (PRD Open Question 5 candidate collections).
-- **Purpose:** In-app notification delivery log and FCM push history.
-- **Fields:** `notificationId` (string), `recipientUid` (string), `title` (string), `body` (string), `type` (string), `data` (map), `read` (boolean), `createdAt` (timestamp).
+#### `notifications` (E5.4)
+- **Source:** PRD Open Question 5, E5.4 (Notifications).
+- **Purpose:** Worker-created in-app notification inbox and FCM push log. Payloads carry only `type` and `targetId` so lock screens and notification logs never expose chat message bodies, phone numbers, or other private contact details.
+- **Document ID:** `{notificationId}` (auto-generated ID).
+- **Access Rule:** Readable strictly by the recipient (`isVerifiedUmUser() && resource.data.recipientUid == request.auth.uid`). Recipient may update only the `read` boolean flag (`affectedKeys().hasOnly(['read'])` and `read is bool`). Client create and delete are denied (`false`); only the server-side Cloudflare Worker creates notification documents.
+
+| Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
+|---|---|---|---|---|
+| `notificationId` | string | Yes | Cloudflare Worker | Unique notification document ID. `E5.4` |
+| `recipientUid` | string | Yes | Cloudflare Worker | Auth UID of the recipient student. `E5.4` |
+| `title` | string | Yes | Cloudflare Worker | Short generic title (never private message text or contact details). `E5.4` |
+| `body` | string | Yes | Cloudflare Worker | Short generic summary (never chat message body or phone numbers). `E5.4` |
+| `type` | string | Yes | Cloudflare Worker | One of `"connection_request"`, `"request_accepted"`, `"request_declined"`, `"chat_message"`, `"chore_reminder"`, `"rule_change"`. `E5.4`, `E7.5`, `E7.6` |
+| `data` | map | Yes | Cloudflare Worker | `{ type: string, targetId: string }` — deep-link target ID + type only; never message text or phone numbers. `E5.4` |
+| `read` | boolean | Yes | Recipient (update `read` only) | `false` on creation; recipient marks `true` when read. `E5.4` |
+| `createdAt` | timestamp | Yes | Cloudflare Worker | Server creation timestamp. `E5.4` |
 
 #### Deferred: `commuteGroups` & `commuteMembers` (Module 7 - P2)
 - **Scope Note:** Shared commute group collections (`commuteGroups` and `commuteMembers`) described in Module 7 are deferred to P2 and excluded from the core P0/P1 database schema.
@@ -574,7 +612,7 @@ In compliance with the **Retention Principle of PDPA 2010** (personal data must 
 | Collection / Data | PRD / ASSUMPTIONS Value | Schema Retention Policy Value | Deletion Mechanism `[OPEN QUESTION]` | PDPA 2010 Justification `[DRAFT]` |
 |---|---|---|---|---|
 | `contractChecks` | **30 days** (PRD FR6.2 / Section 8, ASSUMPTIONS #8) | **30 days** | `[OPEN QUESTION for Aaron]` | Analysis result is temporary. Tenancy agreements contain highly confidential terms; 30 days allows sufficient time for student review before permanent purge. |
-| Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | `[OPEN QUESTION for Aaron]` | Evaluations not linked to an active Group expire after 90 days as market prices change and search intent ends. |
+| Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | Worker cleanup service in `backend/worker/household-cleanup.js`; Cron/admin-auth integration remains Aaron's work | Evaluations not linked to a Group expire after 90 days as market prices change and search intent ends. |
 | Closed `listings` | **30 days** (PRD FR2.2 acceptance criteria: listing closes after 30 days if not renewed; ASSUMPTIONS #8) | **30 days** after closing/expiry | `[OPEN QUESTION for Aaron]` | Inactive/closed listings are purged 30 days after closing unless renewed by Host, preventing stale search results. |
 | Closed `households` | **6 months** (PRD FR5.1 acceptance criteria, ASSUMPTIONS #8) | **6 calendar months** after closure | Gathan: query/service; Aaron: Cron/admin token | Retained read-only for 6 months after household dissolution so former housemates can verify and settle lingering debt balances before complete purge. |
 | `chats` & messages | *Not explicitly specified in PRD* | **Duration of Connection + 30 days** (counted from `connections.endedAt`) | `[OPEN QUESTION for Aaron]` | Chat channels and messages are retained for 30 days after a Connection is closed/terminated to allow users to resolve pending viewing arrangements, deposit queries, or safety concerns before permanent purge in compliance with the PDPA 2010 Retention Principle. |
@@ -617,9 +655,9 @@ Firestore Security Rules cannot execute multi-document aggregations, complex ari
    - *Why Rules fail:* Security Rules cannot aggregate prices across multiple `rooms` documents when individual room documents are created or updated.
    - *Server Task:* Cloudflare Worker validates or writes room collections atomically (`splitRoomPrices`). Until publication exists, the Android editor checks the sum in its save transaction and Rules cap each Room at the Unit rent; the server check must run before a Listing becomes `active` (E2.2 subtask 3).
 
-2. **Deterministic Match Score, AI Reasons & Class Overlap (`computeMatchScores`):**
-   - *Server Task:* Reads `matchProfiles`, calculates weighted score formula (no class timetable since 10 Nov 2026, so `overlappingClassDays` is null), calls Gemini/Claude API for reasons (or uses rule fallback), and writes or returns results for `matches`.
-   - *Open Question for Aaron:* Does the Cloudflare Worker write `scoreBasisPoints`, `reasons`, and `overlappingClassDays` directly to Firestore using Admin credentials, or return them to the Android app for the app to write?
+2. **Deterministic Match Score, AI Reasons (`computeMatchScores`):**
+   - *Server Task:* Reads `matchProfiles`, calculates weighted score formula, calls Gemini/Claude API for reasons (or uses rule fallback), and writes or returns results for `matches`.
+   - *Open Question for Aaron:* Does the Cloudflare Worker write `scoreBasisPoints` and `reasons` directly to Firestore using Admin credentials, or return them to the Android app for the app to write?
 
 3. **AI Contract Analysis (`checkContract`):**
    - *Server Task:* Accepts contract PDF/image upload, processes text via Gemini/Claude API, and writes or returns `summary` and `flags` for `contractChecks`.

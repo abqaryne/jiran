@@ -48,6 +48,7 @@
 - **What the human understands and can explain:** TODO (Dafi) — review `MoveOutPolicy.planMoveOut` (4 actions: `MEMBER_LEAVES`, `HANDOVER_HOST`, `CLOSE_LISTING_AND_STAY`, `CLOSE_HOUSEHOLD`) and `validateRoomPriceUpdate` (vacant price limit within Unit rent and member acceptance check for other rooms).
 - **Limits:** Stacked on `feature/e7.3-expenses-ui`. Not verified: emulator/device walkthrough, Figma side-by-side screenshots, server-side roster removal / Room vacancy / Listing closure / `balanceHistory/{uid}` persistence (E7.2 Row 2), and Aly's QA acceptance checks. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).
 
+- **Review fixes (2026-12-23):** Removed developer text and sheet auto-dismiss when multi-member move-out is unavailable, replaced raw exception messages in `UnitViewModel` with plain student-facing messages, and removed automatic Host successor pre-selection in `MoveOutSheet`. Re-ran Android checks (`BUILD SUCCESSFUL in 1m 19s`).
 
 ## 2026-12-22 · Household Group conversion, invite code redemption, and leave snapshot · FR5.1 (E7.2 Row 2)
 
@@ -62,6 +63,7 @@
 - **What the human understands and can explain:** TODO (Dafi) — review `createHouseholdFromGroup` (atomic membership checks across all 2–8 members + dissolving Group), `redeemInviteCode` (7-day TTL, ambiguity check, max 8 members), and `leaveHousehold` (E7.1 balance snapshot + Host handover / Listing closure / last-member closure).
 - **Limits:** Stacked on `feature/e7.4-move-out`. Not verified locally: `npm test` (Node.js/npm absent locally), Worker HTTP route wiring, admin OAuth token injection (Aaron), live Firestore emulator / production deployment, and Aly's QA acceptance checks. Actual hours not recorded here (log in ClickUp).
 
+- **Review fixes (2026-12-23):** Removed developer text from `FirestoreUnitDataSource.redeemInviteCode`, cleared `hostUid` (`null`) in `leaveHousehold` when a Host leaves with no successor, passed `expectedUpdateTime` to `commitJoinHousehold` with a concurrent-join Jest test (`memberUids` <= 8, no overwrite), and documented invite-code regeneration after 7 days as unfinished in `TASKS/E7/E7.2.md`.
 
 ## 2026-12-22 · UM shuttle timetable and commute estimates · T1.4 (FR4.1–FR4.3 supporting)
 

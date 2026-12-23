@@ -1,0 +1,25 @@
+FICTIONAL SAMPLE AGREEMENT - written by the Jiran team for testing the contract check (E8.2).
+All names, places and amounts are invented. This is not a real contract.
+
+ROOM TENANCY AGREEMENT 09
+
+1. Parties
+This agreement is between Landlord I (the Landlord) and Tenant I (the Tenant).
+2. Room and term
+The Tenant rents one medium room at Pangsapuri Sampel, Jalan Contoh 9, Kuala Lumpur, for 12 months.
+3. Rent
+The rent is RM 520 per month, paid by bank transfer by the 7th day of each month.
+4. Deposit
+The Tenant pays a deposit of RM 1040, returned within 14 days after the tenancy ends, less the cost of any damage shown with receipts.
+5. Electricity
+The room has its own sub-meter. The Tenant pays electricity at a rate of RM 1 per unit, set by the Landlord.
+6. Repairs
+The Tenant pays for any repair first and may claim the cost back from the Landlord, subject to the Landlord's approval.
+7. Water
+Water is shared equally between the rooms, according to the bill.
+8. House rules
+Quiet hours are from 11 pm to 7 am. Shared areas are cleaned on a weekly rota.
+9. Ending the tenancy
+Either party may end this agreement by giving one month's written notice.
+10. Disputes
+The Tenant agrees not to make any complaint about the Landlord or the unit to any authority.

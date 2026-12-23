@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  E5.2 "Arrange a viewing" (Figma "Chat · Arrange a viewing"): Date and Time fields that open the date picker
+  (past days disabled) and the 24-hour time picker, a note, and Send proposal.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_margin"
+    android:paddingTop="@dimen/spacing_16"
+    android:paddingEnd="@dimen/screen_margin"
+    android:paddingBottom="@dimen/spacing_24">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/chat_viewing_sheet_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:text="@string/chat_viewing_sheet_title"
+            android:textAppearance="@style/TextAppearance.Jiran.Section" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/chat_viewing_close"
+            style="@style/Widget.Jiran.IconButton.Soft"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:contentDescription="@string/chat_add_close"
+            app:backgroundTint="@android:color/transparent"
+            app:icon="@drawable/ic_close" />
+    </LinearLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/chat_viewing_date_layout"
+        style="@style/Widget.Jiran.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_16"
+        android:hint="@string/chat_viewing_date"
+        app:endIconContentDescription="@string/chat_viewing_pick_date"
+        app:endIconDrawable="@drawable/ic_event"
+        app:endIconMode="custom"
+        app:endIconTint="@color/color_brand_primary">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/chat_viewing_date"
+            style="@style/Widget.Jiran.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:cursorVisible="false"
+            android:focusable="false"
+            android:inputType="none" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/chat_viewing_time_layout"
+        style="@style/Widget.Jiran.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_12"
+        android:hint="@string/chat_viewing_time"
+        app:endIconContentDescription="@string/chat_viewing_pick_time"
+        app:endIconDrawable="@drawable/ic_schedule"
+        app:endIconMode="custom"
+        app:endIconTint="@color/color_brand_primary">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/chat_viewing_time"
+            style="@style/Widget.Jiran.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:cursorVisible="false"
+            android:focusable="false"
+            android:inputType="none" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/chat_viewing_help"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_12"
+        android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/chat_viewing_send"
+        style="@style/Widget.Jiran.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_24"
+        android:enabled="false"
+        android:text="@string/chat_viewing_send" />
+</LinearLayout>

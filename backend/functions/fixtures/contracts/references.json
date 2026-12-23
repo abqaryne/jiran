@@ -1,0 +1,54 @@
+{
+  "about": "E8.2 reference answers: the risky clauses of each fictional sample agreement, written down before any AI run. Every clause not listed is expected to be ok. Drafted by the AI assistant on 22 Dec 2026 from the agreements in this folder; Ilham and Aly have not checked them yet (not verified). E8.5 counts flags found and false alarms against this file.",
+  "agreements": {
+    "agreement-01": [
+      {"clause": 4, "level": "red_flag", "why": "The whole deposit is kept in every case, even if nothing is damaged."},
+      {"clause": 6, "level": "check", "why": "The Landlord can change the utilities fee at any time; ask how and how often."},
+      {"clause": 7, "level": "red_flag", "why": "The Landlord can enter the room at any time without notice."}
+    ],
+    "agreement-02": [
+      {"clause": 3, "level": "red_flag", "why": "Rent can go up at any time during the term with only 7 days' notice."},
+      {"clause": 4, "level": "check", "why": "No deadline to return the deposit; ask for a fixed number of days."},
+      {"clause": 5, "level": "red_flag", "why": "The Tenant pays every repair, even wiring and appliances that fail through normal use."},
+      {"clause": 8, "level": "red_flag", "why": "Leaving early costs the whole deposit and the rent for the rest of the term."}
+    ],
+    "agreement-03": [
+      {"clause": 4, "level": "check", "why": "A daily late fee adds up quickly; check the amount before signing."},
+      {"clause": 6, "level": "red_flag", "why": "The Landlord can lock the Tenant out and remove belongings after 3 days of late rent."},
+      {"clause": 9, "level": "check", "why": "The Tenant pays the stamp duty; ask how much it is."}
+    ],
+    "agreement-04": [
+      {"clause": 2, "level": "check", "why": "The agreement renews by itself unless notice is given 3 months before the end."},
+      {"clause": 5, "level": "check", "why": "A cleaning fee is taken from the deposit whatever the condition of the room."},
+      {"clause": 7, "level": "red_flag", "why": "The Tenant must give 3 months' notice but the Landlord only 7 days."}
+    ],
+    "agreement-05": [
+      {"clause": 5, "level": "check", "why": "Each Tenant can be made to pay the whole unit's rent if a housemate does not pay."},
+      {"clause": 8, "level": "check", "why": "No overnight guests, with a fine for each guest."},
+      {"clause": 9, "level": "red_flag", "why": "The Landlord can end the tenancy for any reason with 24 hours' notice."}
+    ],
+    "agreement-06": [
+      {"clause": 7, "level": "check", "why": "The inventory list is promised later; ask for it before signing so the deposit is protected."}
+    ],
+    "agreement-07": [
+      {"clause": 3, "level": "red_flag", "why": "Cash rent with no receipt leaves no proof that rent was paid."},
+      {"clause": 6, "level": "check", "why": "The Tenant pays for pest control and common-area damage whoever caused it."},
+      {"clause": 8, "level": "red_flag", "why": "The Tenant gives up any claim for lost belongings, even when the Landlord is at fault."}
+    ],
+    "agreement-08": [
+      {"clause": 4, "level": "red_flag", "why": "Three months' advance rent is kept if the Tenant leaves for any reason, even before moving in."},
+      {"clause": 7, "level": "red_flag", "why": "Any amount can be taken from the deposit for normal wear and tear."},
+      {"clause": 9, "level": "check", "why": "Internet is part of the rent but can be stopped at any time without notice."}
+    ],
+    "agreement-09": [
+      {"clause": 5, "level": "check", "why": "The Landlord sets the electricity rate; compare it with the actual bill."},
+      {"clause": 6, "level": "check", "why": "The Tenant pays for repairs first and gets the money back only if the Landlord approves."},
+      {"clause": 10, "level": "red_flag", "why": "The Tenant is asked to give up complaining to any authority."}
+    ],
+    "agreement-10": [
+      {"clause": 2, "level": "red_flag", "why": "Rent is charged from signing even if the room is not ready."},
+      {"clause": 4, "level": "red_flag", "why": "The deposit goes to the Agent and the Landlord takes no responsibility for returning it."},
+      {"clause": 6, "level": "check", "why": "Replacing a lost key or card is expensive; check the cost."}
+    ]
+  }
+}

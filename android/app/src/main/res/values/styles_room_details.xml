@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E4.1 Report listing reason row: full width, 48 dp or taller, radio at the end as in Figma "Report listing". -->
+<resources>
+    <style name="Widget.Jiran.ReportReason" parent="Widget.MaterialComponents.CompoundButton.RadioButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:paddingTop">@dimen/spacing_12</item>
+        <item name="android:paddingBottom">@dimen/spacing_12</item>
+        <item name="android:layoutDirection">rtl</item>
+        <item name="android:textDirection">ltr</item>
+        <item name="android:textAlignment">textStart</item>
+        <item name="android:textAppearance">@style/TextAppearance.Jiran.Body</item>
+        <item name="buttonTint">@color/color_brand_primary</item>
+    </style>
+</resources>

@@ -125,8 +125,13 @@ async function checkListingLifecycleRules(ctx) {
   const closeWrites = () => [write(roomPath, {status: 'occupied', occupiedByUid: requesterUid}),
     write(path, {status: 'closed'})];
   await assertDenied(stranger.commit(closeWrites()), 'Stranger cannot batch occupancy and closure');
+  await assertDenied(host.commit(closeWrites()), 'Host cannot name an occupant who has no accepted request');
+  await seedRequest('accepted');
+  // An earlier case ended this pair's Connection, which blocks a move-in (E5.3); start without one.
+  await assertPermitted(admin.delete(`connections/${[hostUid, requesterUid].sort().join('_')}`), 'Remove ended Connection');
   await assertPermitted(host.commit(closeWrites()), 'Host can atomically mark last Room occupied and close');
   await assertPermitted(update(host, path, {status: 'closed'}), 'Subtask 1 repeated close write allowed');
+  await assertPermitted(admin.delete(requestPath), 'Remove the accepted request fixture');
 
   console.log('5b-5. E2.3 request creation, transitions and privacy...');
   await seedListing();

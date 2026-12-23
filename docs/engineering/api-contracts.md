@@ -279,7 +279,6 @@ Example match (actual result also has seven factor records and reason codes):
 {
   "candidateId":"sample-a","status":"scored",
   "scoreBasisPoints":10000,"score":100,"missingFactors":[],
-  "overlappingClassDays":[1,3],
   "factors":[{"factor":"sleep","weightBasisPoints":2000,"similarityBasisPoints":10000}],
   "reasons":[{"factor":"sleep","code":"similar"}]
 }
@@ -287,8 +286,8 @@ Example match (actual result also has seven factor records and reason codes):
 
 The pure `rankMatches({subject,candidates,config})` engine requires explicit
 versioned weights. Seven named integer weights, each 0..10000, must sum to 10000.
-There is no production default. Input profiles have `id`, normalized `answers`,
-and nullable `classDays` (unique ISO weekdays 1..7). Proposed normalization:
+There is no production default. Input profiles have `id` and normalized
+`answers`; any other field is ignored. There is no class timetable since 10 Nov 2026. Proposed normalization:
 
 | Factor | Input | Similarity before basis-point rounding |
 |---|---|---|
@@ -307,17 +306,15 @@ present values fail even if their weight is zero; absence is never incompatibili
 Sort scored candidates by descending score, then ASCII candidate ID; unscored
 candidates sort last by ID. Exclude the subject, reject duplicate IDs, cap the
 candidate array at 100. IDs use 1..128 ASCII letters, digits, underscore or hyphen.
-Day intersections are sorted; unknown weekdays produce null, known no overlap
-produces `[]`. Class overlap does not alter the score.
 
 Factor output contains weight and similarity only, never raw answers. Rule reason
 codes for known positive-weight factors are `similar` (≥7500), `different`
 (≤2500), otherwise `partial_overlap`. These codes support deterministic fallback
-rendering and Ilham's explanation; they do not unlock contact access. No exact
-class times, addresses, phone/email or other profile fields are projected.
+rendering and Ilham's explanation; they do not unlock contact access. No
+addresses, phone/email or other profile fields are projected.
 
 Questionnaire mapping, interpretation of preferences, visibility of each factor
-breakdown/day overlap, survey-derived weights and candidate eligibility need
+breakdown, survey-derived weights and candidate eligibility need
 Ary/Gathan/Aly/Ilham agreement before production use. Similarity is not a hard
 smoking/pet preference filter. No production reader is implemented: an adapter must
 load only authorized candidates and apply privacy policies before scoring or
@@ -330,8 +327,7 @@ and `MatchSummary` for the fixture contract above. The repository and developer
 activity are gated to emulator builds; liveDebug/release do not invoke fixture
 Functions. The parser accepts the current `normalized-v1` envelope, validates
 bounded integer basis points and score percentage consistency, seven canonical
-factors with weights summing 10000, missing-answer/reason membership, unique IDs
-and ISO overlap days. It preserves server order and copies typed immutable lists;
+factors with weights summing 10000, missing-answer/reason membership and unique IDs. It preserves server order and copies typed immutable lists;
 it does not compute new scores or retain raw maps/contact fields. Native labels
 identify synthetic unapproved weights and rule-generated reasons without AI.
 This is a tested developer handoff, not the final Match product screen or an
@@ -349,8 +345,8 @@ Fixture response:
 ```
 
 The production endpoint is not implemented. After questionnaire scales/weights are agreed, return only permitted candidate
-fields, deterministic scores, factor breakdown and overlapping class days. Never
-return private contact data or raw timetables. Define candidate limits, missing
+fields, deterministic scores and the factor breakdown. Never
+return private contact data. Define candidate limits, missing
 answers, tie sorting and weight normalization before implementation. Ilham's
 explanation reads this breakdown; rule-generated reasons cover AI failure.
 
@@ -389,18 +385,42 @@ response metadata (`assumptionVersion`) remain caller/integration responsibiliti
 ## AI interfaces — proposed names, Ilham approval required
 
 `parseSearchRequest` request `{"text":"quiet room near UM","language":"en"}`;
-response `{"filters":{},"requiresConfirmation":true,"aiGenerated":true}`.
-Filters are editable and must be confirmed before searching.
+response `{"ok":true,"filters":{"minBudgetSen":null,"maxBudgetSen":55000,"roomTypes":[],"areaIds":[],
+"genderFilter":"any","amenities":[],"maxTravelMinutes":null},"unmatched":["quiet","near UM"],
+"requiresConfirmation":true,"aiGenerated":true}`. Filter fields match the Java `RoomFilter` (E3.2, #33);
+`genderFilter` values `any`/`male`/`female` map to `ANY`/`MALE`/`FEMALE`. `unmatched` lists words that fit
+no filter. Failure: `{"ok":false,"reason":"timeout","aiGenerated":false}` (plus `status` after an HTTP
+error); the app shows the manual filters. Filters are editable and must be confirmed before searching.
+Built in `backend/functions/src/search-request.js` (22 Dec 2026); the Worker route is not built yet.
 
 `checkContract` request `{"contractCheckId":"owned-upload-id"}`; response
-`{"summary":"Fixture only","clauses":[],"aiGenerated":true,"notLegalAdvice":true}`.
+`{"ok":true,"summary":"...","flags":[{"level":"red_flag","clause":"4. Deposit","text":"..."}],"aiGenerated":true,"notLegalAdvice":true}`.
 Resolve only an uploader-owned file; agree file limits, asynchronous job/status,
 retention/deletion and reporting with Ilham/Gathan. Never accept arbitrary URLs.
+
+E8.2 (22 Dec 2026): the function is `backend/functions/src/contract-check.js`. Result names are
+taken from [schema 2.14](schema.md#214-collection-contractchecks): `summary`, `flags[{level, clause, text}]`
+with `level` one of `red_flag`, `check`, `ok`, `clause` the clause number and heading, `text` the
+plain-language summary of that clause. Every clause gets exactly one flag. Failure is
+`{"ok":false,"reason":"...","notLegalAdvice":true}` with no summary and no flags (the app shows a
+message and "Try again"). Reasons: `not-a-sample`, `invalid-input`, `unchecked-output` and the
+gemini-client reasons. It takes the agreement text and checks only the team's fictional sample
+agreements (`backend/functions/fixtures/contracts`, ADR-0011); any other text is `not-a-sample` and
+nothing is sent to Gemini. `contractCheckFields()` gives the stored fields (`summary`, `flags`,
+`aiGenerated`); the caller adds `checkId`, `uid`, `createdAt`, `deleteAfter`. **Proposed, not built:**
+the Worker route (Aaron) that takes the uploader's file (PDF or photo, at most 5 MB, read in memory),
+turns it into text, calls `checkContract` with the sample texts and saves the result.
 
 `explainMatch` request `{"matchId":"authorized-match-id"}`; response
 `{"reasons":[],"aiGenerated":true,"fallbackUsed":false}`. Server loads the
 approved score breakdown. Rule fallback sets `aiGenerated: false` and
 `fallbackUsed: true`; no AI response can modify a score.
+E6.3 (22 Dec 2026): `backend/functions/src/match-reasons.js` builds this from one
+`rankMatches` match and a language (`en` or `ms`). Gemini gets only `{factor, code}`
+pairs. A failure adds `reason` (a gemini-client reason or `unchecked-output`) and rule
+reasons; a match with no score returns `reasons: []`, `reason: "invalid-input"`.
+`matchReasonFields(result)` gives the `matches` fields `aiReasons`, `aiGenerated`,
+`fallbackUsed`. The Worker route is not built yet.
 
 ## Agreement checklist
 
