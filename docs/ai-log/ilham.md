@@ -129,3 +129,17 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The Rules are a prototype and need Gathan's review; they are not deployed. The AI chose: no reporter UID, an ID only for contract checks, a required note of at most 500 characters, the 5-second wait, the info icon, and all help and error texts. The label is on the contract result only, because no Android screen shows AI search filters or AI match reasons yet. The contract check is still a stub, so the real app cannot reach the label or the report link. Not verified: TalkBack, large fonts, a docked keyboard, a real device, and a queued report after the app restarts. No live Gemini call was made.
+
+## 2026-12-23 · E8.4 smoke-check ordering review
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Continue the E8.4 review by preserving both report Rules checks in the smoke script.
+- **Prompts (exact):**
+  > continue the work
+  > bro also are you sure youre not doing outside of ilham' jobscope?
+- **Output used:** Moved the existing `checkAiReportRules` invocation intact to immediately before `checkReportRules` in `backend/scripts/product-rules-smoke.cjs`. Updated `TASKS/E8/E8.4.md` with the review follow-up.
+- **How it was tested or checked:** `node --check` and `npm test` run after the change.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No Rules, Android, merge, deployment or live operation changes. Exact test output is recorded by the coordinating session.
