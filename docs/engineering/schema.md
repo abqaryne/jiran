@@ -343,7 +343,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 
 ### 2.8 Collection: `matches`
 - **Source:** PRD Section 8 (`matches` collection) and PRD Module 3 (FR3.2, FR3.3). Aligned with `backend/functions/src/match.js` and `docs/engineering/api-contracts.md`.
-- **Purpose:** Pairwise compatibility score, factor similarities, AI/rule match reasons, overlapping class days, and Connection request status. Proves Connection between roommate matches when `status == "connected"`.
+- **Purpose:** Pairwise compatibility score, factor similarities, AI/rule match reasons, and Connection request status. Proves Connection between roommate matches when `status == "connected"`.
 - **Document ID:** `{matchId}` (Alphabetically sorted `"{uidA}_{uidB}"`).
 
 > **Deterministic Document ID Note:** The document ID `{matchId}` is constructed by sorting the two participant Firebase Auth UIDs lexicographically/alphabetically (`uidA < uidB ? "${uidA}_${uidB}" : "${uidB}_${uidA}"`). This ensures a deterministic path for Security Rules lookups via `get()` without querying collections.
@@ -365,7 +365,6 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `aiReasons` | array<string> | No | Server | AI-generated explanation strings (if AI call succeeded). `FR3.2` |
 | `aiGenerated` | boolean | Yes | Server | `true` if `aiReasons` are AI-generated; `false` if rule fallback was used. `FR3.2`, `FR6.3` |
 | `fallbackUsed` | boolean | Yes | Server | `true` if rule-generated fallback reasons were used. `FR3.2` |
-| `overlappingClassDays` | array<number> \| null | No | Server | Always `null` since 10 Nov 2026: there is no class timetable. Kept only because `match.js` still returns it. `FR3.2` |
 | `statusA` | string | Yes | User A | User A side: `"none"`, `"requested"`, `"accepted"`, `"rejected"`. Rules (E6.4): `"requested"` only from `"none"` while the other side is `"none"`; `"accepted"` only from `"none"` when the other side is `"requested"`; `"rejected"` (Pass, decline or withdraw) only from `"none"` or `"requested"` while the other side has not accepted. Nothing reopens. `FR3.3`, `E5.1`, `E6.4` |
 | `statusB` | string | Yes | User B | User B side, same rules as `statusA`. `FR3.3`, `E5.1`, `E6.4` |
 | `messageA` | string | No | User A | Request message, 1 to 300 characters, written only together with `statusA: "requested"`. `FR3.3`, `E6.4` |
@@ -656,9 +655,9 @@ Firestore Security Rules cannot execute multi-document aggregations, complex ari
    - *Why Rules fail:* Security Rules cannot aggregate prices across multiple `rooms` documents when individual room documents are created or updated.
    - *Server Task:* Cloudflare Worker validates or writes room collections atomically (`splitRoomPrices`). Until publication exists, the Android editor checks the sum in its save transaction and Rules cap each Room at the Unit rent; the server check must run before a Listing becomes `active` (E2.2 subtask 3).
 
-2. **Deterministic Match Score, AI Reasons & Class Overlap (`computeMatchScores`):**
-   - *Server Task:* Reads `matchProfiles`, calculates weighted score formula (no class timetable since 10 Nov 2026, so `overlappingClassDays` is null), calls Gemini/Claude API for reasons (or uses rule fallback), and writes or returns results for `matches`.
-   - *Open Question for Aaron:* Does the Cloudflare Worker write `scoreBasisPoints`, `reasons`, and `overlappingClassDays` directly to Firestore using Admin credentials, or return them to the Android app for the app to write?
+2. **Deterministic Match Score, AI Reasons (`computeMatchScores`):**
+   - *Server Task:* Reads `matchProfiles`, calculates weighted score formula, calls Gemini/Claude API for reasons (or uses rule fallback), and writes or returns results for `matches`.
+   - *Open Question for Aaron:* Does the Cloudflare Worker write `scoreBasisPoints` and `reasons` directly to Firestore using Admin credentials, or return them to the Android app for the app to write?
 
 3. **AI Contract Analysis (`checkContract`):**
    - *Server Task:* Accepts contract PDF/image upload, processes text via Gemini/Claude API, and writes or returns `summary` and `flags` for `contractChecks`.
