@@ -1,6 +1,7 @@
 'use strict';
 const {createAdminTokens} = require('./admin-token');
 const {cleanupEndedChats} = require('./chat-cleanup');
+const {cleanupDraftPhotos} = require('./draft-photo-cleanup');
 const {cleanupClosedHouseholds, createHouseholdCleanupStore} = require('./household-cleanup');
 
 // The free plan allows 50 requests a run. Two stay free: one for the server token, one spare.
@@ -21,7 +22,7 @@ async function cleanupContractChecks(post, now) {
 }
 
 const EVALUATION_PAGE = 25; // Firestore compares with at most 30 values in one query.
-const EVALUATION_PAGES = 6; // At most four requests each, so the Households keep their share of the run.
+const EVALUATION_PAGES = 5; // At most four requests each, so the Households keep their share of the run.
 
 /**
  * The expired evaluations of one page that no Group uses: neither through their groupId nor as a Group's target. The
@@ -64,8 +65,8 @@ async function cleanupUnitEvaluations(post, root, now) {
 }
 
 /**
- * E5.2, E7.2, E8.3 and E9.1: the nightly Cron run that deletes what is past its retention: contract results after 30 days, unit
- * evaluations without a Group after 90 days, chats 30 days after their Connection ended and closed Households after six months. A run that reaches the request limit stops; a Household itself is deleted last, so the
+ * E2.1, E5.2, E7.2, E8.3 and E9.1: the nightly Cron run that deletes what is past its retention: contract results after 30 days, unit
+ * evaluations without a Group after 90 days, chats 30 days after their Connection ended, photos of drafts unchanged for 30 days and closed Households after six months. A run that reaches the request limit stops; a Household itself is deleted last, so the
  * next run continues where this one ended.
  */
 function createScheduledCleanup({fetchImpl = (...args) => globalThis.fetch(...args),
@@ -78,7 +79,7 @@ function createScheduledCleanup({fetchImpl = (...args) => globalThis.fetch(...ar
       requests++;
       return fetchImpl(...args);
     };
-    const counts = {deletedContractChecks: 0, deletedUnitEvaluations: 0, deletedChats: 0};
+    const counts = {deletedContractChecks: 0, deletedUnitEvaluations: 0, deletedChats: 0, deletedDraftPhotos: 0};
     try {
       if (!local && (env.MODE !== 'production' || env.FIREBASE_PROJECT_ID !== 'jiran-mad')) throw new Error();
       const projectId = env.FIREBASE_PROJECT_ID, accessToken = local ? 'owner' : await adminTokens.get(env);
@@ -98,12 +99,14 @@ function createScheduledCleanup({fetchImpl = (...args) => globalThis.fetch(...ar
         counts.deletedUnitEvaluations = deleted;
         left = !complete;
       } catch { failed = true; }
-      try {
-        const {deleted, failed: someFailed, complete} = await cleanupEndedChats({post, root, now, env, fetchImpl: limited});
-        counts.deletedChats = deleted;
-        failed ||= someFailed;
-        left ||= !complete;
-      } catch { failed = true; }
+      for (const [count, cleanup] of [['deletedChats', cleanupEndedChats], ['deletedDraftPhotos', cleanupDraftPhotos]]) {
+        try {
+          const {deleted, failed: someFailed, complete} = await cleanup({post, root, now, env, fetchImpl: limited});
+          counts[count] = deleted;
+          failed ||= someFailed;
+          left ||= !complete;
+        } catch { failed = true; }
+      }
       const store = createHouseholdCleanupStore({projectId, accessToken, fetchImpl: limited, ...(local ? {emulatorHost: EMULATOR} : {})});
       Object.assign(counts, await cleanupClosedHouseholds(store, {now}));
       if (left) counts.incomplete = true;

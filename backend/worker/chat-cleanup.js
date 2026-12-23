@@ -1,5 +1,6 @@
 'use strict';
 const {chatPhotoTag} = require('./chat-photos');
+const {canDelete, deleteImages} = require('./cloudinary-delete');
 
 // E5.2: a chat is kept for 30 days after its Connection ended (schema section 3), then its photos, messages and the chat go.
 const RETENTION_MS = 30 * 86400000;
@@ -12,17 +13,10 @@ const query = (collectionId, options) => ({structuredQuery: {from: [{collectionI
 const documents = rows => rows.filter(row => row.document).map(row => row.document);
 const idOf = name => name.split('/').pop();
 
-/** Deletes the photos that were uploaded to this chat, sent or not. True when Cloudinary (1000 a request) has more. */
+/** Deletes the photos that were uploaded to this chat, sent or not. True when there are more. */
 async function deletePhotos(pairId, env, fetchImpl) {
-  if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) throw new Error();
-  const tag = await chatPhotoTag(pairId, env.CLOUDINARY_API_SECRET);
-  const response = await fetchImpl(`https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/resources/image/tags/${tag}?invalidate=true`, {
-    method: 'DELETE', redirect: 'manual', signal: AbortSignal.timeout(15000),
-    headers: {authorization: `Basic ${btoa(`${env.CLOUDINARY_API_KEY}:${env.CLOUDINARY_API_SECRET}`)}`}});
-  if (!response.ok) throw new Error();
-  const {deleted, partial} = await response.json();
-  if (!deleted || !Object.values(deleted).every(result => ['deleted', 'not_found'].includes(result))) throw new Error();
-  return partial === true;
+  if (!canDelete(env)) throw new Error();
+  return deleteImages(`tags/${await chatPhotoTag(pairId, env.CLOUDINARY_API_SECRET)}?invalidate=true`, env, fetchImpl);
 }
 
 /**

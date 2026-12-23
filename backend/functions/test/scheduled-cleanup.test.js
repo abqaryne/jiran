@@ -31,7 +31,7 @@ const job = (fetchImpl, get = async () => 'admin-token') => createScheduledClean
 
 test('deletes a Household past its retention with the server key', async () => {
   const db = database(2);
-  expect(await job(db.fetchImpl).run(env, NOW)).toEqual({deletedContractChecks: 0, deletedUnitEvaluations: 0, deletedChats: 0, deletedDocuments: 3, deletedHouseholds: 1, incomplete: false});
+  expect(await job(db.fetchImpl).run(env, NOW)).toEqual({deletedContractChecks: 0, deletedUnitEvaluations: 0, deletedChats: 0, deletedDraftPhotos: 0, deletedDocuments: 3, deletedHouseholds: 1, incomplete: false});
   expect(db.docs.size).toBe(0);
   expect(new Set(db.calls.map(call => call.auth))).toEqual(new Set(['Bearer admin-token']));
 });
@@ -71,7 +71,7 @@ test('deletes contract results past their date in two requests, also when the Ho
   const cleanup = job(async (url, options) => {
     const body = options.body && JSON.parse(options.body);
     if (body?.structuredQuery?.from[0].collectionId === 'households') return new Response('{}', {status: 500});
-    if (!['unitEvaluations', 'connections'].includes(body?.structuredQuery?.from[0].collectionId)) requests.push(body);
+    if (!['unitEvaluations', 'connections', 'listings'].includes(body?.structuredQuery?.from[0].collectionId)) requests.push(body);
     return db.fetchImpl(url, options);
   });
   await expect(cleanup.run(env, NOW)).rejects.toThrow('retention-cleanup-failed');
@@ -252,5 +252,86 @@ describe('chats 30 days after their Connection ended', () => {
     const many = Object.fromEntries(Array.from({length: 310}, (_, index) => [`a${String(index).padStart(3, '0')}_x`, 60]));
     const db = chats({...many, z_pair: 60}, {z_pair: [null]});
     expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1, incomplete: false});
+  });
+});
+
+describe('photos of drafts that were not changed for 30 days', () => {
+  const cloud = {...env, CLOUDINARY_CLOUD_NAME: 'sample', CLOUDINARY_API_KEY: 'key', CLOUDINARY_API_SECRET: 'secret'};
+  const url = (id, file) => `https://res.cloudinary.com/sample/image/upload/v17/listings/${id}/${file}.jpg`;
+
+  /** drafts: {id: photo URLs}. Answers the query, both writes and the deletion at Cloudinary. */
+  function listings(drafts, {removal = 200, published} = {}) {
+    const docs = new Map(Object.entries(drafts).map(([id, photos]) => [`${ROOT}/listings/${id}`, [...photos]])), removed = [], calls = [];
+    const fetchImpl = async (address, options) => {
+      calls.push(address);
+      if (address.startsWith('https://api.cloudinary.com/')) {
+        const {pathname, searchParams} = new URL(address), ids = searchParams.getAll('public_ids[]');
+        expect([options.method, pathname]).toEqual(['DELETE', '/v1_1/sample/resources/image/upload']);
+        if (removal !== 200) return new Response('{}', {status: removal});
+        removed.push(...ids);
+        return Response.json({deleted: Object.fromEntries(ids.map(id => [id, 'deleted'])), partial: false});
+      }
+      const body = JSON.parse(options.body), query = body.structuredQuery;
+      if (query?.from[0].collectionId === 'listings') {
+        expect(query.where.compositeFilter.filters.map(({fieldFilter: {field, op, value}}) => [field.fieldPath, op, value])).toEqual([
+          ['status', 'EQUAL', {stringValue: 'draft'}], ['updatedAt', 'LESS_THAN_OR_EQUAL', {timestampValue: new Date(NOW.getTime() - 30 * 86400000).toISOString()}]]);
+        const after = query.startAt?.values[1].referenceValue ?? '';
+        return Response.json([...docs].filter(([name]) => name > after).slice(0, query.limit).map(([name, photos]) => ({document: {name, updateTime: 'v',
+          fields: {updatedAt: {timestampValue: '2026-10-01T00:00:00Z'}, photoUrls: {arrayValue: photos.length ? {values: photos.map(stringValue => ({stringValue}))} : {}}}}})));
+      }
+      if (query) return Response.json([]);
+      const [write] = body.writes;
+      if (write.updateTransforms) { // Puts the addresses back.
+        docs.get(write.update.name).push(...write.updateTransforms[0].appendMissingElements.values.map(value => value.stringValue));
+        return Response.json({});
+      }
+      expect(write).toMatchObject({updateMask: {fieldPaths: ['photoUrls']}, currentDocument: {updateTime: 'v'}});
+      if (write.update.name.endsWith(`/${published}`)) return new Response('{}', {status: 400});
+      docs.set(write.update.name, []);
+      return Response.json({});
+    };
+    return {fetchImpl, calls, removed, photos: id => docs.get(`${ROOT}/listings/${id}`)};
+  }
+
+  test('they are deleted, and the draft stays', async () => {
+    const db = listings({d1: [url('d1', 'a'), url('d1', 'b')], empty: []});
+    expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedDraftPhotos: 2, incomplete: false});
+    expect(db.removed).toEqual(['listings/d1/a', 'listings/d1/b']);
+    expect(db.photos('d1')).toEqual([]);
+  });
+  test('a draft that the Host publishes or edits at that moment keeps its photos', async () => {
+    const db = listings({d1: [url('d1', 'a')], d2: [url('d2', 'b')]}, {published: 'd1'});
+    await expect(job(db.fetchImpl).run(cloud, NOW)).rejects.toThrow('retention-cleanup-failed');
+    expect(db.photos('d1')).toEqual([url('d1', 'a')]);
+    expect(db.removed).toEqual(['listings/d2/b']);
+  });
+  test('when Cloudinary refuses, the addresses are kept for the next run', async () => {
+    const db = listings({d1: [url('d1', 'a')]}, {removal: 500});
+    await expect(job(db.fetchImpl).run(cloud, NOW)).rejects.toThrow('retention-cleanup-failed');
+    expect(db.photos('d1')).toEqual([url('d1', 'a')]);
+  });
+  test('without Cloudinary keys nothing is changed', async () => {
+    const db = listings({d1: [url('d1', 'a')]});
+    await expect(job(db.fetchImpl).run(env, NOW)).rejects.toThrow('retention-cleanup-failed');
+    expect(db.photos('d1')).toEqual([url('d1', 'a')]);
+  });
+  test('an address of another Listing or site is never sent to Cloudinary', async () => {
+    const db = listings({d1: [url('d2', 'x'), 'https://res.cloudinary.com/other/image/upload/v1/listings/d1/a.jpg', url('d1', 'a')]});
+    await job(db.fetchImpl).run(cloud, NOW);
+    expect(db.removed).toEqual(['listings/d1/a']);
+  });
+  test('many old drafts take several runs, and those without photos do not block the others', async () => {
+    const drafts = Object.fromEntries(Array.from({length: 310}, (_, i) => [`a${String(i).padStart(3, '0')}`, []]));
+    for (let i = 0; i < 7; i++) drafts[`b${i}`] = [url(`b${i}`, 'p')];
+    const db = listings(drafts);
+    let runs = 0;
+    while (db.removed.length < 7 && runs < 6) {
+      const before = db.calls.length;
+      const result = await job(db.fetchImpl).run(cloud, NOW);
+      expect(db.calls.length - before).toBeLessThanOrEqual(48);
+      expect(result.incomplete).toBe(db.removed.length < 7);
+      runs++;
+    }
+    expect(db.removed).toHaveLength(7);
   });
 });

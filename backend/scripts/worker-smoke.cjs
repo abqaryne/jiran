@@ -345,12 +345,17 @@ async function checkChatCleanup(exists) {
   const env = {MODE: 'local', FIREBASE_PROJECT_ID: project, CLOUDINARY_CLOUD_NAME: 'sample', CLOUDINARY_API_KEY: 'fixture', CLOUDINARY_API_SECRET: 'fixture'};
   const fetchImpl = (url, options) => (url.startsWith('http://127.0.0.1:8080/') ? fetch(url, options) : Promise.resolve(Response.json({deleted: {}, partial: false})));
   const later = new Date(Date.now() + 31 * 86400000), run = now => createScheduledCleanup({fetchImpl}).run(env, now);
+  await Promise.all(['draft', 'active'].map(status => seed(`listings/${id}-${status}`, {status, updatedAt: {timestampValue: new Date(Date.now() - 86400000).toISOString()},
+    photoUrls: {arrayValue: {values: [{stringValue: `https://res.cloudinary.com/sample/image/upload/v1/listings/${id}-${status}/a.jpg`}]}}})));
   await run(new Date());
   assert.equal(await exists(`chats/${id}a_x`), true, 'Kept for 30 days');
   for (let runs = 0; runs < 6 && await exists(`chats/${id}a_x`); runs++) await run(later);
   for (const [path, kept] of [[`chats/${id}a_x`, false], [`chats/${id}a_x/messages/m0`, false], [`chats/${id}a_x/messages/m100`, false],
     [`chats/${id}b_x`, true], [`chats/${id}b_x/messages/m0`, true]]) assert.equal(await exists(path), kept, path);
-  console.log('PASS: a chat is deleted 30 days after its Connection ended, and an active one stays');
+  const photos = await Promise.all(['draft', 'active'].map(async status => (await (await fetch(`${base}/listings/${id}-${status}`,
+    {headers: {Authorization: 'Bearer owner'}, signal: AbortSignal.timeout(10000)})).json()).fields.photoUrls.arrayValue.values?.length ?? 0));
+  assert.deepEqual(photos, [0, 1], 'Only the draft loses its photo');
+  console.log('PASS: a chat is deleted 30 days after its Connection ended, an active one stays, and an old draft loses its photos');
 }
 /** E9.1: a Group picks an old Evaluation after the job looked for Groups and before it deletes. */
 async function checkEvaluationRace(exists) {

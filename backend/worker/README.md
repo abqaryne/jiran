@@ -11,7 +11,7 @@ One Worker serves every route; `index.mjs` sends each path to its file.
 | `/chats/{pairId}/photos` | `chat-photos.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/listings/{id}/publish` | `publish.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/listings`, `/listings/{id}/photos` | `listings.js` | below |
-| Nightly Cron run, no route | `scheduled.js` (with `chat-cleanup.js`, `household-cleanup.js`, `admin-token.js`) | [E7.2](../../TASKS/E7/E7.2.md) |
+| Nightly Cron run, no route | `scheduled.js` (with `chat-cleanup.js`, `draft-photo-cleanup.js`, `household-cleanup.js`, `cloudinary-delete.js`, `admin-token.js`) | [E7.2](../../TASKS/E7/E7.2.md) |
 
 `http.js` holds what they share: sign-in header, reads with the caller's own token, errors.
 

@@ -862,3 +862,20 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** Aaron approved the deployment. Gathan found that a Connection could end without `endedAt`; Ary found that a failed chat was not reported when the run stopped at its request limit. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. These fixes are not deployed, and neither is the rule. An automated security review also found that a full page of photos made one very long request to Cloudinary; it now sends at most 50 photos at a time. No signed-in request was made to the live Worker, and no real photo was deleted.
+
+## 2026-12-24 · Review fixes and the server key · E3.4, E0.6, E2.2, E5.2, E8.2, E9.1, E2.1, E0.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Fix the open review comments of Gathan and Ary on Aaron's pull requests, and save the server key in Cloudflare.
+- **Prompts (exact):**
+  > yes and the reviews from gathan are all ok and ary, they decided that claude should be the final decider, then for merging, leave it upt to ary, keep fixing til all my part finished
+  >
+  > for the server key you can do it yourself pls take control of my pc for it
+
+  Then the folder of the key file: "it's in C:\Users\...\Downloads\Year Two\" (user name left out).
+- **Output used:** E3.4 travel times only for the filter (#59); E0.6 agreed AI formats (#62); E2.2 Rules that keep the Room total under the rent (#71); E5.2 a tag on chat photos (#82); E8.2 results written only by the server; E9.1 Evaluation and Group race; E2.1 photos of old drafts (branches `feature/e8.2-server-results`, `feature/e9.1-cleanup-race`, `feature/e2.1-draft-photos`).
+- **How it was tested or checked:** Tests written first and seen failing, except the documents. The Evaluation race was reproduced on the emulator before the fix. `npm test` (809), `npm run check` and the emulator smoke (Node and Cloudflare runtime): passed. Android lint, unit tests (356), checkstyle and build for #59: passed.
+- **What the human changed or rejected:** Aaron made the service account and its key. The review points are from Gathan and Ary; Ary decided the 30 days for draft photos, the AI formats and the travel time on the card. Other changes: TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. The AI first saved the key in a new, wrong Worker (`jiran-listings-production`), because an older branch names the Worker differently; it saved the key in `jiran-api` and deleted that Worker about a minute later. The new Rules, index and Worker code are not deployed and the nightly job is paused. Cloudinary is a fake in the tests. No signed-in request was made to the live Worker.
