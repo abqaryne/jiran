@@ -78,6 +78,7 @@
     <string name="group_review_prices">Review room prices</string>
     <string name="group_before_sign">Before you sign</string>
     <string name="group_confirmed_body">The group is confirmed and %1$s signs. Sign the tenancy outside Jiran.</string>
+    <string name="group_confirmed_you">The group is confirmed and you sign. Sign the tenancy outside Jiran.</string>
     <string name="group_change_max">Change maximum members</string>
     <plurals name="group_people">
         <item quantity="one">%d person</item>
@@ -166,6 +167,7 @@
     <string name="group_check_deposit_body">Who pays what, and when</string>
     <string name="group_check_signer">Signer chosen</string>
     <string name="group_check_signer_body">The signer becomes the Host. Tap to choose</string>
+    <string name="group_check_signer_you">You sign</string>
     <string name="group_check_signer_who">%1$s signs</string>
     <string name="group_section">Group</string>
     <string name="group_waiting">Waiting for %1$s</string>

@@ -44,7 +44,8 @@ public class GroupFragment extends GroupScreenFragment {
         header(content, group);
         for (Member member : group.members) { addMember(content, group, member); }
         if (!forming) {
-            banner(content, getString(R.string.group_confirmed_body, name(group.member(group.signerUid))),
+            banner(content, data.myUid.equals(group.signerUid) ? getString(R.string.group_confirmed_you)
+                    : getString(R.string.group_confirmed_body, name(group.member(group.signerUid))),
                     InfoBannerView.Kind.SUCCESS);
             banner(content, getString(R.string.group_host_note), InfoBannerView.Kind.INFO);
             screen.groupFooter.setVisibility(View.GONE);

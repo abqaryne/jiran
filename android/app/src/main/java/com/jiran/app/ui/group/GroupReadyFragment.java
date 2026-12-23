@@ -75,7 +75,8 @@ public class GroupReadyFragment extends GroupScreenFragment {
             model.save(next);
         });
         check(group.signerUid != null, R.string.group_check_signer, group.signerUid == null
-                ? getString(R.string.group_check_signer_body) : getString(R.string.group_check_signer_who,
+                ? getString(R.string.group_check_signer_body)
+                : data.myUid.equals(group.signerUid) ? getString(R.string.group_check_signer_you) : getString(R.string.group_check_signer_who,
                         name(group.member(group.signerUid))), () -> open(R.id.groupHostFragment));
         text(rest, getString(R.string.group_section), R.style.TextAppearance_Jiran_Label, R.dimen.spacing_20);
         for (Member member : group.members) {
