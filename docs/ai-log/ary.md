@@ -1893,7 +1893,7 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 
   > sama icon di create gorup, join with a code kegedean deh, kecilin
 - **Output used:** `enableKotlin = false` in `android/app/build.gradle` (no Kotlin file existed); circle 48 dp to 32 dp and icon to 18 dp in `fragment_match.xml`.
-- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (397 unit tests). Not verified: the new label in Android Studio after a Gradle sync, and the smaller icons on an emulator or phone.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (397 unit tests). The smaller icons were checked on the Pixel 9 emulator later the same day. Not verified: the new label in Android Studio after a Gradle sync.
 - **What the human changed or rejected:** Ary found both points while trying the app. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 
@@ -1905,7 +1905,7 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **Prompts (exact):**
   > ikon ikon yang ada di card samain aja ya stylingnya kayak icon yang tadi kamu benerin. sama ui unit kenapa beda dh sama yang ada di figma
 - **Output used:** `fragment_unit.xml`, `UnitFragment`, `UnitOverview`, `UnitExtras`, `HouseholdSettingsFragment`, card icons in Home, Housemates and the commute options, sample data. The screen was first built by Dafi (E7.3); Dafi's Money view is kept behind "See all".
-- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (400 unit tests, 3 new). Eight screens were rendered to images with a temporary Robolectric test (not committed) and compared with Figma "Unit", "Unit · No Household" and "Household · Settings". Not verified: an emulator or phone (the disk was full), 200% font size, TalkBack.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (400 unit tests, 3 new). Eight screens were rendered to images with a temporary Robolectric test (not committed) and compared with Figma "Unit", "Unit · No Household" and "Household · Settings". Later the same day also walked in the sample app on the Pixel 9 emulator (Home, Housemates, both Unit states, Household settings, the commute sheet). Not verified: a physical phone, 200% font size, TalkBack.
 - **What the human changed or rejected:** Ary saw that the screen did not match Figma. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** rent share, chore and rule are fictional sample data; the real app has no source for them yet.
