@@ -109,6 +109,13 @@
                 android:orientation="vertical"
                 android:padding="@dimen/screen_margin">
 
+                <!-- E5.3: shown only while a Room waits for my move-in confirmation. -->
+                <androidx.fragment.app.FragmentContainerView
+                    android:id="@+id/unit_move_in"
+                    android:name="com.jiran.app.ui.movein.MoveInCardFragment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
                 <com.jiran.app.ui.common.EmptyStateView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
