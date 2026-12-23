@@ -205,7 +205,17 @@ Session scope from Ilham: finish everything assigned to Ilham strictly within Ar
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** No new live calls. Four recorded HTTP 503 responses. Human checks of the draft references, upload and access checks, retention decision and QA remain unverified.
-- **Follow-up prompt (exact):** `CONTINEUE THE WORK AND THE QUEUE`
-- **Follow-up output used:** Reconciled E8.2 with Aaron's open route artifacts in `origin/pr-74` and `origin/pr-76`. Confirmed PR #74's existing `contract-worker.test.js` checks all ten generated PDFs against the original text fixtures and parser. Updated `TASKS/E8/E8.2.md` only.
-- **Follow-up checks:** Offline source comparison was attempted. The archived PR test is the project's authoritative PDF/parser check and covers all ten samples. `git diff --check` result: not yet run after this edit.
-- **Follow-up limits:** Open PRs are not merged or deployed. No live Gemini call or human reference review was performed. TODO (Ilham) for human changes and understanding.
+
+## 2026-12-23 · Sample agreement verification · E8.2 FR6.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6 and GPT-5.6-luna)
+- **Task:** Compare the evaluation inputs with the sample PDFs in Aaron’s open PRs and correct the E8.2 status.
+- **Prompts (exact):**
+  > CONTINEUE THE WORK AND THE QUEUE
+  > turn off sessions that are unused.
+- **Output used:** Updated TASKS/E8/E8.2.md. Archived idle project sessions.
+- **How it was tested or checked:** Ran the project PDF parser offline against PRs #74 and #76. All ten sample texts matched in each after whitespace normalisation. Compared source agreements, references.json and contract-check.js byte for byte with 64e7a52. Git diff check passed. No application code changed.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No deployment, live request, phone test or human reference review.
