@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E8.3 Contract check (FR6.2). Labels from Figma "Contract check · Upload" (31:562) and "· Result" (31:588). -->
+<resources>
+    <!-- Upload -->
+    <string name="contract_upload_title">Check contract</string>
+    <string name="contract_upload_close">Close the contract check</string>
+    <string name="contract_upload_heading">Check the tenancy agreement</string>
+    <string name="contract_upload_body_shared">Check the agreement %1$s shared before you sign. We mark each clause so you know what to ask about.</string>
+    <string name="contract_upload_body_own">Check your copy of the agreement before you sign. We mark each clause so you know what to ask about.</string>
+    <string name="contract_upload_no_file">No file chosen</string>
+    <string name="contract_upload_no_file_meta">PDF or photo, at most 5 MB</string>
+    <string name="contract_upload_photo_name">Photo of the agreement</string>
+    <string name="contract_upload_kind_pdf">PDF</string>
+    <string name="contract_upload_kind_photo">Photo</string>
+    <string name="contract_upload_meta">%1$s · %2$s</string>
+    <plurals name="contract_upload_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <string name="contract_upload_choose">Choose file</string>
+    <string name="contract_upload_take_photo">Take photo</string>
+    <string name="contract_upload_no_camera">No camera app was found. Choose a file instead.</string>
+    <string name="contract_upload_private">Private. Only you can see this file and the result. It never appears on a listing, and it is deleted after 30 days.</string>
+    <string name="contract_upload_sample_only">Jiran uses a free AI service for now. Upload only one of the team\'s sample agreements, never a real one.</string>
+    <string name="contract_upload_too_large">This file is larger than 5 MB. Choose a smaller PDF or photo.</string>
+    <string name="contract_upload_wrong_type">This file type cannot be checked. Choose a PDF or a photo (JPEG or PNG).</string>
+    <string name="contract_upload_unreadable">This file could not be read. Choose it again or pick another one.</string>
+    <string name="contract_upload_check">Check contract</string>
+
+    <!-- Result -->
+    <string name="contract_result_title">Contract check</string>
+    <string name="contract_result_back">Back to the upload</string>
+    <string name="contract_result_red_flags">%1$d Red flag</string>
+    <string name="contract_result_checks">%1$d Check</string>
+    <string name="contract_result_oks">%1$d OK</string>
+    <string name="contract_result_ai_generated">AI-generated</string>
+    <string name="contract_result_only_you">Only you</string>
+    <string name="contract_result_clause">Clause %1$s · %2$s</string>
+    <string name="contract_level_red_flag">Red flag</string>
+    <string name="contract_level_check">Check</string>
+    <string name="contract_level_ok">OK</string>
+    <string name="contract_result_not_legal_advice">Not legal advice ·</string>
+    <string name="contract_result_report">Report a wrong result</string>
+    <string name="contract_result_report_later">Reporting a wrong result is not available yet.</string>
+    <string name="contract_result_back_to_chat">Back to chat</string>
+    <string name="contract_result_back_to_profile">Back to profile</string>
+    <string name="contract_result_delete">Delete file now</string>
+    <string name="contract_result_try_again">Try again</string>
+    <string name="contract_result_choose_another">Choose another file</string>
+    <string name="contract_result_loading">Checking each clause…</string>
+
+    <string name="contract_delete_title">Delete this result?</string>
+    <string name="contract_delete_message">The result is deleted now and cannot be brought back. The file itself was never kept.</string>
+    <string name="contract_delete_confirm">Delete</string>
+    <string name="contract_delete_cancel">Cancel</string>
+    <string name="contract_delete_failed">Could not delete the result. Check your connection and try again.</string>
+
+    <string name="contract_empty_title">No clauses found</string>
+    <string name="contract_empty_message">We could not find numbered clauses in this file. Choose another file.</string>
+    <string name="contract_deleted_title">Result deleted</string>
+    <string name="contract_deleted_message">Your result is gone. The file itself was never kept.</string>
+    <string name="contract_error_unavailable_title">The contract check is not available right now</string>
+    <string name="contract_error_unavailable_message">Nothing was saved. Try again in a few minutes.</string>
+    <string name="contract_error_not_sample_title">This is not a sample agreement</string>
+    <string name="contract_error_not_sample_message">While Jiran uses a free AI service, only the team\'s sample agreements can be checked. Nothing was sent to the AI.</string>
+    <string name="contract_error_unchecked_title">We could not check every clause</string>
+    <string name="contract_error_unchecked_message">So that you never see a half-checked agreement, nothing is shown. Try again.</string>
+    <string name="contract_error_invalid_title">This file could not be read</string>
+    <string name="contract_error_invalid_message">Choose a clear PDF or photo of the agreement.</string>
+</resources>
