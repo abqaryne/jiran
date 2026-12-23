@@ -1937,3 +1937,22 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary saw that the bar did not match Figma. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the active tab keeps its filled icon (DESIGN.md), while the Figma instance draws it outlined; the fade is not in Figma.
+
+## 2026-12-23 · E6.1 Tell students that two answers can be seen
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** decide whether a match may see "Different" for smoking and pets (question from PR #81), and tell the student before they answer.
+- **Prompts (exact):**
+  > label different itu apa?
+
+  > ya gapapa dong biar tau soalnya rokok itu sensitif
+
+  > tapi ga menutup kemungkinan jg mereka jadi housemates ya klo mereka ga keberatan gapapa
+
+  > iya kerjakan keduanya
+- **Output used:** the info box on the smoking and pets questions (`MatchQuestionsFragment`, `strings_match.xml`), TASKS/E6/E6.1.md, and a comment with the decision on PR #81. The AI had recommended hiding the labels.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (400 unit tests). Both questions were opened on the Pixel 9 emulator in the sample app. Not verified: a physical phone, TalkBack.
+- **What the human changed or rejected:** Ary rejected hiding the labels: students should know, and a difference must not stop two people from living together. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the level labels themselves are in PR #81, not on this branch. The new line is not in Figma.
