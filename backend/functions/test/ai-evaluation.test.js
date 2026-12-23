@@ -81,6 +81,12 @@ test('ratings: no mean until 5 students answered everything', () => {
   expect(() => scoreRatings(`${four}\n${row('R4')}`, [1])).toThrow('twice');
 });
 
+test('ratings: blank or whitespace-only rater codes are incomplete', () => {
+  const row = code => `${code},5,3,1,1,1,1,1,1,1,1`;
+  const csv = [HEADER, row('R1'), row('R2'), row('R3'), row('R4'), row('   ')].join('\n');
+  expect(scoreRatings(csv, [1, 2])).toEqual({raters: 4, incompleteRows: 1, ratings: 8, mean: null});
+});
+
 test('the 10 rating pairs are scored by match.js and cover every code', () => {
   expect(pairs.map(pair => pair.item)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   const codes = pairs.flatMap(pair => safeBreakdown(ratingMatch(pair)).map(item => item.code));
