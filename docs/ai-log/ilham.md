@@ -143,3 +143,18 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** No Rules, Android, merge, deployment or live operation changes. Exact test output is recorded by the coordinating session.
+
+## 2026-12-23 · E8.4 import conflict review
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Continue E8.4 queue work and preserve the AI report import while Aaron's Worker contract repository changes are integrated.
+- **Prompts (exact):**
+  > CONTINEUE THE WORK AND THE QUEUE
+  > turn off sessions that are unused.
+  > dont forget to commit, push, and pr for every finished task
+- **Output used:** Moved only `FirestoreAiReportRepository` above `ContractCheckRepository` in `ContractResultFragment.java`. No functionality or teammate code was changed.
+- **How it was tested or checked:** Android Gradle checks requested by the coordinating session. Backend checks reused unchanged.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** PR #76 integration and push are handled by the coordinator. No merge or live operation was performed.
