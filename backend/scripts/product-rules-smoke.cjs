@@ -264,6 +264,16 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientB.get(`users/${studentA.uid}/private/phone`), 'Connected Student B reads phone when opt-in is false');
   await clientA.set(`users/${studentA.uid}/private/profile`, {privacy: {showPhoneToConnections: true}}, ['privacy']);
   await assertPermitted(clientB.get(`users/${studentA.uid}/private/phone`), 'Connected Student B reads phone when opt-in is true');
+  // E10.1: turning the switch off hides the number from an existing Connection at once; other fields stay.
+  const phoneSwitch = on => clientA.set(`users/${studentA.uid}/private/profile`, {privacy: {showPhoneToConnections: on}}, ['privacy.showPhoneToConnections']);
+  await assertPermitted(phoneSwitch(false), 'Student A turns the phone switch off');
+  await assertDenied(clientB.get(`users/${studentA.uid}/private/phone`), 'Connected Student B reads phone after the switch is turned off');
+  await assertDenied(clientC.get(`users/${studentA.uid}/private/phone`), 'Stranger C reads phone after the switch is turned off');
+  await assertDenied(clientB.set(`users/${studentA.uid}/private/phone`, {phoneNumber: '+60000000000'}), 'Connected Student B changes Student A phone');
+  await assertDenied(clientB.set(`users/${studentA.uid}/private/profile`, {privacy: {showPhoneToConnections: true}}, ['privacy.showPhoneToConnections']), 'Connected Student B turns Student A phone switch on');
+  await assertPermitted(clientA.get(`users/${studentA.uid}/private/phone`), 'Student A reads own phone while it is hidden');
+  await assertPermitted(phoneSwitch(true), 'Student A turns the phone switch on again');
+  await assertDenied(clientC.get(`users/${studentA.uid}/private/phone`), 'Stranger C reads phone while it is shared with Connections');
 
   // Connected Student A creates the chat with Student B (allowed because the Connection is active).
   // E5.2: the chat ID is the pair ID; full chat cases are in chat-rules.cjs (section 4b).

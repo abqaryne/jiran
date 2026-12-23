@@ -22,6 +22,12 @@
         android:name="com.jiran.app.ui.home.HomeFragment"
         android:label="@string/home_title"
         tools:layout="@layout/fragment_placeholder" />
+    <fragment android:id="@+id/profileFragment"
+        android:name="com.jiran.app.ui.profile.ProfileFragment"
+        android:label="@string/own_profile_title" />
+    <fragment android:id="@+id/privacyFragment"
+        android:name="com.jiran.app.ui.profile.PrivacyFragment"
+        android:label="@string/privacy_title" />
     <fragment
         android:id="@+id/roomsFragment"
         android:name="com.jiran.app.ui.rooms.RoomsFragment"

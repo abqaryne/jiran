@@ -13,6 +13,7 @@ import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.WriteBatch;
 import com.jiran.app.domain.profile.DisplayName;
+import com.jiran.app.domain.profile.OwnProfile;
 import com.jiran.app.domain.profile.SetupProgress;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -67,6 +68,50 @@ public final class FirestoreProfileRepository implements ProfileRepository {
             DocumentSnapshot prof = profile.getResult();
             callback.onLoaded(SetupProgress.fromFields(pub.getData(), prof.getData()));
         });
+    }
+
+    @Override
+    public void loadOwn(OwnCallback callback) {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            callback.onError(Problem.SIGN_IN_REQUIRED);
+            return;
+        }
+        Task<DocumentSnapshot> publicDoc = userDoc(user).get();
+        Task<DocumentSnapshot> profile = privateDoc(user, "profile").get();
+        Task<DocumentSnapshot> phone = privateDoc(user, "phone").get();
+        Tasks.whenAllComplete(publicDoc, profile, phone).addOnCompleteListener(all -> {
+            for (Task<DocumentSnapshot> part : Arrays.asList(publicDoc, profile, phone)) {
+                if (!part.isSuccessful()) {
+                    callback.onError(map(part.getException()));
+                    return;
+                }
+            }
+            callback.onLoaded(OwnProfile.fromFields(publicDoc.getResult().getData(), profile.getResult().getData(),
+                    phone.getResult().getData()));
+        });
+    }
+
+    @Override
+    public void savePhoneShared(boolean shared, Callback callback) {
+        saveOwn("profile", Collections.singletonMap("privacy",
+                Collections.singletonMap("showPhoneToConnections", shared)), callback);
+    }
+
+    @Override
+    public void savePhone(String phoneNumber, Callback callback) {
+        saveOwn("phone", Collections.singletonMap("phoneNumber", phoneNumber), callback);
+    }
+
+    private void saveOwn(String document, Map<String, Object> fields, Callback callback) {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            callback.onError(Problem.SIGN_IN_REQUIRED);
+            return;
+        }
+        WriteBatch batch = db.batch();
+        batch.set(privateDoc(user, document), fields, SetOptions.merge());
+        commit(batch, callback);
     }
 
     @Override
