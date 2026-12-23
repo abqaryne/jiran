@@ -81,9 +81,9 @@ test('ratings: no mean until 5 students answered everything', () => {
   expect(() => scoreRatings(`${four}\n${row('R4')}`, [1])).toThrow('twice');
 });
 
-test('ratings: blank or whitespace-only rater codes are incomplete', () => {
+test.each(['', '   '])('ratings: missing rater code %p counts as incomplete', code => {
   const row = code => `${code},5,3,1,1,1,1,1,1,1,1`;
-  const csv = [HEADER, row('R1'), row('R2'), row('R3'), row('R4'), row('   ')].join('\n');
+  const csv = [HEADER, row('R1'), row('R2'), row('R3'), row('R4'), row(code)].join('\n');
   expect(scoreRatings(csv, [1, 2])).toEqual({raters: 4, incompleteRows: 1, ratings: 8, mean: null});
 });
 

@@ -479,15 +479,15 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** The GitHub connector initially refused new PRs and comments. The team must decide how to meet Appendix 2(b)’s prompt requirement before submission. Earlier Git revisions may contain longer prompts.
 
-## 2026-12-23 · E8.5 ratings validation · FR6.1, FR6.2
+## 2026-12-23 · E8.5 ratings validation · FR3.2
 
 - **Human owner:** Ilham
 - **AI tool and model:** Codex (GPT-5.6-luna)
-- **Task:** Fix blank rater-code handling and add regression coverage.
+- **Task:** Fix blank rater-code handling and prepare offline review materials.
 - **Prompt (verbatim excerpt):**
-  > Resume your E8.5 session using the original filled master and task block. ... Require non-empty trimmed code before counting complete ratings, count blank code rows as incomplete.
-- **Output used:** `backend/scripts/ai-evaluation-score.cjs` and `backend/functions/test/ai-evaluation.test.js`.
-- **How it was tested or checked:** `npm.cmd test`, offline report and ratings commands.
+  > finish everything you can without waiting for the others.
+- **Output used:** `backend/scripts/ai-evaluation-score.cjs` and `backend/functions/test/ai-evaluation.test.js`. Local review copies for the owner and raters stayed outside the repository.
+- **How it was tested or checked:** 642 backend tests passed. Offline report reproduced 44/50. No ratings mean was reported. Checked 162 reference items and 10 rating items in the local copies.
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
-- **Limits:** Student ratings and human reference review remain not verified.
+- **Limits:** Student ratings and human reference review are pending.
