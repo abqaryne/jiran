@@ -49,4 +49,7 @@
     <dimen name="home_room_card_width">196dp</dimen>
     <dimen name="icon_size">24dp</dimen>
     <dimen name="icon_size_small">18dp</dimen>
+    <!-- Icon inside a card: 18 dp symbol in a 32 dp circle -->
+    <dimen name="card_icon_size">32dp</dimen>
+    <dimen name="card_icon_padding">7dp</dimen>
 </resources>

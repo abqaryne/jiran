@@ -52,6 +52,7 @@ import com.jiran.app.ui.rooms.RoomDetailsFragment;
 import com.jiran.app.ui.rooms.RoomsFragment;
 import com.jiran.app.ui.rooms.SavedRoomsFragment;
 import com.jiran.app.ui.route.TransitRouteFragment;
+import com.jiran.app.ui.unit.HouseholdSettingsFragment;
 import com.jiran.app.ui.unit.UnitDataSource;
 import com.jiran.app.ui.unit.UnitFragment;
 import java.util.HashMap;
@@ -90,6 +91,7 @@ public final class SampleScreens {
         SCREENS.put(ProfileFragment.class.getName(), Profile::new);
         SCREENS.put(PrivacyFragment.class.getName(), Privacy::new);
         SCREENS.put(UnitFragment.class.getName(), Unit::new);
+        SCREENS.put(HouseholdSettingsFragment.class.getName(), HouseholdSettings::new);
     }
 
     private SampleScreens() { }
@@ -292,6 +294,10 @@ public final class SampleScreens {
 
     public static final class Privacy extends PrivacyFragment {
         @Override protected ProfileRepository createRepository() { return SampleProfileRepository.INSTANCE; }
+    }
+
+    public static final class HouseholdSettings extends HouseholdSettingsFragment {
+        @Override protected UnitDataSource createDataSource() { return SampleUnitDataSource.INSTANCE; }
     }
 
     public static final class Unit extends UnitFragment {

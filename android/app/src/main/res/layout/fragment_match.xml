@@ -80,11 +80,11 @@
                 android:padding="@dimen/spacing_12">
 
                 <ImageView
-                    android:layout_width="@dimen/avatar_small"
-                    android:layout_height="@dimen/avatar_small"
+                    android:layout_width="@dimen/card_icon_size"
+                    android:layout_height="@dimen/card_icon_size"
                     android:background="@drawable/bg_icon_circle"
                     android:importantForAccessibility="no"
-                    android:padding="7dp"
+                    android:padding="@dimen/card_icon_padding"
                     android:src="@drawable/ic_group_add"
                     app:tint="@color/color_text_primary" />
 
@@ -116,11 +116,11 @@
                 android:padding="@dimen/spacing_12">
 
                 <ImageView
-                    android:layout_width="@dimen/avatar_small"
-                    android:layout_height="@dimen/avatar_small"
+                    android:layout_width="@dimen/card_icon_size"
+                    android:layout_height="@dimen/card_icon_size"
                     android:background="@drawable/bg_icon_circle"
                     android:importantForAccessibility="no"
-                    android:padding="7dp"
+                    android:padding="@dimen/card_icon_padding"
                     android:src="@drawable/ic_key"
                     app:tint="@color/color_text_primary" />
 
