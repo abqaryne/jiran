@@ -101,7 +101,9 @@ public class UnitFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
-        if (model.state() == UnitViewModel.State.LOADING && model.household() == null) {
+        // Also after "no Household": the student may have confirmed a move-in since this tab was last open.
+        if (model.household() == null && (model.state() == UnitViewModel.State.LOADING
+                || model.state() == UnitViewModel.State.NO_HOUSEHOLD)) {
             model.load();
         }
     }

@@ -14,7 +14,9 @@ import java.util.List;
 public final class SampleMyListingFragment extends MyListingFragment {
     @Override protected boolean allowsSampleData() { return true; }
     @Override protected void closeScreen() { requireActivity().finish(); }
-    @Override protected MyListingRepository createRepository() {
+    @Override protected MyListingRepository createRepository() { return sample(); }
+
+    static MyListingRepository sample() {
         return new MyListingRepository() {
             private String status = "active";
             private long expiresAt = System.currentTimeMillis() - 1;

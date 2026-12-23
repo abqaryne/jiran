@@ -1,0 +1,230 @@
+package com.jiran.app.ui.gallery;
+
+import android.content.Intent;
+import android.graphics.Bitmap;
+import androidx.fragment.app.Fragment;
+import com.jiran.app.data.ChatRepository;
+import com.jiran.app.data.ConnectionGateway;
+import com.jiran.app.data.ListingGateway;
+import com.jiran.app.data.MatchListRepository;
+import com.jiran.app.data.MatchProfileRepository;
+import com.jiran.app.data.MoveIn;
+import com.jiran.app.data.MoveInRepository;
+import com.jiran.app.data.MyListingRepository;
+import com.jiran.app.data.ProfileRepository;
+import com.jiran.app.data.RequestsRepository;
+import com.jiran.app.data.RoomCommuteGateway;
+import com.jiran.app.data.RoomDetailsRepository;
+import com.jiran.app.data.RoomRepository;
+import com.jiran.app.data.RoomsRepository;
+import com.jiran.app.domain.request.ConnectionRequest;
+import com.jiran.app.domain.rooms.RoomDetails;
+import com.jiran.app.ui.chat.ChatFragment;
+import com.jiran.app.ui.listing.BuildingPickerDialog;
+import com.jiran.app.ui.listing.MyListingFragment;
+import com.jiran.app.ui.listing.PostListingFragment;
+import com.jiran.app.ui.listing.RoomPricesFragment;
+import com.jiran.app.ui.match.MatchConnectSheet;
+import com.jiran.app.ui.match.MatchFragment;
+import com.jiran.app.ui.match.MatchProfileFragment;
+import com.jiran.app.ui.match.MatchQuestionsFragment;
+import com.jiran.app.ui.messages.MessagesFragment;
+import com.jiran.app.ui.messages.RequestDetailFragment;
+import com.jiran.app.ui.movein.MoveInCardFragment;
+import com.jiran.app.ui.movein.MoveInFragment;
+import com.jiran.app.ui.profile.PrivacyFragment;
+import com.jiran.app.ui.profile.ProfileFragment;
+import com.jiran.app.ui.profile.ProfileSetupActivity;
+import com.jiran.app.ui.rooms.RoomDetailsFragment;
+import com.jiran.app.ui.rooms.RoomsFragment;
+import com.jiran.app.ui.rooms.SavedRoomsFragment;
+import com.jiran.app.ui.unit.UnitDataSource;
+import com.jiran.app.ui.unit.UnitFragment;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * The screens of the sample app (T3.1). Each class changes only where the data comes from; layout, view model and
+ * navigation are the real ones. Screens that are not listed (Home, Group, Evaluate, Compare) need no change.
+ */
+public final class SampleScreens {
+    private static final Map<String, Supplier<Fragment>> SCREENS = new HashMap<>();
+    private static MyListingRepository myListing = SampleMyListingFragment.sample();
+
+    static {
+        SCREENS.put(RoomsFragment.class.getName(), Rooms::new);
+        SCREENS.put(SavedRoomsFragment.class.getName(), SavedRooms::new);
+        SCREENS.put(RoomDetailsFragment.class.getName(), Details::new);
+        SCREENS.put(MatchFragment.class.getName(), Matches::new);
+        SCREENS.put(MatchQuestionsFragment.class.getName(), Questions::new);
+        SCREENS.put(MatchProfileFragment.class.getName(), MatchProfile::new);
+        SCREENS.put(MessagesFragment.class.getName(), Messages::new);
+        SCREENS.put(RequestDetailFragment.class.getName(), Request::new);
+        SCREENS.put(ChatFragment.class.getName(), Chat::new);
+        SCREENS.put(MoveInFragment.class.getName(), ConfirmMoveIn::new);
+        SCREENS.put(MyListingFragment.class.getName(), MyListing::new);
+        SCREENS.put(PostListingFragment.class.getName(), Post::new);
+        SCREENS.put(RoomPricesFragment.class.getName(), Prices::new);
+        SCREENS.put(ProfileFragment.class.getName(), Profile::new);
+        SCREENS.put(PrivacyFragment.class.getName(), Privacy::new);
+        SCREENS.put(UnitFragment.class.getName(), Unit::new);
+    }
+
+    private SampleScreens() { }
+
+    static boolean has(String className) { return SCREENS.containsKey(className); }
+
+    static Fragment forScreen(String className) {
+        Supplier<Fragment> sample = SCREENS.get(className);
+        return sample == null ? null : sample.get();
+    }
+
+    /** A fresh start of the sample app begins with the same data every time. */
+    static void reset() {
+        SampleRequestsRepository.INSTANCE.reset();
+        SampleChatRepository.INSTANCE.reset();
+        SampleMatchListRepository.INSTANCE.reset();
+        SampleMatchProfileRepository.INSTANCE.fillSample();
+        SampleRoomDetailsRepository.INSTANCE.reset();
+        SampleSendRequestRepository.INSTANCE.reset();
+        SampleMoveInRepository.INSTANCE.reset();
+        SampleProfileRepository.INSTANCE.reset();
+        SampleUnitDataSource.INSTANCE.reset();
+        myListing = SampleMyListingFragment.sample();
+    }
+
+    /** What the Worker will do after an accept (E5.1, Aaron's part): make the Connection and open its chat. */
+    private static final class Connections implements ConnectionGateway {
+        @Override public void connect(ConnectionRequest request, Callback callback) {
+            callback.connected(SampleChatRepository.INSTANCE.connect(request));
+        }
+    }
+
+    /** Confirming the move-in also gives the Unit tab its Household, like the Worker does. */
+    private static final class MoveIns implements MoveInRepository {
+        @Override public void pending(RoomRepository.Callback<MoveIn> callback) {
+            SampleMoveInRepository.INSTANCE.pending(callback);
+        }
+
+        @Override public void confirm(String roomId, RoomRepository.Callback<Void> callback) {
+            SampleUnitDataSource.INSTANCE.moveIn("Fictional Sample Residence");
+            SampleMoveInRepository.INSTANCE.confirm(roomId, callback);
+        }
+    }
+
+    public static final class Rooms extends RoomsFragment {
+        @Override protected RoomsRepository createRepository() { return new SampleRoomsRepository(); }
+    }
+
+    public static final class SavedRooms extends SavedRoomsFragment {
+        @Override protected RoomsRepository createRepository() { return new SampleRoomsRepository(); }
+    }
+
+    public static final class Details extends RoomDetailsFragment {
+        @Override protected RoomDetailsRepository createRepository() { return SampleRoomDetailsRepository.INSTANCE; }
+
+        @Override protected RoomCommuteGateway createCommuteGateway() { return new SampleRoomCommuteGateway(false); }
+
+        @Override protected void openRequest(RoomDetails details) {
+            SampleSendRequestSheet sheet = new SampleSendRequestSheet();
+            sheet.setArguments(requestArgs(details));
+            sheet.show(getChildFragmentManager(), "send-request");
+        }
+
+        @Override protected void loadPhoto(String url, Consumer<Bitmap> done) { done.accept(null); }
+    }
+
+    private static void connect(Fragment screen, String matchId) {
+        SampleMatchConnectSheet sheet = new SampleMatchConnectSheet();
+        sheet.setArguments(MatchConnectSheet.args(matchId));
+        sheet.show(screen.getChildFragmentManager(), "connect");
+    }
+
+    public static final class Matches extends MatchFragment {
+        @Override protected MatchProfileRepository createRepository() { return SampleMatchProfileRepository.INSTANCE; }
+
+        @Override protected MatchListRepository createListRepository() { return SampleMatchListRepository.INSTANCE; }
+
+        @Override protected void openConnect(String matchId) { connect(this, matchId); }
+    }
+
+    public static final class Questions extends MatchQuestionsFragment {
+        @Override protected MatchProfileRepository createRepository() { return SampleMatchProfileRepository.INSTANCE; }
+    }
+
+    public static final class MatchProfile extends MatchProfileFragment {
+        @Override protected MatchListRepository createRepository() { return SampleMatchListRepository.INSTANCE; }
+
+        @Override protected void openConnect(String matchId) { connect(this, matchId); }
+    }
+
+    public static final class Messages extends MessagesFragment {
+        @Override protected RequestsRepository createRepository() { return SampleRequestsRepository.INSTANCE; }
+
+        @Override protected ConnectionGateway createGateway() { return new Connections(); }
+
+        @Override protected ChatRepository createChatRepository() { return SampleChatRepository.INSTANCE; }
+
+        @Override protected MoveInCardFragment createMoveInCard() { return new MoveInCard(); }
+    }
+
+    public static final class Request extends RequestDetailFragment {
+        @Override protected RequestsRepository createRepository() { return SampleRequestsRepository.INSTANCE; }
+
+        @Override protected ConnectionGateway createGateway() { return new Connections(); }
+    }
+
+    public static final class Chat extends ChatFragment {
+        @Override protected ChatRepository createRepository() { return SampleChatRepository.INSTANCE; }
+    }
+
+    public static final class MoveInCard extends MoveInCardFragment {
+        @Override protected MoveInRepository createRepository() { return new MoveIns(); }
+    }
+
+    public static final class ConfirmMoveIn extends MoveInFragment {
+        @Override protected MoveInRepository createRepository() { return new MoveIns(); }
+    }
+
+    public static final class MyListing extends MyListingFragment {
+        @Override protected boolean allowsSampleData() { return true; }
+
+        @Override protected MyListingRepository createRepository() { return myListing; }
+    }
+
+    public static final class Post extends PostListingFragment {
+        @Override protected boolean allowsSampleData() { return true; }
+
+        @Override protected BuildingPickerDialog createPicker() { return new SampleBuildingPickerDialog(); }
+
+        @Override protected ListingGateway createGateway() { return SamplePostFragment.sample(); }
+    }
+
+    public static final class Prices extends RoomPricesFragment {
+        @Override protected boolean allowsSampleData() { return true; }
+
+        @Override protected RoomRepository createRepository() { return SampleRoomPricesFragment.sample(); }
+    }
+
+    public static final class Profile extends ProfileFragment {
+        @Override protected ProfileRepository createRepository() { return SampleProfileRepository.INSTANCE; }
+
+        @Override protected void openEdit() {
+            startActivity(new Intent(requireContext(), SampleProfileSetupActivity.class)
+                    .putExtra(ProfileSetupActivity.EXTRA_EDIT, true));
+        }
+
+        /** There is no session to end; the sample app closes and starts fresh the next time. */
+        @Override protected void logOut() { requireActivity().finish(); }
+    }
+
+    public static final class Privacy extends PrivacyFragment {
+        @Override protected ProfileRepository createRepository() { return SampleProfileRepository.INSTANCE; }
+    }
+
+    public static final class Unit extends UnitFragment {
+        @Override protected UnitDataSource createDataSource() { return SampleUnitDataSource.INSTANCE; }
+    }
+}

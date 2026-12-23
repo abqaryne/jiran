@@ -35,6 +35,8 @@ public class ShellActivity extends AppCompatActivity {
     private ActivityShellBinding binding;
     private ProfileGate gate;
 
+    protected ProfileRepository createProfileRepository() { return new FirestoreProfileRepository(); }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -48,7 +50,7 @@ public class ShellActivity extends AppCompatActivity {
         }
         NavController navController = host.getNavController();
         bindTabs(navController);
-        gate = new ProfileGate(new FirestoreProfileRepository(), new ProfileGate.Listener() {
+        gate = new ProfileGate(createProfileRepository(), new ProfileGate.Listener() {
             @Override
             public void onOpenTabs() {
                 binding.gateError.setVisibility(View.GONE);

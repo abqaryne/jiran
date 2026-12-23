@@ -1765,3 +1765,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why the screen shows no best Unit.
 - **Limits:** travel times, deposits and people are fictional.
+
+## 2026-12-23 · T3.1 Sample app, and E5.1 Accept opens the chat
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** a debug-only app in which every existing screen can be clicked through with fictional data; opening the chat right after Accept.
+- **Prompts (exact):**
+  > intinya aku pengen semuanya kyk udh bekerja secara frontend klo diklik muncul page ini, gitu gitu ya pake data mock dlu aja ya
+- **Output used:** `SampleShellActivity`, `SampleScreens` and new sample repositories in the debug source set; small hooks in `ShellActivity`, `ProfileSetupActivity` and `ProfileViewModelFactory`; the chat opening in `MessagesFragment`; the Unit tab loads again after a move-in (`UnitFragment`); `TASKS/E5/E5.1.md`, `TASKS/T3/T3.1.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (372 unit tests, 2 new). Walked the sample app on the Pixel 9 emulator: Rooms, Room details, Housemates, Messages, Accept from the list and from the detail, move-in, Unit, Profile, edit, My listing, New Listing. No backend file changed, so backend tests were not run. Not verified: TalkBack, large fonts, rotation.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain that the sample app swaps only the data source and is not in release builds.
+- **Limits:** the sample app proves the screens, not the server; a real Accept still waits for the Worker endpoint.

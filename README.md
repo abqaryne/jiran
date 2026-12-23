@@ -183,7 +183,7 @@ android/app/src/main/java/com/jiran/app/
     notifications/                        Profile and settings screens
     common/        design system views: BadgeView, AvatarView, RoomCardView, ListRowView, CommuteOptionView,
                    InfoBannerView, SectionHeaderView, SearchBarView, EmptyStateView, StepProgressView, JiranTabBar
-    gallery/       (src/debug only) ComponentGalleryActivity, launcher icon "Jiran UI"
+    gallery/       (src/debug only) ComponentGalleryActivity, launcher icon "Jiran UI"; SampleShellActivity, icon "Jiran sample"
 ```
 
 MVVM: Fragment draws, ViewModel holds LiveData state (no Views or Context), a Repository is the only door to
