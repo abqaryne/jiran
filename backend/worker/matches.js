@@ -13,7 +13,7 @@ const CONFIG = {version, weights};
 /** Everything the score decides. The two sides, their messages and the dates belong to the students. */
 const SCORE_FIELDS = ['scoreBasisPoints', 'score', 'formulaVersion', 'weightVersion', 'factors', 'reasons',
   'aiReasons', 'aiGenerated', 'fallbackUsed'];
-const COMPARED = ['formulaVersion', 'weightVersion', 'scoreBasisPoints', 'reasons', 'statusA', 'statusB'];
+const COMPARED = ['formulaVersion', 'weightVersion', 'scoreBasisPoints', 'factors', 'reasons', 'statusA', 'statusB'];
 const ended = match => [match.statusA, match.statusB].some(side => side?.stringValue === 'rejected');
 
 function plain(value) {
@@ -58,6 +58,8 @@ function sameScore(before, {formulaVersion, weightVersion}, match) {
   const score = shownScore(match), levels = before.reasons?.arrayValue?.values ?? [];
   return before.formulaVersion?.stringValue === formulaVersion && before.weightVersion?.stringValue === weightVersion
     && before.scoreBasisPoints?.integerValue === (score === null ? undefined : String(score))
+    // An older version stored the exact similarity, which gives an answer away: such a Match is written again.
+    && !before.factors?.arrayValue?.values?.some(row => row.mapValue?.fields?.similarityBasisPoints)
     && levels.length === match.reasons.length && match.reasons.every(({factor, code}, index) => {
       const level = levels[index].mapValue?.fields ?? {};
       return level.factor?.stringValue === factor && level.code?.stringValue === code;

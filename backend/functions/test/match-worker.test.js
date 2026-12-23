@@ -106,6 +106,17 @@ test('a new missing answer or another level is written; a change too small to sh
   expect(await changed({amy: stored({noise: int(0)})})).toBe(1);
   expect(await changed({amy: stored({pets: null})})).toBe(1);
 });
+test('a Match that still holds the exact similarity of an older version is written again without it', async () => {
+  for (const other of [stored(), stored({pets: null})]) {
+    const first = setup({others: {amy: other}});
+    await first.refresh();
+    const saved = structuredClone(first.writes()[0].update.fields);
+    saved.factors.arrayValue.values[1].mapValue.fields.similarityBasisPoints = int(7500);
+    const again = setup({others: {amy: other}, matches: {amy_bea: saved}});
+    expect((await (await again.refresh()).json()).changed).toBe(1);
+    expect(JSON.stringify(again.writes())).not.toContain('similarityBasisPoints');
+  }
+});
 test('a student with a missing answer has no score, never zero', async () => {
   const {refresh, writes} = setup({others: {amy: stored({pets: null})}});
   await refresh();
