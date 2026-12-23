@@ -105,3 +105,5 @@
 - **What the human changed or rejected:** TODO (Dafi)
 - **What the human understands and can explain:** TODO (Dafi) — review the P0 vs P1 vs P2 cut-off and why `ADR-0013` stays `Proposed` until Ary confirms it.
 - **Limits:** Ary's sign-off on `ADR-0013`, `T1.2` survey analysis, postgraduate email domain confirmation, and Aly's QA acceptance checks are not verified. Actual hours not recorded here (log in ClickUp).
+
+- **Review update (2026-12-24):** Merged `origin/main` through PR #48/#50 into `feature/t1.5-requirements-freeze`, updated `ADR-0013` (`Accepted`) per Ary's PR #51 review so all P1 work (including `E7.5` Chores and `E7.6` House rules) stays in scope and only P2 moves to future work.
