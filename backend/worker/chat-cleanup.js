@@ -4,7 +4,8 @@ const {chatPhotoName} = require('./chat-photos');
 // E5.2: a chat is kept for 30 days after its Connection ended (schema section 3), then its photos, messages and the chat go.
 const RETENTION_MS = 30 * 86400000;
 const CONNECTION_PAGE = 300;
-const MESSAGE_PAGE = 100; // Cloudinary deletes at most 100 photos in one request.
+const MESSAGE_PAGE = 100;
+const PHOTO_BATCH = 50; // Keeps the address of the Cloudinary request short.
 const MAX_REQUESTS = 12; // The rest of the run belongs to the other parts.
 
 const query = (collectionId, options) => ({structuredQuery: {from: [{collectionId}], ...options,
@@ -14,14 +15,14 @@ const idOf = name => name.split('/').pop();
 
 /** The Cloudinary IDs of the photos that were uploaded to this chat. A client may store any other address: it is skipped. */
 async function photosOf(messages, pairId, env) {
-  const urls = new Set(messages.map(({fields}) => fields?.attachmentUrl?.stringValue).filter(Boolean)), ids = [];
+  const urls = new Set(messages.map(({fields}) => fields?.attachmentUrl?.stringValue).filter(Boolean)), ids = new Set();
   if (urls.size && !(env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_SECRET)) throw new Error(); // Cannot tell which photos are ours.
   const prefix = `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/image/upload/`;
   for (const url of urls) {
     const [, name, id] = (url.startsWith(prefix) && /^(?:v\d+\/)?(chats\/([0-9a-f-]{36})-[0-9a-f]{32})\.(?:jpe?g|png)$/.exec(url.slice(prefix.length))) || [];
-    if (name && name === await chatPhotoName(pairId, id, env.CLOUDINARY_API_SECRET)) ids.push(name);
+    if (name && name === await chatPhotoName(pairId, id, env.CLOUDINARY_API_SECRET)) ids.add(name);
   }
-  return ids;
+  return [...ids];
 }
 
 async function deletePhotos(ids, env, fetchImpl) {
@@ -54,11 +55,11 @@ async function cleanupEndedChats({post, root, now, env, fetchImpl}) {
     for (const chat of chats) {
       try {
         for (let more = true; more;) {
-          if (!enough(3)) return {deleted, failed, complete: false};
+          if (!enough(2 + MESSAGE_PAGE / PHOTO_BATCH)) return {deleted, failed, complete: false};
           const messages = documents(await send('runQuery', query('messages', {select: {fields: [{fieldPath: 'attachmentUrl'}]}, limit: MESSAGE_PAGE}),
             `/chats/${idOf(chat)}`));
           const photos = await photosOf(messages, idOf(chat), env);
-          if (photos.length) { used++; await deletePhotos(photos, env, fetchImpl); }
+          for (let i = 0; i < photos.length; i += PHOTO_BATCH) { used++; await deletePhotos(photos.slice(i, i + PHOTO_BATCH), env, fetchImpl); }
           more = messages.length === MESSAGE_PAGE;
           await send('commit', {writes: [...messages.map(({name}) => name), ...(more ? [] : [chat])].map(name => ({delete: name}))});
         }
@@ -68,6 +69,6 @@ async function cleanupEndedChats({post, root, now, env, fetchImpl}) {
     if (page.length < CONNECTION_PAGE) return {deleted, failed, complete: true};
     cursor = page[page.length - 1].name;
   }
-  return {deleted, complete: false};
+  return {deleted, failed, complete: false};
 }
 module.exports = {cleanupEndedChats};

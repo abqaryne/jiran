@@ -398,7 +398,7 @@ service cloud.firestore {
         && (request.auth.uid == resource.data.uidA || request.auth.uid == resource.data.uidB)
         && resource.data.status == 'active' && request.resource.data.status == 'ended'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt'])
-        && request.resource.data.get('endedAt', request.time) == request.time;
+        && request.resource.data.endedAt == request.time; // A missing time is refused.
     }
 
     // --- 2.5 Rooms ---

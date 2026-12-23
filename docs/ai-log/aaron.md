@@ -850,3 +850,15 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. An automated security review found that a photo of another chat could be deleted, that one failing chat blocked the rest and that a second "end" restarted the 30 days; all three fixed with tests. The rule is not deployed. The schedule is paused. Cloudinary is replaced by a fake in the tests; no real photo was deleted.
+
+## 2026-12-24 · Third deployment and review fixes for the chat deletion · E0.2, E5.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Deploy the code of PR #82 to `jiran-api` (23 Dec), then fix what the reviews of PR #82 found.
+- **Prompts (exact):** "yes", to the AI's question whether to deploy PR #82 once with the nightly deletion off. On 24 Dec Aaron pasted the transcript of that stopped session, without a new instruction, and the AI continued from it.
+- **Output used:** the live Worker (commit `0674684`); `backend/worker/chat-cleanup.js`, one line in `firestore.rules`, tests, E0.2, E5.2. Branch `feature/e5.2-chat-retention`.
+- **How it was tested or checked:** Tests written first and seen failing. `npm test` (801), `npm run check`, the emulator smoke (Node and Cloudflare runtime) and a Wrangler dry run: passed. Live: the nine POST routes answer 401 without a token. With a fake token five answer 401 or 403; the other four (`/commute`, `/commute/cards`, `/transit-route`, `/connections`) refused the empty test body first (400), so their live token check is not verified.
+- **What the human changed or rejected:** Aaron approved the deployment. Gathan found that a Connection could end without `endedAt`; Ary found that a failed chat was not reported when the run stopped at its request limit. Other changes: TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. These fixes are not deployed, and neither is the rule. An automated security review also found that a full page of photos made one very long request to Cloudinary; it now sends at most 50 photos at a time. No signed-in request was made to the live Worker, and no real photo was deleted.

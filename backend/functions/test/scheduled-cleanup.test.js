@@ -163,9 +163,10 @@ describe('chats 30 days after their Connection ended', () => {
       if (url.startsWith('https://api.cloudinary.com/')) {
         expect([options.method, options.redirect, options.headers.authorization]).toEqual(['DELETE', 'manual', `Basic ${btoa('key:secret')}`]);
         const ids = new URL(url).searchParams.getAll('public_ids[]');
+        expect(url.length).toBeLessThan(6000); // A longer address may be refused.
         if (removal !== 200) return new Response('{}', {status: removal});
         removed.push(...ids);
-        return Response.json({deleted: Object.fromEntries(ids.map(id => [id, id === left ? 'failed' : 'deleted']))});
+        return Response.json({deleted: Object.fromEntries(ids.map(id => [id, [left].flat().includes(id) ? 'failed' : 'deleted']))});
       }
       const body = JSON.parse(options.body), query = body.structuredQuery, from = query?.from[0].collectionId;
       if (from === 'connections') {
@@ -207,6 +208,19 @@ describe('chats 30 days after their Connection ended', () => {
     const db = chats({a_pair: 31, old_pair: 31}, {a_pair: [photo(1, 'a_pair')], old_pair: [photo(2)]}, {left: name(1, 'a_pair')});
     await expect(job(db.fetchImpl).run(cloud, NOW)).rejects.toThrow(/^retention-cleanup-failed$/);
     expect(db.left()).toEqual(['a_pair']);
+  });
+  test('a failure is also reported when the run ends at its request limit', async () => {
+    const pairs = ['a1', 'a2', 'a3', 'a4'], many = Array.from({length: 296}, (_, index) => `b${String(index).padStart(3, '0')}`);
+    const db = chats(Object.fromEntries([...pairs, ...many].map(id => [id, 31])), Object.fromEntries(pairs.map(id => [id, [photo(1, id)]])),
+      {left: pairs.slice(0, 3).map(id => name(1, id))});
+    await expect(job(db.fetchImpl).run(cloud, NOW)).rejects.toThrow(/^retention-cleanup-failed$/);
+    expect(db.left()).toEqual(['a1', 'a2', 'a3']);
+  });
+  test('a page full of photos is deleted in short requests, each photo once', async () => {
+    const links = Array.from({length: 99}, (_, index) => photo(index)), again = photo(0).replace('/v17/', '/v18/');
+    const db = chats({old_pair: 31}, {old_pair: [...links, again]});
+    expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1});
+    expect(db.removed).toEqual(links.map((_, index) => name(index)));
   });
   test('only a chat photo of this account is ever deleted', async () => {
     const db = chats({old_pair: 31}, {old_pair: ['https://res.cloudinary.com/sample/image/upload/v17/listings/l1/room.jpg',
