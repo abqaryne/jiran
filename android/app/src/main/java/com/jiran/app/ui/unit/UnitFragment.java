@@ -30,13 +30,20 @@ import java.util.List;
 public class UnitFragment extends Fragment {
     private static final String SUBTAB_KEY = "unit_subtab";
     private static final int TAB_MONEY = 0;
-    private static final int TAB_CHORES = 1;
-    private static final int TAB_RULES = 2;
+    public static final int TAB_CHORES = 1;
+    public static final int TAB_RULES = 2;
 
     private FragmentUnitBinding binding;
     private UnitViewModel model;
     private int selectedSubTab = TAB_MONEY;
     private boolean leaving;
+
+    /** Opens on the Chores or House rules part. */
+    public static Bundle args(int subTab) {
+        Bundle args = new Bundle();
+        args.putInt(SUBTAB_KEY, subTab);
+        return args;
+    }
 
     protected UnitDataSource createDataSource() {
         return new FirestoreUnitDataSource();
@@ -54,7 +61,8 @@ public class UnitFragment extends Fragment {
                 return (T) new UnitViewModel(dataSource);
             }
         }).get(UnitViewModel.class);
-        selectedSubTab = savedInstanceState == null ? TAB_MONEY : savedInstanceState.getInt(SUBTAB_KEY, TAB_MONEY);
+        Bundle from = savedInstanceState != null ? savedInstanceState : getArguments();
+        selectedSubTab = from == null ? TAB_MONEY : from.getInt(SUBTAB_KEY, TAB_MONEY);
     }
 
     @Nullable

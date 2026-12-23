@@ -1778,3 +1778,15 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary). Be able to explain that the sample app swaps only the data source and is not in release builds.
 - **Limits:** the sample app proves the screens, not the server; a real Accept still waits for the Worker endpoint.
+
+## 2026-12-23 · E5.4 Notifications screen (row 2)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** the Notifications screen with a read state; each item opens its screen.
+- **Prompts (exact):** the same as the T3.1 entry above; no separate prompt.
+- **Output used:** `ui/notifications/*`, layout, strings, navigation, the entry in Profile, arguments in `MessagesFragment` and `UnitFragment`, sample notifications, `TASKS/E5/E5.4.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (377 unit tests, 5 new). Walked in the sample app on the Pixel 9 emulator: list, a message, back with the item read, a request. No backend file changed, so backend tests were not run. Not verified: the Firestore path on a device, TalkBack, large fonts, the empty and error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why a notification has no message text.
+- **Limits:** no push; the real list stays empty until the Worker writes notifications.
