@@ -60,6 +60,14 @@ public class MatchReasonsTest {
         assertEquals(Integer.valueOf(8765), candidate(8765, MatchReasons.RULES).scoreBasisPoints);
     }
 
+    @Test public void scoreWriterRuleOnlyAndNullScoreBothUseSafeFallback() {
+        // Aaron's PR #81 writes rule prose with aiGenerated=false and fallbackUsed=true for scored Matches.
+        assertSame(MatchReasons.RULES, MatchReasons.fromStored(false, true,
+                Arrays.asList("You are alike on sleep time.", "You differ on noise, so talk about it before you move in."), codes));
+        // scoreFields omits the score and writes an empty aiReasons array for insufficient_data.
+        assertSame(MatchReasons.RULES, MatchReasons.fromStored(false, false, Collections.emptyList(), codes));
+    }
+
     private MatchCandidate candidate(Integer score, MatchReasons ai) {
         return new MatchCandidate("a_b", "b", "B", "", 0, null, score, null, codes,
                 MatchCandidate.Side.NONE, MatchCandidate.Side.NONE, "", 0, ai);

@@ -168,3 +168,14 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** Device rendering, Figma comparison, live Gemini, production writes, report submission, Malay speaker review and user ratings are not verified. Aaron’s E6.2 writer and an agreed Android rating contract remain pending.
+## 2026-12-23 · PR #81 compatibility check · E6.3 / FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Continue E6.3 only, compare Android reader fallback behavior with Aaron's open E6.2 writer, add focused tests for scored rule-only and null-score fields, update stale task wording, and commit locally.
+- **Prompts (exact):** “Resume only E6.3 FR3.2 per your filled master prompt. Human prompt \"continue\". Work only in .claude/worktrees/il-e63 branch feature/e6.3-android (3abe29e), verify status. Aaron now has PR #81 origin/pr-81 ca8daf9. Check Ilham's Android reader and fallback compatibility with the exact reason fields written by scoreFields in backend/worker/matches.js in that ref, especially null score and scored rule-only cases. Add focused unit test only for uncovered cases. Update E6.3's stale task status text about missing writer, clearly mark #81 open and language/quota decisions pending, leave tracker inprogress. Do not edit Aaron's code, implement new policy, merge, push, use external services or start other sessions. Run relevant checks and record in appended Ilham log with exact prompt, save local commit (escalate git if needed). Report changes, results and remaining gaps briefly.”
+- **Output used:** One Android unit test, E6.3 task wording and this log entry. No Aaron code was edited.
+- **How it was tested or checked:** Existing Android and backend results were retained from the prior unchanged build. `git diff --check` was run before the local commit.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** PR #81 remains open. Gemini integration, language/quota decisions, device rendering and rating submission are not verified.
