@@ -31,7 +31,8 @@ public final class CommuteApi {
     private static final int MAX_BYTES = 256 * 1024;
     private static final ExecutorService IO = Executors.newFixedThreadPool(2);
 
-    public enum Problem { UNAVAILABLE, NETWORK, AUTH, LIMIT, FACULTY_REQUIRED }
+    /** NOT_CONFIGURED: this build has no server address. DENIED: the caller may not read this Room, or it is gone. */
+    public enum Problem { UNAVAILABLE, NETWORK, AUTH, LIMIT, FACULTY_REQUIRED, NOT_CONFIGURED, DENIED }
 
     /** Called on the main thread. */
     public interface Callback<T> {
@@ -62,7 +63,7 @@ public final class CommuteApi {
     private <T> void post(String path, Map<String, Object> body, Parser<T> parser, Callback<T> callback) {
         URI base = endpoint();
         if (base == null) {
-            callback.failure(Problem.UNAVAILABLE);
+            callback.failure(Problem.NOT_CONFIGURED);
             return;
         }
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -103,7 +104,8 @@ public final class CommuteApi {
             if (code == 200) {
                 value = parser.parse(plain(new JSONObject(read(connection))));
             } else {
-                problem = code == 401 || code == 403 ? Problem.AUTH
+                problem = code == 401 ? Problem.AUTH
+                        : code == 403 || code == 404 ? Problem.DENIED
                         : code == 409 ? Problem.FACULTY_REQUIRED
                         : code == 429 ? Problem.LIMIT : Problem.UNAVAILABLE;
             }

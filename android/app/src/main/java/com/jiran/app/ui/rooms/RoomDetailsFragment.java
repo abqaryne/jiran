@@ -23,7 +23,9 @@ import com.google.android.material.chip.Chip;
 import com.jiran.app.R;
 import com.jiran.app.data.FirestoreRoomDetailsRepository;
 import com.jiran.app.data.RemotePhotoLoader;
+import com.jiran.app.data.RoomCommuteGateway;
 import com.jiran.app.data.RoomDetailsRepository;
+import com.jiran.app.data.WorkerRoomCommuteGateway;
 import com.jiran.app.databinding.FragmentRoomDetailsBinding;
 import com.jiran.app.domain.rooms.RoomDetails;
 import com.jiran.app.domain.rooms.VacantRoomCard;
@@ -36,13 +38,14 @@ import java.util.function.Consumer;
 /**
  * E4.1 Room details (FR2.2, Figma "Room details" 14:152). Public Listing fields only: the Building's street
  * address and the Host's initials; the exact Unit and the Host's name, photo and phone stay hidden until a
- * Connection. The request bar opens E4.3; the commute block waits for E4.2's per-mode estimates.
+ * Connection. The request bar opens E4.3; E4.2 fills "Getting to [faculty]".
  */
 public class RoomDetailsFragment extends Fragment {
     public static final String ARG_ROOM = "roomId";
 
     private FragmentRoomDetailsBinding binding;
     private RoomDetailsViewModel model;
+    private RoomCommuteViewModel commute;
     private PhotoAdapter photos;
 
     public static Bundle args(String roomId) {
@@ -52,6 +55,8 @@ public class RoomDetailsFragment extends Fragment {
     }
 
     protected RoomDetailsRepository createRepository() { return new FirestoreRoomDetailsRepository(); }
+
+    protected RoomCommuteGateway createCommuteGateway() { return new WorkerRoomCommuteGateway(); }
 
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
 
@@ -91,6 +96,12 @@ public class RoomDetailsFragment extends Fragment {
                 return (T) new RoomDetailsViewModel(roomId, repository);
             }
         }).get(RoomDetailsViewModel.class);
+        commute = new ViewModelProvider(this, new ViewModelProvider.Factory() {
+            @NonNull @Override @SuppressWarnings("unchecked")
+            public <T extends ViewModel> T create(@NonNull Class<T> type) {
+                return (T) new RoomCommuteViewModel(createCommuteGateway());
+            }
+        }).get(RoomCommuteViewModel.class);
     }
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -146,6 +157,8 @@ public class RoomDetailsFragment extends Fragment {
         // never runs under the status bar or the buttons.
         binding.roomDetailsScroll.setOnScrollChangeListener((View.OnScrollChangeListener)
                 (scroll, x, y, oldX, oldY) -> renderTopBar(y));
+        binding.roomDetailsCommuteRetry.setOnClickListener(button -> commute.retry());
+        commute.changes().observe(getViewLifecycleOwner(), ignored -> renderCommute());
         model.changes().observe(getViewLifecycleOwner(), ignored -> render());
         ViewCompat.requestApplyInsets(view);
     }
@@ -219,11 +232,30 @@ public class RoomDetailsFragment extends Fragment {
         binding.roomDetailsCommuteTitle.setText(details.faculty.isEmpty()
                 ? getString(R.string.room_details_commute_title_none)
                 : getString(R.string.room_details_commute_title, details.faculty));
-        binding.roomDetailsCommute.setKind(InfoBannerView.Kind.INFO);
-        binding.roomDetailsCommute.setText(getString(details.faculty.isEmpty()
-                ? R.string.room_details_commute_no_faculty : R.string.room_details_commute_unavailable));
+        if (!details.faculty.isEmpty()) { commute.start(details.listingId, details.roomId); }
+        renderCommute();
 
         renderUnit(details);
+    }
+
+    private void renderCommute() {
+        if (binding == null || model.details() == null) { return; }
+        RoomCommuteViewModel.State state = commute.state();
+        boolean ready = state == RoomCommuteViewModel.State.READY;
+        boolean failed = state == RoomCommuteViewModel.State.ERROR;
+        binding.roomDetailsCommuteRows.setVisibility(ready ? View.VISIBLE : View.GONE);
+        binding.roomDetailsCommute.setVisibility(ready ? View.GONE : View.VISIBLE);
+        binding.roomDetailsCommuteRetry.setVisibility(failed ? View.VISIBLE : View.GONE);
+        if (ready) {
+            binding.roomDetailsCommuteRows.show(commute.summary());
+            return;
+        }
+        binding.roomDetailsCommute.setKind(failed ? InfoBannerView.Kind.WARNING : InfoBannerView.Kind.INFO);
+        binding.roomDetailsCommute.setText(getString(model.details().faculty.isEmpty()
+                ? R.string.room_details_commute_no_faculty
+                : failed ? R.string.commute_card_error
+                : state == RoomCommuteViewModel.State.LOADING ? R.string.commute_card_loading
+                : R.string.room_details_commute_unavailable));
     }
 
     private void renderState(RoomDetailsViewModel.State state) {

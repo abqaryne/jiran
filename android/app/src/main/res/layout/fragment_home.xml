@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home tab placeholder. The Log out button is temporary: it moves to Profile and settings (E10.1). -->
+<!-- Home tab placeholder with links to screens that have no other entry yet. Log out is in Profile (E10.1). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -36,10 +36,10 @@
         app:icon="@drawable/ic_chat_bubble" app:iconTint="@color/color_text_primary" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/log_out"
+        android:id="@+id/profile"
         style="@style/Widget.Jiran.Button.Soft"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_24"
-        android:text="@string/home_log_out" />
+        android:layout_marginTop="@dimen/spacing_8"
+        android:text="@string/own_profile_title" />
 </LinearLayout>

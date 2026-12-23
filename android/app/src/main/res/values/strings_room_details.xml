@@ -31,7 +31,7 @@
     <string name="room_details_action_reported">Reported</string>
     <string name="room_details_commute_title">Getting to %1$s</string>
     <string name="room_details_commute_title_none">Getting to your faculty</string>
-    <string name="room_details_commute_caption">Estimated one-way travel time</string>
+    <string name="room_details_commute_caption">Estimated for leaving now · one way</string>
     <string name="room_details_commute_unavailable">Travel-time estimates for this room are not available yet. Rent is monthly; travel is shown per trip.</string>
     <string name="room_details_commute_no_faculty">Add your faculty in Profile to see the estimated travel time.</string>
     <string name="room_details_unit_title">Rooms in this unit</string>
