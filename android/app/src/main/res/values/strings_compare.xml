@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E9.3 Compare Units (Figma "Group · Compare units" and "Group · Add another Unit"). -->
+<resources>
+    <string name="compare_title">Compare Units</string>
+    <string name="compare_empty">Add two or three Units</string>
+    <string name="compare_empty_body">You see rent, deposit, room prices and travel time side by side.</string>
+    <string name="compare_rent">Unit rent</string>
+    <string name="compare_deposit">Deposit</string>
+    <string name="compare_your_room">Your room</string>
+    <string name="compare_room">%1$s\'s room</string>
+    <string name="compare_your_trip">Your trip</string>
+    <string name="compare_trip">%1$s\'s trip</string>
+    <string name="compare_minutes">%1$d min</string>
+    <string name="compare_lowest">Lowest</string>
+    <string name="compare_shortest">Shortest</string>
+    <string name="compare_not_stated">Not stated</string>
+    <string name="compare_trip_note">Trips are one-way estimates by public transport to each person\'s faculty, with the fare per trip.</string>
+    <string name="compare_note">Same facts for everyone. Jiran does not pick a best Unit; the group decides together.</string>
+    <string name="compare_open">Open %1$s</string>
+    <string name="compare_open_body">Room prices and commute</string>
+    <string name="compare_use">Use %1$s</string>
+    <string name="compare_not_exact">Room prices do not add up</string>
+    <string name="compare_add">Add another Unit</string>
+    <string name="compare_count">In the comparison · %1$d of %2$d</string>
+    <string name="compare_none">No Units yet.</string>
+    <string name="compare_full">You can compare up to 3 Units. Remove one to add another.</string>
+    <string name="compare_add_section">Add a Unit</string>
+    <string name="compare_listing">Listing · %1$s</string>
+    <string name="compare_evaluation">Evaluation · %1$s</string>
+    <string name="compare_remove">Remove</string>
+    <string name="compare_remove_a11y">Remove %1$s from the comparison</string>
+    <string name="compare_add_action">Add</string>
+    <string name="compare_add_a11y">Add %1$s to the comparison</string>
+    <string name="compare_pick">Pick a Listing</string>
+    <string name="compare_pick_body">Units posted on Jiran</string>
+    <string name="compare_pick_none">Every listed Unit is already in the comparison.</string>
+    <string name="compare_need_two">Add at least 2 Units</string>
+    <string name="compare_submit">Compare %1$d Units</string>
+    <string name="compare_no_others">Add other Units to compare</string>
+    <plurals name="compare_others">
+        <item quantity="one">%d other Unit saved</item>
+        <item quantity="other">%d other Units saved</item>
+    </plurals>
+</resources>

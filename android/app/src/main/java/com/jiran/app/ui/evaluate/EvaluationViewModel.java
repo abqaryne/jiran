@@ -7,6 +7,7 @@ import com.jiran.app.data.UnitEvaluationRepository;
 import com.jiran.app.data.UnitEvaluationRepository.Callback;
 import com.jiran.app.data.UnitEvaluationRepository.Loaded;
 import com.jiran.app.data.UnitEvaluationRepository.Problem;
+import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.domain.unit.UnitEvaluation;
 import java.util.function.Consumer;
 
@@ -38,7 +39,14 @@ public final class EvaluationViewModel extends ViewModel {
         run(back -> repository.save(unit, back), null, true);
     }
 
-    void run(Consumer<Callback<Loaded>> call, Runnable done, boolean change) {
+    public void compare(String id, TargetUnit listing, boolean add) { compare(id, listing, add, null); }
+
+    public void compare(String id, TargetUnit listing, boolean add, Runnable done) {
+        if (busy) { return; }
+        run(back -> repository.compare(id, listing, add, back), done, true);
+    }
+
+    private void run(Consumer<Callback<Loaded>> call, Runnable done, boolean change) {
         int token = ++generation;
         busy = change;
         failed = false;

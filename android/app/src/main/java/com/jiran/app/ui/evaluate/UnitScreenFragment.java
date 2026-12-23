@@ -37,6 +37,13 @@ public abstract class UnitScreenFragment extends GroupScreenFragment {
         NavHostFragment.findNavController(this).navigate(destination, args);
     }
 
+    /** Returns to an open comparison, so Back never walks through the same screen twice. */
+    protected void openCompare() {
+        if (!NavHostFragment.findNavController(this).popBackStack(R.id.compareFragment, false)) {
+            open(R.id.compareFragment);
+        }
+    }
+
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
         units = new ViewModelProvider(this, new ViewModelProvider.Factory() {

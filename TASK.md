@@ -117,7 +117,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E8.5](TASKS/E8/E8.5.md) | E8 - Private Contract Check flow | backlog | ai / research | Ilham | 20 Dec | AI evaluation for the report |
 | [E9.1](TASKS/E9/E9.1.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / logic | Gathan | 17 Dec | Evaluate any unit; Room prices and separate per-trip commute |
 | [E9.2](TASKS/E9/E9.2.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / persistence | Ary | 19 Dec | Group screens built with sample data; saving waits for Gathan's `groups` fields and the code function |
-| [E9.3](TASKS/E9/E9.3.md) | E9 - Evaluate Unit and Group flows (P1) | backlog | ui | Ary | 20 Dec | Compare Units; Room prices and separate per-trip commute |
+| [E9.3](TASKS/E9/E9.3.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui | Ary | 20 Dec | Compare Units; Room prices and separate per-trip commute |
 | [E9.4](TASKS/E9/E9.4.md) | E9 - Evaluate Unit and Group flows (P1) | dropped | ui / persistence | Gathan | 20 Dec | Area page and building reviews: dropped on 11 Nov 2026 (no data before there are residents) |
 | [E10.1](TASKS/E10/E10.1.md) | E10 - Profile, privacy and polish (P1) | inreview | ui | Ary | 18 Dec | Profile and privacy settings; no campus-day field |
 | [E10.2](TASKS/E10/E10.2.md) | E10 - Profile, privacy and polish (P1) | backlog | ui | Ary | 20 Dec | Polish: empty states, errors, accessibility |

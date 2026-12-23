@@ -1,6 +1,7 @@
 package com.jiran.app.data;
 
 import com.jiran.app.domain.group.RentGroup.Person;
+import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.domain.unit.UnitEvaluation;
 import java.util.List;
 import java.util.Map;
@@ -21,12 +22,26 @@ public interface UnitEvaluationRepository {
         /** Estimated commute per Unit ID and then per member. A missing entry means there is no estimate. */
         public final Map<String, Map<String, CommuteSummary>> commutes;
 
+        /** E9.3: Unit IDs side by side, at most three, in the order they were added. */
+        public final List<String> comparison;
+        /** The Listings among them; Evaluations are in {@link #evaluations}. */
+        public final List<TargetUnit> listings;
+
         public Loaded(String myUid, List<Person> people, List<UnitEvaluation> evaluations,
-                Map<String, Map<String, CommuteSummary>> commutes) {
+                Map<String, Map<String, CommuteSummary>> commutes, List<String> comparison, List<TargetUnit> listings) {
             this.myUid = myUid;
             this.people = people;
             this.evaluations = evaluations;
             this.commutes = commutes;
+            this.comparison = comparison;
+            this.listings = listings;
+        }
+
+        public TargetUnit listing(String id) {
+            for (TargetUnit unit : listings) {
+                if (unit.id.equals(id)) { return unit; }
+            }
+            return null;
         }
 
         public UnitEvaluation evaluation(String id) {
@@ -53,6 +68,8 @@ public interface UnitEvaluationRepository {
     /** Saves a new Evaluation and returns its ID. */
     void create(UnitEvaluation unit, Callback<String> callback);
     void save(UnitEvaluation unit, Callback<Loaded> callback);
+    /** Adds a Unit to the comparison or takes it out. {@code listing} is null for an Evaluation. Deletes nothing. */
+    void compare(String id, TargetUnit listing, boolean add, Callback<Loaded> callback);
 
     final class Unavailable implements UnitEvaluationRepository {
         @Override public AreaSource areas() { return new FirestoreAreaSource(); }
@@ -61,5 +78,8 @@ public interface UnitEvaluationRepository {
             callback.failure(Problem.UNAVAILABLE);
         }
         @Override public void save(UnitEvaluation unit, Callback<Loaded> callback) { load(callback); }
+        @Override public void compare(String id, TargetUnit listing, boolean add, Callback<Loaded> callback) {
+            load(callback);
+        }
     }
 }

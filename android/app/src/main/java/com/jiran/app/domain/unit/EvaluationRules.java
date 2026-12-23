@@ -74,6 +74,7 @@ public final class EvaluationRules {
     public static TargetUnit target(UnitEvaluation unit) {
         List<String> types = new ArrayList<>();
         for (Room room : unit.rooms) { types.add(room.type); }
-        return new TargetUnit(TargetUnit.Source.EVALUATION, unit.id, unit.buildingName, unit.rentSen, types, types.size());
+        return new TargetUnit(TargetUnit.Source.EVALUATION, unit.id, unit.buildingName, unit.rentSen, types, types.size(),
+                unit.depositSen);
     }
 }

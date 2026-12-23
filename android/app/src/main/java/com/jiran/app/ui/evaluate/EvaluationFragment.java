@@ -33,7 +33,18 @@ public class EvaluationFragment extends UnitScreenFragment {
         text(content, getString(R.string.evaluate_note, MoneyFormat.ringgit(unit.rentSen)),
                 R.style.TextAppearance_Jiran_Meta, R.dimen.spacing_12);
         addMine(content, data, unit);
+        addCompare(content, data, unit);
         addFooter(group, unit);
+    }
+
+    private void addCompare(LinearLayout content, UnitEvaluationRepository.Loaded data, UnitEvaluation unit) {
+        int others = data.comparison.size() - (data.comparison.contains(unit.id) ? 1 : 0);
+        ItemGroupRowBinding row = iconRow(card(content), R.drawable.ic_swap_horiz, getString(R.string.compare_title),
+                others == 0 ? getString(R.string.compare_no_others)
+                        : getResources().getQuantityString(R.plurals.compare_others, others, others));
+        row.getRoot().setBackground(null);
+        row.rowEndIcon.setVisibility(View.VISIBLE);
+        tap(row, this::openCompare);
     }
 
     private void addTotal(LinearLayout content, UnitEvaluation unit) {

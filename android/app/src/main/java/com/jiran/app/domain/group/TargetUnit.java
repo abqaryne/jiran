@@ -15,8 +15,15 @@ public final class TargetUnit {
     /** One entry per room: "master", "medium" or "small". */
     public final List<String> roomTypes;
     public final int vacantRooms;
+    /** Null when it is not stated. */
+    public final Long depositSen;
 
     public TargetUnit(Source source, String id, String name, long rentSen, List<String> roomTypes, int vacantRooms) {
+        this(source, id, name, rentSen, roomTypes, vacantRooms, null);
+    }
+
+    public TargetUnit(Source source, String id, String name, long rentSen, List<String> roomTypes, int vacantRooms,
+            Long depositSen) {
         if (rentSen <= 0 || roomTypes == null || roomTypes.isEmpty()) {
             throw new IllegalArgumentException("A Unit needs rent and at least one room");
         }
@@ -26,5 +33,6 @@ public final class TargetUnit {
         this.rentSen = rentSen;
         this.roomTypes = Collections.unmodifiableList(new ArrayList<>(roomTypes));
         this.vacantRooms = vacantRooms;
+        this.depositSen = depositSen;
     }
 }

@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.jiran.app.data.AreaSource;
 import com.jiran.app.data.UnitEvaluationRepository;
+import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.domain.unit.EvaluationRules;
 import com.jiran.app.domain.unit.UnitEvaluation;
 import java.util.Collections;
@@ -55,7 +56,7 @@ public class EvaluationViewModelTest {
 
     private static UnitEvaluationRepository.Loaded loaded(UnitEvaluation unit) {
         return new UnitEvaluationRepository.Loaded("me", Collections.emptyList(), Collections.singletonList(unit),
-                Collections.emptyMap());
+                Collections.emptyMap(), Collections.emptyList(), Collections.emptyList());
     }
 
     private static final class Fake implements UnitEvaluationRepository {
@@ -70,5 +71,8 @@ public class EvaluationViewModelTest {
             created = callback;
         }
         @Override public void save(UnitEvaluation unit, Callback<Loaded> callback) { loaded = callback; }
+        @Override public void compare(String id, TargetUnit listing, boolean add, Callback<Loaded> callback) {
+            loaded = callback;
+        }
     }
 }
