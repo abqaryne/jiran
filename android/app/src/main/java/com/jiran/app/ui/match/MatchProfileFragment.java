@@ -131,9 +131,9 @@ public class MatchProfileFragment extends Fragment {
         }
         binding.matchProfileTags.setVisibility(match.lifestyleTags.isEmpty() ? View.GONE : View.VISIBLE);
 
-        binding.matchProfileReasons.removeAllViews();
-        for (MatchCandidate.Reason reason : match.reasons) { MatchUi.addReason(binding.matchProfileReasons, reason); }
-        binding.matchProfileWhySection.setVisibility(match.reasons.isEmpty() ? View.GONE : View.VISIBLE);
+        MatchUi.bindReasons(this, binding.matchProfileReasons, match, false);
+        binding.matchProfileReasonLabel.setVisibility(match.aiReasons.profile.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.matchProfileWhySection.setVisibility(binding.matchProfileReasons.getVisibility());
 
         binding.matchProfileFactors.removeAllViews();
         for (MatchCandidate.Factor factor : match.factors) {

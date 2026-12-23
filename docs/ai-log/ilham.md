@@ -157,3 +157,14 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** The Worker is not deployed and has no key, so the installed app shows "AI search is not available". No live Gemini call was made for this work, and no real Firebase token was used. The token check and the route need Aaron's review; `SearchReading` and `PlainSearchViewModel` need Ilham's. There is no limit per student yet. The AI chose the route path, the body limit, the language word list, the same-amount warning, and the texts not drawn in Figma; each is marked in the E3.5 task file. Subtask 3 (50 requests by surveyed students) is not done. Not verified: a real phone and TalkBack.
+## 2026-12-23 · Android Match reasons · E6.3 / FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Display validated AI reasons with the shared AI-generated label and report action, preserve score and rule fallback.
+- **Prompts (exact):** Orchestrator prompt supplied by the coordinating session, beginning “You are helping Ilham, a member of the Jiran team” and ending “Finish with changes, checks and results, unverified items and next owner action.”
+- **Output used:** Android Match reader, `MatchReasons`, UI wiring, tests, E6.3 task records. No PR or external send.
+- **How it was tested or checked:** Existing reports show 388 Android tests with 0 failures/errors, 0 lint errors, clean Checkstyle, APK present, and 610 backend tests passed. `git diff --check` is run before commit.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Device rendering, Figma comparison, live Gemini, production writes, report submission, Malay speaker review and user ratings are not verified. Aaron’s E6.2 writer and an agreed Android rating contract remain pending.

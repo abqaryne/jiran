@@ -59,7 +59,7 @@ final class MatchText {
         }
     }
 
-    /** Rule-generated reason text from a reason code (E6.3 replaces it with labelled AI text when that ships). */
+    /** Rule-generated reason text from a reason code. */
     static String reason(Context context, MatchCandidate.Reason reason) {
         int format = "similar".equals(reason.code) ? R.string.match_reason_similar
                 : "different".equals(reason.code) ? R.string.match_reason_different : R.string.match_reason_partial;
