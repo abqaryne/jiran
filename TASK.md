@@ -107,7 +107,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E7.1](TASKS/E7/E7.1.md) | E7 - Household flow (Unit tab) | inreview | logic | Dafi | start now, due 29 Nov | Balance and settle-up logic |
 | [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules; Row 1 merged with [PR #22](https://github.com/abqaryne/jiran/pull/22) (8 Dec 2026); Dafi Row 2 and Aaron Cron pending |
 | [E7.3](TASKS/E7/E7.3.md) | E7 - Household flow (Unit tab) | inreview | ui | Dafi | 12 Dec | Expenses and balances screens |
-| [E7.4](TASKS/E7/E7.4.md) | E7 - Household flow (Unit tab) | backlog | ui / logic | Dafi | 13 Dec | Move out |
+| [E7.4](TASKS/E7/E7.4.md) | E7 - Household flow (Unit tab) | inreview | ui / logic | Dafi | 13 Dec | Move out |
 | [E7.5](TASKS/E7/E7.5.md) | E7 - Household flow (Unit tab) | backlog | logic / ui | Aly | 13 Dec | Recurring chores |
 | [E7.6](TASKS/E7/E7.6.md) | E7 - Household flow (Unit tab) | backlog | logic / ui | Aly | 13 Dec | House rules |
 | [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | inprogress | ai / process | Ilham | 8 Nov | Choose and set up the AI provider |
