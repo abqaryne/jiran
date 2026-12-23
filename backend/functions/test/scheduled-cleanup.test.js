@@ -30,7 +30,7 @@ const job = (fetchImpl, get = async () => 'admin-token') => createScheduledClean
 
 test('deletes a Household past its retention with the server key', async () => {
   const db = database(2);
-  expect(await job(db.fetchImpl).run(env, NOW)).toEqual({deletedContractChecks: 0, deletedUnitEvaluations: 0, deletedDocuments: 3, deletedHouseholds: 1, incomplete: false});
+  expect(await job(db.fetchImpl).run(env, NOW)).toEqual({deletedContractChecks: 0, deletedUnitEvaluations: 0, deletedChats: 0, deletedDocuments: 3, deletedHouseholds: 1, incomplete: false});
   expect(db.docs.size).toBe(0);
   expect(new Set(db.calls.map(call => call.auth))).toEqual(new Set(['Bearer admin-token']));
 });
@@ -70,7 +70,7 @@ test('deletes contract results past their date in two requests, also when the Ho
   const cleanup = job(async (url, options) => {
     const body = options.body && JSON.parse(options.body);
     if (body?.structuredQuery?.from[0].collectionId === 'households') return new Response('{}', {status: 500});
-    if (body?.structuredQuery?.from[0].collectionId !== 'unitEvaluations') requests.push(body);
+    if (!['unitEvaluations', 'connections'].includes(body?.structuredQuery?.from[0].collectionId)) requests.push(body);
     return db.fetchImpl(url, options);
   });
   await expect(cleanup.run(env, NOW)).rejects.toThrow('retention-cleanup-failed');
@@ -142,5 +142,80 @@ describe('unit evaluations past their 90 days', () => {
       ? new Response('{}', {status: 500}) : db.fetchImpl(url, options)));
     await expect(cleanup.run(env, NOW)).rejects.toThrow('retention-cleanup-failed');
     expect(db.docs.size).toBe(0);
+  });
+});
+
+describe('chats 30 days after their Connection ended', () => {
+  const daysAgo = days => new Date(NOW.getTime() - days * 86400000).toISOString();
+  const cloud = {...env, CLOUDINARY_CLOUD_NAME: 'sample', CLOUDINARY_API_KEY: 'key', CLOUDINARY_API_SECRET: 'secret'};
+  const photo = id => `https://res.cloudinary.com/sample/image/upload/v17/chats/${id}.jpg`;
+
+  /** connections: {id: days since the last change}; chats: {id: [photo URL or null for a text message]}. */
+  function chats(connections, stored, {removal = 200, left} = {}) {
+    const messages = new Map(Object.entries(stored).map(([id, list]) => [id, new Map(list.map((url, index) =>
+      [`${ROOT}/chats/${id}/messages/m${String(index).padStart(3, '0')}`, url]))]));
+    const removed = [], calls = [];
+    const fetchImpl = async (url, options) => {
+      calls.push(url);
+      if (url.startsWith('https://api.cloudinary.com/')) {
+        expect([options.method, options.redirect, options.headers.authorization]).toEqual(['DELETE', 'manual', `Basic ${btoa('key:secret')}`]);
+        const ids = new URL(url).searchParams.getAll('public_ids[]');
+        if (removal !== 200) return new Response('{}', {status: removal});
+        removed.push(...ids);
+        return Response.json({deleted: Object.fromEntries(ids.map(id => [id, id === left ? 'failed' : 'deleted']))});
+      }
+      const body = JSON.parse(options.body), query = body.structuredQuery, from = query?.from[0].collectionId;
+      if (from === 'connections') {
+        expect(query.where.fieldFilter).toEqual({field: {fieldPath: 'status'}, op: 'EQUAL', value: {stringValue: 'ended'}});
+        const after = query.startAt?.values[0].referenceValue ?? '';
+        return Response.json(Object.entries(connections).map(([id, days]) => ({document: {name: `${ROOT}/connections/${id}`, updateTime: daysAgo(days)}}))
+          .filter(row => row.document.name > after).sort((a, b) => (a.document.name < b.document.name ? -1 : 1)).slice(0, query.limit));
+      }
+      if (from === 'messages') {
+        const id = /\/chats\/([^/:]+):runQuery$/.exec(url)[1];
+        return Response.json([...messages.get(id)].slice(0, query.limit).map(([name, link]) => ({document: {name,
+          fields: link ? {attachmentUrl: {stringValue: link}} : {}}})));
+      }
+      if (from) return Response.json([]);
+      if (url.endsWith(':batchGet')) return Response.json(body.documents.map(name => (messages.has(name.split('/').pop()) ? {found: {name}} : {missing: name})));
+      for (const {delete: name} of body.writes) {
+        const [, id, , message] = /chats\/([^/]+)(\/messages\/(.+))?$/.exec(name);
+        if (message) messages.get(id).delete(name);
+        else { expect(messages.get(id).size).toBe(0); messages.delete(id); } // The chat goes last, so a later run can continue.
+      }
+      return Response.json({});
+    };
+    return {fetchImpl, calls, removed, left: () => [...messages.keys()].sort()};
+  }
+
+  test('deletes the photos, then the messages, then the chat; a recent one stays', async () => {
+    const db = chats({old_pair: 31, new_pair: 29, no_chat: 90}, {old_pair: [null, photo('p1'), photo('p2')], new_pair: [photo('p3')], active_pair: [photo('p4')]});
+    expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1, incomplete: false});
+    expect(db.left()).toEqual(['active_pair', 'new_pair']);
+    expect(db.removed).toEqual(['chats/p1', 'chats/p2']);
+  });
+  test('only a chat photo of this account is ever deleted', async () => {
+    const db = chats({old_pair: 31}, {old_pair: ['https://res.cloudinary.com/sample/image/upload/v17/listings/l1/room.jpg',
+      'https://res.cloudinary.com/other/image/upload/v17/chats/p1.jpg', 'https://res.cloudinary.com/sample/image/upload/chats/../listings/x.jpg']});
+    expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1});
+    expect(db.removed).toEqual([]);
+  });
+  test.each([['refuses', {removal: 500}, cloud], ['leaves one photo', {left: 'chats/p1'}, cloud], ['has no keys', {}, env]])('when Cloudinary %s, the messages stay for the next run', async (_, options, settings) => {
+    const db = chats({old_pair: 31}, {old_pair: [photo('p1')]}, options);
+    await expect(job(db.fetchImpl).run(settings, NOW)).rejects.toThrow(/^retention-cleanup-failed$/);
+    expect(db.left()).toEqual(['old_pair']);
+  });
+  test('a long chat is finished in later runs and the Households keep their turn', async () => {
+    const db = chats({old_pair: 31}, {old_pair: Array(700).fill(null)});
+    expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 0, deletedHouseholds: 0, incomplete: true});
+    expect(db.calls.length).toBeLessThanOrEqual(48);
+    let runs = 1;
+    while (db.left().length && runs < 6) { await job(db.fetchImpl).run(cloud, NOW); runs++; }
+    expect(db.left()).toEqual([]);
+  });
+  test('ended Connections without a chat do not block the ones behind them', async () => {
+    const many = Object.fromEntries(Array.from({length: 310}, (_, index) => [`a${String(index).padStart(3, '0')}_x`, 60]));
+    const db = chats({...many, z_pair: 60}, {z_pair: [null]});
+    expect(await job(db.fetchImpl).run(cloud, NOW)).toMatchObject({deletedChats: 1, incomplete: false});
   });
 });

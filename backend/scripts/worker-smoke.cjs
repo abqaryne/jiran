@@ -334,6 +334,22 @@ async function checkContracts({runtime, student, stranger, unverified}) {
   assert.equal(await read(stranger), 403, 'and only its owner reads it');
   console.log('PASS: a sample agreement is checked and its result is private');
 }
+/** E5.2: 31 days later the chat of an ended Connection is gone with its messages; the chat of an active one stays. */
+async function checkChatCleanup(exists) {
+  const id = `w${Date.now()}`;
+  for (const [pair, status] of [[`${id}a_x`, 'ended'], [`${id}b_x`, 'active']]) {
+    await seed(`connections/${pair}`, {pairId: pair, status});
+    await seed(`chats/${pair}`, {chatId: pair});
+    await Promise.all(Array.from({length: 101}, (_, i) => seed(`chats/${pair}/messages/m${i}`, {kind: 'text'})));
+  }
+  const later = new Date(Date.now() + 31 * 86400000), run = now => createScheduledCleanup().run({MODE: 'local', FIREBASE_PROJECT_ID: project}, now);
+  await run(new Date());
+  assert.equal(await exists(`chats/${id}a_x`), true, 'Kept for 30 days');
+  for (let runs = 0; runs < 6 && await exists(`chats/${id}a_x`); runs++) await run(later);
+  for (const [path, kept] of [[`chats/${id}a_x`, false], [`chats/${id}a_x/messages/m0`, false], [`chats/${id}a_x/messages/m100`, false],
+    [`chats/${id}b_x`, true], [`chats/${id}b_x/messages/m0`, true]]) assert.equal(await exists(path), kept, path);
+  console.log('PASS: a chat is deleted 30 days after its Connection ended, and an active one stays');
+}
 /** E7.2: the nightly run deletes a Household six months after it closed, in more than one run when it is large. */
 async function checkCleanup(runtime) {
   const id = `w-old-${Date.now()}`, stamp = days => ({timestampValue: new Date(Date.now() - days * 86400000).toISOString()});
@@ -360,6 +376,7 @@ async function checkCleanup(runtime) {
   for (const path of [`contractChecks/${id}`, `unitEvaluations/${id}`, `households/${id}`, `chores/${id}`, `expenses/${id}-0`, `expenses/${id}-24`]) assert.equal(await exists(path), false, path);
   for (const path of [`contractChecks/${id}-recent`, `unitEvaluations/${id}-recent`, `unitEvaluations/${id}-target`, `unitEvaluations/${id}-linked`,
     `unitEvaluations/${id}-old-25`, `households/${id}-recent`, `chores/${id}-recent`]) assert.equal(await exists(path), true, path);
+  if (!runtime) await checkChatCleanup(exists); // The clock of the bundled Worker cannot be moved.
   console.log(`PASS: the nightly cleanup removed an old Household in ${runs} runs and kept a recent one`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

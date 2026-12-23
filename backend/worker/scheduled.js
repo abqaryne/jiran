@@ -1,5 +1,6 @@
 'use strict';
 const {createAdminTokens} = require('./admin-token');
+const {cleanupEndedChats} = require('./chat-cleanup');
 const {cleanupClosedHouseholds, createHouseholdCleanupStore} = require('./household-cleanup');
 
 // The free plan allows 50 requests a run. Two stay free: one for the server token, one spare.
@@ -20,7 +21,7 @@ async function cleanupContractChecks(post, now) {
 }
 
 const EVALUATION_PAGE = 25; // Firestore compares with at most 30 values in one query.
-const EVALUATION_PAGES = 8; // At most four requests each, so the Households keep their share of the run.
+const EVALUATION_PAGES = 6; // At most four requests each, so the Households keep their share of the run.
 
 /** The expired evaluations of one page that no Group uses: neither through their groupId nor as a Group's target. */
 async function withoutGroup(post, root, page) {
@@ -58,8 +59,8 @@ async function cleanupUnitEvaluations(post, root, now) {
 }
 
 /**
- * E7.2, E8.3 and E9.1: the nightly Cron run that deletes what is past its retention: contract results after 30 days, unit
- * evaluations without a Group after 90 days and closed Households after six months. A run that reaches the request limit stops; a Household itself is deleted last, so the
+ * E5.2, E7.2, E8.3 and E9.1: the nightly Cron run that deletes what is past its retention: contract results after 30 days, unit
+ * evaluations without a Group after 90 days, chats 30 days after their Connection ended and closed Households after six months. A run that reaches the request limit stops; a Household itself is deleted last, so the
  * next run continues where this one ended.
  */
 function createScheduledCleanup({fetchImpl = (...args) => globalThis.fetch(...args),
@@ -72,13 +73,13 @@ function createScheduledCleanup({fetchImpl = (...args) => globalThis.fetch(...ar
       requests++;
       return fetchImpl(...args);
     };
-    const counts = {deletedContractChecks: 0, deletedUnitEvaluations: 0};
+    const counts = {deletedContractChecks: 0, deletedUnitEvaluations: 0, deletedChats: 0};
     try {
       if (!local && (env.MODE !== 'production' || env.FIREBASE_PROJECT_ID !== 'jiran-mad')) throw new Error();
       const projectId = env.FIREBASE_PROJECT_ID, accessToken = local ? 'owner' : await adminTokens.get(env);
       const root = `projects/${projectId}/databases/(default)/documents`;
-      const post = async (action, body) => {
-        const response = await limited(`${local ? `http://${EMULATOR}` : 'https://firestore.googleapis.com'}/v1/${root}:${action}`, {
+      const post = async (action, body, parent = '') => {
+        const response = await limited(`${local ? `http://${EMULATOR}` : 'https://firestore.googleapis.com'}/v1/${root}${parent}:${action}`, {
           method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
           headers: {authorization: `Bearer ${accessToken}`, 'content-type': 'application/json'}, body: JSON.stringify(body)});
         if (!response.ok) throw new Error();
@@ -86,15 +87,20 @@ function createScheduledCleanup({fetchImpl = (...args) => globalThis.fetch(...ar
       };
       // One part that fails does not take the turn of the next.
       try { counts.deletedContractChecks = await cleanupContractChecks(post, now); } catch { failed = true; }
-      let evaluationsLeft = false;
+      let left = false;
       try {
         const {deleted, complete} = await cleanupUnitEvaluations(post, root, now);
         counts.deletedUnitEvaluations = deleted;
-        evaluationsLeft = !complete;
+        left = !complete;
+      } catch { failed = true; }
+      try {
+        const {deleted, complete} = await cleanupEndedChats({post, root, now, env, fetchImpl: limited});
+        counts.deletedChats = deleted;
+        left ||= !complete;
       } catch { failed = true; }
       const store = createHouseholdCleanupStore({projectId, accessToken, fetchImpl: limited, ...(local ? {emulatorHost: EMULATOR} : {})});
       Object.assign(counts, await cleanupClosedHouseholds(store, {now}));
-      if (evaluationsLeft) counts.incomplete = true;
+      if (left) counts.incomplete = true;
     } catch {
       if (stopped) counts.incomplete = true;
       else failed = true;

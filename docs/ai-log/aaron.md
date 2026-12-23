@@ -837,3 +837,16 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** Aaron approved the deployment. Ary found both points in review. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** No signed-in request was made to the live Worker. The photo fix was not tried on a phone. The deletion of old chats and their photos is not built.
+
+## 2026-12-23 · Deletion of old chats and their photos · E5.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Answer Ary's review of PR #73: chat photos stayed on Cloudinary forever.
+- **Prompts (exact):**
+  > yes all my suggestion better and all the comment fix it all and fix server key yes add the firebase_service_Account properly take control of my p
+- **Output used:** `backend/worker/chat-cleanup.js`, `scheduled.js`, tests, E5.2, `schema.md`. Branch `feature/e5.2-chat-retention`.
+- **How it was tested or checked:** Tests written first and seen failing. `npm test` and the emulator smoke (Node and Cloudflare runtime): passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. The schedule is paused. Cloudinary is replaced by a fake in the tests; no real photo was deleted.
