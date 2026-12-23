@@ -38,7 +38,7 @@ The free plans also set limits. Commute results are shared between students in a
 
 **Testing.** The server routes were written test-first. The server has 759 automated tests. Further checks run the real Security Rules on emulators and confirm that signed-out users, unverified emails and strangers are refused. The same checks run in Cloudflare's own runtime, which revealed a setting that would have broken every AI call. Each pull request repeats the tests, Android checks and build automatically.
 
-**Remaining gaps.** The server is not deployed yet. The routes have been tested only with simulated answers from routing, photo storage and AI, and performance with 100 users has not been measured. Most fares wait for the team to confirm their sources.
+**Remaining gaps.** The server is deployed, but the routes have been tested only with simulated answers from routing, photo storage and AI. Performance with 100 users has not been measured. Most fares wait for the team to confirm their sources.
 <!-- implementation-end -->
 
 ## Evidence

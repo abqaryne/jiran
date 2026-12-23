@@ -782,3 +782,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review, also by Gathan, whose cleanup code and its tests are replaced. Not deployed.
+
+## 2026-12-23 · First deployment of the Worker · E0.2 (subtasks 2 and 5)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Deploy `jiran-api` on the free plan with the nightly cleanup paused, install the live app on an emulator, and check the live setup.
+- **Prompts (exact, main ones; the full list is in the chat):**
+  > continue and set up my cloudfare PLS PLS PLS FAST
+
+  > all working if not working fish and what else would be left for me to do?
+- **Output used:** the live Worker, `crons = []` in `wrangler.toml` (PR #78), the missing Notifications index in `firestore.indexes.json`, E0.2 and the report draft. Branch `feature/e0.2-live-setup`.
+- **How it was tested or checked:** The live Worker answers 401 without a token. The index was found by comparing the app's queries with the index file; the emulators do not report a missing index.
+- **What the human changed or rejected:** Aaron asked for the paused schedule before the deployment, added the openrouteservice key and reported that the app works. Other changes: TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** The live route store was still empty after Aaron's test, so a live commute is not verified. The indexes are not deployed.
