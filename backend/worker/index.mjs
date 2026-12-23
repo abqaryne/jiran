@@ -3,6 +3,7 @@ import commute from './commute.js';
 import connections from './connections.js';
 import contracts from './contracts.js';
 import listings from './listings.js';
+import matches from './matches.js';
 import publish from './publish.js';
 import scheduled from './scheduled.js';
 import sample01 from '../functions/fixtures/contracts/agreement-01.txt';
@@ -22,6 +23,7 @@ const connectionApi = connections.createConnectionWorker();
 const contractApi = contracts.createContractWorker({sampleTexts: [sample01, sample02, sample03, sample04, sample05,
   sample06, sample07, sample08, sample09, sample10]});
 const listingApi = listings.createListingWorker();
+const matchApi = matches.createMatchWorker();
 const publishApi = publish.createPublishWorker();
 const cleanup = scheduled.createScheduledCleanup();
 
@@ -30,6 +32,7 @@ export default {
     const {pathname} = new URL(request.url);
     if (pathname === connections.CONNECTIONS_PATH) return connectionApi.fetch(request, env);
     if (pathname === contracts.CONTRACT_PATH) return contractApi.fetch(request, env);
+    if (pathname === matches.MATCHES_PATH) return matchApi.fetch(request, env);
     if (chatPhotos.CHAT_PHOTO_PATH.test(pathname)) return chatPhotoApi.fetch(request, env);
     if (publish.PUBLISH_PATH.test(pathname)) return publishApi.fetch(request, env);
     return (pathname.startsWith('/commute') || pathname === '/transit-route' ? commuteApi : listingApi).fetch(request, env);

@@ -18,7 +18,7 @@ Jiran has three parts: a native Android app in Java, Firebase, and a small JavaS
 
 Three decisions shape this design. First, keys stay on the server. The app never holds a key for routing, photos or AI, so nobody can extract one from the installed file.
 
-Second, the server trusts the sign-in token, never a user ID in a request. For most requests the Worker passes the student's own token on to Firestore, so the same Security Rules protect data on both paths. Only three jobs use a server key: creating a Connection, which opens contact details after both sides accept, publishing a Listing, and deleting expired data at night.
+Second, the server trusts the sign-in token, never a user ID in a request. For most requests the Worker passes the student's own token on to Firestore, so the same Security Rules protect data on both paths. Only four jobs use a server key: scoring Matches, creating a Connection, which opens contact details after both sides accept, publishing a Listing, and deleting expired data at night.
 
 Third, code computes and AI only explains. The commute estimate, the match score and the room price split are ordinary functions with tests, so the same input always gives the same result. AI turns a typed request into filters, reads agreements and words the match reasons, and its output is checked and labelled.
 

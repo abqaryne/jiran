@@ -657,7 +657,7 @@ Firestore Security Rules cannot execute multi-document aggregations, complex ari
 
 2. **Deterministic Match Score, AI Reasons (`computeMatchScores`):**
    - *Server Task:* Reads `matchProfiles`, calculates weighted score formula, calls Gemini/Claude API for reasons (or uses rule fallback), and writes or returns results for `matches`.
-   - *Open Question for Aaron:* Does the Cloudflare Worker write `scoreBasisPoints` and `reasons` directly to Firestore using Admin credentials, or return them to the Android app for the app to write?
+   - *Resolution (23 Dec 2026):* the Worker writes them with the server key (`POST /matches/refresh`, E6.2); the app only reads. A Match with a missing answer has no `score` and no `scoreBasisPoints`.
 
 3. **AI Contract Analysis (`checkContract`):**
    - *Server Task:* Accepts contract PDF/image upload, processes text via Gemini/Claude API, and writes or returns `summary` and `flags` for `contractChecks`.

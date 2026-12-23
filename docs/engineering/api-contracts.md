@@ -425,9 +425,8 @@ addresses, phone/email or other profile fields are projected.
 Questionnaire mapping, interpretation of preferences, visibility of each factor
 breakdown, survey-derived weights and candidate eligibility need
 Ary/Gathan/Aly/Ilham agreement before production use. Similarity is not a hard
-smoking/pet preference filter. No production reader is implemented: an adapter must
-load only authorized candidates and apply privacy policies before scoring or
-returning any result. The core is not an authorization boundary.
+smoking/pet preference filter. The production reader is
+`POST /matches/refresh` below. The core is not an authorization boundary.
 
 ## computeMatchScores — Android fixture handoff, FR3.2
 
@@ -442,22 +441,22 @@ identify synthetic unapproved weights and rule-generated reasons without AI.
 This is a tested developer handoff, not the final Match product screen or an
 approved production questionnaire/privacy schema.
 
-## computeMatchScores — proposed production contract, FR3.2
+## Match scores — `POST /matches/refresh` (E6.2, FR3.2)
 
-Request: `{}` (preferred). If retaining the planned `userId` parameter for legacy
-callers, require it to equal auth UID; it never grants cross-user access.
+Built 23 Dec 2026 in `backend/worker/matches.js`; **needs human review**, not deployed. The app calls it once when a student
+leaves the questions with all seven answers saved, and once when the Match list is empty. The list itself is read from Firestore.
 
-Fixture response:
-
-```json
-{"matches":[],"formulaVersion":null,"status":"configuration_required"}
-```
-
-The production endpoint is not implemented. After questionnaire scales/weights are agreed, return only permitted candidate
-fields, deterministic scores and the factor breakdown. Never
-return private contact data. Define candidate limits, missing
-answers, tie sorting and weight normalization before implementation. Ilham's
-explanation reads this breakdown; rule-generated reasons cover AI failure.
+- Request: `{}` with the student's token. No user ID is accepted.
+- Answer: `{"status":"ok","matches":12,"changed":3}`. Counts only; no profile and no score of another student.
+- The student's own answers are read with their token, so Rules prove who asks. The server key (`FIREBASE_SERVICE_ACCOUNT`) then reads
+  the `answers` of the 100 most recently updated other profiles and writes `matches/{uidA_uidB}`.
+- A new Match starts with both sides `none`. On an existing one only the score fields change: requests, messages and dates stay.
+  An unchanged score is not written again.
+- A missing answer of the other student: no `score` and no `scoreBasisPoints`, never zero. A profile without answers is left out.
+- `aiReasons` holds the rule sentences in English with `aiGenerated: false`, `fallbackUsed: true` until E6.3 adds the AI call.
+- Weights: `backend/functions/config/match-weights.json`, still the placeholders `synthetic-v1` (assumption #9). A new version makes every
+  Match change at the next refresh.
+- Errors: 401 no token, 403 unverified, 409 `answers-incomplete`, 429 more than 5 a minute (`MATCH_LIMITER`), 503 no server key or database.
 
 ## splitRoomPrices — shared utility, FR2.1 / FR2.3
 

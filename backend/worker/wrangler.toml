@@ -54,3 +54,12 @@ namespace_id = "1003"
 [env.production.ratelimits.simple]
 limit = 5
 period = 60
+
+# Match score updates per student per minute (engineering bound, protects the free Firestore quota).
+[[env.production.ratelimits]]
+name = "MATCH_LIMITER"
+namespace_id = "1004"
+
+[env.production.ratelimits.simple]
+limit = 5
+period = 60

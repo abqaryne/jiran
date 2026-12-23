@@ -812,3 +812,15 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Not deployed. The notice was not seen on a phone screen.
+
+## 2026-12-23 · Server route that writes the Matches · E6.2 (subtask 4)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Nothing on the server wrote `matches`, so the live Match list was always empty. Add the route, the app's call and the tests.
+- **Prompts (exact):** the prompt of the previous entry ("yes update all make sure you're all done for my part ...").
+- **Output used:** `backend/worker/matches.js`, `backend/functions/config/match-weights.json`, `MatchScores.java`, small changes in the two Match repositories, `MatchQuestionsViewModel` and `MatchFragment` (Ary's screens). Branch `feature/e6.2-match-writer`.
+- **How it was tested or checked:** Server tests written first and seen failing (15); the Android tests (7) were written together with the code. Emulator smoke with the real Security Rules, in Node and in the Cloudflare runtime: only the two students read a Match, the answers stay private, a request survives a new score. `npm test`, Gradle lint, unit tests, checkstyle and build: passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. Not deployed; it needs the server key, which is on hold. The weights are placeholders. In a laptop measurement 100 new Matches took about 12 to 14 ms, above the 10 ms of the free plan; the CPU time on Cloudflare is not verified. Not tried on a phone.

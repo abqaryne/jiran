@@ -12,6 +12,7 @@ const {createChatPhotoWorker, CHAT_PHOTO_PATH} = require('../worker/chat-photos'
 const {createCommuteWorker} = require('../worker/commute');
 const {createConnectionWorker} = require('../worker/connections');
 const {createScheduledCleanup} = require('../worker/scheduled');
+const {createMatchWorker, MATCHES_PATH} = require('../worker/matches');
 const fs = require('node:fs');
 const {createContractWorker} = require('../worker/contracts');
 const {createPublishWorker, PUBLISH_PATH} = require('../worker/publish');
@@ -83,13 +84,13 @@ async function check(runtime) {
     return Response.json({durations: grid(300), distances: grid(400)});
   }});
   const connectionWorker = createConnectionWorker(), publishWorker = createPublishWorker(),
-    chatPhotoWorker = createChatPhotoWorker();
+    chatPhotoWorker = createChatPhotoWorker(), matchWorker = createMatchWorker();
   const env = {MODE: 'local', FIREBASE_PROJECT_ID: project, ORS_API_KEY: 'not-a-real-key'};
   const call = async (route, body, token) => {
     const request = new Request(`http://127.0.0.1:8787${route}`, {method: 'POST',
       headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})}, body: JSON.stringify(body)});
     const response = runtime ? await fetch(request)
-      : await (CHAT_PHOTO_PATH.test(route) ? chatPhotoWorker : PUBLISH_PATH.test(route) ? publishWorker : route === '/connections' ? connectionWorker : worker).fetch(request, env);
+      : await (CHAT_PHOTO_PATH.test(route) ? chatPhotoWorker : PUBLISH_PATH.test(route) ? publishWorker : route === '/connections' ? connectionWorker : route === MATCHES_PATH ? matchWorker : worker).fetch(request, env);
     return {status: response.status, body: await response.json()};
   };
   const viewer = await account(true), other = await account(true), unverified = await account(false);
@@ -122,6 +123,7 @@ async function check(runtime) {
     assert.equal(result.status, status, `${label}: ${JSON.stringify(result)}`);
   }
   await checkConnections({call, host: other, student: viewer, unverified});
+  await checkMatches({call, unverified});
   await checkPublication({call, host: other, student: viewer, unverified});
   await checkContracts({runtime, student: viewer, stranger: other, unverified});
   await checkCleanup(runtime);
@@ -194,6 +196,52 @@ async function checkConnections({call, host, student, unverified}) {
   await photo('ended Connection', host, 409);
   assert.equal(await name(host, student), 403, 'An ended Connection hides the name again');
   console.log('PASS: only an accepted request or Match creates a Connection; an ended one stays ended');
+}
+/** E6.2: the server scores students who answered; each one reads only their own Matches and nobody reads the answers. */
+async function checkMatches({call, unverified}) {
+  const [one, two, draft] = [await account(true), await account(true), await account(true)];
+  const whole = value => ({integerValue: String(value)});
+  const answers = extra => ({mapValue: {fields: {sleep: whole(0), cleanliness: whole(4), noise: whole(2), cooking: whole(2),
+    smoking: field(false), pets: field(false), budget: {mapValue: {fields: {minSen: whole(40000), maxSen: whole(60000)}}}, ...extra}}});
+  const save = (who, value) => seed(`matchProfiles/${who.uid}`, {uid: who.uid, answers: value, updatedAt: {timestampValue: new Date().toISOString()}});
+  const idOf = (a, b) => [a.uid, b.uid].sort().join('_');
+  const read = async (path, who) => {
+    const response = await fetch(`${base}/${path}`, {headers: {Authorization: `Bearer ${who.token}`}, signal: AbortSignal.timeout(10000)});
+    return {status: response.status, fields: (await response.json()).fields};
+  };
+  const refresh = async (label, who, status) => {
+    const result = await call(MATCHES_PATH, {}, who?.token);
+    assert.equal(result.status, status, `${label}: ${JSON.stringify(result)}`);
+    return result.body;
+  };
+  await save(two, answers({smoking: field(true)}));
+  await save(draft, {mapValue: {fields: {sleep: whole(0)}}});
+  await refresh('no token', null, 401);
+  await refresh('unverified email', unverified, 403);
+  await refresh('no answers', one, 409);
+  await refresh('a draft', draft, 409);
+  await save(one, answers());
+  assert.ok((await refresh('all answers', one, 200)).changed >= 2);
+  const match = idOf(one, two);
+  for (const who of [one, two]) assert.equal((await read(`matches/${match}`, who)).fields?.scoreBasisPoints?.integerValue, '8500');
+  assert.equal((await read(`matches/${match}`, draft)).status, 403, 'Only the two students read a Match');
+  assert.equal((await read(`matchProfiles/${two.uid}`, one)).status, 403, 'and the answers stay private');
+  assert.equal((await read(`matches/${idOf(one, draft)}`, one)).fields.scoreBasisPoints, undefined, 'No score for a draft');
+  assert.equal((await refresh('nothing new', one, 200)).changed, 0);
+
+  // The app's own write (E6.4) still passes the Rules, and a new score keeps the request.
+  const side = one.uid < two.uid ? 'A' : 'B', name = `projects/${project}/databases/(default)/documents/matches/${match}`;
+  const connect = await fetch(`${base}:commit`, {method: 'POST', signal: AbortSignal.timeout(10000),
+    headers: {Authorization: `Bearer ${one.token}`, 'Content-Type': 'application/json'},
+    body: JSON.stringify({writes: [{update: {name, fields: {[`status${side}`]: field('requested'), [`message${side}`]: field('Hello')}},
+      updateMask: {fieldPaths: [`status${side}`, `message${side}`]}, updateTransforms: [{fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME'}]}]})});
+  assert.equal(connect.status, 200, `Connect: ${await connect.text()}`);
+  await save(two, answers());
+  await refresh('changed answers', two, 200);
+  const {fields} = await read(`matches/${match}`, one);
+  assert.equal(fields.scoreBasisPoints.integerValue, '10000');
+  assert.deepEqual([fields[`status${side}`], fields[`message${side}`]], [field('requested'), field('Hello')]);
+  console.log('PASS: Matches are scored by the server, private to the two students, and keep a request when the score changes');
 }
 /** E2.2: a draft becomes public only through the Worker, and only when it is complete. */
 async function checkPublication({call, host, student, unverified}) {
