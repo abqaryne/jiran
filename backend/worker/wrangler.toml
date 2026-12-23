@@ -17,7 +17,7 @@ workers_dev = true
 
 # E7.2 retention cleanup: six short runs a night, 02:00 to 02:50 in Kuala Lumpur (Cron uses UTC). One of the five free triggers.
 [env.production.triggers]
-crons = ["*/10 18 * * *"]
+crons = [] # Paused until the cleanup is reviewed. To resume: ["*/10 18 * * *"]
 
 [env.production.vars]
 MODE = "production"
