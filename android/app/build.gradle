@@ -11,6 +11,8 @@ if (file('google-services.json').exists()) {
 android {
     namespace = 'com.jiran.app'
     compileSdk = 37
+    // The app is Java only (ADR-0001), so the build tool's built-in Kotlin support is off.
+    enableKotlin = false
 
     defaultConfig {
         applicationId = 'jiran.com'
