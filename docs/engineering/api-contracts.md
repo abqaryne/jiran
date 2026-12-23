@@ -443,7 +443,7 @@ approved production questionnaire/privacy schema.
 
 ## Match scores — `POST /matches/refresh` (E6.2, FR3.2)
 
-Built 23 Dec 2026 in `backend/worker/matches.js`; **needs human review**, not deployed. The app calls it once when a student
+Built 23 Dec 2026 in `backend/worker/matches.js`; **needs human review**; deployed the same day, but without the server key it answers 503. The app calls it once when a student
 leaves the questions with all seven answers saved, and once when the Match list is empty. The list itself is read from Firestore.
 
 - Request: `{}` with the student's token. No user ID is accepted.

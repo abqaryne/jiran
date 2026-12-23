@@ -823,4 +823,17 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **How it was tested or checked:** Server tests written first and seen failing; the Android tests (7) were written together with the code. Emulator smoke with the real Security Rules, in Node and in the Cloudflare runtime: only the two students read a Match, the answers stay private, a request survives a new score. `npm test`, Gradle lint, unit tests, checkstyle and build: passed.
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
-- **Limits:** Needs human review. An automated security review found that an ended Match still received new scores (fixed with tests) and that the stored breakdown lets a student infer answers of the other one (open decision for Gathan and Ary). Not deployed; it needs the server key, which is on hold. The weights are placeholders. In a laptop measurement 100 new Matches took about 12 to 14 ms, above the 10 ms of the free plan; the CPU time on Cloudflare is not verified. Not tried on a phone.
+- **Limits:** Needs human review. An automated security review found that an ended Match still received new scores (fixed with tests) and that the stored breakdown lets a student infer answers of the other one (open decision for Gathan and Ary). It needs the server key, which is on hold. The weights are placeholders. In a laptop measurement 100 new Matches took about 12 to 14 ms, above the 10 ms of the free plan; the CPU time on Cloudflare is not verified. Not tried on a phone.
+
+## 2026-12-23 · Second deployment and review comments · E0.2, E8.2, E5.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Deploy the code of PR #81 to `jiran-api`, and answer Ary's comments on PR #76 and PR #73.
+- **Prompts (exact):**
+  > yes just do everything cause they already review it make sure im done for all my parts already boi
+- **Output used:** the live Worker; `ContractUploadFragment` on `feature/e8.2-contract-photo`; the open retention point in E5.2 on `feature/e5.2-chat-photos`.
+- **How it was tested or checked:** Live: all nine routes answer 401 without a token and refuse a fake one; the cleanup schedule is still off. Android checks passed for the photo fix.
+- **What the human changed or rejected:** Aaron approved the deployment. Ary found both points in review. Other changes: TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** No signed-in request was made to the live Worker. The photo fix was not tried on a phone. The deletion of old chats and their photos is not built.
