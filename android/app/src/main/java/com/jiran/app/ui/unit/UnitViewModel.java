@@ -184,7 +184,7 @@ public final class UnitViewModel extends ViewModel {
     public String redeemInviteCode(String rawCode) {
         String code = InviteCodePolicy.normalize(rawCode);
         if (!InviteCodePolicy.isValidFormat(code)) {
-            return "Enter a valid 6-character code (Aâ€“Z, 0â€“9).";
+            return "Enter a valid 6-character code (A–Z, 0–9).";
         }
         saving = true;
         errorMessage = null;
@@ -252,7 +252,7 @@ public final class UnitViewModel extends ViewModel {
         }
         String cleanDesc = description == null ? "" : description.trim();
         if (cleanDesc.isEmpty() || cleanDesc.length() > 200) {
-            return "Enter a short title (1Ã¢â‚¬â€œ200 characters).";
+            return "Enter a short title (1–200 characters).";
         }
         List<Expense.Share> shares;
         try {
