@@ -363,6 +363,18 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** Aaron and Ilham's agreement is not recorded. Android stub parity, QA acceptance, live provider and deployment are not verified.
 
+## 2026-12-23 · E0.6 format decision update · AI contracts
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Apply Ary's recorded decision to retain the tested direct response formats and remove the stale wrapper constraint.
+- **Prompts (exact):** `Resume E0.6 ... Apply Ary's decision to your E0.6 task constraint and stale AI notes in your branch. Match the three tested response formats including failure/fallback flags.`
+- **Output used:** Updated `TASKS/E0/E0.6.md`, `docs/engineering/api-contracts.md` and the E0.6 row in `TASK.md`.
+- **How it was tested or checked:** Compared `e936a6f` task, contract and `ai-contract-examples.test.js` evidence. Existing contract test result and final Android result were not rerun in this resumed session.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Aaron and Ilham's agreement remains not recorded. No live claims, deployment or external comments.
+
 ## 2026-12-23 · T3.1 video rehearsal · FR6.1, FR6.2, FR6.3 and FR2.2
 
 - **Human owner:** Ilham

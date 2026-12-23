@@ -388,8 +388,7 @@ response metadata (`assumptionVersion`) remain caller/integration responsibiliti
 
 ## AI interfaces — E0.6 review pending with Aaron and Ilham
 
-The [E0.6 starting shapes](../../TASKS/E0/E0.6.md) use `parseSearch` and a common `{ok, data, aiGenerated}` result.
-At `c9908b4`, search and contract checks return fields alongside `ok`. Match reasons omit both `ok` and `data`.
+The E0.6 starting wrapper is superseded by the tested direct response fields below. Search and contract checks return fields alongside `ok`. Match reasons omit both `ok` and `data` because rule reasons provide the fallback.
 The evaluation runner (`ff156d5:backend/scripts/ai-evaluate.cjs`) calls all three functions directly.
 Only search has a Worker route. The examples below distinguish HTTP requests from server inputs.
 Agreement on names, request formats and whether to wrap results is not recorded.
