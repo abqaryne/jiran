@@ -1,29 +1,27 @@
-# Cloud Function contracts — draft for team agreement
+# API contracts
 
-Budget update: free-only. A candidate HTTPS Worker alternative is researched in
-[no-billing production](../research/no-billing-production.md); no transport/runtime migration
-has been adopted. Firebase callable SDK/protocol conventions below still describe
-the current local implementation, not a ready Worker API.
+Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single contract between the app and the server.
 
-Status: **DRAFT**, 27 October 2026 (commute updated to per-trip on 11 Nov 2026). Emulator-only `sessionCheck` and the labelled
-fixture versions of `getCommuteOptions` and `computeMatchScores` are implemented; production endpoints are
-not exported. JSON uses example fixture values,
-not approved fares, weights or collections. Aaron coordinates approval with Ary,
-Gathan and Ilham before clients depend on the shapes.
+| Path | Transport | State |
+|---|---|---|
+| Production: `/commute`, `/commute/cards`, `/transit-route`, `/listings`, `/listings/{id}/photos` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
+| `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
+| AI functions, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
+
+Numbers in the JSON are examples, not approved fares, weights or prices.
 
 ## Shared conventions
 
-Use Firebase callable protocol (SDK clients pass the JSON object; raw HTTP wraps
-it in `data`, successful responses in `result`). Require token authentication and
-the agreed verified-UM policy for production endpoints. Derive caller UID from
-auth, never from the body. Authorize referenced resources server-side.
-Amounts below are integer MYR **sen**, durations seconds, distances metres and
-CO₂ grams. Timestamps are ISO 8601 with explicit offsets; interpret class schedules
-in `Asia/Kuala_Lumpur`. Validate finite nonnegative values and size limits.
-Expected callable errors: `unauthenticated`, `permission-denied`,
-`invalid-argument`, `not-found`, `failed-precondition`, `resource-exhausted`,
-`unavailable`, `internal`. Sanitize provider errors. Never leak private data.
-All limits, rounding, empty-data policies and versioning need contract review.
+**Worker routes:** `POST`, JSON in and out (photos are raw bytes), `Authorization: Bearer <Firebase ID token>`. Success is the plain
+object below; an error is `{"error":"<code>"}` with an HTTP status (table under the commute routes). **Local callables** wrap the same objects in
+`data` and `result` and use the Firebase error codes.
+
+- The caller's UID comes from the token, never from the body. The Worker reads and writes Firestore with the caller's own token, so the
+  Security Rules decide; a UM email that is not verified is refused.
+- Money is integer MYR **sen** and ends in `Sen`; durations are seconds, distances metres, CO₂ grams.
+- Times are ISO 8601 with an offset or `Z`; schedules are in `Asia/Kuala_Lumpur`.
+- Unknown fares, factors and schedules stay null or unavailable, never zero.
+- Unknown body fields are refused. Provider errors, tokens and private data never appear in an answer or a log.
 
 ## sessionCheck — local diagnostic only
 
@@ -440,40 +438,83 @@ The validator accepts all room prices regardless of occupancy and returns remain
 sen, rejecting over-allocation. Loading Firestore config and adapting the fixture
 response metadata (`assumptionVersion`) remain caller/integration responsibilities.
 
-## AI interfaces — proposed names, Ilham approval required
+## AI functions (E3.5, E6.3, E8.2)
 
-`parseSearchRequest` request `{"text":"quiet room near UM","language":"en"}`;
-response `{"filters":{},"requiresConfirmation":true,"aiGenerated":true}`.
-Filters are editable and must be confirmed before searching.
+These shapes are copied from Ilham's merged code; `ai-contract-examples.test.js` fails if the code and the examples differ. **Ilham's
+agreement to them as the final contract: `not recorded`.** They are server modules; no Worker route calls them yet. None of them throws.
+`reason` is `invalid-input`, `unchecked-output`, `not-a-sample` or a reason of `gemini-client.js` (`quota`, `not-configured`, `provider-error`, ...).
 
-`checkContract` request `{"contractCheckId":"owned-upload-id"}`; response
-`{"ok":true,"summary":"...","flags":[{"level":"red_flag","clause":"4. Deposit","text":"..."}],"aiGenerated":true,"notLegalAdvice":true}`.
-Resolve only an uploader-owned file; agree file limits, asynchronous job/status,
-retention/deletion and reporting with Ilham/Gathan. Never accept arbitrary URLs.
+**Difference from the starting shape in E0.6:** the fields sit directly in the answer, not inside `data`, and `explainMatch` has no `ok`,
+because it always has rule reasons to fall back on. The app checks `aiGenerated` to show the **AI-generated** label.
 
-E8.2 (22 Dec 2026): the function is `backend/functions/src/contract-check.js`. Result names are
-taken from [schema 2.14](schema.md#214-collection-contractchecks): `summary`, `flags[{level, clause, text}]`
-with `level` one of `red_flag`, `check`, `ok`, `clause` the clause number and heading, `text` the
-plain-language summary of that clause. Every clause gets exactly one flag. Failure is
-`{"ok":false,"reason":"...","notLegalAdvice":true}` with no summary and no flags (the app shows a
-message and "Try again"). Reasons: `not-a-sample`, `invalid-input`, `unchecked-output` and the
-gemini-client reasons. It takes the agreement text and checks only the team's fictional sample
-agreements (`backend/functions/fixtures/contracts`, ADR-0011); any other text is `not-a-sample` and
-nothing is sent to Gemini. `contractCheckFields()` gives the stored fields (`summary`, `flags`,
-`aiGenerated`); the caller adds `checkId`, `uid`, `createdAt`, `deleteAfter`. **Proposed, not built:**
-the Worker route (Aaron) that takes the uploader's file (PDF or photo, at most 5 MB, read in memory),
-turns it into text, calls `checkContract` with the sample texts and saves the result.
+### `parseSearchRequest` (`search-request.js`)
 
-`explainMatch` request `{"matchId":"authorized-match-id"}`; response
-`{"reasons":[],"aiGenerated":true,"fallbackUsed":false}`. Server loads the
-approved score breakdown. Rule fallback sets `aiGenerated: false` and
-`fallbackUsed: true`; no AI response can modify a score.
-E6.3 (22 Dec 2026): `backend/functions/src/match-reasons.js` builds this from one
-`rankMatches` match and a language (`en` or `ms`). Gemini gets only `{factor, code}`
-pairs. A failure adds `reason` (a gemini-client reason or `unchecked-output`) and rule
-reasons; a match with no score returns `reasons: []`, `reason: "invalid-input"`.
-`matchReasonFields(result)` gives the `matches` fields `aiReasons`, `aiGenerated`,
-`fallbackUsed`. The Worker route is not built yet.
+`language` is `en` or `ms`, `text` at most 300 characters. The filters are always shown for editing before the search runs.
+
+<!-- example: parseSearchRequest request -->
+```json
+{"text":"quiet room in Kerinchi with wifi, max RM600","language":"en"}
+```
+<!-- example: parseSearchRequest response -->
+```json
+{"ok":true,
+ "filters":{"minRentSen":null,"maxRentSen":60000,"roomTypes":[],"areaIds":["kerinchi"],"forGender":"any","amenities":["wifi"],"maxTravelSeconds":null},
+ "unmatched":["quiet"],"requiresConfirmation":true,"aiGenerated":true}
+```
+On failure the app opens the manual filters. `status` is present only after an HTTP error of the provider.
+<!-- example: parseSearchRequest failure -->
+```json
+{"ok":false,"reason":"quota","status":429,"aiGenerated":false}
+```
+
+### `explainMatch` (`match-reasons.js`)
+
+Input is one match of `rankMatches`, loaded by the server; the app will send only the match ID. Gemini gets only the `{factor, code}` pairs. No answer can change a score.
+
+<!-- example: explainMatch input -->
+```json
+{"language":"en","match":{"status":"scored","reasons":[{"factor":"sleep","code":"similar"},{"factor":"smoking","code":"different"}]}}
+```
+<!-- example: explainMatch response -->
+```json
+{"reasons":["You both go to sleep at a similar time.","You differ on smoking, so talk about it first."],"aiGenerated":true,"fallbackUsed":false}
+```
+When the AI fails, rules write the reasons:
+<!-- example: explainMatch fallback -->
+```json
+{"reasons":["You are alike on sleep time.","You differ on smoking, so talk about it before you move in."],"aiGenerated":false,"fallbackUsed":true,"reason":"quota"}
+```
+A match without a score gives `reasons: []`, `aiGenerated: false`, `fallbackUsed: false`, `reason: "invalid-input"`. Stored fields: `aiReasons`, `aiGenerated`, `fallbackUsed`.
+
+### `checkContract` (`contract-check.js`)
+
+Input is the agreement text. Only the team's fictional samples are accepted (ADR-0011); any other text is `not-a-sample` and nothing is sent to Gemini.
+Names follow [schema 2.14](schema.md#214-collection-contractchecks): every clause gets one flag, `level` is `red_flag`, `check` or `ok`.
+
+<!-- example: checkContract input -->
+```json
+{"text":"1. Parties\nLandlord A and Tenant A.\n2. Deposit\nThe deposit is not refundable in any case."}
+```
+<!-- example: checkContract response -->
+```json
+{"ok":true,"summary":"A short room agreement. The deposit clause needs a closer look.",
+ "flags":[{"level":"ok","clause":"1. Parties","text":"Names the landlord and the tenant."},
+  {"level":"red_flag","clause":"2. Deposit","text":"The deposit is never returned."}],
+ "aiGenerated":true,"notLegalAdvice":true}
+```
+On failure there is no summary and no flags; the app shows a message and "Try again".
+<!-- example: checkContract failure -->
+```json
+{"ok":false,"reason":"not-a-sample","notLegalAdvice":true}
+```
+`contractCheckFields()` gives the stored fields; the caller adds `checkId`, `uid`, `createdAt`, `deleteAfter`. The route for the uploader's
+file (PDF or photo, at most 5 MB, read in memory, never a URL) is proposed in E8.2.
+
+### Adding an AI route to the Worker
+
+Reuse `backend/worker/http.js`: `firebaseGateway` checks the header and `claimedUid` reads the UID from the token **without verifying it**.
+Before any Gemini call, a `readDocuments` of `users/{uid}/private/profile` with the caller's token must succeed: only then has Firestore verified the token.
+Then add the path in `index.mjs`, a limiter like `COMMUTE_LIMITER`, and refusal rows in `worker-smoke.cjs`. The key is the Worker secret `GEMINI_API_KEY`.
 
 ## Agreement checklist
 

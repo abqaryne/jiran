@@ -638,3 +638,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. **Nothing was deployed** and no key exists. The openrouteservice limits come from a search excerpt because its pages came back empty.
+
+## 2026-12-23 · Contracts for the Worker and the AI functions · E0.6
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Bring `api-contracts.md` in line with the Worker and record the shape of each AI function from the merged code.
+- **Prompts (exact):**
+  > fix all of this
+
+  (same screenshot as the E6.2 entry of this date)
+- **Output used:** `docs/engineering/api-contracts.md` (introduction, conventions, AI functions), `backend/functions/test/ai-contract-examples.test.js`. Branch `feature/e0.6-worker-contracts`.
+- **How it was tested or checked:** The new test failed before the examples existed and passes now; it runs the real functions with a fake Gemini answer.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. Ilham has not been asked yet, so the agreement is not recorded. No AI Worker route exists.
