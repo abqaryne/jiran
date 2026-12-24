@@ -35,6 +35,19 @@ test('Malay request is sent as typed with its language, and the schema limits th
   expect(schema.properties.roomTypes.items.enum).toEqual(['master', 'medium', 'small']);
 });
 
+test.each([
+  [5, ['cheap', 'quiet', 'near UM']],
+  [15, ['murah', 'tenang', 'dekat UM']],
+])('provider sample %i keeps unsupported phrases separate from empty filters', async (id, words) => {
+  const {requests} = require('../fixtures/search-sample-requests.json');
+  const {text, language, expected} = requests.find(item => item.id === id);
+  expect(expected).toEqual({});
+  const {fetchImpl, result} = run(text, language, aiReply({unmatched: words}));
+  expect(await result).toMatchObject({filters: emptyFilters(), unmatched: words, requiresConfirmation: true});
+  const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
+  expect(body.systemInstruction.parts[0].text).toContain('Do not infer rent or travel time');
+});
+
 test('words that fit no filter come back as unmatched instead of a guessed value', async () => {
   const {result} = run('quiet room near UM', 'en', aiReply({unmatched: ['quiet', 'near UM']}));
   expect(await result).toMatchObject({ok: true, filters: emptyFilters(),

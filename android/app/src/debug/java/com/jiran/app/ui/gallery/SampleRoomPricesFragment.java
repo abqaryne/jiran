@@ -16,7 +16,9 @@ public final class SampleRoomPricesFragment extends RoomPricesFragment {
     @Override protected boolean allowsSampleData() { return true; }
     @Override protected void closeForm() { requireActivity().finish(); }
     @Override protected ListingPublisher createPublisher() { return (id, callback) -> callback.published(); }
-    @Override protected RoomRepository createRepository() {
+    @Override protected RoomRepository createRepository() { return sample(); }
+
+    static RoomRepository sample() {
         return new RoomRepository() {
             private List<RoomAllocation> saved = Arrays.asList(
                     new RoomAllocation("sample-master", "master", 0, false, null),

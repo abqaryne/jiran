@@ -15,6 +15,8 @@
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.gallery.MoveInPreviewActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" />
+        <activity android:name=".ui.gallery.GroupPreviewActivity" android:exported="false"
+            android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <!-- Debug only. Exported so "adb shell am start -e scenario ..." can open each state for screenshots. -->
         <activity android:name=".ui.gallery.ContractCheckPreviewActivity" android:exported="true"
             android:theme="@style/Theme.Jiran" />
@@ -38,6 +40,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Debug-only sample app (T3.1): the real screens with fictional data in memory. Launcher: "Jiran sample". -->
+        <activity
+            android:name=".ui.gallery.SampleShellActivity"
+            android:exported="true"
+            android:label="Jiran sample"
+            android:theme="@style/Theme.Jiran"
+            android:windowSoftInputMode="adjustResize"
+            tools:ignore="HardcodedText">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ui.gallery.SampleProfileSetupActivity" android:exported="false"
+            android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <!-- Debug-only launcher for the developer screen (backend checks, commute and match previews). -->
         <activity-alias
             android:name=".DevLauncher"

@@ -504,7 +504,8 @@ The server leave workflow must capture this snapshot atomically with roster remo
 | `frequency` | string | Yes | Member | Frequency: `"daily"`, `"weekly"`, `"biweekly"`. `FR5.2`, `E7.2` |
 | `rotation` | array<string> | Yes | Member | Ordered array of member Auth UIDs in rotation. `FR5.2`, `E7.2` |
 | `currentUid` | string | Yes | Member | Auth UID of member currently assigned. `FR5.2`, `E7.2` |
-| `dueDate` | timestamp | Yes | Member | Next due timestamp. `FR5.2`, `E7.2` |
+| `dueDate` | timestamp | Until archived | Member while active | Next due timestamp. Required on every client write. `FR5.2`, `E7.2` |
+| `closedDueDate` | timestamp | Once archived | Worker only | On a closed Household the reminder transaction moves dueDate here to preserve history outside the due query. `E7.5` |
 | `done` | boolean | Yes | Member | Marked done flag. `FR5.2`, `E7.2` |
 | `createdAt` | timestamp | Yes | Member (on create) | Creation timestamp. `[PROPOSED]` |
 | `updatedAt` | timestamp | Yes | Member | Last update timestamp. `[PROPOSED]` |

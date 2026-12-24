@@ -1,0 +1,28 @@
+<resources>
+    <string name="chore_you">You</string>
+    <string name="chore_person">Member %1$d</string>
+    <string name="chores_week">This week</string>
+    <string name="chores_later">Upcoming</string>
+    <string name="chores_back">Back to Unit</string>
+    <string name="chores_add">Add a chore</string>
+    <string name="chores_mark">Mark done</string>
+    <string name="chores_done">Done</string>
+    <string name="chores_closed">This Household is closed. Chores are read-only.</string>
+    <string name="chores_rotation">Rotation</string>
+    <string name="chores_help">Everyone gets a turn before it repeats. You get a reminder on your day.</string>
+    <string name="chores_empty">No chores yet. Add one to start the rotation.</string>
+    <string name="chores_error">Couldn’t load or save chores. Check your connection and membership.</string>
+    <string name="chores_retry">Try again</string>
+    <string name="chores_today">today</string>
+    <string name="chores_yours">Your turn · due %1$s</string>
+    <string name="chores_theirs">%1$s’s turn · due %2$s</string>
+    <string name="chores_next">Next · %1$s · %2$s</string>
+    <string name="chores_name">Chore name</string>
+    <string name="chores_due">First due date · %1$s</string>
+    <string name="chores_order">Turn order · tap a member to move them up</string>
+    <string name="chores_invalid">Enter a chore name of 1 to 200 characters.</string>
+    <string name="chores_reminders">Chore reminders</string>
+    <string name="chores_reminder_text">It’s your turn today. Open Chores to see what’s due.</string>
+    <string name="chores_frequency">Repeat</string>
+    <string-array name="chores_intervals"><item>Daily</item><item>Weekly</item><item>Every two weeks</item></string-array>
+</resources>

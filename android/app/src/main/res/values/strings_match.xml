@@ -5,7 +5,6 @@
     <string name="match_create_group_body">Up to 8 people</string>
     <string name="match_join_code">Join with a code</string>
     <string name="match_join_code_body">Use a code or link</string>
-    <string name="match_groups_later">Groups are not available yet.</string>
     <string name="match_questions_title">Find housemates who fit how you live</string>
     <string name="match_questions_body">Answer 7 quick questions about sleep, cleanliness, noise, cooking, smoking, pets and budget. It takes 2 minutes.</string>
     <string name="match_questions_draft">You answered %1$d of 7 questions. Continue where you left off.</string>
@@ -30,6 +29,7 @@
     <string name="match_save_error">Your answer was not saved. Check your connection and tap Next again.</string>
     <string name="match_saved">Answers saved</string>
     <string name="match_note_honest">There are no right answers. Honest answers give better matches.</string>
+    <string name="match_note_visible">Your matches can see if this answer is different from theirs. You can still match and live together.</string>
     <string name="match_selected">Selected</string>
 
     <string name="match_q_sleep">When do you usually sleep?</string>

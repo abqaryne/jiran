@@ -1,0 +1,22 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:paddingVertical="@dimen/spacing_12" android:gravity="center_vertical"
+    android:background="?attr/selectableItemBackground" android:focusable="true">
+    <ImageView android:layout_width="@dimen/spacing_32" android:layout_height="@dimen/spacing_32"
+        android:background="@drawable/bg_icon_circle" android:padding="@dimen/spacing_4"
+        android:importantForAccessibility="no" android:src="@drawable/ic_gavel" app:tint="@color/color_text_primary" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_12" android:orientation="vertical">
+        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Jiran.Label" />
+        <TextView android:id="@+id/count" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+    </LinearLayout>
+    <TextView android:id="@+id/pending" style="@style/Widget.Jiran.Badge.Warning"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/rules_you"
+        app:drawableStartCompat="@drawable/ic_schedule" app:drawableTint="@color/color_status_warning_text" />
+    <TextView android:id="@+id/accepted" style="@style/Widget.Jiran.Badge.Success"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/rules_accepted"
+        app:drawableStartCompat="@drawable/ic_check" app:drawableTint="@color/color_status_success_text" />
+</LinearLayout>

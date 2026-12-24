@@ -8,5 +8,8 @@ import com.jiran.app.ui.chat.ChatFragment;
 public final class SampleChatFragment extends ChatFragment {
     @Override protected ChatRepository createRepository() { return SampleChatRepository.INSTANCE; }
     @Override protected ChatPhotoGateway createPhotoGateway() { return new ChatPhotoGateway.Unavailable(); }
+    @Override protected void openGroupScreen(int destination) {
+        startActivity(GroupPreviewActivity.intent(requireContext(), destination));
+    }
     @Override protected void closeScreen() { getParentFragmentManager().popBackStack(); }
 }

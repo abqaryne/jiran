@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E5.4 Notifications. -->
+<resources>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_today">Today</string>
+    <string name="notifications_earlier">Earlier</string>
+    <string name="notifications_new">New</string>
+    <string name="notifications_just_now">Just now</string>
+    <string name="notifications_detail">%1$s · %2$s</string>
+    <string name="notifications_loading">Loading notifications</string>
+    <string name="notifications_empty_title">No notifications yet</string>
+    <string name="notifications_empty_body">New requests, answers and messages show up here.</string>
+    <string name="notifications_error">Could not load your notifications. Check your internet and try again.</string>
+    <string name="notifications_row_detail">Requests, messages and reminders</string>
+</resources>

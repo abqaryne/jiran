@@ -145,7 +145,9 @@ public class MatchQuestionsFragment extends Fragment {
         binding.questionsOptions.setVisibility(loaded && (index == 0 || index == 4 || index == 5) ? View.VISIBLE : View.GONE);
         binding.questionsScaleBlock.setVisibility(loaded && index >= 1 && index <= 3 ? View.VISIBLE : View.GONE);
         binding.questionsBudgetBlock.setVisibility(loaded && index == 6 ? View.VISIBLE : View.GONE);
-        binding.questionsNote.setVisibility(loaded && index >= 1 && index <= 3 ? View.VISIBLE : View.GONE);
+        // Smoking and pets are yes or no, so "Different" on a Match tells the other student the answer: say so first.
+        binding.questionsNote.setText(getString(index == 4 || index == 5 ? R.string.match_note_visible : R.string.match_note_honest));
+        binding.questionsNote.setVisibility(loaded && index >= 1 && index <= 5 ? View.VISIBLE : View.GONE);
         if (index == 0) {
             renderSleep(answers);
         } else if (index <= 3) {
