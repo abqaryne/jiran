@@ -54,6 +54,9 @@
         tools:layout="@layout/fragment_room_details">
         <argument android:name="roomId" app:argType="string" />
     </fragment>
+    <fragment android:id="@+id/notificationsFragment"
+        android:name="com.jiran.app.ui.notifications.NotificationsFragment"
+        android:label="@string/notifications_title" />
     <fragment android:id="@+id/messagesFragment"
         android:name="com.jiran.app.ui.messages.MessagesFragment"
         android:label="@string/messages_title" />

@@ -14,6 +14,7 @@ import com.jiran.app.data.MatchProfileRepository;
 import com.jiran.app.data.MoveIn;
 import com.jiran.app.data.MoveInRepository;
 import com.jiran.app.data.MyListingRepository;
+import com.jiran.app.data.NotificationsRepository;
 import com.jiran.app.data.ProfileRepository;
 import com.jiran.app.data.RequestsRepository;
 import com.jiran.app.data.RoomCommuteGateway;
@@ -39,6 +40,7 @@ import com.jiran.app.ui.messages.MessagesFragment;
 import com.jiran.app.ui.messages.RequestDetailFragment;
 import com.jiran.app.ui.movein.MoveInCardFragment;
 import com.jiran.app.ui.movein.MoveInFragment;
+import com.jiran.app.ui.notifications.NotificationsFragment;
 import com.jiran.app.ui.profile.PrivacyFragment;
 import com.jiran.app.ui.profile.ProfileFragment;
 import com.jiran.app.ui.profile.ProfileSetupActivity;
@@ -70,6 +72,7 @@ public final class SampleScreens {
         SCREENS.put(MatchQuestionsFragment.class.getName(), Questions::new);
         SCREENS.put(MatchProfileFragment.class.getName(), MatchProfile::new);
         SCREENS.put(MessagesFragment.class.getName(), Messages::new);
+        SCREENS.put(NotificationsFragment.class.getName(), Notifications::new);
         SCREENS.put(RequestDetailFragment.class.getName(), Request::new);
         SCREENS.put(ChatFragment.class.getName(), Chat::new);
         SCREENS.put(MoveInFragment.class.getName(), ConfirmMoveIn::new);
@@ -96,6 +99,7 @@ public final class SampleScreens {
     static void reset() {
         SampleRequestsRepository.INSTANCE.reset();
         SampleChatRepository.INSTANCE.reset();
+        SampleNotificationsRepository.INSTANCE.reset();
         SampleMatchListRepository.INSTANCE.reset();
         SampleMatchProfileRepository.INSTANCE.fillSample();
         SampleRoomDetailsRepository.INSTANCE.reset();
@@ -189,6 +193,10 @@ public final class SampleScreens {
         @Override protected ChatRepository createChatRepository() { return SampleChatRepository.INSTANCE; }
 
         @Override protected MoveInCardFragment createMoveInCard() { return new MoveInCard(); }
+    }
+
+    public static final class Notifications extends NotificationsFragment {
+        @Override protected NotificationsRepository createRepository() { return SampleNotificationsRepository.INSTANCE; }
     }
 
     public static final class Request extends RequestDetailFragment {
