@@ -13,8 +13,7 @@ test('returns fixed ranked sample breakdown and no private fields or identity', 
   const result = run('ranked');
   expect(result).toMatchObject({dataSource:'fixture',scenarioId:'ranked',formulaVersion:'normalized-v1',weightVersion:'synthetic-v1'});
   expect(result.matches.map(m=>[m.candidateId,m.score])).toEqual([['sample-a',100],['sample-b',50]]);
-  expect(result.matches[0].overlappingClassDays).toEqual([1,3]);
-  expect(JSON.stringify(result)).not.toMatch(/email|phone|timetable|answers|local-user/);
+  expect(JSON.stringify(result)).not.toMatch(/email|phone|timetable|answers|local-user|classDays/i);
   expect(result).toEqual(run('ranked'));
 });
 test('missing answers stay unscored and empty candidate scenario stays empty', () => {

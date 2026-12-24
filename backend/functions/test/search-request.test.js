@@ -13,20 +13,20 @@ function run(text, language, fetchReply) {
   return {fetchImpl, result: parseSearchRequest({...base, text, language, fetchImpl})};
 }
 
-test('English request becomes filters in sen and seconds, labelled and needing confirmation', async () => {
+test('English request becomes filters in sen and minutes, labelled and needing confirmation', async () => {
   const {result} = run('master room in Kerinchi under RM550 with wifi, 20 min to faculty', 'en',
-    aiReply({maxRentRm: 550, roomTypes: ['master'], areaIds: ['kerinchi'], amenities: ['wifi'],
+    aiReply({maxBudgetRm: 550, roomTypes: ['master'], areaIds: ['kerinchi'], amenities: ['wifi'],
       maxTravelMinutes: 20, unmatched: []}));
   expect(await result).toEqual({ok: true, requiresConfirmation: true, aiGenerated: true,
-    unmatched: [], filters: {...emptyFilters(), maxRentSen: 55000, roomTypes: ['master'],
-      areaIds: ['kerinchi'], amenities: ['wifi'], maxTravelSeconds: 1200}});
+    unmatched: [], filters: {...emptyFilters(), maxBudgetSen: 55000, roomTypes: ['master'],
+      areaIds: ['kerinchi'], amenities: ['wifi'], maxTravelMinutes: 20}});
 });
 
 test('Malay request is sent as typed with its language, and the schema limits the values', async () => {
   const {fetchImpl, result} = run('bilik sederhana untuk perempuan bawah RM450', 'ms',
-    aiReply({maxRentRm: 450, roomTypes: ['medium'], forGender: 'female'}));
+    aiReply({maxBudgetRm: 450, roomTypes: ['medium'], genderFilter: 'female'}));
   const answer = await result;
-  expect(answer.filters).toMatchObject({maxRentSen: 45000, roomTypes: ['medium'], forGender: 'female'});
+  expect(answer.filters).toMatchObject({maxBudgetSen: 45000, roomTypes: ['medium'], genderFilter: 'female'});
   const body = JSON.parse(fetchImpl.mock.calls[0][1].body);
   expect(body.contents[0].parts[0].text)
     .toBe('Language: ms\nRequest: bilik sederhana untuk perempuan bawah RM450');
@@ -51,19 +51,19 @@ describe('normalizeFilters drops what it cannot trust', () => {
   test.each([
     ['negative', -500], ['zero', 0], ['decimal', 499.5], ['text', '500'], ['huge', 2 ** 60],
   ])('%s rent is dropped', (_name, value) => {
-    expect(normalizeFilters({maxRentRm: value}).filters.maxRentSen).toBeNull();
+    expect(normalizeFilters({maxBudgetRm: value}).filters.maxBudgetSen).toBeNull();
   });
 
   test('minimum above maximum drops both instead of guessing', () => {
-    expect(normalizeFilters({minRentRm: 700, maxRentRm: 500}).filters)
-      .toMatchObject({minRentSen: null, maxRentSen: null});
-    expect(normalizeFilters({minRentRm: 300, maxRentRm: 500}).filters)
-      .toMatchObject({minRentSen: 30000, maxRentSen: 50000});
+    expect(normalizeFilters({minBudgetRm: 700, maxBudgetRm: 500}).filters)
+      .toMatchObject({minBudgetSen: null, maxBudgetSen: null});
+    expect(normalizeFilters({minBudgetRm: 300, maxBudgetRm: 500}).filters)
+      .toMatchObject({minBudgetSen: 30000, maxBudgetSen: 50000});
   });
 
   test('unknown gender value stays any; bad travel time is dropped', () => {
-    expect(normalizeFilters({forGender: 'male_only', maxTravelMinutes: -5}).filters)
-      .toMatchObject({forGender: 'any', maxTravelSeconds: null});
+    expect(normalizeFilters({genderFilter: 'male_only', maxTravelMinutes: -5}).filters)
+      .toMatchObject({genderFilter: 'any', maxTravelMinutes: null});
   });
 
   test('unmatched keeps only short trimmed strings, at most ten', () => {

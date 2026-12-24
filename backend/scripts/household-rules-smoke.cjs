@@ -111,6 +111,9 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
   await ok(A.delete(`expenses/${expId}`), 'active member deletes expense');
   await ok(B.delete(`chores/${choreId}`), 'active member deletes chore');
   await ok(A.commit([expenseWrite(), choreWrite()]), 'restore data');
+  const badId = `..\\users\\${c}`;
+  await no(A.commit([write(`expenses/${badId}`, {...expense, expenseId: badId}, ['createdAt'])]), 'expense ID that looks like a path');
+  await no(A.commit([write(`chores/${badId}`, {...chore, choreId: badId}, ['createdAt', 'updatedAt'])]), 'chore ID that looks like a path');
   // Leaver fixture: server captures only this student's balance, then removes their UID.
   const history = `households/${h}/balanceHistory/${b}`;
   await ok(admin.set(history, {balanceSen: -50, capturedAt: new Date()}), 'server snapshot fixture');
@@ -167,6 +170,8 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     memberUids: [a]}), 'expired retention fixture');
   await ok(admin.set(`expenses/old_${nonce}`, {householdId: oldId}), 'expired linked expense');
   await ok(admin.set(`chores/old_${nonce}`, {householdId: oldId}), 'expired linked chore');
+  await ok(admin.commit([write(`expenses/..\\users\\${c}`, {householdId: oldId})]), 'expired expense named like a path');
+  await ok(admin.set(`users/${c}/private/budget`, {fixture: true}), 'data of an unrelated student');
   await ok(admin.set(`${oldPath}/balanceHistory/${a}`, {balanceSen: 0}), 'expired history');
   await ok(admin.set(`${oldPath}/missing/parent/deep/child`, {fixture: true}), 'missing intermediate fixture');
   const store = createHouseholdCleanupStore({projectId: project, accessToken: 'owner', emulatorHost: firestoreHost});
@@ -179,6 +184,7 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     `${oldPath}/balanceHistory/${a}`, `${oldPath}/missing/parent/deep/child`]) {
     assert.equal((await admin.get(path)).status, 404, 'cleanup deletes descendant and parent');
   }
+  assert.equal((await admin.get(`users/${c}/private/budget`)).status, 200, 'cleanup never reaches another student');
   await ok(A.get(`users/${a}/private/membership`), 'cleanup preserves new household membership');
   await ok(A.get(`households/${h}`), 'cleanup preserves recent closed Household');
   console.log(`PASS E7.2: ${allowed} allowed, ${denied} denied, concurrent claim checked`);

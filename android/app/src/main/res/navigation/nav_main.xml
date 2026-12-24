@@ -106,4 +106,11 @@
         android:name="com.jiran.app.ui.unit.UnitFragment"
         android:label="@string/unit_title"
         tools:layout="@layout/fragment_placeholder" />
+    <!-- E8.3 private Contract check: opened only from a Connection chat or Profile (ContractCheckEntry), never a Listing. -->
+    <fragment android:id="@+id/contractUploadFragment"
+        android:name="com.jiran.app.ui.contract.ContractUploadFragment"
+        android:label="@string/contract_upload_title" />
+    <fragment android:id="@+id/contractResultFragment"
+        android:name="com.jiran.app.ui.contract.ContractResultFragment"
+        android:label="@string/contract_result_title" />
 </navigation>

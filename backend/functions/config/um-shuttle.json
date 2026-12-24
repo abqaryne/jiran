@@ -1,0 +1,690 @@
+{
+  "source": "Universiti Malaya JPPHB Shuttle Bus Operation Schedule & Route Diagram",
+  "sourceUrl": "https://www.um.edu.my/transportation-amp-travel",
+  "recordedDate": "2026-12-22",
+  "recordedBy": "Dafi (T1.4), docs/research/um-shuttle-seed.json on branch feature/t1.4-um-shuttle-timetable",
+  "stopCoordinates": "OpenStreetMap contributors (ODbL 1.0), read 2026-12-23; which kerb each shuttle uses is not verified",
+  "operatingDaysIso": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "excludedPeriods": [
+    "weekend",
+    "public_holiday",
+    "mid_sem_break",
+    "semester_break",
+    "study_week"
+  ],
+  "fareSen": null,
+  "note": "Only departures from a printed stop are listed. A via stop has no printed time, so its arrival is the printed end of the trip (latest possible). C1 is left out: the PDF gives no stops for it.",
+  "stops": {
+    "um-central": {
+      "name": "UM Central",
+      "latitude": 3.121085,
+      "longitude": 101.653628,
+      "osm": "node/10112911516"
+    },
+    "kk5": {
+      "name": "KK5",
+      "latitude": 3.126749,
+      "longitude": 101.659741,
+      "osm": "node/9181045874"
+    },
+    "faculty-of-engineering": {
+      "name": "Faculty of Engineering",
+      "latitude": 3.118357,
+      "longitude": 101.65435,
+      "osm": "node/9197427870"
+    },
+    "pantai-permai": {
+      "name": "Pantai Permai",
+      "latitude": 3.107229,
+      "longitude": 101.671844,
+      "osm": "node/11268752812"
+    },
+    "international-house": {
+      "name": "International House",
+      "latitude": 3.119781,
+      "longitude": 101.636844,
+      "osm": "node/10220082131"
+    },
+    "kk9": {
+      "name": "KK9",
+      "latitude": 3.12019,
+      "longitude": 101.646329,
+      "osm": "node/10157359232"
+    }
+  },
+  "trips": [
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "07:30",
+      "arrive": "07:45"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "07:50",
+      "arrive": "08:05"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "08:10",
+      "arrive": "08:25"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "08:30",
+      "arrive": "08:45"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "08:50",
+      "arrive": "09:05"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "09:10",
+      "arrive": "09:25"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "09:30",
+      "arrive": "09:45"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "10:30",
+      "arrive": "10:45"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "11:00",
+      "arrive": "11:15"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "11:30",
+      "arrive": "11:45"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "12:00",
+      "arrive": "12:15"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "15:00",
+      "arrive": "15:15"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "16:00",
+      "arrive": "16:15"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "18:00",
+      "arrive": "18:15"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "19:00",
+      "arrive": "19:15"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "20:00",
+      "arrive": "20:15"
+    },
+    {
+      "route": "AB",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "faculty-of-engineering"
+      ],
+      "depart": "21:00",
+      "arrive": "21:15"
+    },
+    {
+      "route": "B1",
+      "from": "kk5",
+      "to": "faculty-of-engineering",
+      "via": [],
+      "depart": "07:30",
+      "arrive": "07:50"
+    },
+    {
+      "route": "B1",
+      "from": "kk5",
+      "to": "faculty-of-engineering",
+      "via": [],
+      "depart": "07:50",
+      "arrive": "08:10"
+    },
+    {
+      "route": "B1",
+      "from": "kk5",
+      "to": "faculty-of-engineering",
+      "via": [],
+      "depart": "08:10",
+      "arrive": "08:30"
+    },
+    {
+      "route": "B1",
+      "from": "kk5",
+      "to": "faculty-of-engineering",
+      "via": [],
+      "depart": "08:30",
+      "arrive": "08:50"
+    },
+    {
+      "route": "B1",
+      "from": "kk5",
+      "to": "faculty-of-engineering",
+      "via": [],
+      "depart": "08:50",
+      "arrive": "09:10"
+    },
+    {
+      "route": "B1",
+      "from": "kk5",
+      "to": "faculty-of-engineering",
+      "via": [],
+      "depart": "09:10",
+      "arrive": "09:30"
+    },
+    {
+      "route": "B1",
+      "from": "kk5",
+      "to": "faculty-of-engineering",
+      "via": [],
+      "depart": "09:30",
+      "arrive": "09:50"
+    },
+    {
+      "route": "C",
+      "from": "pantai-permai",
+      "to": "pantai-permai",
+      "via": [
+        "faculty-of-engineering",
+        "um-central"
+      ],
+      "depart": "07:30",
+      "arrive": "07:55"
+    },
+    {
+      "route": "C",
+      "from": "pantai-permai",
+      "to": "pantai-permai",
+      "via": [
+        "faculty-of-engineering",
+        "um-central"
+      ],
+      "depart": "08:00",
+      "arrive": "08:25"
+    },
+    {
+      "route": "C",
+      "from": "pantai-permai",
+      "to": "pantai-permai",
+      "via": [
+        "faculty-of-engineering",
+        "um-central"
+      ],
+      "depart": "08:30",
+      "arrive": "08:55"
+    },
+    {
+      "route": "C",
+      "from": "pantai-permai",
+      "to": "pantai-permai",
+      "via": [
+        "faculty-of-engineering",
+        "um-central"
+      ],
+      "depart": "09:00",
+      "arrive": "09:25"
+    },
+    {
+      "route": "C",
+      "from": "pantai-permai",
+      "to": "pantai-permai",
+      "via": [
+        "faculty-of-engineering",
+        "um-central"
+      ],
+      "depart": "09:30",
+      "arrive": "09:55"
+    },
+    {
+      "route": "C",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "pantai-permai",
+        "faculty-of-engineering"
+      ],
+      "depart": "10:30",
+      "arrive": "10:55"
+    },
+    {
+      "route": "C",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "pantai-permai",
+        "faculty-of-engineering"
+      ],
+      "depart": "11:00",
+      "arrive": "11:25"
+    },
+    {
+      "route": "C",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "pantai-permai",
+        "faculty-of-engineering"
+      ],
+      "depart": "11:30",
+      "arrive": "11:55"
+    },
+    {
+      "route": "C",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "pantai-permai",
+        "faculty-of-engineering"
+      ],
+      "depart": "12:00",
+      "arrive": "12:25"
+    },
+    {
+      "route": "C",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "pantai-permai",
+        "faculty-of-engineering"
+      ],
+      "depart": "15:00",
+      "arrive": "15:25"
+    },
+    {
+      "route": "C",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "pantai-permai",
+        "faculty-of-engineering"
+      ],
+      "depart": "16:00",
+      "arrive": "16:25"
+    },
+    {
+      "route": "C",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "pantai-permai",
+        "faculty-of-engineering"
+      ],
+      "depart": "18:00",
+      "arrive": "18:25"
+    },
+    {
+      "route": "C",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "pantai-permai",
+        "faculty-of-engineering"
+      ],
+      "depart": "19:00",
+      "arrive": "19:25"
+    },
+    {
+      "route": "C",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "pantai-permai",
+        "faculty-of-engineering"
+      ],
+      "depart": "20:00",
+      "arrive": "20:25"
+    },
+    {
+      "route": "C",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "pantai-permai",
+        "faculty-of-engineering"
+      ],
+      "depart": "21:00",
+      "arrive": "21:25"
+    },
+    {
+      "route": "D",
+      "from": "international-house",
+      "to": "um-central",
+      "via": [],
+      "depart": "07:30",
+      "arrive": "08:00"
+    },
+    {
+      "route": "D",
+      "from": "international-house",
+      "to": "um-central",
+      "via": [],
+      "depart": "08:00",
+      "arrive": "08:30"
+    },
+    {
+      "route": "D",
+      "from": "international-house",
+      "to": "um-central",
+      "via": [],
+      "depart": "08:30",
+      "arrive": "09:00"
+    },
+    {
+      "route": "D",
+      "from": "international-house",
+      "to": "um-central",
+      "via": [],
+      "depart": "09:00",
+      "arrive": "10:00"
+    },
+    {
+      "route": "D",
+      "from": "international-house",
+      "to": "um-central",
+      "via": [],
+      "depart": "09:30",
+      "arrive": "10:00"
+    },
+    {
+      "route": "D",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "international-house"
+      ],
+      "depart": "10:30",
+      "arrive": "11:00"
+    },
+    {
+      "route": "D",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "international-house"
+      ],
+      "depart": "11:30",
+      "arrive": "12:00"
+    },
+    {
+      "route": "D",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "international-house"
+      ],
+      "depart": "15:00",
+      "arrive": "15:30"
+    },
+    {
+      "route": "D",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "international-house"
+      ],
+      "depart": "16:00",
+      "arrive": "16:30"
+    },
+    {
+      "route": "D",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "international-house"
+      ],
+      "depart": "18:00",
+      "arrive": "18:30"
+    },
+    {
+      "route": "D",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "international-house"
+      ],
+      "depart": "19:00",
+      "arrive": "19:30"
+    },
+    {
+      "route": "D",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "international-house"
+      ],
+      "depart": "20:00",
+      "arrive": "20:30"
+    },
+    {
+      "route": "D",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "international-house"
+      ],
+      "depart": "21:00",
+      "arrive": "21:30"
+    },
+    {
+      "route": "E",
+      "from": "kk9",
+      "to": "um-central",
+      "via": [],
+      "depart": "07:30",
+      "arrive": "07:50"
+    },
+    {
+      "route": "E",
+      "from": "kk9",
+      "to": "um-central",
+      "via": [],
+      "depart": "07:50",
+      "arrive": "08:10"
+    },
+    {
+      "route": "E",
+      "from": "kk9",
+      "to": "um-central",
+      "via": [],
+      "depart": "08:10",
+      "arrive": "08:30"
+    },
+    {
+      "route": "E",
+      "from": "kk9",
+      "to": "um-central",
+      "via": [],
+      "depart": "08:30",
+      "arrive": "08:50"
+    },
+    {
+      "route": "E",
+      "from": "kk9",
+      "to": "um-central",
+      "via": [],
+      "depart": "08:50",
+      "arrive": "09:10"
+    },
+    {
+      "route": "E",
+      "from": "kk9",
+      "to": "um-central",
+      "via": [],
+      "depart": "09:10",
+      "arrive": "09:30"
+    },
+    {
+      "route": "E",
+      "from": "kk9",
+      "to": "um-central",
+      "via": [],
+      "depart": "09:30",
+      "arrive": "09:50"
+    },
+    {
+      "route": "E",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "kk9"
+      ],
+      "depart": "12:00",
+      "arrive": "12:20"
+    },
+    {
+      "route": "E",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "kk9"
+      ],
+      "depart": "14:30",
+      "arrive": "14:50"
+    },
+    {
+      "route": "E",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "kk9"
+      ],
+      "depart": "18:00",
+      "arrive": "18:20"
+    },
+    {
+      "route": "E",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "kk9"
+      ],
+      "depart": "19:00",
+      "arrive": "19:20"
+    },
+    {
+      "route": "E",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "kk9"
+      ],
+      "depart": "20:00",
+      "arrive": "20:20"
+    },
+    {
+      "route": "E",
+      "from": "um-central",
+      "to": "um-central",
+      "via": [
+        "kk9"
+      ],
+      "depart": "21:00",
+      "arrive": "21:20"
+    }
+  ]
+}
