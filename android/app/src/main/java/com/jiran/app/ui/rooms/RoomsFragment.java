@@ -17,6 +17,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.jiran.app.R;
+import com.jiran.app.data.CommuteLookup;
 import com.jiran.app.data.FirestoreRoomsRepository;
 import com.jiran.app.data.RoomsRepository;
 import com.jiran.app.data.WorkerCommuteLookup;
@@ -40,6 +41,10 @@ public class RoomsFragment extends Fragment {
         return new FirestoreRoomsRepository();
     }
 
+    protected CommuteLookup createCommuteLookup() {
+        return new WorkerCommuteLookup();
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -58,7 +63,7 @@ public class RoomsFragment extends Fragment {
             @Override
             @SuppressWarnings("unchecked")
             public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-                return (T) new RoomsViewModel(repository, new WorkerCommuteLookup());
+                return (T) new RoomsViewModel(repository, createCommuteLookup());
             }
         }).get(RoomsViewModel.class);
     }
