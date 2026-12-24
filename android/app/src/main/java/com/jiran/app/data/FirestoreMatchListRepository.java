@@ -10,6 +10,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.jiran.app.domain.match.MatchCandidate;
+import com.jiran.app.domain.match.MatchReasons;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -117,7 +118,9 @@ public final class FirestoreMatchListRepository implements MatchListRepository {
                     MatchCandidate.side(doc.getString(iAmA ? "statusA" : "statusB")),
                     MatchCandidate.side(doc.getString(iAmA ? "statusB" : "statusA")),
                     doc.getString(iAmA ? "messageB" : "messageA"),
-                    doc.getTimestamp("updatedAt") == null ? 0 : doc.getTimestamp("updatedAt").toDate().getTime());
+                    doc.getTimestamp("updatedAt") == null ? 0 : doc.getTimestamp("updatedAt").toDate().getTime(),
+                    MatchReasons.fromStored(doc.get("aiGenerated"), doc.get("fallbackUsed"), doc.get("aiReasons"),
+                            reasons));
         } catch (IllegalArgumentException | ClassCastException | NullPointerException error) {
             // A malformed Match is skipped rather than shown with guessed fields.
             return null;

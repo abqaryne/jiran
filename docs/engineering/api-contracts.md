@@ -6,7 +6,8 @@ Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single co
 |---|---|---|
 | Production: `/commute`, `/commute/cards`, `/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
 | `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
-| AI functions, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
+| `parseSearchRequest` and `checkContract` | Worker routes `/search-request` and `/contract-checks` | Search awaits deployment review. Contract results are written only by the Worker. |
+| `explainMatch`, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
 
 Numbers in the JSON are examples, not approved fares, weights or prices.
 
@@ -590,6 +591,8 @@ The phone reads a photo with ML Kit (`ContractPhotoReader`), because Gemini may 
 `backend/functions/fixtures/contracts/` by their text; it is not a general PDF reader. Photo text must follow one sample from start to end; only single misread letters may differ, never a digit, a "no" or a whole word. Gemini always gets the team's own copy of the sample, not the text that was sent. The file is never stored. The result is written with the server key; Rules let no student write one (#95).
 
 ### Adding an AI route to the Worker
+
+The existing search route verifies the Firebase ID token directly in production and checks `AI_LIMITER` before calling Gemini. The following guidance covers routes that use the Firestore gateway.
 
 Reuse `backend/worker/http.js`: `firebaseGateway` checks the header and `claimedUid` reads the UID from the token **without verifying it**.
 Before any Gemini call, a `readDocuments` of `users/{uid}/private/profile` with the caller's token must succeed: only then has Firestore verified the token.

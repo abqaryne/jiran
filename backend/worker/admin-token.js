@@ -8,9 +8,9 @@ const encode = value => base64url(new TextEncoder().encode(JSON.stringify(value)
 
 /**
  * Short-lived Firestore tokens from the Worker secret FIREBASE_SERVICE_ACCOUNT (the JSON key of a service account that
- * has only the role "Cloud Datastore User"). A token made here BYPASSES Security Rules: check the caller first.
+ * needs Cloud Datastore User and, for reminders only, permission to send FCM messages). A token made here BYPASSES Security Rules: check the caller first.
  */
-function createAdminTokens({fetchImpl = (...args) => globalThis.fetch(...args), now = Date.now} = {}) {
+function createAdminTokens({fetchImpl = (...args) => globalThis.fetch(...args), now = Date.now, messaging = false} = {}) {
   let cached = {token: null, usableUntil: 0};
 
   async function assertion(env) {
@@ -21,7 +21,8 @@ function createAdminTokens({fetchImpl = (...args) => globalThis.fetch(...args), 
       const algorithm = {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'};
       const key = await crypto.subtle.importKey('pkcs8', der, algorithm, false, ['sign']);
       const issued = Math.floor(now() / 1000);
-      const unsigned = `${encode({alg: 'RS256', typ: 'JWT'})}.${encode({iss: account.client_email, scope: SCOPE,
+      const unsigned = `${encode({alg: 'RS256', typ: 'JWT'})}.${encode({iss: account.client_email, scope: messaging
+        ? SCOPE + ' https://www.googleapis.com/auth/firebase.messaging' : SCOPE,
         aud: TOKEN_URL, iat: issued, exp: issued + 3600})}`;
       const signature = await crypto.subtle.sign(algorithm, key, new TextEncoder().encode(unsigned));
       return `${unsigned}.${base64url(new Uint8Array(signature))}`;

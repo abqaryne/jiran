@@ -196,11 +196,11 @@
                     android:padding="@dimen/spacing_12">
 
                     <ImageView
-                        android:layout_width="@dimen/icon_button_size"
-                        android:layout_height="@dimen/icon_button_size"
+                        android:layout_width="@dimen/card_icon_size"
+                        android:layout_height="@dimen/card_icon_size"
                         android:background="@drawable/bg_icon_circle"
                         android:importantForAccessibility="no"
-                        android:padding="@dimen/spacing_8"
+                        android:padding="@dimen/card_icon_padding"
                         android:src="@drawable/ic_bed"
                         app:tint="@color/color_text_primary" />
 
@@ -232,11 +232,11 @@
                     android:padding="@dimen/spacing_12">
 
                     <ImageView
-                        android:layout_width="@dimen/icon_button_size"
-                        android:layout_height="@dimen/icon_button_size"
+                        android:layout_width="@dimen/card_icon_size"
+                        android:layout_height="@dimen/card_icon_size"
                         android:background="@drawable/bg_icon_circle"
                         android:importantForAccessibility="no"
-                        android:padding="@dimen/spacing_8"
+                        android:padding="@dimen/card_icon_padding"
                         android:src="@drawable/ic_group"
                         app:tint="@color/color_text_primary" />
 

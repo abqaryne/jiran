@@ -3,6 +3,7 @@ package com.jiran.app.ui.match;
 import android.content.Context;
 import com.jiran.app.R;
 import com.jiran.app.domain.match.MatchCandidate;
+import com.jiran.app.ui.profile.ProfileText;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,8 +27,9 @@ final class MatchText {
 
     static String facultyYear(Context context, MatchCandidate match) {
         if (match.faculty.isEmpty()) { return ""; }
-        return match.year > 0 ? context.getString(R.string.request_faculty_year_detail, match.faculty, match.year)
-                : match.faculty;
+        return match.year > 0 ? context.getString(R.string.request_faculty_year_detail,
+                        ProfileText.faculty(context, match.faculty), match.year)
+                : ProfileText.faculty(context, match.faculty);
     }
 
     static String tag(Context context, String key) {
@@ -67,7 +69,7 @@ final class MatchText {
                 : "different".equals(code) ? R.string.match_level_different : R.string.match_level_partial);
     }
 
-    /** Rule-generated reason text from a reason code (E6.3 replaces it with labelled AI text when that ships). */
+    /** Rule-generated reason text from a reason code. */
     static String reason(Context context, MatchCandidate.Reason reason) {
         int format = "similar".equals(reason.code) ? R.string.match_reason_similar
                 : "different".equals(reason.code) ? R.string.match_reason_different : R.string.match_reason_partial;

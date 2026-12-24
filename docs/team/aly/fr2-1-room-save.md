@@ -1,6 +1,10 @@
 # FR2.1 • New Rooms disappear on Save
 
-**Open QA finding for E2.2 (Gathan), 22 Dec 2026.** ClickUp link pending. Observed on Android 17 Medium_Phone AVD, debug build based on 1b9cc04 with local T2.1 tests. Only demo-jiran Auth and Firestore were used.
+**Verified fixed after #105 on 24 Dec 2026.** All four room checks passed on d11aef4 plus T2.1. See [the targeted retest](evidence/2026-12-24/README.md).
+
+## Original QA finding
+
+**QA finding for E2.2 (Gathan), 22 Dec 2026.** ClickUp link pending. Observed on Android 17 Medium_Phone AVD, debug build based on 1b9cc04 with local T2.1 tests. Only demo-jiran Auth and Firestore were used.
 
 ## Retest · 24 Dec 2026
 
@@ -33,4 +37,4 @@ The existing test fails at its first save with `expected:<[ok]> but was:<[AUTH]>
 
 [FirestoreRoomRepository.java](../../../android/app/src/main/java/com/jiran/app/data/FirestoreRoomRepository.java#L143) reads every proposed Room ID inside the transaction, including new IDs. The [Room read rule](../../../backend/firestore.rules#L440) needs the stored listingId. The emulator reported null values on reads at lines 442 and 444 for the missing document. The repository maps permission denial to AUTH and the editor exits. A verified Host can still save edits to existing Rooms.
 
-Retest both cases after the listing owner reviews the transaction. Preserve stale-editor protection and Host-only draft access. No Rules or product code changed in this QA work.
+The follow-up verified stale-editor protection and Host-only draft access. No Rules or product code changed in this QA work.

@@ -49,7 +49,7 @@ The second class consumes the verification code issued for its unique synthetic 
 |---|---|
 | Sign-up | StartingFlowTest covers navigation. EmailPasswordFlowTest exercises local account operations. StudentAccountFlowTest covers domain checks, registration, rejected password, unverified login, verification and verified login into profile setup. |
 | Profile setup | StudentAccountFlowTest exercises all three screens and relaunches the launcher Activity without killing the process. A separate owner and unrelated student check server reads, including explicit permission denials. Connected-user opt-in is outside this check. |
-| Posting | PostListingScreenTest and RoomPricesScreenTest cover previews. HousingListingFlowTest exercises draft privacy, adding Rooms and repricing existing Rooms. [New Room save failure](fr2-1-room-save.md). Worker uploads and publication remain unverified. |
+| Posting | PostListingScreenTest and RoomPricesScreenTest cover previews. HousingListingFlowTest exercises draft privacy, adding Rooms and repricing existing Rooms. [New Room save fix verified after #105](fr2-1-room-save.md). Worker uploads and publication remain unverified. |
 | Search | SampleRoomCardTest checks the badge. CommuteIntegrationTest checks fixtures. Run filter-to-results coverage on the merged Rooms screen. |
 | Evaluate Unit | Screen coverage is pending. A Host split cannot verify per-member commute comparisons. |
 | Connect | RoommateMatchFlowTest checks Match requests through the app and the recipient inbox repository. Verify the Worker-created Connection and chat unlock separately. |

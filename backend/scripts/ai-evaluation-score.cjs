@@ -82,7 +82,8 @@ function scoreRatings(csv, aiItems) {
   const header = ['rater', ...Array.from({length: ITEMS}, (_, index) => String(index + 1))];
   if (lines[0] !== header.join(',')) throw new TypeError(`The first line must be ${header.join(',')}`);
   const rows = lines.slice(1).map(line => line.split(',').map(cell => cell.trim()));
-  const complete = rows.filter(row => row.length === header.length && row.slice(1).every(cell => /^[1-5]$/.test(cell)));
+  const complete = rows.filter(row => row.length === header.length && row[0].trim().length > 0
+    && row.slice(1).every(cell => /^[1-5]$/.test(cell)));
   const codes = complete.map(row => row[0]);
   if (new Set(codes).size !== codes.length) throw new TypeError('The same rater code is used twice');
   const values = complete.flatMap(row => aiItems.map(item => Number(row[item])));

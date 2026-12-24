@@ -27,6 +27,9 @@ public interface UnitDataSource {
 
     void updateExpense(Expense expense, Callback<Void> callback);
 
+    /** Rent share, chore and rule for the first view of the tab. Never null. */
+    default UnitExtras extras() { return UnitExtras.NONE; }
+
     void deleteExpense(String expenseId, Callback<Void> callback);
 
     void closeHousehold(String householdId, Callback<Void> callback);

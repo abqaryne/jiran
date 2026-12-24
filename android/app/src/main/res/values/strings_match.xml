@@ -13,7 +13,7 @@
     <string name="match_continue_questions">Continue questions</string>
     <string name="match_retake_questions">Retake questions</string>
     <string name="match_fact_formula">The score is a formula</string>
-    <string name="match_fact_formula_body">Weighted answers, not AI. AI only explains the reasons.</string>
+    <string name="match_fact_formula_body">Weighted answers, not AI. The reasons come from the same answers.</string>
     <string name="match_fact_initials">Others see initials only</string>
     <string name="match_fact_initials_body">Until you both accept a connection.</string>
 
@@ -29,6 +29,7 @@
     <string name="match_save_error">Your answer was not saved. Check your connection and tap Next again.</string>
     <string name="match_saved">Answers saved</string>
     <string name="match_note_honest">There are no right answers. Honest answers give better matches.</string>
+    <string name="match_note_visible">Your matches can see if this answer is different from theirs. You can still match and live together.</string>
     <string name="match_selected">Selected</string>
 
     <string name="match_q_sleep">When do you usually sleep?</string>

@@ -6,7 +6,10 @@ import androidx.lifecycle.ViewModel;
 import com.jiran.app.data.AiReportRepository;
 import com.jiran.app.domain.ai.AiFeature;
 import com.jiran.app.domain.ai.AiReport;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.Objects;
 import java.util.Map;
 
 /**
@@ -19,7 +22,10 @@ public final class AiReportViewModel extends ViewModel {
     /** One-time message after which the sheet closes. */
     public enum Notice { NONE, SENT, QUEUED }
 
-    private static final class Draft {
+    static final class Draft {
+        boolean queued;
+        String id;
+        ReportNotes notes;
         final String outputId;
         AiFeature feature;
         String note = "";
@@ -38,7 +44,18 @@ public final class AiReportViewModel extends ViewModel {
     private boolean sending;
     private Notice notice = Notice.NONE;
 
-    public AiReportViewModel(AiReportRepository repository) { this.repository = repository; }
+    private final Path root;
+    private final String account;
+
+    public AiReportViewModel(AiReportRepository repository) { this(repository, null); }
+
+    AiReportViewModel(AiReportRepository repository, Path root) {
+        this.repository = repository;
+        this.root = root;
+        account = repository.account();
+    }
+
+    boolean currentAccount() { return Objects.equals(account, repository.account()); }
 
     public LiveData<Integer> changes() { return changes; }
 
@@ -53,6 +70,26 @@ public final class AiReportViewModel extends ViewModel {
 
     public boolean canSend() { return !sending && AiReport.validNote(draft.note); }
 
+    public boolean canDiscard() {
+        return !sending && draft.id != null && draft.notes != null && currentAccount();
+    }
+
+    /** Explicitly forgets only this phone's saved copy. It never deletes a Firestore report. */
+    public boolean discard() {
+        if (!canDiscard()) { return false; }
+        if (draft.notes != null && !draft.notes.discard(draft.id)) {
+            draft.problem = AiReportRepository.Problem.LOCAL_DISCARD;
+            changed();
+            return false;
+        }
+        draft.id = null;
+        draft.note = "";
+        draft.problem = null;
+        draft.queued = false;
+        changed();
+        return true;
+    }
+
     public Notice takeNotice() {
         Notice value = notice;
         notice = Notice.NONE;
@@ -64,8 +101,16 @@ public final class AiReportViewModel extends ViewModel {
         if (sending) { return; }
         String key = from.stored + "/" + (outputId == null ? "" : outputId);
         Draft existing = drafts.get(key);
-        if (existing == null) {
+        if (existing == null || (existing.note.isEmpty() && existing.id == null && !existing.queued)) {
             existing = new Draft(from, outputId);
+            if (root != null && account != null) {
+                existing.notes = new ReportNotes(root, account, key);
+                try {
+                    existing.notes.restore(existing);
+                } catch (IOException error) {
+                    existing.problem = AiReportRepository.Problem.FAILED;
+                }
+            }
             drafts.put(key, existing);
         }
         draft = existing;
@@ -89,20 +134,43 @@ public final class AiReportViewModel extends ViewModel {
         if (!canSend()) { return false; }
         Draft mine = draft;
         AiReport report = new AiReport(mine.feature, mine.outputId, mine.note);
+        if (!currentAccount()) {
+            mine.problem = AiReportRepository.Problem.SIGN_IN;
+            changed();
+            return false;
+        }
+        String id = mine.id == null ? repository.newId() : mine.id;
+        if (mine.notes != null) {
+            try {
+                mine.notes.save(id, mine.feature, report.reason);
+            } catch (IOException error) {
+                mine.problem = AiReportRepository.Problem.FAILED;
+                changed();
+                return false;
+            }
+        }
         sending = true;
         mine.problem = null;
         changed();
-        repository.send(report, new AiReportRepository.Callback() {
+        repository.submit(id, report, new AiReportRepository.Callback() {
             private boolean waiting = true;
 
-            @Override public void sent() { finish(Notice.SENT); }
+            @Override public void sent() {
+                mine.queued = false;
+                if (mine.notes != null) { mine.notes.accepted(id); }
+                finish(Notice.SENT);
+            }
 
-            @Override public void queued() { finish(Notice.QUEUED); }
+            @Override public void queued() {
+                mine.queued = true;
+                finish(Notice.QUEUED);
+            }
 
             private void finish(Notice value) {
                 if (!waiting) { return; }
                 waiting = false;
                 sending = false;
+                mine.id = null;
                 mine.note = "";
                 notice = value;
                 changed();
@@ -116,6 +184,8 @@ public final class AiReportViewModel extends ViewModel {
                     // Refused after it was queued: give the note back, above anything typed since.
                     mine.note = mine.note.trim().isEmpty() ? report.reason : report.reason + "\n" + mine.note;
                 }
+                mine.queued = false;
+                if (mine.id == null) { mine.id = id; }
                 mine.problem = problem;
                 changed();
             }

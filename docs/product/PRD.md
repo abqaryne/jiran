@@ -47,7 +47,7 @@ Target wording below is paraphrased; use the official UN wording in the report.
 2. Let verified UM students find rooms and housemates with explainable matching.
 3. Help housemates run a shared household: split rent and bills fairly, rotate chores and agree house rules.
 4. Give a safe, privacy-first experience for people meeting strangers.
-5. Use AI only where rules-based approaches fail (free-text search, contract reading, match explanations).
+5. Use AI only where rules-based approaches fail (free-text search, contract reading).
 
 ### Non-goals (v1)
 - No payments or deposits processed in-app (cost split is calculated and displayed only).
@@ -85,7 +85,7 @@ Target wording below is paraphrased; use the official UN wording in the report.
 
 Priority: **P0** = required for the graded demo, **P1** = should have, **P2** = if time allows. **[DRAFT]**
 
-**The P0 slice (what must work on a real device before 13 December):** sign-up with a UM email and profile (Module 1); post a Listing with priced Rooms, search with filters and Room cards showing rent and separate per-trip commute estimates (Module 2); the commute options card with walking, public transport instructions, e-hailing fare estimate and driving, estimated for leaving now (Module 4); the Match questionnaire, Matches with score and reasons, and Connection requests (Module 3); expenses and balances in the Unit tab (Module 5, FR5.1); plain-language search, contract check and AI labelling (Module 6). Everything marked P1 is built only after the P0 slice works end to end; anything not stable by 20 December is dropped.
+**The P0 slice (what must work on a real device before 13 December):** sign-up with a UM email and profile (Module 1); post a Listing with priced Rooms, search with filters and Room cards showing rent (Module 2); the commute options card with walking, public transport instructions, e-hailing fare estimate and driving, estimated for leaving now (Module 4); the Match questionnaire, Matches with score and reasons, and Connection requests (Module 3); expenses and balances in the Unit tab (Module 5, FR5.1); plain-language search, contract check and AI labelling (Module 6). Everything marked P1 is built only after the P0 slice works end to end; anything not stable by 20 December is dropped.
 
 | P1 (after the P0 slice works) | P2 (only if time allows) |
 |---|---|
@@ -124,7 +124,7 @@ Who owns and builds each module is in [TEAM_PLAN.md](../team/TEAM_PLAN.md).
 - **Default room price split:** the app divides the unit's total rent by room-type weights (master 1.3, medium 1.0, small 0.7) and rounds to the nearest RM1, giving any rounding remainder to the master room. Example: a RM1,500 unit with one room of each type suggests master RM650, medium RM500, small RM350. The weights are [DRAFT] assumptions to be checked against survey answers on what students actually pay, and are kept in config so they can change without a release.
 - The host (Flow A) or group (Flow B/C) can edit any suggested price, but the total can never exceed the unit's total rent (Flow A) or must equal it exactly (Flow B/C).
 - Utilities are not priced anywhere in Jiran (Ary, 12 Nov 2026): the real bill depends on use and many rooms are all-in, so no estimate is shown on a Listing, an Evaluation or a Room card. Students who live together add the real shared bills in the Household (FR5.1).
-- Search results show one **Room card** per vacant room with five items (Ary, 11 Nov 2026): the monthly Room price, the apartment (Building) name, its street address, the one-way time and distance to the user's faculty (for example “12 min (500 m) to your faculty”), and when it was listed (“Listed 3d ago”). The room type is a badge on the photo. The Building's street address is public (Ary, 11 Nov 2026) so a student knows where the apartment is; only the exact Unit (block, floor, door number) stays hidden until a Connection. Fare, mode and CO₂ are on the details page; there is no combined total.
+- Search results show one **Room card** per vacant room with four items (Ary, 11 Nov 2026; travel time and distance removed from the card on 23 Dec 2026): the monthly Room price, the apartment (Building) name, its street address, and when it was listed (“Listed 3d ago”). The room type is a badge on the photo. The Building's street address is public (Ary, 11 Nov 2026) so a student knows where the apartment is; only the exact Unit (block, floor, door number) stays hidden until a Connection. Travel time, distance, fare, mode and CO₂ are on the details page; there is no combined total.
 - **Host rules:** a Host is a verified UM student who holds or is about to hold the tenancy; there is at most one active Host per unit, and landlords have no account. If the Host leaves, they hand the Host role to another member of the household. If nobody accepts it, the Listing closes automatically and the household stays.
 - Filters combine with AND logic; the travel-time filter uses the commute calculation from Module 4.
 - Users can report a listing.
@@ -168,11 +168,11 @@ The student asks: “If I rent this Room, how do I get from this Listing to my f
 | ID | Requirement | Priority |
 |---|---|---|
 | FR4.1 | The system shall estimate one-way travel time and fare from a candidate Listing to the user's faculty for walking, public transport (bus/LRT and UM shuttle where supported), e-hailing such as Grab, and driving where applicable, without requiring a class timetable or campus-day count. | P0 |
-| FR4.2 | Each Room card shall show its monthly Room price, Building name, area, the estimated one-way travel time and distance to the user's faculty, and the time since it was listed. Unknown commute data shall be labelled unavailable; the fare and mode are shown on Room details (FR4.3); no true monthly cost or monthly commute total is calculated. | P0 |
+| FR4.2 | Each Room card shall show its monthly Room price, Building name, area, and the time since it was listed. The estimated travel time, distance, fare and mode to the user's faculty are shown on Room details (FR4.3), where unknown data is labelled unavailable (Ary, 23 Dec 2026); no true monthly cost or monthly commute total is calculated. | P0 |
 | FR4.3 | Room details shall show “Getting to [faculty]”, comparing available modes by one-way time, estimated fare and optional sourced CO₂ per trip, with the public transport row opening a route page that shows basic instructions **(P0)**; the full transit map/timeline is **P1**. There is no Peak / Off-peak choice (Ary, 11 Nov 2026): every estimate is for leaving now. | P0 / P1 |
 
 **Acceptance criteria**
-- There is no commute card on Home (Ary, 11 Nov 2026). Before a student has a home, commute is seen only per Room: time and distance on the Room card, details on Room details. Once the student's home is fixed (a member of a Household, so their Unit is known), the Unit tab shows the same "Getting to [faculty]" guide with the Unit as the origin. A student without a Household sees no commute in the Unit tab.
+- There is no commute card on Home (Ary, 11 Nov 2026). Before a student has a home, commute is seen only per Room, on Room details. Once the student's home is fixed (a member of a Household, so their Unit is known), the Unit tab shows the same "Getting to [faculty]" guide with the Unit as the origin. A student without a Household sees no commute in the Unit tab.
 - Origin is the Listing being viewed, not the user's current location or future home. Destination is the selected faculty. No location permission, class time, attendance frequency or assumed trips per month is needed.
 - If only an Area centre is known, label “From approximate area location”; do not imply door-to-door precision or reveal the exact Unit before a Connection. Show the destination faculty and reference departure/scenario.
 - Display `min` and `RM … / trip` (one way). Keep Room rent `RM … / month` and deposit separate; remove the true-monthly-cost headline and combined rent/utilities/commute breakdown. Never multiply fares or CO₂ into a month.
@@ -251,7 +251,7 @@ Implementation ownership and file changes: [commute handoff](../plans/2026-11-11
 Users can hide any field at every stage through their privacy settings.
 
 Additional constraints taken from the proposal:
-- **Accessibility:** WCAG 2.1 AA contrast (4.5:1), touch targets ≥ 48 dp (Android guideline), status shown by words and colour, English and Malay at launch.
+- **Accessibility:** WCAG 2.1 AA contrast (4.5:1), touch targets ≥ 48 dp (Android guideline), status shown by words and colour, interface in English (Malay later, Ary, 23 Dec 2026).
 - **Data protection:** follow Malaysia's Personal Data Protection Act 2010; collect only what each feature needs; consent at sign-up.
 
 ---
@@ -262,14 +262,14 @@ Additional constraints taken from the proposal:
 |---|---|---|---|---|
 | Natural-language search (FR6.1) | Free text (EN/MY) → structured filters | Fixed forms miss how students actually describe needs | 50 survey-written test requests; share converted to correct filters | ≥ 90% |
 | Contract checker (FR6.2) | Summarise tenancy agreement; flag risky clauses | Contracts are long and legal; students sign unread | 10 sample agreements with known problem clauses; measure flags found and false alarms | Report both rates |
-| Match explanations (FR3.2) | Write reasons for each roommate match | Makes the score understandable and trusted | User testing: do students agree reasons are accurate (5-point scale) | Report mean |
 | Listing reader (FR2.3 shortcut, **P2**) | Read building name, total rent, deposit and rooms from pasted listing text or a screenshot into the same editable fields | Saves typing when the user already has a long listing text; the manual form remains the main path | 20 sample listings (text and screenshots, written by the team from real postings); share of fields extracted correctly | ≥ 90% [DRAFT] |
 
 **Design rules**
 - The compatibility **score** and **CO₂** are computed by code, never by the AI.
+- The match **reasons** (FR3.2) are fixed sentences chosen by code from the score breakdown, not AI text (Ary, 24 Dec 2026, [ADR-0011](../../ADR.md)).
 - All AI and routing calls run on the server (a Cloudflare Worker, see section 9); API keys never ship in the app.
 - AI output is advice; the user always confirms.
-- Failure of the AI service must degrade gracefully (manual filters, rule-based reasons, "try again" for the contract check).
+- Failure of the AI service must degrade gracefully (manual filters, "try again" for the contract check).
 - Provider: Gemini API free tier, called only from the Worker ([ADR-0011](../../ADR.md)). Google may use and review free-tier content, so the contract check sends only team-written sample agreements and the app tells users not to upload a real one (Ary, 8 Dec 2026, ADR-0011).
 
 ---
@@ -293,7 +293,7 @@ There is no Ask tab. The AI features sit where they are used: plain-language sea
 | Unit | Shared expenses and who owes whom, chore rotation, house rules, and the "Getting to [faculty]" commute guide from the student's own Unit (only once they live in a Household) | 4, 5 |
 
 ### Design principles
-1. **The commute is never hidden, but CO₂ stays out of the way:** monthly rent and the one-way time and distance to the faculty appear on every Room card; per-trip CO₂ lives in the commute options card on the detail page.
+1. **The commute is one tap away, and CO₂ stays out of the way:** every Room card shows the monthly rent, and Room details shows the one-way time, distance and fare to the faculty; per-trip CO₂ lives in the commute options card on the detail page.
 2. **One main action per screen**, in brand blue (Continue, Connect, Post).
 3. **Accessible by default** for UM's diverse students.
 4. **Privacy by default:** initials instead of photos; the exact Unit and phone hidden until a Connection exists (the Building's street address is public).
@@ -312,7 +312,7 @@ Full tokens, components and rules are in [DESIGN.md](../design/DESIGN.md) (style
 ### Key user journey (Mei Ling)
 1. Signs up with her UM email.
 2. Selects her faculty and enters Room budget and habits, without a timetable or campus-day count, then searches "room under RM550, max 30 minutes to FSKTM by train, quiet housemates".
-3. Each Room card shows monthly rent separately from the estimated one-way time and distance to her faculty. Opening one explains how to reach her faculty by available modes, including an estimated e-hailing fare; it never combines rent and commuting into a monthly total.
+3. Each Room card shows the monthly rent. Opening one shows the estimated one-way time and distance and explains how to reach her faculty by available modes, including an estimated e-hailing fare; it never combines rent and commuting into a monthly total.
 4. Uploads the tenancy agreement; AI flags risky clauses such as three months' rent in advance.
 5. Finds a compatible housemate whose unit has a vacant small room at the price the host set; she sends a Connection request, the Host accepts, and chat opens so she can arrange a viewing.
 6. After moving in, the household sets up the rent split by room price, adds the monthly bills, rotates chores, and agrees the house rules in the Unit tab. The Unit tab is also where she sees how to get from her own Unit to her faculty.
@@ -425,7 +425,7 @@ Product metrics are targets for the demo and pilot, not production KPIs. **[DRAF
 | Widget / integration | Sign-up, posting a listing, search, connect, create a household and add an expense | Espresso (UI tests) | Each FR's main flow completes |
 | Security rules (NFR2) | Unauthorised reads and writes on every collection | Firebase Emulator Suite | 100% denied |
 | Load (NFR1) | Search with commute estimates, 100 concurrent users | k6 or JMeter | 95% under 3 s |
-| AI evaluation | Search filters, contract flags, match reasons | Test sets (Section 6) | Targets in Section 6 |
+| AI evaluation | Search filters, contract flags | Test sets (Section 6) | Targets in Section 6 |
 | Usability | 8–10 UM students, five tasks | SUS + task success | SUS ≥ 68; 80% success |
 
 Every FR has at least one test case; both NFRs have a measured test.
@@ -480,4 +480,4 @@ Every FR has at least one test case; both NFRs have a measured test.
 
 ## 15. Future work
 
-An iOS version; web version for landlords; Malay and Chinese interface options (English and Malay at launch); live train arrival times; adoption by BHEP as UM's official off-campus housing channel.
+An iOS version; web version for landlords; Malay and Chinese interface options (English only at launch); live train arrival times; adoption by BHEP as UM's official off-campus housing channel.

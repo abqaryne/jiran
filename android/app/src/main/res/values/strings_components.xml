@@ -7,6 +7,7 @@
     <string name="tab_match">Housemates</string>
     <string name="tab_unit">Unit</string>
     <string name="tab_post">Post a room</string>
+    <string name="tab_post_label">Post</string>
     <string name="action_next">Next</string>
     <string name="placeholder_title">Title</string>
     <string name="step_progress_description">Step %1$d of %2$d</string>

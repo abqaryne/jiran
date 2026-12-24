@@ -36,6 +36,7 @@ import com.jiran.app.domain.chat.ChatText;
 import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.InfoBannerView;
 import com.jiran.app.ui.common.JiranSnackbar;
+import com.jiran.app.ui.contract.ContractCheckEntry;
 import java.time.ZoneId;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -72,8 +73,10 @@ public class ChatFragment extends Fragment implements ChatAdapter.Actions {
     protected ChatRepository createRepository() { return new FirestoreChatRepository(); }
     protected ChatPhotoGateway createPhotoGateway() { return new WorkerChatPhotoGateway(); }
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
-    /** E8.3 contract check is not built yet. */
-    protected void openContractCheck() { notify(R.string.chat_contract_later); }
+    /** E8.3: the private contract check. The other person never sees the file or the result. */
+    protected void openContractCheck() {
+        ContractCheckEntry.openUploadFromChat(NavHostFragment.findNavController(this));
+    }
     /** "Form a group" opens the student's Group when there is one, because a student is in one Group at a time. */
     protected void openGroup() {
         GroupSource.repository().load(new GroupRepository.Callback<GroupRepository.Loaded>() {

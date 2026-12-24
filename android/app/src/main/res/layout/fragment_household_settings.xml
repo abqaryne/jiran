@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E7.3, Figma "Household · Settings" (211:3436). A chevron only where a tap does something. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/settings_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg_surface"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/top_bar_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_back"
+            style="@style/Widget.Jiran.IconButton.Soft"
+            android:layout_width="@dimen/icon_button_size"
+            android:layout_height="@dimen/icon_button_size"
+            android:contentDescription="@string/unit_back"
+            app:icon="@drawable/ic_arrow_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/icon_button_size"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/household_settings_title"
+            android:textAppearance="@style/TextAppearance.Jiran.Title" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingTop="@dimen/spacing_8"
+            android:paddingEnd="@dimen/screen_margin"
+            android:paddingBottom="@dimen/spacing_24">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_12"
+                android:text="@string/household_settings_body"
+                android:textAppearance="@style/TextAppearance.Jiran.Body"
+                android:textColor="@color/color_text_secondary" />
+
+            <com.jiran.app.ui.common.ListRowView
+                android:id="@+id/settings_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_home"
+                app:rowShowChevron="false"
+                app:rowTitle="@string/household_settings_name" />
+
+            <com.jiran.app.ui.common.ListRowView
+                android:id="@+id/settings_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_key"
+                app:rowShowChevron="false"
+                app:rowTitle="@string/household_settings_code" />
+
+            <com.jiran.app.ui.common.ListRowView
+                android:id="@+id/settings_members"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_group"
+                app:rowShowChevron="false"
+                app:rowTitle="@string/household_settings_members" />
+
+            <com.jiran.app.ui.common.ListRowView
+                android:id="@+id/settings_leave"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_logout"
+                app:rowShowChevron="true"
+                app:rowSubtitle="@string/household_settings_leave_body"
+                app:rowTitle="@string/household_settings_leave" />
+
+            <com.jiran.app.ui.common.InfoBannerView
+                android:id="@+id/settings_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                app:bannerKind="info"
+                app:bannerText="@string/household_settings_note" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

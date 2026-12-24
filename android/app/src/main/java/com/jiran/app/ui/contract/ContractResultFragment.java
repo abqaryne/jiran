@@ -123,12 +123,10 @@ public class ContractResultFragment extends Fragment {
         }
         switch (state) {
             case EMPTY:
+            case DELETING:
                 message(R.drawable.ic_description, R.string.contract_empty_title, R.string.contract_empty_message);
                 footer(R.string.contract_result_choose_another, this::goBack, R.string.contract_result_delete,
                         this::confirmDelete);
-                break;
-            case DELETING:
-                message(R.drawable.ic_description, R.string.contract_empty_title, R.string.contract_empty_message);
                 break;
             case DELETED:
                 message(R.drawable.ic_delete, R.string.contract_deleted_title, R.string.contract_deleted_message);

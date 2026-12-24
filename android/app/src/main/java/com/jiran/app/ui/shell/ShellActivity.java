@@ -136,9 +136,11 @@ public class ShellActivity extends AppCompatActivity {
                         || id == R.id.contractUploadFragment || id == R.id.contractResultFragment
                         || id == R.id.chatFragment || id == R.id.roomDetailsFragment
                         || id == R.id.notificationsFragment || id == R.id.profileFragment || id == R.id.privacyFragment
-                        || id == R.id.moveInFragment || id == R.id.transitRouteFragment || GROUP_SCREENS.contains(id)
+                        || id == R.id.moveInFragment || id == R.id.transitRouteFragment
+                        || id == R.id.householdSettingsFragment || GROUP_SCREENS.contains(id)
                         ? View.GONE : View.VISIBLE);
             }
+            binding.tabBar.setPageColor(id == R.id.unitFragment ? R.color.color_bg_ground : R.color.color_bg_surface);
             if (id == R.id.homeFragment) {
                 binding.tabBar.setSelectedTab(JiranTabBar.Tab.HOME);
             } else if (id == R.id.roomsFragment) {

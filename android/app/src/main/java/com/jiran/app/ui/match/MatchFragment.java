@@ -240,10 +240,7 @@ public class MatchFragment extends Fragment {
         card.matchCardScore.setTextAppearance(score == null ? R.style.TextAppearance_Jiran_Label
                 : R.style.TextAppearance_Jiran_Headline);
         card.matchCardScoreLabel.setVisibility(score == null ? View.GONE : View.VISIBLE);
-        for (MatchCandidate.Reason reason : MatchText.cardReasons(match)) {
-            MatchUi.addReason(card.matchCardReasons, reason);
-        }
-        card.matchCardReasons.setVisibility(match.reasons.isEmpty() ? View.GONE : View.VISIBLE);
+        MatchUi.bindReasons(this, card.matchCardReasons, match, true);
         card.matchCardOpen.setContentDescription((score == null ? getString(R.string.match_score_none_a11y, initials)
                 : getString(R.string.match_score_a11y, initials, score)) + ". " + getString(R.string.match_card_open));
         card.matchCardOpen.setOnClickListener(row -> openProfile(match.matchId));
