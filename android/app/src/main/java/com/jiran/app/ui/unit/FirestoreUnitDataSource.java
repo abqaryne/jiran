@@ -90,4 +90,17 @@ public final class FirestoreUnitDataSource implements UnitDataSource {
                 .addOnSuccessListener(callback::onSuccess)
                 .addOnFailureListener(callback::onError);
     }
+
+    @Override
+    public void closeHousehold(String householdId, Callback<Void> callback) {
+        repository.close(householdId)
+                .addOnSuccessListener(callback::onSuccess)
+                .addOnFailureListener(callback::onError);
+    }
+
+    @Override
+    public void redeemInviteCode(String inviteCode, Callback<String> callback) {
+        // Server-side Worker endpoint enforces atomic membership and 7-day expiry; client queries are denied by Rules.
+        callback.onError(new UnsupportedOperationException("Joining with an invite code is not available yet."));
+    }
 }
