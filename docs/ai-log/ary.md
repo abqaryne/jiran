@@ -1972,3 +1972,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary decided that the video and the report come later. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the video script and the report draft are only on Ary's computer for now.
+
+## 2026-12-24 · E2.2 New Rooms can be saved, and the app starts again
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** fix the bug that Aly found in PR #104: a Host cannot save a new Room.
+- **Prompts (exact):**
+  > Review PR Aly
+
+  > Perbaiki sekarang
+- **Output used:** `FirestoreRoomRepository` (a new Room is no longer read before it is saved). While reproducing the bug, a second one appeared: the app crashed at its first Firebase call, because `enableKotlin = false` (an AI change from 23 Dec, merged with PR #103) made the build pick the wrong edition of a library. That line was removed, and `FirebaseRuntimeTest` now guards it.
+- **How it was tested or checked:** `RoomPricesPersistenceTest` on the Pixel 9 emulator with local `demo-jiran` Auth and Firestore: crash on `main`, `AUTH` after the first change, passed after the second. `FirebaseRuntimeTest` fails when the old line is put back. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (519 unit tests) and `npm test` passed (958 tests). Not verified: the live project, a physical phone.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** Android Studio shows the "kotlin+java" folder label again; it is only a label, the app has no Kotlin code.
