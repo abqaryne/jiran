@@ -2,9 +2,9 @@ const {rankMatches} = require('../src/match');
 const factors = ['sleep','cleanliness','noise','cooking','smoking','pets','budget'];
 const weights = {sleep:2000, cleanliness:2000, noise:1000, cooking:1000, smoking:1500, pets:1500, budget:1000};
 const config = {version:'synthetic-v1', weights};
-function profile(id, answers = {}, classDays = [5,1,3]) {
+function profile(id, answers = {}) {
   return {id, answers:{sleep:1380, cleanliness:4, noise:2, cooking:2, smoking:false,
-    pets:false, budget:{minSen:40000,maxSen:60000}, ...answers}, classDays,
+    pets:false, budget:{minSen:40000,maxSen:60000}, ...answers},
   email:'private@example.com', phone:'secret', timetable:[{start:'08:00'}]};
 }
 const subject = () => profile('self');
@@ -14,7 +14,7 @@ test('identical answers give exact transparent score and only safe projection', 
   const result = run([profile('a')]);
   expect(result).toMatchObject({formulaVersion:'normalized-v1',weightVersion:'synthetic-v1',status:'ok'});
   const match = result.matches[0];
-  expect(match).toMatchObject({candidateId:'a',status:'scored',scoreBasisPoints:10000,score:100,overlappingClassDays:[1,3,5]});
+  expect(match).toMatchObject({candidateId:'a',status:'scored',scoreBasisPoints:10000,score:100});
   expect(match.factors.map(f=>f.factor)).toEqual(factors);
   expect(match.factors.every(f=>f.similarityBasisPoints===10000)).toBe(true);
   expect(JSON.stringify(result)).not.toMatch(/private@example|secret|08:00|answers|timetable|phone|email/);
@@ -93,9 +93,15 @@ test('positive-weight missing data is unscored, zero-weight missing data is allo
   const adjusted={...weights,pets:0,sleep:3500};
   expect(run([missing],{version:'zero-pets',weights:adjusted}).matches[0].score).toBe(100);
 });
-test('missing subject answer also yields unscored; absent weekdays stay unknown', () => {
-  expect(run([profile('a',{},null)],config,profile('self',{sleep:undefined},null)).matches[0])
-    .toMatchObject({status:'insufficient_data',missingFactors:['sleep'],overlappingClassDays:null});
+test('missing subject answer also yields unscored', () => {
+  expect(run([profile('a')],config,profile('self',{sleep:undefined})).matches[0])
+    .toMatchObject({status:'insufficient_data',missingFactors:['sleep']});
+});
+test('a leftover class timetable is ignored: never validated, never returned (dropped 10 Nov 2026)', () => {
+  const owner={...subject(),classDays:'old value'};
+  const result=run([{...profile('a'),classDays:[9]}],config,owner);
+  expect(result).toEqual(run([profile('a')]));
+  expect(JSON.stringify(result)).not.toMatch(/class/i);
 });
 test('ranking is stable, excludes subject, and does not mutate inputs', () => {
   const input={subject:subject(),candidates:[profile('z'),profile('self'),profile('A'),profile('a')],config};
@@ -114,8 +120,6 @@ test.each([
   {sleep:1440},{sleep:-1},{cleanliness:5},{noise:1.5},{cooking:NaN},{smoking:'false'},
   {pets:0},{budget:{minSen:60000,maxSen:40000}},{budget:{minSen:0,maxSen:Number.MAX_SAFE_INTEGER+1}},
 ])('rejects malformed present answers %j', answers=>expect(()=>run([profile('a',answers)])).toThrow());
-test.each([[8],[0],[1,1],['1']])('rejects invalid weekday list %j', days =>
-  expect(()=>run([profile('a',{},days)])).toThrow());
 test('bounds candidate set and validates all IDs and duplicates', () => {
   expect(()=>run(Array.from({length:101},(_,i)=>profile('p'+i)))).toThrow();
   expect(()=>run([profile('a'),profile('a')])).toThrow();

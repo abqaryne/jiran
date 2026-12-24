@@ -23,4 +23,12 @@ public final class Ringgit {
         }
         return new BigDecimal(cleaned).movePointRight(2).setScale(0, RoundingMode.UNNECESSARY).longValueExact();
     }
+
+    /** What a budget field shows for stored sen: 45000 becomes "450" and 45050 "450.50"; empty when nothing is set. */
+    public static String toInput(Long sen) {
+        if (sen == null) {
+            return "";
+        }
+        return BigDecimal.valueOf(sen, 2).setScale(sen % 100 == 0 ? 0 : 2, RoundingMode.UNNECESSARY).toPlainString();
+    }
 }

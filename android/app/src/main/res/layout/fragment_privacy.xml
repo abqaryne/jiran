@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E10.1 Privacy (Figma 41:959): stage chips, what others see at that stage, the phone switch, retention. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg_surface"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/top_bar_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin">
+
+        <FrameLayout
+            android:layout_width="104dp"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/privacy_back"
+                style="@style/Widget.Jiran.IconButton.Soft"
+                android:layout_width="@dimen/icon_button_size"
+                android:layout_height="@dimen/icon_button_size"
+                android:contentDescription="@string/profile_back"
+                app:icon="@drawable/ic_arrow_back" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/privacy_title"
+            android:textAppearance="@style/TextAppearance.Jiran.Title" />
+
+        <FrameLayout
+            android:layout_width="104dp"
+            android:layout_height="wrap_content">
+
+        </FrameLayout>
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/privacy_progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/spacing_32"
+        android:contentDescription="@string/profile_loading" />
+
+    <com.jiran.app.ui.common.InfoBannerView
+        android:id="@+id/privacy_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/screen_margin"
+        android:visibility="gone"
+        app:bannerKind="danger" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/privacy_retry"
+        style="@style/Widget.Jiran.Button.Soft"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:text="@string/shell_gate_retry"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:id="@+id/privacy_content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingTop="@dimen/spacing_8"
+            android:paddingEnd="@dimen/screen_margin"
+            android:paddingBottom="@dimen/spacing_24">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/privacy_intro"
+                android:textAppearance="@style/TextAppearance.Jiran.Body"
+                android:textColor="@color/color_text_secondary" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/stage_match"
+                    style="@style/Widget.Jiran.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/privacy_stage_match" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/stage_request"
+                    style="@style/Widget.Jiran.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/privacy_stage_request" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/stage_connection"
+                    style="@style/Widget.Jiran.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/privacy_stage_connection" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/stage_household"
+                    style="@style/Widget.Jiran.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/privacy_stage_household" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <LinearLayout
+                android:id="@+id/privacy_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_24"
+                android:accessibilityHeading="true"
+                android:text="@string/privacy_your_choice"
+                android:textAppearance="@style/TextAppearance.Jiran.Section" />
+
+            <include
+                android:id="@+id/phone_row"
+                layout="@layout/item_profile_switch_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/privacy_phone_edit"
+                style="@style/Widget.Jiran.Button.Soft"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/privacy_phone_add" />
+
+            <com.jiran.app.ui.common.InfoBannerView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                app:bannerKind="info"
+                app:bannerText="@string/privacy_note" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                android:text="@string/privacy_retention"
+                android:textAppearance="@style/TextAppearance.Jiran.Caption" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

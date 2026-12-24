@@ -23,7 +23,7 @@ public final class MatchSummaryTest {
         }
         return new HashMap<>(Map.of("candidateId", id, "status", "scored", "scoreBasisPoints", score,
                 "score", score / 100.0, "missingFactors", new ArrayList<>(), "factors", factors,
-                "overlappingClassDays", new ArrayList<>(List.of(1, 3)), "reasons", new ArrayList<>(List.of(
+                "reasons", new ArrayList<>(List.of(
                         new HashMap<>(Map.of("factor", "sleep", "code", "partial_overlap"))))));
     }
 
@@ -50,12 +50,10 @@ public final class MatchSummaryTest {
         row.put("scoreBasisPoints", null);
         row.put("score", null);
         row.put("missingFactors", List.of("sleep"));
-        row.put("overlappingClassDays", null);
         row.put("reasons", List.of());
         ((List<Map<String, Object>>) row.get("factors")).get(0).put("similarityBasisPoints", null);
         MatchSummary.Match result = MatchSummary.from(envelope(List.of(row))).matches.get(0);
         assertNull(result.scoreBasisPoints);
-        assertNull(result.overlappingClassDays);
         assertEquals(List.of("sleep"), result.missingFactors);
         assertEquals(0, MatchSummary.from(envelope(List.of())).matches.size());
     }
@@ -67,11 +65,9 @@ public final class MatchSummaryTest {
         List<Map<String, Object>> rows = new ArrayList<>(List.of(row));
         MatchSummary result = MatchSummary.from(envelope(rows));
         rows.clear();
-        ((List<Integer>) row.get("overlappingClassDays")).clear();
         assertEquals(1, result.matches.size());
-        assertEquals(List.of(1, 3), result.matches.get(0).overlappingClassDays);
         assertThrows(UnsupportedOperationException.class, () -> result.matches.clear());
-        assertThrows(UnsupportedOperationException.class, () -> result.matches.get(0).overlappingClassDays.clear());
+        assertThrows(UnsupportedOperationException.class, () -> result.matches.get(0).reasons.clear());
     }
 
     @Test
@@ -110,7 +106,7 @@ public final class MatchSummaryTest {
         Map<String, Object> row = match("a", 5000);
         ((List<Map<String, Object>>) row.get("factors")).get(0).put("weightBasisPoints", 9999);
         assertThrows(IllegalArgumentException.class, () -> MatchSummary.from(envelope(List.of(row))));
-        for (String field : List.of("factors", "reasons", "missingFactors", "overlappingClassDays")) {
+        for (String field : List.of("factors", "reasons", "missingFactors")) {
             Map<String, Object> missing = match("a", 5000);
             missing.remove(field);
             assertThrows(IllegalArgumentException.class, () -> MatchSummary.from(envelope(List.of(missing))));
@@ -121,15 +117,10 @@ public final class MatchSummaryTest {
     }
 
     @Test
-    public void rejectsMalformedIdentityAndOverlapDays() {
+    public void rejectsMalformedIdentity() {
         for (Object id : new Object[]{"", "../private", "x".repeat(129), 42}) {
             Map<String, Object> row = match("a", 5000);
             row.put("candidateId", id);
-            assertThrows(IllegalArgumentException.class, () -> MatchSummary.from(envelope(List.of(row))));
-        }
-        for (Object days : new Object[]{List.of(0), List.of(8), List.of(1, 1), List.of("Monday"), "unknown"}) {
-            Map<String, Object> row = match("a", 5000);
-            row.put("overlappingClassDays", days);
             assertThrows(IllegalArgumentException.class, () -> MatchSummary.from(envelope(List.of(row))));
         }
     }

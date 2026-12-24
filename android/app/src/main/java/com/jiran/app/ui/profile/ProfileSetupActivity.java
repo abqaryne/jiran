@@ -3,6 +3,7 @@ package com.jiran.app.ui.profile;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
@@ -23,7 +24,11 @@ import com.jiran.app.ui.shell.ShellActivity;
  */
 public class ProfileSetupActivity extends AppCompatActivity {
 
+    /** E10.1: opens steps 1 and 2 filled in, then returns to Profile. */
+    public static final String EXTRA_EDIT = "edit";
+
     private ActivityProfileSetupBinding binding;
+    private boolean editing;
     private ProfileSetupViewModel viewModel;
     private int shownStep;
 
@@ -53,9 +58,18 @@ public class ProfileSetupActivity extends AppCompatActivity {
                 }
             }
         });
+        editing = getIntent().getBooleanExtra(EXTRA_EDIT, false);
+        if (editing) {
+            binding.setupTitle.setText(R.string.profile_edit_title);
+        }
         viewModel.step().observe(this, this::showStep);
         viewModel.state().observe(this, this::render);
-        if (savedInstanceState == null) {
+        if (editing) {
+            shownStep = savedInstanceState == null ? 0 : savedInstanceState.getInt("shownStep");
+            if (viewModel.saved().getValue() == null) {
+                viewModel.startEditing();
+            }
+        } else if (savedInstanceState == null) {
             viewModel.start();
         } else {
             shownStep = savedInstanceState.getInt("shownStep");
@@ -69,8 +83,9 @@ public class ProfileSetupActivity extends AppCompatActivity {
     }
 
     private void showStep(Integer step) {
-        binding.progress.setProgress(step, SetupProgress.STEPS);
-        binding.stepLabel.setText(getString(R.string.profile_step, step, SetupProgress.STEPS));
+        int steps = editing ? 2 : SetupProgress.STEPS;
+        binding.progress.setProgress(step, steps);
+        binding.stepLabel.setText(getString(R.string.profile_step, step, steps));
         if (step == shownStep && getSupportFragmentManager().findFragmentById(R.id.step_container) != null) {
             return;
         }
@@ -98,7 +113,9 @@ public class ProfileSetupActivity extends AppCompatActivity {
         }
         switch (state) {
             case DONE:
-                startActivity(new Intent(this, ShellActivity.class));
+                if (!editing) {
+                    startActivity(new Intent(this, ShellActivity.class));
+                }
                 finish();
                 break;
             case NETWORK:
@@ -118,6 +135,12 @@ public class ProfileSetupActivity extends AppCompatActivity {
     }
 
     private void showError(int message) {
+        if (editing && viewModel.saved().getValue() == null) {
+            // An empty form could overwrite the saved profile, so there is nothing to edit without it.
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
         binding.errorBanner.setText(getString(message));
         binding.errorBanner.setVisibility(View.VISIBLE);
         viewModel.consumeError();

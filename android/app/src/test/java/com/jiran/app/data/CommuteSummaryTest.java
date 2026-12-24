@@ -149,6 +149,78 @@ public final class CommuteSummaryTest {
         assertThrows(IllegalArgumentException.class, () -> CommuteSummary.from(live));
     }
 
+    private Map<String, Object> estimate() {
+        Map<String, Object> raw = valid();
+        raw.remove("scenarioId");
+        raw.put("dataSource", "estimate");
+        raw.put("faculty", "fsktm");
+        raw.put("originPrecision", "area_center");
+        raw.put("departTime", "2026-12-24T00:00:00.000Z");
+        return raw;
+    }
+
+    @Test
+    public void readsAServerEstimateWithItsOriginPrecision() {
+        CommuteSummary result = CommuteSummary.from(estimate());
+        assertNull(result.scenarioId);
+        assertEquals("fsktm", result.faculty);
+        assertEquals("2026-12-24T00:00:00.000Z", result.departTime);
+        assertTrue(result.originIsAreaCenter);
+        Map<String, Object> other = estimate();
+        other.put("originPrecision", "unspecified");
+        assertFalse(CommuteSummary.from(other).originIsAreaCenter);
+    }
+
+    @Test
+    public void rejectsAServerEstimateWithoutFacultyOrKnownPrecision() {
+        for (String field : new String[]{"faculty", "originPrecision", "departTime"}) {
+            Map<String, Object> raw = estimate();
+            raw.remove(field);
+            assertThrows(IllegalArgumentException.class, () -> CommuteSummary.from(raw));
+        }
+        Map<String, Object> exact = estimate();
+        exact.put("originPrecision", "exact");
+        assertThrows(IllegalArgumentException.class, () -> CommuteSummary.from(exact));
+    }
+
+    private Map<String, Object> step(String type, String from, String to) {
+        Map<String, Object> step = new HashMap<>();
+        step.put("type", type);
+        step.put("from", from);
+        step.put("to", to);
+        step.put("durationSeconds", 300);
+        step.put("distanceMetres", 350);
+        return step;
+    }
+
+    @Test
+    public void readsTheTravelStepsOfPublicTransport() {
+        Map<String, Object> raw = estimate();
+        Map<String, Object> bus = step("bus", "Stop A", "Stop B");
+        bus.put("line", "T815");
+        bus.put("departTime", "2026-12-24T00:10:00.000Z");
+        bus.put("arriveTime", "2026-12-24T00:20:00.000Z");
+        bus.put("isEstimated", true);
+        option(raw, 1).put("steps", List.of(step("walk", null, "Stop A"), bus));
+        List<CommuteSummary.Step> steps = CommuteSummary.from(raw).options.get(1).steps;
+        assertEquals("walk", steps.get(0).type);
+        assertNull(steps.get(0).from);
+        assertEquals("T815", steps.get(1).line);
+        assertEquals("Stop B", steps.get(1).to);
+        assertEquals("2026-12-24T00:10:00.000Z", steps.get(1).departTime);
+        assertTrue(steps.get(1).isEstimated);
+        assertTrue(CommuteSummary.from(raw).options.get(2).steps.isEmpty());
+    }
+
+    @Test
+    public void rejectsAStepItCannotDescribe() {
+        for (Map<String, Object> bad : List.of(step("boat", "A", "B"), step("bus", "A", "B"))) {
+            Map<String, Object> raw = estimate();
+            option(raw, 1).put("steps", List.of(bad));
+            assertThrows(IllegalArgumentException.class, () -> CommuteSummary.from(raw));
+        }
+    }
+
     @Test
     public void rejectsMalformedNumbers() {
         for (Object value : new Object[]{-1, 250.5, "250", Double.NaN, 1.0e20}) {

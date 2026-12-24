@@ -110,3 +110,40 @@ test('membership moved to a new Household is not deleted', async () => {
   expect(await store.clearMembership('student', 'old')).toBe(false);
   expect(fetchImpl).toHaveBeenCalledTimes(1);
 });
+
+describe('document names chosen by a student', () => {
+  const root = 'projects/demo-jiran/databases/(default)/documents';
+  const store = fetchImpl => createHouseholdCleanupStore({projectId: 'demo-jiran', accessToken: 'fake', fetchImpl});
+
+  test.each(['..\\users\\victim', '%2e%2e%5cusers', 'a?b', 'a#b', 'a:listCollectionIds', 'a b'])(
+    'ID %s never leaves its own collection', async id => {
+      const urls = [];
+      const name = `${root}/expenses/${id}`;
+      const db = store(async url => { urls.push(new URL(url)); return Response.json({collectionIds: ['sub']}); });
+      await db.getDocument(name);
+      for await (const child of db.children(name)) expect(child).toBeUndefined();
+      expect(urls).toHaveLength(3);
+      for (const url of urls) {
+        expect(url.search.replace('?pageSize=50&showMissing=true', '')).toBe('');
+        expect(url.hash).toBe('');
+        expect(url.pathname.startsWith(`/v1/${root}/expenses/${encodeURIComponent(id)}`)).toBe(true);
+      }
+    });
+  test('a child outside its parent stops the deletion', async () => {
+    const replies = [{collectionIds: ['private']}, {documents: [{name: `${root}/users/victim/private/profile`, updateTime: 'v'}]}];
+    const db = store(async () => Response.json(replies.shift()));
+    await expect(db.children(`${root}/expenses/e1`).next()).rejects.toThrow('Unscoped document');
+  });
+});
+
+test('one Household that fails does not block the others, and the run still reports it', async () => {
+  const {store, documents} = fixture();
+  documents.set('households/a-broken', doc('households/a-broken'));
+  const order = [doc('households/a-broken'), doc('households/old')];
+  store.expired.mockResolvedValue(order);
+  const read = store.getDocument.getMockImplementation();
+  store.getDocument.mockImplementation(async name => { if (name.endsWith('a-broken')) throw new Error('broken'); return read(name); });
+  await expect(cleanupClosedHouseholds(store, {now})).rejects.toThrow('broken');
+  expect(documents.has('households/old')).toBe(false);
+  expect(documents.has('households/a-broken')).toBe(true);
+});
