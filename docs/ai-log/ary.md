@@ -1956,3 +1956,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary rejected hiding the labels: students should know, and a difference must not stop two people from living together. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the level labels themselves are in PR #81, not on this branch. The new line is not in Figma.
+
+## 2026-12-24 · E4.4, E5.2, E7.4, E10.1, T3.1 Bring Ary's branches up to date with main
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** solve the conflicts between Ary's 12 branches and `main` after PR #98, and connect the screens that waited for it.
+- **Prompts (exact):**
+  > oke beresin yang punya kita dlu
+- **Output used:** `main` merged into #63 and carried up through every branch. The route page calls the Worker (`WorkerTransitRouteGateway`). "Move out" moved from the old Unit header to Household settings. The contract check opens from Profile and from Chat. The sample app has data for the contract check, publishing, joining and closing a Household, and the travel-time filter.
+- **How it was tested or checked:** unit tests and checkstyle passed on each branch that changes the app; `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed on the last one (478 unit tests). Checked on the Pixel 9 emulator in the sample app: join with a code, move out, close a Household, the contract check from Profile and from Chat. Not verified: a signed-in request to the live server, a physical phone, TalkBack, the travel-time filter by hand.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the public transport route from a Unit still says it is not available, because the server has no route for it.
