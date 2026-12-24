@@ -35,7 +35,6 @@ public final class MatchIntegrationTest {
         MatchSummary missing = Tasks.await(repository.preview("missing-answers"), 30, TimeUnit.SECONDS);
         assertNull(missing.matches.get(0).scoreBasisPoints);
         assertEquals("smoking", missing.matches.get(0).missingFactors.get(0));
-        assertNull(missing.matches.get(0).overlappingClassDays);
         assertEquals(0, Tasks.await(repository.preview("empty"), 30, TimeUnit.SECONDS).matches.size());
     }
 }

@@ -39,6 +39,15 @@
                 android:drawableStart="@drawable/ic_lock"
                 android:text="@string/unit_status_closed"
                 android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/unit_move_out_btn"
+                style="@style/Widget.Jiran.Button.Soft.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/move_out_action"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Loading -->
