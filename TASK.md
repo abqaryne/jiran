@@ -113,7 +113,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | inprogress | ai / process | Ilham | 8 Nov | Choose and set up the AI provider |
 | [E8.2](TASKS/E8/E8.2.md) | E8 - Private Contract Check flow | inprogress | ai | Ilham | 13 Dec | Sample agreements and the contract function; Worker route for PDF and photo connected to the app and deployed (24 Dec 2026), not merged, no live check yet |
 | [E8.3](TASKS/E8/E8.3.md) | E8 - Private Contract Check flow | inprogress | ui / rules | Ilham | 20 Dec | Upload and result screens |
-| [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | backlog | ai / ui | Ilham | 20 Dec | AI labels and reporting a wrong result |
+| [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | inprogress | ai / ui | Ilham | 20 Dec | AI labels and reporting a wrong result |
 | [E8.5](TASKS/E8/E8.5.md) | E8 - Private Contract Check flow | inprogress | ai / research | Ilham | 20 Dec | AI evaluation for the report ([tables](docs/team/ilham/e8.5-report.md) ready, reference review and ratings pending) |
 | [E9.1](TASKS/E9/E9.1.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / logic | Gathan | 17 Dec | Evaluate any unit; Gathan Row 1 implementation recorded, Ary Row 2 remains pending |
 | [E9.2](TASKS/E9/E9.2.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / persistence | Ary | 19 Dec | Group, split options and member status |

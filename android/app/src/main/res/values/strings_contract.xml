@@ -33,15 +33,12 @@
     <string name="contract_result_red_flags">%1$d Red flag</string>
     <string name="contract_result_checks">%1$d Check</string>
     <string name="contract_result_oks">%1$d OK</string>
-    <string name="contract_result_ai_generated">AI-generated</string>
     <string name="contract_result_only_you">Only you</string>
     <string name="contract_result_clause">Clause %1$s · %2$s</string>
     <string name="contract_level_red_flag">Red flag</string>
     <string name="contract_level_check">Check</string>
     <string name="contract_level_ok">OK</string>
     <string name="contract_result_not_legal_advice">Not legal advice ·</string>
-    <string name="contract_result_report">Report a wrong result</string>
-    <string name="contract_result_report_later">Reporting a wrong result is not available yet.</string>
     <string name="contract_result_back_to_chat">Back to chat</string>
     <string name="contract_result_back_to_profile">Back to profile</string>
     <string name="contract_result_delete">Delete file now</string>
