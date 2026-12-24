@@ -603,3 +603,17 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** No replacement answer supplied for #5 or #15. No personal export committed.
+
+## 2026-12-24 · E3.5 · English and Malay rent limits
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** E3.5 · English and Malay rent limits
+- **Prompts (exact):**
+  > do everything for me
+
+- **Output used:** Revised the search instructions based on four incorrect filter sets in the original E8.5 run. Added mocked request tests.
+- **How it was tested or checked:** Compared the recorded misses with the system text. Tests inspect the request and returned filter bounds.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No provider call. The historical accuracy does not measure this change.

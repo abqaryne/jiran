@@ -129,3 +129,24 @@ test('missing key is not-configured and makes no request', async () => {
     .toEqual({ok: false, reason: 'not-configured', aiGenerated: false});
   expect(fetchImpl).not.toHaveBeenCalled();
 });
+
+test.each([
+  ['en', 'budget RM520 with parking', {maxBudgetRm: 520}, null, 52000],
+  ['ms', 'sekurang-kurangnya RM490', {minBudgetRm: 490}, 49000, null],
+  ['ms', 'RM410 hingga RM620', {minBudgetRm: 410, maxBudgetRm: 620}, 41000, 62000],
+  ['en', 'exactly RM530', {minBudgetRm: 530, maxBudgetRm: 530}, 53000, 53000],
+])('search sends bound guidance separately from %s input: %s', async (language, text, answer, min, max) => {
+  let sent;
+  const result = await parseSearchRequest({...base, text, language, fetchImpl: (_, options) => {
+    sent = JSON.parse(options.body);
+    return aiReply(answer)();
+  }});
+  const instructions = sent.systemInstruction.parts[0].text;
+  expect(instructions).toContain('bajet sets maxBudgetRm only');
+  expect(instructions).toContain('"sekurang-kurangnya" set minBudgetRm');
+  expect(instructions).toContain('explicitly exact rent');
+  expect(instructions).not.toContain(text);
+  expect(sent.contents[0].parts[0].text).toContain(text);
+  expect(result.filters).toMatchObject({minBudgetSen: min, maxBudgetSen: max});
+  expect(result.requiresConfirmation).toBe(true);
+});
