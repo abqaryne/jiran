@@ -12,6 +12,7 @@ import com.jiran.app.R;
 import com.jiran.app.domain.rooms.VacantRoomCard;
 import com.jiran.app.ui.common.RoomCardView;
 
+import com.jiran.app.ui.profile.ProfileText;
 import java.util.Objects;
 
 /**
@@ -64,10 +65,11 @@ public final class RoomCardAdapter extends ListAdapter<VacantRoomCard, RoomCardA
                     R.string.rooms_commute_estimate,
                     item.commuteDurationMin,
                     VacantRoomCard.formatDistance(item.commuteDistanceMeters),
-                    item.faculty));
+                    ProfileText.faculty(context, item.faculty)));
         } else if (item.faculty != null && !item.faculty.trim().isEmpty()) {
             holder.cardView.setCommute(context.getString(
-                    R.string.rooms_commute_unavailable_faculty, item.faculty));
+                    R.string.rooms_commute_unavailable_faculty,
+                    ProfileText.faculty(context, item.faculty)));
         } else {
             holder.cardView.setCommute(context.getString(R.string.rooms_commute_unavailable));
         }

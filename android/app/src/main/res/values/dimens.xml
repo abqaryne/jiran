@@ -27,14 +27,14 @@
     <!-- Touch targets and component sizes -->
     <dimen name="touch_target_min">48dp</dimen>
     <dimen name="button_height_large">52dp</dimen>
-    <dimen name="button_height_small">40dp</dimen>
     <dimen name="button_padding_large">32dp</dimen>
     <dimen name="button_padding_small">20dp</dimen>
-    <dimen name="icon_button_size">40dp</dimen>
+    <!-- The circle is 40 dp; 4 dp insets make the touch target 48 dp -->
+    <dimen name="icon_button_size">48dp</dimen>
     <dimen name="chip_height">36dp</dimen>
     <dimen name="badge_height">26dp</dimen>
     <dimen name="field_height">60dp</dimen>
-    <dimen name="search_height">44dp</dimen>
+    <dimen name="search_height">48dp</dimen>
     <dimen name="avatar_small">32dp</dimen>
     <dimen name="avatar_medium">40dp</dimen>
     <dimen name="avatar_large">56dp</dimen>
@@ -46,7 +46,7 @@
     <!-- Bottom space a tab screen leaves under its content so the floating tab bar never covers it. -->
     <dimen name="tab_content_bottom">112dp</dimen>
     <!-- E1.4: a Room card in the horizontal list on Home; the next card stays partly visible. -->
-    <dimen name="home_room_card_width">184dp</dimen>
+    <dimen name="home_room_card_width">196dp</dimen>
     <dimen name="icon_size">24dp</dimen>
     <dimen name="icon_size_small">18dp</dimen>
 </resources>

@@ -21,7 +21,7 @@ Style reference: **Nextdoor**. White screens, thin dividers, people and places u
 1. **Neighbourly, not flashy.** White screens, plain words, friendly questions. Nothing competes with the room and the people.
 2. **Blue means go.** One blue action per screen (Continue, Connect, Post). Grey pills for small actions, ink (black) for strong secondary actions.
 3. **People and places first.** Every listing shows who posted it, where it is, and how far it is from your faculty.
-4. **Readable by everyone.** Text at 4.5:1 or more, 48 dp touch targets, status always with a word and an icon, English and Malay.
+4. **Readable by everyone.** Text at 4.5:1 or more, 48 dp touch targets, status always with a word and an icon, plain English.
 5. **Honest numbers.** Estimates are labelled estimates. AI output is labelled AI-generated. Scores come from code, never from the AI.
 
 ## 2. Using the Figma file
@@ -201,7 +201,7 @@ Components made from several parts (use the same pieces, then compose):
 
 ## 6. Content and language
 
-- English first, Malay supported. Keep sentences short and friendly. Say "you", not "the user".
+- English only for now, Malay later (PRD). Keep sentences short and friendly. Say "you", not "the user".
 - Names: **Room**, **Unit**, **Host**, **Match**, **Connection**, **Group**, **Household**, **Commute per trip** (see the glossary; "true monthly cost" was removed on 11 Nov 2026). Do not invent synonyms.
 - Times are written in 24-hour style without AM or PM: `9:18` for a departure, `14:00` for a reference departure; durations `34 min`; distance `450 m`.
 - Buttons are verbs: Continue, Connect, Send request, Mark done. Not "OK" or "Submit".

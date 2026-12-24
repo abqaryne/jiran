@@ -37,7 +37,7 @@ public class TransitRouteFragment extends Fragment {
     private static final String ARG_ROOM = "roomId";
     private static final String ARG_FACULTY = "faculty";
     /** Timetables and students are in Malaysia, whatever the phone is set to. */
-    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("H:mm", Locale.ROOT)
             .withZone(ZoneId.of("Asia/Kuala_Lumpur"));
     /** Without a network the map waits and reports nothing, so the page says it after this time. */
     private static final long MAP_WAIT_MILLIS = 5000;

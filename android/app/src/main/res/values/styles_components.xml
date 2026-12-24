@@ -22,43 +22,55 @@
     <style name="Widget.Jiran.Button.Primary">
         <item name="backgroundTint">@color/btn_bg_primary</item>
         <item name="android:textColor">@color/btn_text_on_brand</item>
+        <item name="iconTint">@color/btn_text_on_brand</item>
     </style>
     <style name="Widget.Jiran.Button.Ink">
         <item name="backgroundTint">@color/btn_bg_ink</item>
         <item name="android:textColor">@color/btn_text_on_brand</item>
+        <item name="iconTint">@color/btn_text_on_brand</item>
     </style>
     <style name="Widget.Jiran.Button.Soft">
         <item name="backgroundTint">@color/btn_bg_soft</item>
         <item name="android:textColor">@color/btn_text_soft</item>
+        <item name="iconTint">@color/btn_text_soft</item>
     </style>
     <!-- Small modifiers: top bar and inline actions -->
     <style name="Widget.Jiran.Button.Primary.Small">
-        <item name="android:minHeight">@dimen/button_height_small</item>
+        <!-- 40 dp button in a 48 dp touch target -->
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:insetTop">@dimen/spacing_4</item>
+        <item name="android:insetBottom">@dimen/spacing_4</item>
         <item name="android:paddingStart">@dimen/button_padding_small</item>
         <item name="android:paddingEnd">@dimen/button_padding_small</item>
         <item name="android:textAppearance">@style/TextAppearance.Jiran.LabelSmall</item>
     </style>
     <style name="Widget.Jiran.Button.Ink.Small">
-        <item name="android:minHeight">@dimen/button_height_small</item>
+        <!-- 40 dp button in a 48 dp touch target -->
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:insetTop">@dimen/spacing_4</item>
+        <item name="android:insetBottom">@dimen/spacing_4</item>
         <item name="android:paddingStart">@dimen/button_padding_small</item>
         <item name="android:paddingEnd">@dimen/button_padding_small</item>
         <item name="android:textAppearance">@style/TextAppearance.Jiran.LabelSmall</item>
     </style>
     <style name="Widget.Jiran.Button.Soft.Small">
-        <item name="android:minHeight">@dimen/button_height_small</item>
+        <!-- 40 dp button in a 48 dp touch target -->
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:insetTop">@dimen/spacing_4</item>
+        <item name="android:insetBottom">@dimen/spacing_4</item>
         <item name="android:paddingStart">@dimen/button_padding_small</item>
         <item name="android:paddingEnd">@dimen/button_padding_small</item>
         <item name="android:textAppearance">@style/TextAppearance.Jiran.LabelSmall</item>
     </style>
 
-    <!-- ===== Icon button (Figma: Icon button, Style = Soft / Outline / Ink / Brand). 40 dp circle. ===== -->
+    <!-- ===== Icon button (Figma: Icon button, Style = Soft / Outline / Ink / Brand). 40 dp circle in a 48 dp touch target. ===== -->
     <style name="Widget.Jiran.IconButton" parent="Widget.MaterialComponents.Button.UnelevatedButton">
         <item name="android:minWidth">@dimen/icon_button_size</item>
         <item name="android:minHeight">@dimen/icon_button_size</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="android:insetLeft">0dp</item>
-        <item name="android:insetRight">0dp</item>
+        <item name="android:insetTop">@dimen/spacing_4</item>
+        <item name="android:insetBottom">@dimen/spacing_4</item>
+        <item name="android:insetLeft">@dimen/spacing_4</item>
+        <item name="android:insetRight">@dimen/spacing_4</item>
         <item name="android:padding">0dp</item>
         <item name="cornerRadius">@dimen/radius_pill</item>
         <item name="iconSize">@dimen/icon_size</item>
@@ -95,6 +107,7 @@
         <item name="chipStrokeWidth">1.5dp</item>
         <item name="checkedIconVisible">false</item>
         <item name="chipIconVisible">false</item>
+        <item name="chipIconTint">@color/color_text_primary</item>
         <item name="android:textAppearance">@style/TextAppearance.Jiran.LabelSmall</item>
         <item name="android:textColor">@color/color_text_primary</item>
         <item name="ensureMinTouchTargetSize">true</item>
@@ -182,7 +195,7 @@
     <style name="Widget.Jiran.SearchBar" parent="Widget.MaterialComponents.CardView">
         <item name="cardBackgroundColor">@color/color_bg_surface</item>
         <item name="cardElevation">0dp</item>
-        <item name="cardCornerRadius">22dp</item>
+        <item name="cardCornerRadius">24dp</item>
         <item name="strokeColor">@color/color_border_strong</item>
         <item name="strokeWidth">@dimen/stroke_thin</item>
     </style>

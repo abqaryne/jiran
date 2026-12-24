@@ -13,7 +13,7 @@
     <string name="my_listing_badge_expired">Expired</string>
     <string name="my_listing_badge_closed">Closed</string>
     <string name="my_listing_meta">RM %1$s/mo · Deposit RM %2$s</string>
-    <string name="my_listing_price">RM%1$s</string>
+    <string name="my_listing_price">RM %1$s</string>
     <string name="my_listing_more">More options</string>
     <string name="my_listing_accept_inactive">Renew the listing before accepting a request.</string>
     <string name="my_listing_expired">Renew to make this listing active again.</string>

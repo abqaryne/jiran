@@ -251,7 +251,7 @@ Implementation ownership and file changes: [commute handoff](../plans/2026-11-11
 Users can hide any field at every stage through their privacy settings.
 
 Additional constraints taken from the proposal:
-- **Accessibility:** WCAG 2.1 AA contrast (4.5:1), touch targets ≥ 48 dp (Android guideline), status shown by words and colour, English and Malay at launch.
+- **Accessibility:** WCAG 2.1 AA contrast (4.5:1), touch targets ≥ 48 dp (Android guideline), status shown by words and colour, interface in English (Malay later, Ary, 23 Dec 2026).
 - **Data protection:** follow Malaysia's Personal Data Protection Act 2010; collect only what each feature needs; consent at sign-up.
 
 ---
@@ -480,4 +480,4 @@ Every FR has at least one test case; both NFRs have a measured test.
 
 ## 15. Future work
 
-An iOS version; web version for landlords; Malay and Chinese interface options (English and Malay at launch); live train arrival times; adoption by BHEP as UM's official off-campus housing channel.
+An iOS version; web version for landlords; Malay and Chinese interface options (English only at launch); live train arrival times; adoption by BHEP as UM's official off-campus housing channel.

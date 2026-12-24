@@ -15,6 +15,7 @@ import com.jiran.app.R;
 import com.jiran.app.data.OccupantOption;
 import com.jiran.app.databinding.ItemOccupantOptionBinding;
 import com.jiran.app.databinding.SheetMarkOccupiedBinding;
+import com.jiran.app.ui.profile.ProfileText;
 import java.util.List;
 import java.util.Locale;
 
@@ -140,7 +141,8 @@ public class MarkOccupiedSheet extends BottomSheetDialogFragment {
         if (name.length() == 0) { name.append(option.initials); }
         if (option.faculty.isEmpty()) { return name.toString(); }
         return getString(R.string.occupied_person, name, option.year > 0
-                ? getString(R.string.request_faculty_year, option.faculty, option.year) : option.faculty);
+                ? getString(R.string.request_faculty_year, ProfileText.faculty(requireContext(), option.faculty),
+                        option.year) : ProfileText.faculty(requireContext(), option.faculty));
     }
 
     private String since(OccupantOption option) {
