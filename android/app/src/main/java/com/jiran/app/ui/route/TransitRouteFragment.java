@@ -34,6 +34,7 @@ import org.maplibre.android.maps.MapView;
 /** E4.4 Public transport route (FR4.3, Figma "Public transport route" 50:2352): the map and the steps of one trip. */
 public class TransitRouteFragment extends Fragment {
     private static final String ARG_LISTING = "listingId";
+    private static final String ARG_HOUSEHOLD = "householdId";
     private static final String ARG_ROOM = "roomId";
     private static final String ARG_FACULTY = "faculty";
     /** Timetables and students are in Malaysia, whatever the phone is set to. */
@@ -55,6 +56,14 @@ public class TransitRouteFragment extends Fragment {
         return args;
     }
 
+    /** E7.3: from the student's own Unit instead of a Room. */
+    public static Bundle unitArgs(String householdId, String faculty) {
+        Bundle args = new Bundle();
+        args.putString(ARG_HOUSEHOLD, householdId);
+        args.putString(ARG_FACULTY, faculty);
+        return args;
+    }
+
     protected TransitRouteGateway createGateway() { return new WorkerTransitRouteGateway(); }
 
     @Override public void onCreate(@Nullable Bundle state) {
@@ -63,7 +72,13 @@ public class TransitRouteFragment extends Fragment {
         model = new ViewModelProvider(this, new ViewModelProvider.Factory() {
             @NonNull @Override @SuppressWarnings("unchecked")
             public <T extends ViewModel> T create(@NonNull Class<T> type) {
-                return (T) new TransitRouteViewModel(createGateway(), args.getString(ARG_LISTING, ""),
+                TransitRouteGateway gateway = createGateway();
+                String household = args.getString(ARG_HOUSEHOLD, "");
+                if (!household.isEmpty()) {
+                    return (T) new TransitRouteViewModel((listing, room, callback) ->
+                            gateway.loadForUnit(household, callback), "", "");
+                }
+                return (T) new TransitRouteViewModel(gateway, args.getString(ARG_LISTING, ""),
                         args.getString(ARG_ROOM, ""));
             }
         }).get(TransitRouteViewModel.class);

@@ -2,6 +2,7 @@ package com.jiran.app.ui.unit;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,12 +19,16 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import com.jiran.app.R;
 import com.jiran.app.data.Expense;
+import com.jiran.app.data.FirestoreProfileRepository;
 import com.jiran.app.data.Household;
+import com.jiran.app.data.ProfileRepository;
+import com.jiran.app.data.UnitCommuteGateway;
 import com.jiran.app.databinding.FragmentUnitBinding;
 import com.jiran.app.databinding.ItemExpenseBinding;
 import com.jiran.app.domain.balance.MoneyFormat;
 import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.JiranSnackbar;
+import com.jiran.app.ui.route.TransitRouteFragment;
 import java.util.List;
 
 /** Unit tab: Household Money (E7.3, FR5.1), plus P1 placeholders for Chores (E7.5) and House rules (E7.6). */
@@ -47,6 +52,30 @@ public class UnitFragment extends Fragment {
 
     protected UnitDataSource createDataSource() {
         return new FirestoreUnitDataSource();
+    }
+
+    protected ProfileRepository createProfileRepository() {
+        return new FirestoreProfileRepository();
+    }
+
+    protected UnitCommuteGateway createCommuteGateway() {
+        return new UnitCommuteGateway.Unavailable();
+    }
+
+    /** E4.4: the step-by-step public transport route from this Unit. */
+    void openRoute(String householdId, String faculty) {
+        NavHostFragment.findNavController(this).navigate(R.id.transitRouteFragment,
+                TransitRouteFragment.unitArgs(householdId, faculty));
+    }
+
+    private void openCommute() {
+        Household household = model.household();
+        if (household == null || getChildFragmentManager().isStateSaved()
+                || getChildFragmentManager().findFragmentByTag(UnitCommuteSheet.TAG) != null) {
+            return;
+        }
+        boolean hasPlace = !TextUtils.isEmpty(household.areaId) || !TextUtils.isEmpty(household.listingId);
+        UnitCommuteSheet.create(household.householdId, hasPlace).show(getChildFragmentManager(), UnitCommuteSheet.TAG);
     }
 
     @Override
@@ -103,6 +132,8 @@ public class UnitFragment extends Fragment {
                 new BalancesSheet().show(getChildFragmentManager(), BalancesSheet.TAG));
         binding.unitMoveOutBtn.setOnClickListener(v ->
                 new MoveOutSheet().show(getChildFragmentManager(), MoveOutSheet.TAG));
+
+        binding.unitCommute.setOnClickListener(v -> openCommute());
 
         model.changes().observe(getViewLifecycleOwner(), ignored -> render());
         ViewCompat.requestApplyInsets(binding.unitHeader);
@@ -177,6 +208,7 @@ public class UnitFragment extends Fragment {
         binding.unitMoveOutBtn.setVisibility(closed ? View.GONE : View.VISIBLE);
         binding.unitMoveOutBtn.setEnabled(!model.isSaving());
         binding.unitClosedBanner.setVisibility(closed ? View.VISIBLE : View.GONE);
+        binding.unitCommute.setVisibility(closed ? View.GONE : View.VISIBLE);
         binding.unitAddExpenseBtn.setEnabled(!closed && !model.isSaving());
 
         renderBalanceSummary();

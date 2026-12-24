@@ -66,6 +66,11 @@
     <string name="add_expense_percent_error">Enter valid percentages (0–100, up to 2 decimals) summing to 100%.</string>
     <string name="add_expense_custom_amount_error">Enter valid RM amounts for each member summing to the total.</string>
 
+    <!-- "Getting to [faculty]" from the student's own Unit -->
+    <string name="unit_commute_detail">Time and fare for one trip from your Unit</string>
+    <string name="unit_commute_unavailable">Travel estimates for your Unit are not available yet.</string>
+    <string name="unit_commute_no_area">This Household has no area yet, so travel cannot be estimated.</string>
+
     <!-- Balances sheet -->
     <string name="balances_title">Balances &amp; settle up</string>
     <string name="balances_members_header">Net balance</string>
