@@ -25,6 +25,7 @@ import com.jiran.app.data.FirestoreRoomDetailsRepository;
 import com.jiran.app.data.RemotePhotoLoader;
 import com.jiran.app.data.RoomCommuteGateway;
 import com.jiran.app.data.RoomDetailsRepository;
+import com.jiran.app.data.WorkerRoomCommuteGateway;
 import com.jiran.app.databinding.FragmentRoomDetailsBinding;
 import com.jiran.app.domain.rooms.RoomDetails;
 import com.jiran.app.domain.rooms.VacantRoomCard;
@@ -56,7 +57,7 @@ public class RoomDetailsFragment extends Fragment {
 
     protected RoomDetailsRepository createRepository() { return new FirestoreRoomDetailsRepository(); }
 
-    protected RoomCommuteGateway createCommuteGateway() { return new RoomCommuteGateway.Unavailable(); }
+    protected RoomCommuteGateway createCommuteGateway() { return new WorkerRoomCommuteGateway(); }
 
     /** E4.4: the step-by-step public transport route; loads only when opened (NFR1). */
     protected void openRoute(RoomDetails details) {
