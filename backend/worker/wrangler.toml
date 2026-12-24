@@ -17,7 +17,7 @@ workers_dev = true
 
 # E7.2 retention cleanup: six short runs a night, 02:00 to 02:50 in Kuala Lumpur (Cron uses UTC). One of the five free triggers.
 [env.production.triggers]
-crons = [] # Paused until the cleanup is reviewed. To resume: ["*/10 18 * * *"]
+crons = ["0 * * * *"] # Chores only. Nightly cleanup remains paused pending review.
 
 [env.production.vars]
 MODE = "production"
@@ -59,6 +59,15 @@ period = 60
 [[env.production.ratelimits]]
 name = "MATCH_LIMITER"
 namespace_id = "1004"
+
+[env.production.ratelimits.simple]
+limit = 5
+period = 60
+
+# E7.6: separate per-student buckets for rule changes and acceptance.
+[[env.production.ratelimits]]
+name = "HOUSE_RULES_LIMITER"
+namespace_id = "1005"
 
 [env.production.ratelimits.simple]
 limit = 5

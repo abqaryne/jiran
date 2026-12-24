@@ -1,0 +1,31 @@
+<resources>
+    <item name="rule_input" type="id" />
+    <string name="rules_back">Back</string>
+    <string name="rules_add">Add a rule</string>
+    <string name="rules_retry">Retry</string>
+    <string name="rules_warning">Changing a rule asks everyone to accept it again.</string>
+    <string name="rules_edit">Edit rule</string>
+    <string name="rules_remove">Remove rule</string>
+    <string name="rules_accept">Accept rule</string>
+    <string name="rules_accepted">Accepted</string>
+    <string name="rules_count">%1$d of %2$d accepted</string>
+    <string name="rules_you">You</string>
+    <string name="rules_yes">%1$s accepted</string>
+    <string name="rules_none">No acceptances yet</string>
+    <string name="rules_wait">Waiting for %1$s</string>
+    <string name="rules_member">Member %1$d</string>
+    <string name="rules_error">Couldn’t load house rules. Check your connection and membership.</string>
+    <string name="rules_failed">Change not saved. Check the latest rules and try again.</string>
+    <string name="rules_closed">This Household is closed. Rules are read-only.</string>
+    <string name="rules_empty">No rules yet. Add your own or choose an example to edit.</string>
+    <string name="rules_full">Remove a rule before adding another.</string>
+    <string name="rules_save">Save</string>
+    <string name="rules_hint">Rule text</string>
+    <string-array name="rules_examples">
+        <item>Quiet hours from 11 pm to 7 am</item>
+        <item>Tell the Household before a guest stays overnight</item>
+        <item>Clean the kitchen after you cook</item>
+    </string-array>
+    <string name="rules_too_long">Use at most %1$d characters.</string>
+    <string name="rules_limited">Too many changes. Wait a minute and try again.</string>
+</resources>

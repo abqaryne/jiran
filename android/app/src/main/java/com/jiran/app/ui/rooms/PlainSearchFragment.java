@@ -25,10 +25,12 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.jiran.app.R;
 import com.jiran.app.data.AiReportRepository;
+import com.jiran.app.data.CommuteLookup;
 import com.jiran.app.data.FirestoreAiReportRepository;
 import com.jiran.app.data.FirestoreRoomsRepository;
 import com.jiran.app.data.RoomsRepository;
 import com.jiran.app.data.SearchRequestRepository;
+import com.jiran.app.data.WorkerCommuteLookup;
 import com.jiran.app.data.WorkerSearchRequestRepository;
 import com.jiran.app.databinding.FragmentPlainSearchBinding;
 import com.jiran.app.domain.ai.AiFeature;
@@ -64,6 +66,8 @@ public class PlainSearchFragment extends Fragment {
 
     protected RoomsRepository createRoomsRepository() { return new FirestoreRoomsRepository(); }
 
+    protected CommuteLookup createCommuteLookup() { return new WorkerCommuteLookup(); }
+
     protected AiReportRepository createReportRepository() { return new FirestoreAiReportRepository(); }
 
     /** Back to the rooms, which already have the confirmed filters. */
@@ -71,7 +75,7 @@ public class PlainSearchFragment extends Fragment {
 
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
-        rooms = RoomsFragment.viewModel(requireActivity(), createRoomsRepository());
+        rooms = RoomsFragment.viewModel(requireActivity(), createRoomsRepository(), createCommuteLookup());
         SearchRequestRepository repository = createRepository();
         model = new ViewModelProvider(this, new ViewModelProvider.Factory() {
             @NonNull @Override @SuppressWarnings("unchecked")

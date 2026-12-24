@@ -1,0 +1,24 @@
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="center_vertical" android:paddingVertical="@dimen/spacing_8">
+    <ImageView android:id="@+id/icon" android:layout_width="@dimen/avatar_medium"
+        android:layout_height="@dimen/avatar_medium" android:contentDescription="@null"
+        app:tint="@color/color_text_primary" android:src="@drawable/ic_cleaning_services" android:background="@drawable/bg_icon_circle"
+        android:padding="@dimen/spacing_8" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_12" android:orientation="vertical">
+        <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Jiran.Label" />
+        <TextView android:id="@+id/detail" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButton android:id="@+id/mark"
+        style="@style/Widget.Jiran.Button.Primary.Small" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min" android:text="@string/chores_mark" />
+    <TextView android:id="@+id/done" style="@style/Widget.Jiran.Badge.Success"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        app:drawableStartCompat="@drawable/ic_check" android:text="@string/chores_done" />
+    <TextView android:id="@+id/member" style="@style/Widget.Jiran.Badge.Neutral"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        app:drawableStartCompat="@drawable/ic_person" />
+</LinearLayout>

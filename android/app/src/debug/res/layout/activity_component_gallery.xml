@@ -494,20 +494,18 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    app:roomMeta="2d · 18 min · Pantai Dalam"
+                    app:roomMeta="Pantai Dalam · Listed 2d ago"
                     app:roomPrice="RM 450 / month"
-                    app:roomTitle="Small room · Residensi Pantai Dalam"
-                    app:roomCommute="One-way fare unavailable" />
+                    app:roomTitle="Small room · Residensi Pantai Dalam" />
                 <com.jiran.app.ui.common.RoomCardView
                     app:roomIsSample="true"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_8"
                     android:layout_weight="1"
-                    app:roomMeta="3d · 22 min · Kerinchi"
+                    app:roomMeta="Kerinchi · Listed 3d ago"
                     app:roomPrice="RM 480 / month"
-                    app:roomTitle="Medium room · Kerinchi Residence"
-                    app:roomCommute="One-way fare unavailable" />
+                    app:roomTitle="Medium room · Kerinchi Residence" />
             </LinearLayout>
 
             <!-- Empty state -->
