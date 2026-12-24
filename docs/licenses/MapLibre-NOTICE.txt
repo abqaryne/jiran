@@ -1,0 +1,4 @@
+MapLibre Native for Android (org.maplibre.gl:android-sdk-opengl)
+Copyright MapLibre contributors. BSD 2-Clause License.
+https://github.com/maplibre/maplibre-native/blob/main/LICENSE.md
+Map tiles and style: OpenFreeMap (https://openfreemap.org), OpenMapTiles, data from OpenStreetMap contributors.

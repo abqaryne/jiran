@@ -21,7 +21,7 @@ Style reference: **Nextdoor**. White screens, thin dividers, people and places u
 1. **Neighbourly, not flashy.** White screens, plain words, friendly questions. Nothing competes with the room and the people.
 2. **Blue means go.** One blue action per screen (Continue, Connect, Post). Grey pills for small actions, ink (black) for strong secondary actions.
 3. **People and places first.** Every listing shows who posted it, where it is, and how far it is from your faculty.
-4. **Readable by everyone.** Text at 4.5:1 or more, 48 dp touch targets, status always with a word and an icon, English and Malay.
+4. **Readable by everyone.** Text at 4.5:1 or more, 48 dp touch targets, status always with a word and an icon, plain English.
 5. **Honest numbers.** Estimates are labelled estimates. AI output is labelled AI-generated. Scores come from code, never from the AI.
 
 ## 2. Using the Figma file
@@ -118,7 +118,7 @@ Layout: 16 dp side margin, 24 dp between sections, 12 dp inside a card between l
 
 ### 3.4 Icons
 
-**Material Symbols Rounded**, weight 400, optical size 24, **outlined** by default. Filled only for the selected or active state (for example the active tab). Sizes: 24 dp standard, 18 dp inside badges and banners, 22 dp inside circles.
+**Material Symbols Rounded**, weight 400, optical size 24, **outlined** by default. Filled only for the selected or active state (for example the active tab). Sizes: 24 dp standard, 22 dp in the tab bar, 18 dp inside badges and banners, 22 dp inside circles. Inside a **card** the icon is 18 dp in a 32 dp circle (`card_icon_size`, `card_icon_padding`; `ListRowView.setCardIcon`), Ary, 23 Dec 2026.
 
 The icons we use are already in the project as vector drawables, named `ic_<symbol>` (for example `ic_home`, `ic_bed`, `ic_arrow_back`) in `android/app/src/main/res/drawable`. The four tab icons also have `_filled` versions and a selector (`ic_tab_home`, ...). Tint them in the layout (`app:tint`), never by editing the file. Need another icon? Add the Material Symbols Rounded vector from [google/material-design-icons](https://github.com/google/material-design-icons/tree/master/symbols/android) (weight 400, 24 dp) with the same `ic_<symbol>` name. Licence: Apache 2.0 (see `docs/licenses`). The names we use:
 
@@ -155,8 +155,8 @@ Master components live in Figma → 🎨 Design System. Each row: Figma componen
 | **Avatar** | Size: Small 32, Medium 40, Large 56 · Initial | circle | `AvatarView` (`app:avatarSize`, `app:avatarInitial`) | Initials on soft blue. Real photos only once people live together. |
 | **Field** | State: Default, Focused, Error · Label · Value | 60 dp high, 12 dp radius | `Widget.Jiran.TextInputLayout` | Any text input. Label sits inside the box. |
 | **Search bar** | Placeholder | 44 dp, pill | `SearchBarView` (`app:searchHint`, `app:searchAi`) | Rooms search (also takes plain-language requests; the sparkle icon marks AI). In Rooms it opens the AI search screen (`setOnOpen`), where the student types. |
-| **Tab item / Tab bar / Post button** | State: Active, Inactive | bar 60 dp, Post 60 dp | `JiranTabBar` (`setSelectedTab`, `setOnTabListener`) | Main navigation: Home, Rooms, Housemates, Unit + Post. |
-| **Room card** | Monthly Room price · Building name (title) · Area (meta) · One-way time and distance to the faculty (commute) · "Listed 3d ago" · room type badge on the photo | 2 per row in search | `RoomCardView` (`setPrice`, `setTitle`, `setMeta`, `setCommute`, `getPhotoView`) | One card per vacant Room. Rent and one-way commute estimate stay separate. `roomCommute` / `setCommute` shows one-way time/fare; no monthly total. **No CO₂ here.** |
+| **Tab item / Tab bar / Post button** | State: Active, Inactive | bar 60 dp, Post 60 dp with the word "Post" | `JiranTabBar` (`setSelectedTab`, `setOnTabListener`, `setPageColor`) | Main navigation: Home, Rooms, Housemates, Unit + Post. The bar fills the width up to Post (12 dp gap), stays above the system navigation, and the page fades out behind it (Ary, 23 Dec 2026; the fade is not in Figma). |
+| **Room card** | Monthly Room price · Building name (title) · Area (meta) · "Listed 3d ago" · room type badge on the photo | 2 per row in search | `RoomCardView` (`setPrice`, `setTitle`, `setMeta`, `getPhotoView`) | One card per vacant Room. **No travel time, fare or CO₂ here** (Ary, 23 Dec 2026); they are on Room details. |
 | **Section header** | Title · Action | 28 dp | `SectionHeaderView` (`app:headerTitle`, `app:headerAction`) | Heading of a list or carousel. |
 | **List row** | Icon · Title · Subtitle · Trailing | min 64 dp | `ListRowView` (`app:rowIcon` or `app:rowAvatarInitial`, `rowShowChevron`, `rowShowDivider`) | Settings, expenses, steps, requests. Divider under every row but the last. |
 | **Commute option** | Selected: False, True · Icon · Mode · Note · Time · Cost | 72 dp, 16 dp radius | `CommuteOptionView`, call `setSelected(true)` on the highlighted one | One travel mode with one-way time/fare. The lowest known available fare is Selected (blue border + blue note). |
@@ -201,7 +201,7 @@ Components made from several parts (use the same pieces, then compose):
 
 ## 6. Content and language
 
-- English first, Malay supported. Keep sentences short and friendly. Say "you", not "the user".
+- English only for now, Malay later (PRD). Keep sentences short and friendly. Say "you", not "the user".
 - Names: **Room**, **Unit**, **Host**, **Match**, **Connection**, **Group**, **Household**, **Commute per trip** (see the glossary; "true monthly cost" was removed on 11 Nov 2026). Do not invent synonyms.
 - Times are written in 24-hour style without AM or PM: `9:18` for a departure, `14:00` for a reference departure; durations `34 min`; distance `450 m`.
 - Buttons are verbs: Continue, Connect, Send request, Mark done. Not "OK" or "Submit".

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Post button: blue circle, darker while pressed. The shadow comes from elevation on the view. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/color_brand_pressed">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/color_brand_primary" />
+        </shape>
+    </item>
+</ripple>

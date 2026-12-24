@@ -18,6 +18,9 @@ public interface TransitRouteGateway {
 
     void load(String listingId, String roomId, Callback callback);
 
+    /** E7.3: the same trip from the Unit of a Household the student is a member of. */
+    default void loadForUnit(String householdId, Callback callback) { callback.unavailable(); }
+
     final class Unavailable implements TransitRouteGateway {
         @Override public void load(String listingId, String roomId, Callback callback) { callback.unavailable(); }
     }

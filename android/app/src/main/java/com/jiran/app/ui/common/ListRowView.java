@@ -69,6 +69,16 @@ public class ListRowView extends FrameLayout {
         binding.avatar.setVisibility(View.GONE);
     }
 
+    /** The smaller icon of a row inside a card, the same size as every other card icon. */
+    public void setCardIcon(@DrawableRes int iconRes) {
+        setIcon(iconRes);
+        int size = getResources().getDimensionPixelSize(R.dimen.card_icon_size);
+        int padding = getResources().getDimensionPixelSize(R.dimen.card_icon_padding);
+        binding.icon.getLayoutParams().width = size;
+        binding.icon.getLayoutParams().height = size;
+        binding.icon.setPadding(padding, padding, padding, padding);
+    }
+
     /** Shows the person's initial instead of an icon. */
     public void setAvatarInitial(CharSequence name) {
         binding.avatar.setInitial(name);

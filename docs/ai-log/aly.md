@@ -69,3 +69,22 @@ No entries yet.
 - **What the human changed or rejected:** Not recorded.
 - **What the human understands and can explain:** TODO(Aly) confirm after review.
 - **Limits:** No deployment or live push delivery.
+
+## 2026-12-24 · E7.5 Unit tab review · FR5.2
+
+- **Human owner:** Aly Zakki Yaza
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Integrate main and update the Chores row.
+- **Prompts (exact):**
+  > Aly, I left comments on your PRs abqaryne/jiran#94, abqaryne/jiran#99 and abqaryne/jiran#104. Please do them in this order:\
+  > \
+  > #94: update your branch with main, fix the conflict in strings_unit.xml, and replace "Coming soon" on the Chores row.\
+  > #99: do the same for the House rules row, after I merge abqaryne/jiran#94.\
+  > abqaryne/jiran#104: update your branch, run the two room tests again, and update the log.\
+  > \
+  > Mark each PR as ready when it is done, and I will merge it. We also need the survey results for the report.
+- **Output used:** PR #94, UnitFragment.java and strings_unit.xml. Kept the existing chore details and tap action, removed obsolete Chores placeholders and added a fallback inviting users to view chores and turns.
+- **How it was tested or checked:** Android lintDebug, testDebugUnitTest, checkstyleMain and assembleDebug passed. All 972 backend tests passed.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** No on-device UI check or deployment. Notification permissions still need review before Worker deployment.
