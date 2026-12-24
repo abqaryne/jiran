@@ -47,7 +47,7 @@ Target wording below is paraphrased; use the official UN wording in the report.
 2. Let verified UM students find rooms and housemates with explainable matching.
 3. Help housemates run a shared household: split rent and bills fairly, rotate chores and agree house rules.
 4. Give a safe, privacy-first experience for people meeting strangers.
-5. Use AI only where rules-based approaches fail (free-text search, contract reading, match explanations).
+5. Use AI only where rules-based approaches fail (free-text search, contract reading).
 
 ### Non-goals (v1)
 - No payments or deposits processed in-app (cost split is calculated and displayed only).
@@ -262,14 +262,14 @@ Additional constraints taken from the proposal:
 |---|---|---|---|---|
 | Natural-language search (FR6.1) | Free text (EN/MY) → structured filters | Fixed forms miss how students actually describe needs | 50 survey-written test requests; share converted to correct filters | ≥ 90% |
 | Contract checker (FR6.2) | Summarise tenancy agreement; flag risky clauses | Contracts are long and legal; students sign unread | 10 sample agreements with known problem clauses; measure flags found and false alarms | Report both rates |
-| Match explanations (FR3.2) | Write reasons for each roommate match | Makes the score understandable and trusted | User testing: do students agree reasons are accurate (5-point scale) | Report mean |
 | Listing reader (FR2.3 shortcut, **P2**) | Read building name, total rent, deposit and rooms from pasted listing text or a screenshot into the same editable fields | Saves typing when the user already has a long listing text; the manual form remains the main path | 20 sample listings (text and screenshots, written by the team from real postings); share of fields extracted correctly | ≥ 90% [DRAFT] |
 
 **Design rules**
 - The compatibility **score** and **CO₂** are computed by code, never by the AI.
+- The match **reasons** (FR3.2) are fixed sentences chosen by code from the score breakdown, not AI text (Ary, 24 Dec 2026, [ADR-0011](../../ADR.md)).
 - All AI and routing calls run on the server (a Cloudflare Worker, see section 9); API keys never ship in the app.
 - AI output is advice; the user always confirms.
-- Failure of the AI service must degrade gracefully (manual filters, rule-based reasons, "try again" for the contract check).
+- Failure of the AI service must degrade gracefully (manual filters, "try again" for the contract check).
 - Provider: Gemini API free tier, called only from the Worker ([ADR-0011](../../ADR.md)). Google may use and review free-tier content, so the contract check sends only team-written sample agreements and the app tells users not to upload a real one (Ary, 8 Dec 2026, ADR-0011).
 
 ---
@@ -425,7 +425,7 @@ Product metrics are targets for the demo and pilot, not production KPIs. **[DRAF
 | Widget / integration | Sign-up, posting a listing, search, connect, create a household and add an expense | Espresso (UI tests) | Each FR's main flow completes |
 | Security rules (NFR2) | Unauthorised reads and writes on every collection | Firebase Emulator Suite | 100% denied |
 | Load (NFR1) | Search with commute estimates, 100 concurrent users | k6 or JMeter | 95% under 3 s |
-| AI evaluation | Search filters, contract flags, match reasons | Test sets (Section 6) | Targets in Section 6 |
+| AI evaluation | Search filters, contract flags | Test sets (Section 6) | Targets in Section 6 |
 | Usability | 8–10 UM students, five tasks | SUS + task success | SUS ≥ 68; 80% success |
 
 Every FR has at least one test case; both NFRs have a measured test.

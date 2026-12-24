@@ -663,3 +663,17 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** 44/50 on the original run. Zero complete raters. No human approval or new provider run.
+
+## 2026-12-24 · E8.5 · Align the two report evaluations with ADR-0011
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** E8.5 · Align the two report evaluations with ADR-0011
+- **Prompts (exact):**
+  > read pr #107 comment
+
+- **Output used:** Applied the subsequent #111 decision. Removed the Match rating request and updated the evaluation tables, launch checklist and report draft.
+- **How it was tested or checked:** Checked the new main branch, report word count and both offline evaluations.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Archived experimental responses remain available. No new student data collected.
