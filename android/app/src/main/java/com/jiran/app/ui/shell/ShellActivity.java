@@ -17,12 +17,18 @@ import com.jiran.app.databinding.ActivityShellBinding;
 import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.JiranTabBar;
 import com.jiran.app.ui.profile.ProfileSetupActivity;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * The product shell (single-activity architecture). It hosts the navigation graph and the floating tab bar.
  * Screens are Fragments, one package per feature under ui/.
  */
 public class ShellActivity extends AppCompatActivity {
+    /** E9.2 screens cover the tab bar, like every screen opened from a tab. */
+    private static final List<Integer> GROUP_SCREENS = Arrays.asList(R.id.groupCreateFragment, R.id.groupJoinFragment,
+            R.id.groupFragment, R.id.groupInviteFragment, R.id.groupRequestsFragment, R.id.groupUnitFragment,
+            R.id.groupPricesFragment, R.id.groupReadyFragment, R.id.groupHostFragment);
 
     private ActivityShellBinding binding;
     private ProfileGate gate;
@@ -126,7 +132,7 @@ public class ShellActivity extends AppCompatActivity {
                         || id == R.id.contractUploadFragment || id == R.id.contractResultFragment
                         || id == R.id.chatFragment || id == R.id.roomDetailsFragment
                         || id == R.id.profileFragment || id == R.id.privacyFragment
-                        || id == R.id.moveInFragment
+                        || id == R.id.moveInFragment || GROUP_SCREENS.contains(id)
                         ? View.GONE : View.VISIBLE);
             }
             if (id == R.id.homeFragment) {

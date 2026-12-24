@@ -16,22 +16,27 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.jiran.app.R;
 import com.jiran.app.data.FirestoreMatchListRepository;
 import com.jiran.app.data.FirestoreMatchProfileRepository;
+import com.jiran.app.data.GroupRepository;
+import com.jiran.app.data.GroupSource;
 import com.jiran.app.data.MatchListRepository;
 import com.jiran.app.data.MatchProfileRepository;
 import com.jiran.app.data.MatchScores;
 import com.jiran.app.databinding.FragmentMatchBinding;
 import com.jiran.app.databinding.ItemMatchCardBinding;
+import com.jiran.app.domain.group.RentGroup;
 import com.jiran.app.domain.match.MatchAnswers;
 import com.jiran.app.domain.match.MatchCandidate;
 import com.jiran.app.domain.match.MatchRanking;
 import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.InfoBannerView;
 import com.jiran.app.ui.common.JiranSnackbar;
+import com.jiran.app.ui.group.GroupText;
 import java.util.List;
 
 /**
  * Housemates tab (E6.1 start, Figma "Housemates · Start"; E6.4 list, Figma "Match · Results"). Until all seven
- * answers are saved it shows the questions card; then the ranked Match list. Groups (E9.2) come later.
+ * answers are saved it shows the questions card; then the ranked Match list. A student in a Group (E9.2) sees the
+ * "Your group" card instead of Create and Join, and a full Group replaces the list.
  */
 public class MatchFragment extends Fragment {
 
@@ -39,9 +44,14 @@ public class MatchFragment extends Fragment {
     private MatchListViewModel model;
     private boolean listMode;
     private boolean leaving;
+    private RentGroup group;
 
     protected MatchProfileRepository createRepository() { return new FirestoreMatchProfileRepository(); }
     protected MatchListRepository createListRepository() { return new FirestoreMatchListRepository(); }
+
+    protected GroupRepository createGroupRepository() { return GroupSource.repository(); }
+
+    protected void openGroupScreen(int destination) { NavHostFragment.findNavController(this).navigate(destination); }
 
     protected void openQuestions() {
         NavHostFragment.findNavController(this).navigate(R.id.matchQuestionsFragment);
@@ -77,9 +87,9 @@ public class MatchFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        View.OnClickListener later = button -> JiranSnackbar.make(view, getString(R.string.match_groups_later)).show();
-        binding.matchCreateGroup.setOnClickListener(later);
-        binding.matchJoinCode.setOnClickListener(later);
+        binding.matchCreateGroup.setOnClickListener(button -> openGroupScreen(R.id.groupCreateFragment));
+        binding.matchJoinCode.setOnClickListener(button -> openGroupScreen(R.id.groupJoinFragment));
+        binding.matchGroupOpen.setOnClickListener(button -> openGroupScreen(R.id.groupFragment));
         binding.matchStartQuestions.setOnClickListener(button -> openQuestions());
         binding.matchListRetake.setOnClickListener(button -> openQuestions());
         binding.matchListRetry.setOnClickListener(button -> model.load());
@@ -101,6 +111,13 @@ public class MatchFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        createGroupRepository().load(new GroupRepository.Callback<GroupRepository.Loaded>() {
+            @Override public void success(GroupRepository.Loaded data) { showGroup(data.group); }
+            @Override public void failure(GroupRepository.Problem problem) {
+                // Create and Join stay, and the Group screen they open says what is wrong.
+                showGroup(null);
+            }
+        });
         // Refresh the card each time the tab shows, so returning from the questions updates it.
         createRepository().load(new MatchProfileRepository.Callback<MatchProfileRepository.Loaded>() {
             @Override public void success(MatchProfileRepository.Loaded value) {
@@ -125,12 +142,32 @@ public class MatchFragment extends Fragment {
         });
     }
 
+    private void showGroup(RentGroup value) {
+        if (binding == null) { return; }
+        group = value;
+        binding.matchGroupEntries.setVisibility(group == null ? View.VISIBLE : View.GONE);
+        binding.matchGroupCard.setVisibility(group == null ? View.GONE : View.VISIBLE);
+        if (group != null) {
+            binding.matchGroupName.setText(group.name.isEmpty() ? getString(R.string.group_title) : group.name);
+            binding.matchGroupStatus.setText(GroupText.card(requireContext(), group));
+        }
+        showTitle();
+        renderList();
+    }
+
+    private void showTitle() {
+        binding.matchPageTitle.setText(!listMode ? R.string.match_title
+                : group == null ? R.string.match_list_title : R.string.group_list_title);
+    }
+
+    private boolean groupFull() { return group != null && group.spotsLeft() == 0; }
+
     /** The list replaces the questions card and the two facts once every answer is saved. */
     private void showList(boolean complete) {
         if (binding == null) { return; }
         boolean first = complete && !listMode;
         listMode = complete;
-        binding.matchPageTitle.setText(complete ? R.string.match_list_title : R.string.match_title);
+        showTitle();
         binding.matchListSection.setVisibility(complete ? View.VISIBLE : View.GONE);
         binding.matchQuestionsCard.setVisibility(complete ? View.GONE : View.VISIBLE);
         binding.matchFactFormula.setVisibility(complete ? View.GONE : View.VISIBLE);
@@ -149,6 +186,10 @@ public class MatchFragment extends Fragment {
         }
         int notice = MatchUi.noticeText(model.takeNotice());
         if (notice != 0) { JiranSnackbar.make(binding.getRoot(), getString(notice)).show(); }
+        if (groupFull()) {
+            showFull();
+            return;
+        }
         List<MatchCandidate> visible = model.visible();
         boolean filteredOut = model.filteredOut();
         binding.matchListLoading.setVisibility(state == MatchListViewModel.State.LOADING ? View.VISIBLE : View.GONE);
@@ -172,6 +213,18 @@ public class MatchFragment extends Fragment {
         binding.matchListCards.removeAllViews();
         if (!list) { return; }
         for (MatchCandidate match : visible) { addCard(match); }
+    }
+
+    private void showFull() {
+        binding.matchListLoading.setVisibility(View.GONE);
+        binding.matchListError.setVisibility(View.GONE);
+        binding.matchFilters.setVisibility(View.GONE);
+        binding.matchListNote.setVisibility(View.GONE);
+        binding.matchListCards.removeAllViews();
+        binding.matchListEmpty.setVisibility(View.VISIBLE);
+        binding.matchListEmpty.setIcon(R.drawable.ic_group);
+        binding.matchListEmpty.setTitle(getString(R.string.group_list_full));
+        binding.matchListEmpty.setMessage(getString(R.string.group_list_full_body));
     }
 
     private void addCard(MatchCandidate match) {

@@ -1724,3 +1724,20 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** housemates can read a saved number even when sharing is off (Rules differ from the PRD, open point); no screen shows a Connection's number yet; Contract check and Notifications rows open nothing.
+
+## 2026-12-23 · E9.2 Group screens with sample data
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build the Group flow: create, join with a code, invite, join requests, pick a Unit, split options, status and checklist, choose the signer.
+- **Prompts (exact):**
+  > oke intinya lanjut dh kerjain semua
+  >
+  > intinya tugas kita coba kerjain semuanya dlu deh, pake data mock juga gapapa
+  >
+  > intinya aku pengen semuanya kyk udh bekerja secara frontend klo diklik muncul page ini, gitu gitu ya pake data mock dlu aja ya
+- **Output used:** `domain/group/*`, `data/GroupRepository.java`, debug and release `GroupSource.java`, debug `SampleGroupRepository.java`, `ui/group/*`, layouts, strings, navigation, changes in `MatchFragment`, `ChatFragment` and `ShellActivity`; `TASKS/E9/E9.2.md`. Claude chose the sample behaviour, people sharing rooms when there are more people than rooms, and swapping rooms.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (358 unit tests, 15 new). Walked the real app on the Pixel 9 emulator as a fictional student: join with an expired and a valid code, create, invite, accept, pick a Unit, swap rooms, equal split, choose the signer, confirm and leave. No backend file changed, so backend tests were not run. The release build was not made (it needs the live Firebase file); its one new file was compiled alone. Not verified: TalkBack, large fonts, the chat entry on a device, error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why any price change resets every acceptance and how the total stays exact.
+- **Limits:** nothing is saved on the server and the Group is lost when the app closes; no Rules or emulator tests in this part.

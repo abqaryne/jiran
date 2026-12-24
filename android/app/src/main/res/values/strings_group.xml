@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E9.2 Group screens (Figma "Group · …"). -->
+<resources>
+    <string name="group_sample">Sample data. Nothing here is saved on the server.</string>
+    <string name="group_loading">Loading your group</string>
+    <string name="group_error">Could not load your group. Check your connection and try again.</string>
+    <string name="group_unavailable">Groups are not available yet.</string>
+    <string name="group_auth">Sign in again to see your group.</string>
+    <string name="group_none">You are not in a group. Create one or join with a code in Housemates.</string>
+    <string name="group_save_failed">Could not save. Check your connection and try again.</string>
+    <string name="group_more">Group options</string>
+    <string name="group_done">Done</string>
+    <string name="group_cancel">Cancel</string>
+    <string name="group_save">Save</string>
+
+    <string name="group_create_title">Create a group</string>
+    <string name="group_create_heading">Who will you rent with?</string>
+    <string name="group_create_body">Name your group and choose how many people it can hold. You invite them in the next step.</string>
+    <string name="group_name_hint">Group name (optional)</string>
+    <string name="group_max">Maximum members</string>
+    <string name="group_max_detail">From 2 to 8 people</string>
+    <string name="group_max_less">Fewer members</string>
+    <string name="group_max_more">More members</string>
+    <string name="group_max_note">You can change this later, but never below the number of people already in the group.</string>
+    <string name="group_create_submit">Create group</string>
+    <string name="group_already">You are already in a group. You can be in one group at a time.</string>
+
+    <string name="group_join_title">Join a group</string>
+    <string name="group_join_heading">Enter the group code</string>
+    <string name="group_join_body">Ask the person who made the group for the 6-character code.</string>
+    <string name="group_code_hint">Group code</string>
+    <string name="group_join_note">A code works for 7 days. The creator accepts your request. You can be in one group at a time.</string>
+    <string name="group_join_submit">Send join request</string>
+    <string name="group_code_short">Enter all 6 letters and numbers.</string>
+    <string name="group_code_wrong">No group uses this code. Check it and try again.</string>
+    <string name="group_code_expired">This code has expired. Ask for a new one.</string>
+    <string name="group_full">This group is full.</string>
+    <string name="group_sent_heading">Request sent</string>
+    <string name="group_sent_body">%1$s will see your request in the group. Until they accept, no phone number or address is shared.</string>
+
+    <string name="group_title">Your group</string>
+    <string name="group_target">Target Unit</string>
+    <string name="group_target_none">No Unit yet</string>
+    <string name="group_target_none_body">Pick a Unit so the group can agree on room prices.</string>
+    <string name="group_target_listing">%1$s/mo · %2$s · Listing</string>
+    <string name="group_target_evaluation">%1$s/mo · %2$s · Evaluation</string>
+    <plurals name="group_rooms">
+        <item quantity="one">%d room</item>
+        <item quantity="other">%d rooms</item>
+    </plurals>
+    <string name="group_members">Members (%1$d of %2$d)</string>
+    <string name="group_not_in">%1$d not in yet</string>
+    <string name="group_all_in">Everyone is in</string>
+    <string name="group_confirmed">Confirmed</string>
+    <string name="group_you">You</string>
+    <string name="group_member_room">%1$s · %2$s</string>
+    <string name="group_member_price">%1$s/mo</string>
+    <string name="group_member_note">%1$s/mo · “%2$s”</string>
+    <string name="group_no_price">No room yet</string>
+    <string name="group_room_master">Master room</string>
+    <string name="group_room_medium">Medium room</string>
+    <string name="group_room_small">Small room</string>
+    <string name="group_status_in">In</string>
+    <string name="group_status_not_sure">Not sure</string>
+    <string name="group_status_changes">Needs changes</string>
+    <string name="group_invite">Invite to the group</string>
+    <plurals name="group_invite_detail">
+        <item quantity="one">Code or a connection · %d spot left</item>
+        <item quantity="other">Code or a connection · %d spots left</item>
+    </plurals>
+    <string name="group_invite_full">The group is full</string>
+    <plurals name="group_requests_banner">
+        <item quantity="one">%d person wants to join</item>
+        <item quantity="other">%d people want to join</item>
+    </plurals>
+    <string name="group_requests_review">Review requests</string>
+    <string name="group_pick_unit">Pick a Unit</string>
+    <string name="group_review_prices">Review room prices</string>
+    <string name="group_before_sign">Before you sign</string>
+    <string name="group_confirmed_body">The group is confirmed and %1$s signs. Sign the tenancy outside Jiran.</string>
+    <string name="group_confirmed_you">The group is confirmed and you sign. Sign the tenancy outside Jiran.</string>
+    <string name="group_change_max">Change maximum members</string>
+    <plurals name="group_people">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <string name="group_leave">Leave group</string>
+    <string name="group_leave_title">Leave this group?</string>
+    <string name="group_leave_body">The others must agree on the room prices again. A group with fewer than two people closes.</string>
+
+    <string name="group_code_copy">Copy code</string>
+    <string name="group_code_share">Share code</string>
+    <string name="group_code_copied">Code copied</string>
+    <string name="group_code_text">Join my group on Jiran with the code %1$s. It works for 7 days.</string>
+    <plurals name="group_code_valid">
+        <item quantity="one">Valid for %d day</item>
+        <item quantity="other">Valid for %d days</item>
+    </plurals>
+    <string name="group_code_old">This code has expired</string>
+    <string name="group_code_new">Make a new code</string>
+    <string name="group_invite_connection">Or invite a connection</string>
+    <string name="group_invite_none">You have no other connections to invite.</string>
+    <string name="group_invite_action">Invite</string>
+    <string name="group_invite_a11y">Invite %1$s</string>
+    <string name="group_invited">Invited</string>
+    <string name="group_connected">%1$s · Connected</string>
+    <string name="group_invite_note">Anyone who enters the code sends a join request, and the creator chooses who joins. This group holds up to %1$d people.</string>
+
+    <string name="group_requests_title">Join requests</string>
+    <string name="group_requests_heading">Waiting for your answer</string>
+    <string name="group_requests_empty">No join requests</string>
+    <string name="group_requests_empty_body">People who enter your code show here.</string>
+    <string name="group_requests_creator">Only the person who made the group can answer.</string>
+    <string name="group_accept">Accept</string>
+    <string name="group_accept_a11y">Accept %1$s</string>
+    <string name="group_decline_a11y">Decline %1$s</string>
+    <plurals name="group_requests_note">
+        <item quantity="one">You have %d free spot. Contact details stay hidden until you are connected.</item>
+        <item quantity="other">You have %d free spots. Contact details stay hidden until you are connected.</item>
+    </plurals>
+
+    <string name="group_unit_listed">Listed on Jiran</string>
+    <string name="group_unit_none">No whole Units are listed now.</string>
+    <string name="group_unit_vacant">%1$s · %2$d vacant</string>
+    <string name="group_unit_rent">%1$s/mo</string>
+    <string name="group_unit_current">Chosen</string>
+    <string name="group_unit_change_title">Use %1$s?</string>
+    <string name="group_unit_change_body">Room prices start again and everyone must accept them again.</string>
+    <string name="group_unit_change_yes">Use this Unit</string>
+    <string name="group_unit_else">Found it somewhere else?</string>
+    <string name="group_unit_guru">Search on PropertyGuru</string>
+    <string name="group_unit_guru_note">This opens their site in your browser. Jiran does not copy anything from it.</string>
+    <string name="group_no_browser">No browser can open this link.</string>
+
+    <string name="group_prices_title">Room prices</string>
+    <string name="group_split_equal">Equal</string>
+    <string name="group_split_type">By room type</string>
+    <string name="group_split_custom">Custom</string>
+    <string name="group_split_equal_note">Everyone pays the same. By room type follows the master, medium and small sizes.</string>
+    <string name="group_split_type_note">Equal would be about %1$s each. By room type follows the master, medium and small sizes.</string>
+    <string name="group_split_custom_note">Tap a person to change their price. The total must stay %1$s.</string>
+    <string name="group_accepted">Accepted</string>
+    <string name="group_not_accepted">Not accepted yet</string>
+    <string name="group_total_ok">Total = Unit rent</string>
+    <string name="group_total_short">%1$s still to divide</string>
+    <string name="group_total_over">%1$s over the Unit rent</string>
+    <string name="group_reset_note">Changing any price resets everyone\'s acceptance.</string>
+    <plurals name="group_sharing">
+        <item quantity="one">This Unit has %d room, so some people share one.</item>
+        <item quantity="other">This Unit has %d rooms, so some people share one.</item>
+    </plurals>
+    <string name="group_accept_split">Accept this split</string>
+    <string name="group_price_dialog">%1$s\'s room price</string>
+    <string name="group_price_mine">Your room price</string>
+    <string name="group_price_hint">RM per month</string>
+    <string name="group_price_wrong">Enter an amount up to %1$s</string>
+    <string name="group_swap">Swap rooms</string>
+    <string name="group_swap_title">Swap rooms with</string>
+
+    <string name="group_your_status">Your status</string>
+    <string name="group_note_hint">Note for the group (optional)</string>
+    <string name="group_checklist">Checklist</string>
+    <string name="group_checklist_note">A reminder, not a rule</string>
+    <string name="group_check_contract">Contract checked</string>
+    <string name="group_check_contract_body">Read the agreement together before you sign</string>
+    <string name="group_check_deposit">Deposit and advance rent discussed</string>
+    <string name="group_check_deposit_body">Who pays what, and when</string>
+    <string name="group_check_signer">Signer chosen</string>
+    <string name="group_check_signer_body">The signer becomes the Host. Tap to choose</string>
+    <string name="group_check_signer_you">You sign</string>
+    <string name="group_check_signer_who">%1$s signs</string>
+    <string name="group_section">Group</string>
+    <string name="group_waiting">Waiting for %1$s</string>
+    <string name="group_say_in">I\'m in</string>
+    <string name="group_waiting_you">Accept the room prices first</string>
+    <string name="group_waiting_people">Waiting for another member</string>
+    <string name="group_choose_host">Choose who signs</string>
+
+    <string name="group_host_title">Who signs?</string>
+    <string name="group_host_heading">Everyone is in</string>
+    <string name="group_host_early">Who will sign?</string>
+    <string name="group_host_body">Sign the tenancy outside Jiran. Whoever signs becomes the Host in the app.</string>
+    <string name="group_host_room">%1$s · %2$s</string>
+    <string name="group_host_note">When the tenancy starts, this group becomes your household with the same members and prices. Nothing is typed again.</string>
+    <string name="group_confirm">Confirm group</string>
+    <string name="group_host_save">Save signer</string>
+
+    <string name="group_card_status">%1$d of %2$d in · %3$s</string>
+    <string name="group_card_choosing">choosing a Unit</string>
+    <string name="group_card_confirmed">confirmed</string>
+    <plurals name="group_card_spots">
+        <item quantity="one">%d spot left</item>
+        <item quantity="other">%d spots left</item>
+    </plurals>
+    <string name="group_card_open">Open group</string>
+    <string name="group_list_title">Find more housemates</string>
+    <string name="group_list_full">Your group is full</string>
+    <string name="group_list_full_body">You have everyone you planned for. To add someone, raise the maximum in your group.</string>
+</resources>
