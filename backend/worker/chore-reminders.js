@@ -50,7 +50,7 @@ async function runReminders({project, token, now, request = fetch}) {
   const root = 'projects/' + project + '/databases/(default)/documents';
   const headers = {authorization: 'Bearer ' + token, 'content-type': 'application/json'};
   async function api(path, body) {
-    const response = await request(host + '/v1/' + root + path, {headers, redirect: 'error',
+    const response = await request(host + '/v1/' + root + path, {headers, redirect: 'manual',
       method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined});
     if (response.status === 404 && !body) return null;
     if (response.status === 409 || response.status === 412) return null;
@@ -157,7 +157,7 @@ async function runReminders({project, token, now, request = fetch}) {
       const address = device.fields.token?.stringValue;
       if (!address) continue;
       const response = await request('https://fcm.googleapis.com/v1/projects/jiran-mad/messages:send',
-        {method: 'POST', headers, redirect: 'error', body: JSON.stringify({
+        {method: 'POST', headers, redirect: 'manual', body: JSON.stringify({
           message: {token: address, data, android: {priority: 'HIGH', ttl: '3600s'}}})});
       if (response.ok) stats.sent++;
       else console.warn('Chore delivery failed', response.status);

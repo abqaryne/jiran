@@ -56,3 +56,16 @@ No entries yet.
 - **What the human changed or rejected:** Not recorded.
 - **What the human understands and can explain:** TODO(Aly) confirm the request budget, cursor, archive and failure handling after review.
 - **Limits:** Simulated push only. Deployment and real FCM delivery unverified. The local main integration remains uncommitted.
+
+## 2026-12-24 · E7.5 shared Worker compatibility · FR5.2
+
+- **Human owner:** Aly Zakki Yaza
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Publish E7.5 review fixes and verify shared Worker compatibility.
+- **Prompts (exact):**
+  > Okay, go ahead and commit and push the E7.5 fixes to PR #94 following the team's format, then let's continue with the four issues from PR #99 for E7.6. Don't push E7.6 yet.
+- **Output used:** [PR #94](https://github.com/abqaryne/jiran/pull/94). The local Worker rejected redirect mode error. Chore Firestore and FCM calls now use manual mode and reject redirects without forwarding credentials.
+- **How it was tested or checked:** 972 backend tests passed including the request options regression. Local reminder smoke passed for paging, closure and isolation.
+- **What the human changed or rejected:** Not recorded.
+- **What the human understands and can explain:** TODO(Aly) confirm after review.
+- **Limits:** No deployment or live push delivery.

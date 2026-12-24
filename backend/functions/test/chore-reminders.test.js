@@ -106,3 +106,11 @@ test('one failed request does not abort the next chore', async () => {
     .mockRejectedValueOnce(new Error('network unavailable'));
   expect(await runReminders(options)).toMatchObject({failed: 1, notified: 7});
 });
+
+test('Firestore and FCM never follow redirects and use the supported Worker mode', async () => {
+  const options = fixture();
+  expect((await runReminders(options)).sent).toBe(1);
+  for (const [, init] of options.request.mock.calls) {
+    expect(init.redirect).toBe('manual');
+  }
+});
