@@ -13,13 +13,17 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jiran.app.R;
+import com.jiran.app.data.AiReportRepository;
+import com.jiran.app.data.FirestoreAiReportRepository;
 import com.jiran.app.data.ContractCheckRepository;
 import com.jiran.app.data.WorkerContractCheckRepository;
 import com.jiran.app.databinding.FragmentContractResultBinding;
 import com.jiran.app.databinding.ItemContractClauseBinding;
+import com.jiran.app.domain.ai.AiFeature;
 import com.jiran.app.domain.contract.ContractFlag;
 import com.jiran.app.domain.contract.ContractProblem;
 import com.jiran.app.domain.contract.ContractResult;
+import com.jiran.app.ui.ai.AiReportSheet;
 import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.BadgeView;
 import com.jiran.app.ui.common.JiranSnackbar;
@@ -44,9 +48,16 @@ public class ContractResultFragment extends Fragment {
         NavHostFragment.findNavController(this).popBackStack(R.id.contractUploadFragment, true);
     }
 
-    /** E8.4 builds "Report a wrong result" (aiReports); until then the link says it is not available. */
-    protected void openReport() {
-        JiranSnackbar.make(binding.getRoot(), getString(R.string.contract_result_report_later)).show();
+    protected AiReportRepository createReportRepository() {
+        return new FirestoreAiReportRepository();
+    }
+
+    /** E8.4 "Report a wrong result" (FR6.3): the report carries this check's ID, never its text. */
+    private void openReport() {
+        ContractResult result = model.result();
+        if (result != null) {
+            AiReportSheet.show(this, createReportRepository(), AiFeature.CONTRACT_CHECK, result.checkId);
+        }
     }
 
     @Override
@@ -103,6 +114,7 @@ public class ContractResultFragment extends Fragment {
                 || state == ContractCheckViewModel.State.IDLE ? View.GONE : View.VISIBLE);
         binding.contractResultPrimary.setEnabled(state != ContractCheckViewModel.State.DELETING);
         binding.contractResultSecondary.setEnabled(state != ContractCheckViewModel.State.DELETING);
+        binding.contractResultReport.setEnabled(state != ContractCheckViewModel.State.DELETING);
         binding.contractResultSecondary.setVisibility(View.VISIBLE);
         if (showResult) {
             showResult(model.result());

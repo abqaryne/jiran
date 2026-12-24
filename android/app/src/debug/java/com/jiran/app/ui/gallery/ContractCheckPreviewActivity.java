@@ -9,7 +9,8 @@ import java.util.Locale;
 /**
  * E8.3 offline preview. Stands in for the entry points until the chat (E5.2) and Profile (E10.1) are on main:
  * {@code -e entry shared|upload|profile} picks how the check was opened (default: an agreement shared in a chat) and
- * {@code -e scenario result|empty|unavailable|not_a_sample|loading} picks the answer. No Firebase, upload or AI call.
+ * {@code -e scenario result|empty|unavailable|not_a_sample|loading} picks the answer;
+ * {@code -e report sent|queued|failed|sign_in} picks what "Report a wrong result" (E8.4) answers. No Firebase, upload or AI call.
  * <pre>adb shell am start -n jiran.com/com.jiran.app.ui.gallery.ContractCheckPreviewActivity -e scenario empty</pre>
  */
 public final class ContractCheckPreviewActivity extends AppCompatActivity {
@@ -26,6 +27,7 @@ public final class ContractCheckPreviewActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         if (state != null) { return; }
         SampleContractCheckRepository.INSTANCE.use(scenario(getIntent().getStringExtra("scenario")));
+        SampleAiReportRepository.INSTANCE.use(getIntent().getStringExtra("report"));
         String entry = getIntent().getStringExtra("entry");
         Bundle args;
         if ("profile".equals(entry)) {

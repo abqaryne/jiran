@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="rooms_search_hint">Search area or building</string>
+    <string name="rooms_search_hint">Room under RM550 near LRT</string>
     <string name="rooms_saved_action">Saved</string>
     <string name="rooms_saved_content_desc">Open saved rooms</string>
     <string name="rooms_filter_button">Filters</string>
@@ -9,7 +9,6 @@
     <string name="rooms_filter_area">Area</string>
     <string name="rooms_filter_commute">Travel time</string>
     <string name="rooms_filters_soon">Filters will be available in E3.2.</string>
-    <string name="rooms_search_soon">Plain-language search will be available in E3.5.</string>
     <string name="rooms_empty_title">No vacant rooms are available right now.</string>
     <string name="rooms_empty_message">Check back soon for new listings around UM.</string>
     <string name="rooms_error_title">Could not load rooms</string>
@@ -55,6 +54,7 @@
     <string name="filters_travel_15">15 min</string>
     <string name="filters_travel_25">25 min</string>
     <string name="filters_travel_40">40 min</string>
+    <string name="filters_travel_other">%1$d min</string>
     <string name="filters_clear">Clear</string>
     <string name="filters_apply">Apply</string>
     <string name="area_pantai_dalam">Pantai Dalam</string>
