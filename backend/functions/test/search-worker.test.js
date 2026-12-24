@@ -7,7 +7,8 @@ const {createTokenVerifier, KEYS_URL} = require('../../worker/firebase-token');
 
 const NOW = 1800000000;
 const RSA = {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1])};
-const production = {MODE: 'production', FIREBASE_PROJECT_ID: 'jiran-mad', GEMINI_API_KEY: 'test-key-not-real', GEMINI_MODEL: 'test-model'};
+const production = {MODE: 'production', FIREBASE_PROJECT_ID: 'jiran-mad', GEMINI_API_KEY: 'test-key-not-real', GEMINI_MODEL: 'test-model',
+  AI_LIMITER: {limit: async () => ({success: true})}};
 const local = {...production, MODE: 'local', FIREBASE_PROJECT_ID: 'demo-jiran'};
 const base64 = value => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
 const claims = (changes = {}, project = 'jiran-mad') => ({iss: `https://securetoken.google.com/${project}`, aud: project,
@@ -65,6 +66,22 @@ test('a verified UM student gets filters to confirm, with no-store', async () =>
     filters: {minBudgetSen: null, maxBudgetSen: 55000, roomTypes: [], areaIds: [], genderFilter: 'any', amenities: [],
       maxTravelMinutes: null}});
   expect(calls.gemini).toHaveLength(1);
+});
+
+test('production fails closed when the shared AI limiter is absent', async () => {
+  const {worker, calls} = network();
+  const response = await worker.fetch(request(await sign(claims())), {...production, AI_LIMITER: undefined});
+  expect(response.status).toBe(503);
+  expect(calls.gemini).toHaveLength(0);
+});
+
+test('the shared AI limiter uses the verified UID and blocks before Gemini', async () => {
+  const {worker, calls} = network();
+  const limiter = {limit: jest.fn(async ({key}) => ({success: key !== 'fictional-uid'}))};
+  const response = await worker.fetch(request(await sign(claims())), {...production, AI_LIMITER: limiter});
+  expect(response.status).toBe(429);
+  expect(limiter.limit).toHaveBeenCalledWith({key: 'fictional-uid'});
+  expect(calls.gemini).toHaveLength(0);
 });
 
 test('Gemini gets the text only, never the token, UID or email', async () => {

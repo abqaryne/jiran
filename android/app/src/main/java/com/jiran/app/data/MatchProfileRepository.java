@@ -31,4 +31,7 @@ public interface MatchProfileRepository {
 
     /** Replaces the whole answers map, so a retake never keeps an old answer. */
     void save(MatchAnswers answers, Callback<Void> callback);
+
+    /** All seven answers are saved and the student leaves the questions: the scores need an update (E6.2). */
+    default void answersFinished() { }
 }

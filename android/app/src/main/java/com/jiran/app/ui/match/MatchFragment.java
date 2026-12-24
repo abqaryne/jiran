@@ -18,6 +18,7 @@ import com.jiran.app.data.FirestoreMatchListRepository;
 import com.jiran.app.data.FirestoreMatchProfileRepository;
 import com.jiran.app.data.MatchListRepository;
 import com.jiran.app.data.MatchProfileRepository;
+import com.jiran.app.data.MatchScores;
 import com.jiran.app.databinding.FragmentMatchBinding;
 import com.jiran.app.databinding.ItemMatchCardBinding;
 import com.jiran.app.domain.match.MatchAnswers;
@@ -134,7 +135,7 @@ public class MatchFragment extends Fragment {
         binding.matchQuestionsCard.setVisibility(complete ? View.GONE : View.VISIBLE);
         binding.matchFactFormula.setVisibility(complete ? View.GONE : View.VISIBLE);
         binding.matchFactInitials.setVisibility(complete ? View.GONE : View.VISIBLE);
-        if (first) { model.load(); }
+        if (MatchScores.takeChanged() || first) { model.load(); }
     }
 
     private void renderList() {
