@@ -50,6 +50,11 @@ public class InfoBannerView extends FrameLayout {
         binding.bannerText.setText(text);
     }
 
+    /** Replaces the kind's default icon (for example the lock on a privacy note). Call after {@link #setKind}. */
+    public void setIcon(int iconRes) {
+        binding.bannerIcon.setImageResource(iconRes);
+    }
+
     public void setKind(Kind kind) {
         int background;
         int foreground;

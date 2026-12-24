@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E8.3: the camera writes the photo of an agreement here; it is deleted when the check flow closes. -->
+<paths>
+    <cache-path name="contract" path="contract/" />
+</paths>

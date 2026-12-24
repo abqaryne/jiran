@@ -308,6 +308,22 @@
                     android:layout_marginTop="@dimen/spacing_12"
                     app:bannerKind="info" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/room_details_commute_retry"
+                    style="@style/Widget.Jiran.Button.Soft"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8"
+                    android:text="@string/commute_card_retry"
+                    android:visibility="gone" />
+
+                <com.jiran.app.ui.rooms.CommuteRowsView
+                    android:id="@+id/room_details_commute_rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_12"
+                    android:visibility="gone" />
+
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
