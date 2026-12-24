@@ -301,3 +301,4 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (owner)
 - **What the human understands and can explain:** TODO (owner)
 - **Limits:** Only the two requested instrumentation classes reran. No physical device, publication, deployment or phone policy retest.
+- **Main refresh:** Merged 5fea9dd after #51 and kept both task updates in TASK.md. Android checks and 986 backend tests passed. Android sources, Firestore rules and the room fixture were unchanged since the device run.

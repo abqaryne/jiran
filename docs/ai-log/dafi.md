@@ -64,3 +64,46 @@
 - **Limits:** Stacked on `feature/e7.4-move-out`. Not verified locally: `npm test` (Node.js/npm absent locally), Worker HTTP route wiring, admin OAuth token injection (Aaron), live Firestore emulator / production deployment, and Aly's QA acceptance checks. Actual hours not recorded here (log in ClickUp).
 
 - **Review fixes (2026-12-23):** Removed developer text from `FirestoreUnitDataSource.redeemInviteCode`, cleared `hostUid` (`null`) in `leaveHousehold` when a Host leaves with no successor, passed `expectedUpdateTime` to `commitJoinHousehold` with a concurrent-join Jest test (`memberUids` <= 8, no overwrite), and documented invite-code regeneration after 7 days as unfinished in `TASKS/E7/E7.2.md`.
+
+## 2026-12-22 · UM shuttle timetable and commute estimates · T1.4 (FR4.1–FR4.3 supporting)
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Transcribe the official UM JPPHB shuttle bus schedule PDF (Routes A, B, B1, C, C1, D, E) and route diagram into `docs/research/um-shuttle-timetable.md` and `docs/research/um-shuttle-seed.json`, add 4 example route estimates, and update `ASSUMPTIONS.md` #5.
+- **Prompts (exact):**
+  > okay, do next task, btw this is the um bus informations
+- **Output used:** `docs/research/um-shuttle-timetable.md`, `docs/research/um-shuttle-seed.json`, `docs/product/ASSUMPTIONS.md`, `TASKS/T1/T1.4.md`, `TASK.md`.
+- **How it was tested or checked:** Verified JSON syntax of `um-shuttle-seed.json` and cross-checked all departure/arrival times, stops, exclusions, and JPPHB contact details against the supplied 3-page PDF and route diagram.
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review the off-campus routes (C for Pantai Permai/Bangsar South excluding Kondo Rakyat & Pantai Hill Park; D for International House/13 RC; E for KK9), Mon–Fri 12:30–14:30 break, and why shuttle fare/parking remain unverified until confirmed by UM.
+- **Limits:** Shuttle fare/free status and UM parking fee (#4) are not printed on the schedule and remain unverified. Route 13 appears on the route diagram without timetable times in the 3-page PDF. Aaron's transit seed integration and Aly's QA acceptance checks are not verified. Actual hours not recorded here (log in ClickUp).
+
+
+## 2026-12-22 · Verify assumed numbers (#4, #5, #8 PDPA retention) · T1.3
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Update `docs/product/ASSUMPTIONS.md` and `TASKS/T1/T1.3.md` for Dafi's assigned rows (#4 car parking, #5 UM shuttle timetable, and #8 PDPA 2010 Retention Principle reasoning aligned with `docs/engineering/schema.md` §3).
+- **Prompts (exact):**
+  > okay, do next task and pr
+- **Output used:** `docs/product/ASSUMPTIONS.md`, `TASKS/T1/T1.3.md`.
+- **How it was tested or checked:** Cross-checked `ASSUMPTIONS.md` rows #4, #5, and #8 against `docs/research/commute-input-evidence.md`, `docs/research/um-shuttle-timetable.md`, and `docs/engineering/schema.md` §3.
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review the PDPA 2010 Retention Principle (s.10) justification for each retention window (30d contract checks, 6m closed Households, 90d unattached Evaluations, 30d Listings, 30d ended Chats) and why UM parking/shuttle fares stay marked unverified.
+- **Limits:** UM student parking tariff (#4), UM shuttle fare/free status (#5), and lecturer sign-off on PDPA retention periods (#8) remain unverified. Teammates' rows (#1, #3, #6, #9, #10, #11) and Aly's QA acceptance checks are not verified here. Actual hours not recorded here (log in ClickUp).
+
+
+## 2026-12-22 · Requirements freeze proposal · T1.5
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Draft `ADR-0013` (Requirements freeze: P0, P1, P2, and dropped items) and update `TASKS/T1/T1.5.md` and `TASK.md` to `inreview` for Ary's sign-off.
+- **Prompts (exact):**
+  > okay, do next task and pr
+- **Output used:** `ADR.md` (`ADR-0013`), `TASKS/T1/T1.5.md`, `TASK.md`.
+- **How it was tested or checked:** Cross-checked P0/P1/P2 scope and settled/dropped decisions against `docs/product/PRD.md`, `ADR-0006`, `ADR-0010`, and `TASKS/E9/E9.4.md`.
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review the P0 vs P1 vs P2 cut-off and why `ADR-0013` stays `Proposed` until Ary confirms it.
+- **Limits:** Ary's sign-off on `ADR-0013`, `T1.2` survey analysis, postgraduate email domain confirmation, and Aly's QA acceptance checks are not verified. Actual hours not recorded here (log in ClickUp).
+
+- **Review update (2026-12-24):** Merged `origin/main` through PR #48/#50 into `feature/t1.5-requirements-freeze`, updated `ADR-0013` (`Accepted`) per Ary's PR #51 review so all P1 work (including `E7.5` Chores and `E7.6` House rules) stays in scope and only P2 moves to future work.

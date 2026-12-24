@@ -1,12 +1,11 @@
 {
-  "version": "2026-12-23",
+  "version": "2026-12-24",
   "feederBusFareSen": 100,
   "feederBusFareSource": "MyRapid FAQ: feeder buses cost RM1.00 (seen in a search excerpt on 23 Dec 2026, page not opened; not verified)",
   "open": {
     "e_hailing": "No base fare or rate yet (assumption #3)",
-    "driving": "Fuel use, parking and tolls are not set (assumption #4)",
-    "rail_and_other_bus": "No fare table yet (assumption #5)",
-    "um_shuttle": "UM has not confirmed whether it is free (assumption #5)"
+    "driving": "Fuel use and tolls are not set; UM campus parking has no per-visit fee (assumption #4)",
+    "rail_and_other_bus": "No fare table yet (assumption #5)"
   },
   "pricing": {}
 }

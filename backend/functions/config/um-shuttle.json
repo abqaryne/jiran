@@ -2,7 +2,7 @@
   "source": "Universiti Malaya JPPHB Shuttle Bus Operation Schedule & Route Diagram",
   "sourceUrl": "https://www.um.edu.my/transportation-amp-travel",
   "recordedDate": "2026-12-22",
-  "recordedBy": "Dafi (T1.4), docs/research/um-shuttle-seed.json on branch feature/t1.4-um-shuttle-timetable",
+  "recordedBy": "Dafi (T1.4), docs/research/um-shuttle-seed.json",
   "stopCoordinates": "OpenStreetMap contributors (ODbL 1.0), read 2026-12-23; which kerb each shuttle uses is not verified",
   "operatingDaysIso": [
     1,
@@ -18,7 +18,8 @@
     "semester_break",
     "study_week"
   ],
-  "fareSen": null,
+  "fareSen": 0,
+  "fareSource": "UM shuttle is free: UM student booklet p. 19 (campus routes) and a UM student (off-campus routes), 24 Dec 2026",
   "note": "Only departures from a printed stop are listed. A via stop has no printed time, so its arrival is the printed end of the trip (latest possible). C1 is left out: the PDF gives no stops for it.",
   "stops": {
     "um-central": {

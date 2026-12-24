@@ -275,3 +275,25 @@ AI assistants may build whole stories. Each story still goes in its own pull req
 
 `AGENTS.md` sections 1 and 2, `docs/ai-log/README.md` and T4.2 are updated. The report states the lecturer's permission; if the lecturer gives it in writing (email or announcement), keep a copy for the report. If the permission is withdrawn, this ADR is superseded and section 2 returns to the earlier rule.
 
+
+## ADR-0013: Requirements freeze (P0, P1 and P2 scope)
+
+- **Status:** Accepted (confirmed by Ary on 2026-12-23 in PR #51)
+- **Date:** 2026-12-22 (updated 2026-12-23)
+- **Decided by:** Dafi, Ary
+
+### Context
+
+T1.5 requires freezing the PRD scope so late changes need a written reason in the PR. Open decisions from `PRD.md` §14 and `TASKS/T1/T1.5.md` have mostly settled in code and docs: gender is required at registration (`E1.3`), first-year students wait for `siswa.um.edu.my` (`E1.1`, ADR-0006), commute is per-trip without true monthly cost or Peak/Off-peak (`ADR-0010`), and Area page / building reviews (`E9.4`) were dropped on 11 Nov 2026.
+
+### Decision
+
+Freeze `docs/product/PRD.md` v0.3 priorities as:
+- **P0 (core graded demo slice):** Modules 1–4 core flows, Module 5 `FR5.1` (Household expenses, balances, move-out, Group/invite-code creation), and Module 6 (`FR6.1`–`FR6.3`).
+- **P1 (all P1 work stays in scope):** `E4.4` full transit map/timeline, `FR2.3` / `FR3.3` Evaluate unit & Group decision aids (`E9.1`–`E9.3`), `FR5.2`–`FR5.3` Chores & House rules (`E7.5`–`E7.6`, which complete Module 5), and `E10.1`–`E10.2` profile, privacy & polish.
+- **P2 (moved to future work):** Module 7 shared commute groups, impact/UM planning dashboards, AI "Paste listing" shortcut, and AI Group trade-off summary (`E9.4` remains dropped).
+Any post-freeze PRD scope change requires a written reason in the PR.
+
+### Consequences
+
+Protects the P0 demo slice ahead of Gate 4 (27 Dec) and the video (3 Jan 2027) while keeping all P1 features—including `E7.5` Chores and `E7.6` House rules—in scope for Module 5 completeness. Only P2 features move to future work. Postgraduate email domain confirmation remains tracked in `E1.1` / `PRD.md` §14.
