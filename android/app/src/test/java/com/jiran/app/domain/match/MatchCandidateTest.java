@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 import com.jiran.app.domain.match.MatchCandidate.Side;
 import com.jiran.app.domain.match.MatchCandidate.State;
 import java.util.Collections;
+import java.util.List;
 import org.junit.Test;
 
 public final class MatchCandidateTest {
@@ -22,6 +23,13 @@ public final class MatchCandidateTest {
         assertNull(none.scorePercent());
         assertEquals(Integer.valueOf(86), match("b", 8550, Side.NONE, Side.NONE).scorePercent());
         assertEquals(Integer.valueOf(0), match("c", 0, Side.NONE, Side.NONE).scorePercent());
+    }
+
+    @Test public void aFactorShowsItsLevelAndAMissingAnswerHasNone() {
+        MatchCandidate match = new MatchCandidate("m", "a", "SA", "FSKTM", 2, null, 8500, null,
+                List.of(new MatchCandidate.Reason("smoking", "different")), Side.NONE, Side.NONE, null, 0);
+        assertEquals("different", match.level("smoking"));
+        assertNull(match.level("pets"));
     }
 
     @Test public void stateFollowsBothSides() {

@@ -15,6 +15,7 @@ import com.jiran.app.R;
 import com.jiran.app.data.ConnectionGateway;
 import com.jiran.app.data.FirestoreRequestsRepository;
 import com.jiran.app.data.RequestsRepository;
+import com.jiran.app.data.WorkerConnectionGateway;
 import com.jiran.app.databinding.FragmentRequestDetailBinding;
 import com.jiran.app.domain.request.ConnectionRequest;
 import com.jiran.app.ui.common.InfoBannerView;
@@ -29,7 +30,7 @@ public class RequestDetailFragment extends Fragment {
     private boolean decided;
 
     protected RequestsRepository createRepository() { return new FirestoreRequestsRepository(); }
-    protected ConnectionGateway createGateway() { return new ConnectionGateway.Unavailable(); }
+    protected ConnectionGateway createGateway() { return new WorkerConnectionGateway(); }
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
 
     @Override public void onCreate(@Nullable Bundle state) {

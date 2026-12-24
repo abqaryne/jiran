@@ -28,4 +28,8 @@ public interface UnitDataSource {
     void updateExpense(Expense expense, Callback<Void> callback);
 
     void deleteExpense(String expenseId, Callback<Void> callback);
+
+    void closeHousehold(String householdId, Callback<Void> callback);
+
+    void redeemInviteCode(String inviteCode, Callback<String> callback);
 }

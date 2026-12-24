@@ -140,12 +140,9 @@ public class MatchProfileFragment extends Fragment {
             ItemMatchFactorBinding row = ItemMatchFactorBinding.inflate(getLayoutInflater(),
                     binding.matchProfileFactors, true);
             String name = MatchText.factorTitle(requireContext(), factor.name);
-            Integer percent = factor.percent();
-            String value = percent == null ? getString(R.string.match_profile_not_answered)
-                    : getString(R.string.match_score_percent, percent);
+            String value = MatchText.level(requireContext(), match, factor.name);
             row.matchFactorName.setText(name);
             row.matchFactorValue.setText(value);
-            row.matchFactorBar.setProgress(percent == null ? 0 : percent);
             row.getRoot().setContentDescription(name + ", " + value);
         }
         boolean breakdown = !match.factors.isEmpty();
