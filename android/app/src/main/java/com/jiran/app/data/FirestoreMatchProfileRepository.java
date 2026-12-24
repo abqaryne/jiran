@@ -47,6 +47,8 @@ public final class FirestoreMatchProfileRepository implements MatchProfileReposi
                 .addOnFailureListener(error -> callback.failure(problem(error)));
     }
 
+    @Override public void answersFinished() { MatchScores.answersChanged(); }
+
     private DocumentReference profileRef(FirebaseUser user) {
         return db.collection("matchProfiles").document(user.getUid());
     }

@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:11,000
+FR6.1 · Plain-language search | FR6.3 · AI-generated
+Local Worker · Simulated AI
+
+2
+00:00:11,000 --> 00:00:21,000
+FR6.1 · Review filters
+Local Worker · Simulated AI
+
+3
+00:00:21,000 --> 00:00:30,000
+FR6.1 · Confirm | FR2.2 · Filter Rooms
+Fictional sample Listings
+
+4
+00:00:30,000 --> 00:00:41,000
+FR6.2 · Private contract check
+Debug preview · Fictional agreement
+
+5
+00:00:41,000 --> 00:00:47,000
+FR6.2 · Check unavailable
+Stub response · No analysis
+
+6
+00:00:47,000 --> 00:00:53,000
+FR6.2 · Clause flags | FR6.3 · AI-generated
+Separate preview · Fictional result
+
+7
+00:00:53,000 --> 00:00:57,000
+FR6.3 · AI-generated · Not legal advice
+Preview · No report sent
+
+8
+00:00:57,000 --> 00:01:00,000
+FR6.3 · Report a wrong result
+Preview · No report sent

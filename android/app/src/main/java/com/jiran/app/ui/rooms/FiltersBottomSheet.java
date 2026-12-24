@@ -27,6 +27,8 @@ public class FiltersBottomSheet extends BottomSheetDialogFragment {
 
     private SheetRoomFiltersBinding binding;
     private RoomsViewModel viewModel;
+    /** A travel time the sheet has no chip for, for example 30 minutes from the AI search (E3.5). */
+    private Integer otherMinutes;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -44,15 +46,25 @@ public class FiltersBottomSheet extends BottomSheetDialogFragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        RoomFilter current = viewModel.getFilter().getValue();
+        RoomFilter current = startingFilter();
         bindFilter(current != null ? current : RoomFilter.empty());
 
         binding.filtersClose.setOnClickListener(v -> dismiss());
         binding.filtersClear.setOnClickListener(v -> bindFilter(RoomFilter.empty()));
         binding.filtersApply.setOnClickListener(v -> {
-            viewModel.applyFilter(readFilter());
+            useFilter(readFilter());
             dismiss();
         });
+    }
+
+    /** What the sheet shows first. */
+    protected RoomFilter startingFilter() {
+        return viewModel.getFilter().getValue();
+    }
+
+    /** What "Apply" does. */
+    protected void useFilter(RoomFilter filter) {
+        viewModel.applyFilter(filter);
     }
 
     private void bindFilter(RoomFilter filter) {
@@ -84,7 +96,14 @@ public class FiltersBottomSheet extends BottomSheetDialogFragment {
         binding.filterAmenityCooking.setChecked(filter.amenities.contains("cooking_allowed"));
         binding.filterAmenityParking.setChecked(filter.amenities.contains("parking"));
 
-        if (Integer.valueOf(15).equals(filter.maxTravelMinutes)) {
+        boolean hasChip = filter.maxTravelMinutes == null || filter.maxTravelMinutes == 15
+                || filter.maxTravelMinutes == 25 || filter.maxTravelMinutes == 40;
+        otherMinutes = hasChip ? null : filter.maxTravelMinutes;
+        binding.filterTravelOther.setVisibility(hasChip ? View.GONE : View.VISIBLE);
+        if (!hasChip) {
+            binding.filterTravelOther.setText(getString(R.string.filters_travel_other, otherMinutes));
+            binding.filterTravelOther.setChecked(true);
+        } else if (Integer.valueOf(15).equals(filter.maxTravelMinutes)) {
             binding.filterTravel15.setChecked(true);
         } else if (Integer.valueOf(25).equals(filter.maxTravelMinutes)) {
             binding.filterTravel25.setChecked(true);
@@ -166,6 +185,8 @@ public class FiltersBottomSheet extends BottomSheetDialogFragment {
             maxMinutes = 25;
         } else if (travelId == R.id.filter_travel_40) {
             maxMinutes = 40;
+        } else if (travelId == R.id.filter_travel_other) {
+            maxMinutes = otherMinutes;
         }
 
         return new RoomFilter.Builder()

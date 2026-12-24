@@ -22,6 +22,7 @@ import com.jiran.app.data.ConnectionGateway;
 import com.jiran.app.data.FirestoreChatRepository;
 import com.jiran.app.data.FirestoreRequestsRepository;
 import com.jiran.app.data.RequestsRepository;
+import com.jiran.app.data.WorkerConnectionGateway;
 import com.jiran.app.databinding.FragmentMessagesBinding;
 import com.jiran.app.databinding.ItemChatRowBinding;
 import com.jiran.app.databinding.ItemRequestReceivedBinding;
@@ -50,7 +51,7 @@ public class MessagesFragment extends Fragment {
     private boolean leaving;
 
     protected RequestsRepository createRepository() { return new FirestoreRequestsRepository(); }
-    protected ConnectionGateway createGateway() { return new ConnectionGateway.Unavailable(); }
+    protected ConnectionGateway createGateway() { return new WorkerConnectionGateway(); }
     protected ChatRepository createChatRepository() { return new FirestoreChatRepository(); }
     protected void openChat(String chatId) {
         NavHostFragment.findNavController(this).navigate(R.id.chatFragment, ChatFragment.args(chatId));

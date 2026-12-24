@@ -1,3 +1,41 @@
+# `jiran-api`: the Jiran Worker
+
+One Worker serves every route; `index.mjs` sends each path to its file.
+
+| Routes | File | Contract |
+|---|---|---|
+| `/commute`, `/commute/cards`, `/transit-route` | `commute.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/connections` | `connections.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/matches/refresh` | `matches.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/contract-checks` | `contracts.js` (with `contract-pdf.js`, `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/chats/{pairId}/photos` | `chat-photos.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/listings/{id}/publish` | `publish.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/listings`, `/listings/{id}/photos` | `listings.js` | below |
+| Nightly Cron run, no route | `scheduled.js` (with `chat-cleanup.js`, `draft-photo-cleanup.js`, `household-cleanup.js`, `cloudinary-delete.js`, `admin-token.js`) | [E7.2](../../TASKS/E7/E7.2.md) |
+
+`http.js` holds what they share: sign-in header, reads with the caller's own token, errors.
+
+## Deploy (free plan)
+
+Needs the team's Cloudflare account **on the Free plan** and an openrouteservice key. From this directory:
+
+```powershell
+npx wrangler@4.153.0 login
+npx wrangler@4.153.0 deploy --env production
+npx wrangler@4.153.0 secret put ORS_API_KEY --env production
+npx wrangler@4.153.0 secret put FIREBASE_SERVICE_ACCOUNT --env production
+```
+
+1. The first deploy creates the KV namespace and prints the URL `https://jiran-api.<account>.workers.dev`. Until the key is set, commute routes answer 503.
+   `FIREBASE_SERVICE_ACCOUNT` is the JSON key of a **new** service account in `jiran-mad` with only the role *Cloud Datastore User*. It bypasses the Security Rules, so keep the file outside the repository and delete it after `secret put`. Without it `/matches/refresh`, `/connections` and `/listings/{id}/publish` answer 503 and the nightly cleanup fails.
+   The cleanup also needs its index: from `backend`, `firebase deploy --only firestore:indexes --project jiran-mad`.
+2. Listing and chat photos also need the four `CLOUDINARY_*` secrets below; the contract check needs `GEMINI_API_KEY` and the server key (`secret put`, as above).
+3. Check it: `curl -i -X POST <URL>/commute` must answer 401.
+4. Write the URL in [E0.2](../../TASKS/E0/E0.2.md) and build the app with `-PlistingApiBaseUrl=<URL>` (the property serves all routes).
+5. After first use, look at the CPU time in the Cloudflare dashboard: the free plan allows 10 ms a request.
+
+Never write a key in a file of this repository, a command line or a log; `secret put` asks for it.
+
 # E2.1 subtask 1: Listing drafts and photos
 
 **Needs human review.** JavaScript Worker for FR2.1/NFR2; prepared locally,
@@ -73,8 +111,12 @@ coordinates, never the Unit's precise door location.
 
 - Cloudinary photo URLs are public assets; draft document privacy does not make
   a known image URL private. Never send contracts through this route.
-- A provider success followed by a database failure can leave an orphan image.
-  There is no automatic retry. Cleanup/quota policy needs review before release.
+- When the database refuses a photo that was just uploaded, the Worker deletes the
+  image again (23 Dec 2026). After a timeout or a 5xx nobody knows whether it was
+  saved, so the image stays; it can be an orphan. There is no automatic retry.
+- One student can upload 10 photos a minute, Listing and chat together (`PHOTO_LIMITER`).
+- Drafts that a Host never publishes, and their photos, are kept: no retention
+  period is decided for them.
 - Live tokens, actual Cloudinary preset/Free-account behavior, Worker CPU,
   device integration and NFR1 load are **not verified**.
 - E1.3 readiness is not established. Building picker, screens, Rooms, price
@@ -82,6 +124,17 @@ coordinates, never the Unit's precise door location.
 - Read the two `listing-*.js` domain files, `listings.js` and Listing rules.
   Explain atomic writes, whole-document privacy, ownership checks, the untrusted
   JWT hint, server timestamps and failed-upload behavior before merge.
+
+## E3.5: plain-language search route
+
+**Needs human review (Aaron). Not deployed.** `POST /search-request` (`search.js`) turns a typed request into filters.
+Contract: `docs/engineering/api-contracts.md`. Access table: `TASKS/E3/E3.5.md`.
+
+- This route makes no Firestore call, so nothing else checks the caller. `firebase-token.js` verifies the ID token itself.
+  Do not copy the untrusted JWT hint of `listings.js` for a route like this.
+- Unsigned emulator tokens work only in local mode, for `demo-jiran`, on a loopback address.
+- Before live use: review, set the secret `GEMINI_API_KEY` (never in tracked config), and add a limit per student.
+- Try the app without a key or a deploy: `node scripts/search-worker-local.cjs` in `backend/` (fake AI, steps in the file).
 
 References: [Firestore REST authentication](https://firebase.google.com/docs/firestore/use-rest-api)
 and [Cloudinary signatures](https://cloudinary.com/documentation/authentication_signatures).
