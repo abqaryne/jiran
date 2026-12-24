@@ -125,5 +125,16 @@ coordinates, never the Unit's precise door location.
   Explain atomic writes, whole-document privacy, ownership checks, the untrusted
   JWT hint, server timestamps and failed-upload behavior before merge.
 
+## E3.5: plain-language search route
+
+**Needs human review (Aaron). Not deployed.** `POST /search-request` (`search.js`) turns a typed request into filters.
+Contract: `docs/engineering/api-contracts.md`. Access table: `TASKS/E3/E3.5.md`.
+
+- This route makes no Firestore call, so nothing else checks the caller. `firebase-token.js` verifies the ID token itself.
+  Do not copy the untrusted JWT hint of `listings.js` for a route like this.
+- Unsigned emulator tokens work only in local mode, for `demo-jiran`, on a loopback address.
+- Before live use: review, set the secret `GEMINI_API_KEY` (never in tracked config), and add a limit per student.
+- Try the app without a key or a deploy: `node scripts/search-worker-local.cjs` in `backend/` (fake AI, steps in the file).
+
 References: [Firestore REST authentication](https://firebase.google.com/docs/firestore/use-rest-api)
 and [Cloudinary signatures](https://cloudinary.com/documentation/authentication_signatures).

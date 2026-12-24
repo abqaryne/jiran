@@ -103,13 +103,11 @@
                         app:badgeStatus="success"
                         tools:text="4 OK" />
 
-                    <com.jiran.app.ui.common.BadgeView
+                    <com.jiran.app.ui.common.AiLabelView
                         android:id="@+id/contract_result_ai"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/contract_result_ai_generated"
-                        app:badgeIcon="@drawable/ic_auto_awesome"
-                        app:badgeStatus="neutral" />
+                        app:aiFeature="contract_check" />
 
                     <com.jiran.app.ui.common.BadgeView
                         android:layout_width="wrap_content"
@@ -155,7 +153,7 @@
                         android:minHeight="@dimen/touch_target_min"
                         android:paddingStart="@dimen/spacing_4"
                         android:paddingEnd="@dimen/spacing_4"
-                        android:text="@string/contract_result_report"
+                        android:text="@string/ai_report_title"
                         android:textAppearance="@style/TextAppearance.Jiran.Meta"
                         android:textColor="@color/color_brand_primary" />
                 </LinearLayout>
