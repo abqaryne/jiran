@@ -78,7 +78,8 @@ function nearest(stops, linesAt, point) {
  * One-way public transport for leaving at a given moment: walk, scheduled rides, walk. Walking times come from
  * walkMatrix (openrouteservice), never from a straight line. Core logic; needs human review.
  */
-function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feederBusFareSource = null}) {
+function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feederBusFareSource = null,
+  shuttleFareSen = null, shuttleFareSource = null}) {
   const stops = new Map(feeds.flatMap(feed => [...feed.stops]));
   const routes = new Map(feeds.flatMap(feed => [...feed.routes]));
   const trips = new Map(feeds.flatMap(feed => feed.trips.map(trip => [trip.id, trip])));
@@ -145,8 +146,11 @@ function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feede
         durationSeconds: leg.durationSeconds, distanceMetres: walk.distanceMetres};
     });
     const rides = steps.filter(step => step.type !== 'walk');
-    // Only feeder buses (T routes) have a published flat fare here. One unknown leg makes the whole fare unknown.
-    const fareKnown = feederBusFareSen !== null && rides.every(step => step.type === 'bus' && /^T\d+$/.test(step.line));
+    // Only feeder buses (T routes) and the UM shuttle have a flat fare here. One unknown leg makes the whole fare unknown.
+    const fares = rides.map(step => step.type === 'shuttle' ? {sen: shuttleFareSen, source: shuttleFareSource}
+      : step.type === 'bus' && /^T\d+$/.test(step.line) ? {sen: feederBusFareSen, source: feederBusFareSource} : {sen: null});
+    const fareKnown = fares.every(fare => fare.sen !== null);
+    const fareSource = [...new Set(fares.map(fare => fare.source).filter(Boolean))].join('; ');
     const warnings = ['Scheduled times, not live.', 'Ride distances are measured in straight lines between stops.'];
     if (rides.some(step => step.isEstimated)) warnings.push('Some times are estimated from how often the service runs or from the end of the trip.');
     if (rides.some(step => step.type === 'shuttle')) warnings.push(SHUTTLE_WARNING);
@@ -154,8 +158,8 @@ function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feede
     const sources = [...new Set(rides.map(step => step.type === 'shuttle' ? 'UM shuttle timetable (JPPHB)' : 'Prasarana GTFS via data.gov.my, CC BY 4.0'))];
     return {status: 'available', durationSeconds: journey.durationSeconds,
       distanceMetres: steps.reduce((sum, step) => sum + step.distanceMetres, 0),
-      transitFareSen: fareKnown ? feederBusFareSen * rides.length : null,
-      ...(fareKnown ? {transitFareSource: feederBusFareSource} : {}),
+      transitFareSen: fareKnown ? fares.reduce((sum, fare) => sum + fare.sen, 0) : null,
+      ...(fareKnown && fareSource ? {transitFareSource: fareSource} : {}),
       source: `${sources.join('; ')}; walking by openrouteservice.org, OpenStreetMap contributors`, warnings, steps,
       emissionLegs: emissionLegsFor(steps)};
   }};

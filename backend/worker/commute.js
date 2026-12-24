@@ -73,7 +73,8 @@ function createCommuteWorker({fetchImpl = (...args) => globalThis.fetch(...args)
       return table;
     }
     const planner = createTransitPlanner({feeds: FEEDS, walkMatrix,
-      feederBusFareSen: costs.feederBusFareSen, feederBusFareSource: costs.feederBusFareSource});
+      feederBusFareSen: costs.feederBusFareSen, feederBusFareSource: costs.feederBusFareSource,
+      shuttleFareSen: shuttleData.fareSen, shuttleFareSource: shuttleData.fareSource});
     return {ors, cache, planner, direct};
   }
   async function admit(env, local, uid) {

@@ -2004,3 +2004,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary chose the rule sentences over AI text when a profile is opened. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the quota figures come from `docs/product/ASSUMPTIONS.md` (#10) and `TASKS/E6/E6.3.md`. `TASKS/E6/E6.3.md` is updated by Ilham in PR #107.
+
+## 2026-12-24 · T1.4, T1.3, E3.3 UM shuttle fare RM0 and campus parking
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** merge `main` into Dafi's PR #51, record that the UM shuttle is free and campus parking has no per-visit fee, and show RM0 for a shuttle trip.
+- **Prompts (exact):**
+  > bus itu gratis dan gaada biaya parkir si di daerah UM
+
+  > iya kerjakan keduanya tapi di pr #51 aja gasi
+- **Output used:** `ASSUMPTIONS.md` (#4, #5), the shuttle timetable and seed, T1.3, T1.4, E3.3, `transit-planner.js`, `commute.js`, two config files and new tests.
+- **How it was tested or checked:** Android `lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (555 unit tests) and `npm test` passed (986). With the bundled timetables, weekday trips from Pantai Permai and KK9 by shuttle gave RM0 (walking times in that check were straight-line stand-ins). Not verified: the live Worker and a phone screen.
+- **What the human changed or rejected:** Ary supplied the fact and chose one PR (#51) instead of two. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the UM booklet says "campus shuttle" and does not name the off-campus routes; those rest on Ary's word. The RM3.00 sticker page has no date. The live Worker shows RM0 only after the next deployment.

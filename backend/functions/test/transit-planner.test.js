@@ -54,6 +54,23 @@ test('shuttle leg: printed departure, arrival no later than the printed end, far
   expect(result.steps[1]).toMatchObject({type:'shuttle',line:'UM Shuttle C',from:'Pantai Permai',to:'Engineering',isEstimated:true});
   expect(result.warnings.join(' ')).toMatch(/UM shuttle.*not run.*(break|holiday)/i);
 });
+test('a trip with only the free shuttle costs RM0 and names its source',async()=>{
+  const {fareSen,fareSource}=require('../config/um-shuttle.json');
+  expect(fareSen).toBe(0);
+  expect(await plan([shuttleFeed(shuttleData())],now,{shuttleFareSen:fareSen,shuttleFareSource:fareSource}))
+    .toMatchObject({status:'available',transitFareSen:0,transitFareSource:fareSource});
+});
+test.each([['T789',100,'Sample fare; Free shuttle'],['780',null,undefined]])('bus %s then shuttle: fares add up, one unknown leg keeps the total unknown',async(line,fare,source)=>{
+  // One feed, because a change is only planned at a stop that both lines share.
+  const data=expandFeed(bus({routes:[['bus:T1',line,3],['um-shuttle:C','UM Shuttle C',3]],trips:[
+    ['bus:t','bus:T1','wd',[['bus:a',h(8,10),h(8,10),3],['bus:m',h(8,15),h(8,15),3]],[]],
+    ['um:t','um-shuttle:C','wd',[['bus:m',h(8,30),h(8,30),3],['bus:b',h(8,40),h(8,40),3]],[]]]}));
+  data.routes.get('um-shuttle:C').kind='shuttle';
+  const result=await plan([data],now,{shuttleFareSen:0,shuttleFareSource:'Free shuttle'});
+  expect(result.steps.filter(s=>s.type!=='walk').map(s=>s.type)).toEqual(['bus','shuttle']);
+  expect(result.transitFareSen).toBe(fare);
+  expect(result.transitFareSource).toBe(source);
+});
 test('shuttle does not run on a weekend',async()=>{
   expect(await plan([shuttleFeed(shuttleData())],Date.parse('2026-12-26T08:00:00+08:00'))).toEqual({status:'unavailable',reason:'missing_schedule'});
 });

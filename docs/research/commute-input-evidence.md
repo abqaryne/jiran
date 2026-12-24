@@ -49,6 +49,9 @@ is free. Do not turn an old route description or a2026 blueprint proposal into
 an operating2026 schedule. Dafi/Gathan still need current UM/operator evidence
 for stops, eligibility, fares, headways, semester/holiday exceptions and access.
 
+**Update 24 Dec 2026:** the timetable and the free fare are recorded in
+[um-shuttle-timetable.md](um-shuttle-timetable.md), with the parking rule.
+
 The [official GTFS inspection](free-transit-evidence.md) establishes public
 Prasarana stops and route/calendar references, not the university's own shuttle
 operation. The MRT-feeder archive's calendars expire before Wave A. Missing fare
