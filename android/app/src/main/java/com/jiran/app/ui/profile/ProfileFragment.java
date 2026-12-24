@@ -76,6 +76,7 @@ public class ProfileFragment extends Fragment {
         binding.ownLogOut.setOnClickListener(button -> logOut());
         binding.ownSavedRooms.setOnClickListener(row -> open(R.id.savedRoomsFragment));
         binding.ownListing.setOnClickListener(row -> open(R.id.myListingFragment));
+        binding.ownNotifications.setOnClickListener(row -> open(R.id.notificationsFragment));
         binding.ownPrivacy.setOnClickListener(row -> open(R.id.privacyFragment));
         model.changes().observe(getViewLifecycleOwner(), ignored -> render());
     }

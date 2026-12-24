@@ -41,6 +41,16 @@
                 android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min"
                 android:text="@string/gallery_match_list_preview" />
 
+            <com.google.android.material.button.MaterialButton android:id="@+id/preview_contract_check"
+                style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min"
+                android:text="@string/gallery_contract_check_preview" />
+
+            <com.google.android.material.button.MaterialButton android:id="@+id/preview_search"
+                style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min"
+                android:text="@string/gallery_search_preview" />
+
             <com.google.android.material.button.MaterialButton android:id="@+id/preview_room_details"
                 style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:minHeight="@dimen/touch_target_min"
@@ -260,13 +270,11 @@
                     android:text="Vacant"
                     app:badgeIcon="@drawable/ic_door_open"
                     app:badgeStatus="brand" />
-                <com.jiran.app.ui.common.BadgeView
+                <com.jiran.app.ui.common.AiLabelView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_8"
-                    android:text="AI-generated"
-                    app:badgeIcon="@drawable/ic_auto_awesome"
-                    app:badgeStatus="neutral" />
+                    app:aiFeature="contract_check" />
             </LinearLayout>
 
             <!-- Avatars -->

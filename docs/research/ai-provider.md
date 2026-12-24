@@ -13,8 +13,8 @@ Sources were read on 6 Dec 2026. The `ai.google.dev` links now redirect to `aist
 | Content used to improve Google products | **Yes on the free tier** (No on paid) | Not applicable |
 | Available in Malaysia | Yes ([regions](https://ai.google.dev/gemini-api/docs/available-regions)) | Not checked |
 | Smoke test, 3 requests (9 Dec 2026, `backend/scripts/gemini-smoke.cjs`) | `gemini-3.5-flash-lite`: 3 of 3 correct; 1,568 ms, 13,721 ms and 560 ms. `gemini-3.8-flash`: 1 of 3 answered (correct, 3,790 ms); 2 failed with `provider-error` (a 5xx or network error; the code was not recorded). Second run with a new key, Flash-Lite only: 2 of 3 correct (934 ms, 1,117 ms), 1 `provider-error` | not run |
-| Latency on the 20 sample requests | not measured | not run |
-| Malay and English quality on the same inputs | Smoke test only: one Malay and one mixed request were both read correctly by Flash-Lite. Not an evaluation | not run |
+| Latency on the 20 sample requests (22 Dec 2026, Flash-Lite, two runs) | Median 1,326 ms and 1,277 ms; slowest 5,394 ms and 5,020 ms. All 40 requests were answered; 4 in the second run needed the one retry after a 503 | not run |
+| Malay and English quality on the same inputs | Every filter right: 19 of 20, then 17 of 20. Over both runs: English 15 of 16, Malay 15 of 16, mixed 6 of 8. See [below](#the-20-sample-requests-22-dec-2026) | not run |
 
 **Model:** `gemini-3.5-flash-lite`, marked "Stable" on the [models page](https://ai.google.dev/gemini-api/docs/models). The models page names it for new projects, and it is the cheapest stable model if we ever leave the free tier. The model is a setting, not code, so it can change without a release.
 
@@ -22,6 +22,22 @@ Sources were read on 6 Dec 2026. The `ai.google.dev` links now redirect to `aist
 The evaluation needs about 80 requests (50 search requests, 10 contracts, 20 sample requests), so it fits in one day, and so
 does demo rehearsal. A real launch would not: 500 requests a day is about 100 students making five AI searches each. E3.5 and
 E6.3 must therefore fall back cleanly when Gemini answers 429 (the client returns `reason: 'quota'`).
+
+## The 20 sample requests (22 Dec 2026)
+
+`node scripts/gemini-measure.cjs` (from `backend/`) sends 20 fictional requests (8 English, 8 Malay, 4 mixed) through the real
+E3.5 search code and compares every filter with an answer written before the first run. The times were measured from one
+laptop, not from the Worker, and include the retry. The four misses:
+
+| Request | Run | What went wrong |
+|---|---|---|
+| "bilik medium in Pantai Dalam, 30 min to faculty max, boleh masak" | 1 and 2 | Read 30 minutes correctly, but also invented a maximum budget of RM300 |
+| "at most 20 minutes to my faculty, aircon please" | 2 | Left out aircon |
+| "perjalanan ke fakulti tidak lebih 15 minit, boleh memasak" | 2 | Left out cooking allowed |
+
+All three requests contain a travel time. An invented budget would hide rooms, so the student must see and confirm the filters
+before the search runs (`requiresConfirmation`). The prompt was not changed to fix these, so the result stays honest. The same
+request can get a different answer on another run. This is a small check, not the E8.5 evaluation (50 requests, 90% target).
 
 ## Free-tier terms that affect Jiran
 
@@ -47,5 +63,6 @@ The questions and Ary's answers (8 Dec 2026) are in [2026-12-06-gemini-free-tier
 ## Not verified
 
 - The request format works: the 9 Dec 2026 smoke test used `systemInstruction`, `responseMimeType`, `responseJsonSchema` and the `x-goog-api-key` header, and got valid JSON back. `promptFeedback.blockReason` has not been seen live.
-- Three requests per model cannot show typical latency. One Flash-Lite call took 13.7 s, so E3.5 needs a timeout shorter than the client's 15 s default and a fallback. Why two 3.8 Flash calls failed is not known.
+- Latency from the deployed Worker, and at busy times of day. One smoke-test call took 13.7 s, so E3.5 stops each try after 6 s. Why two 3.8 Flash calls failed is not known.
+- The 20 requests and their expected answers were written by the AI assistant; Ilham has not checked them. The 10 sample contracts have not been sent to Gemini (E8.5).
 - The 3.8 Flash free quota was not read.

@@ -15,6 +15,14 @@ public final class HouseRulesTest {
     private final HouseRules empty = new HouseRules(members, Collections.emptyList());
     private final HouseRules quiet = empty.add("Quiet hours from 11 pm to 7 am");
 
+    @Test public void limitCountsUnicodeCodePointsOnAddAndEdit() {
+        String limit = String.join("", Collections.nCopies(200, "😀"));
+        assertEquals(limit, empty.add(limit).rules.get(0).text);
+        assertEquals(limit, quiet.edit(0, limit).rules.get(0).text);
+        assertThrows(IllegalArgumentException.class, () -> empty.add(limit + "a"));
+        assertThrows(IllegalArgumentException.class, () -> quiet.edit(0, limit + "a"));
+    }
+
     @Test public void everyoneStartsWaitingIncludingAuthor() {
         assertTrue(quiet.rules.get(0).acceptedBy.isEmpty());
         assertEquals(members, quiet.rules.get(0).waitingFor);

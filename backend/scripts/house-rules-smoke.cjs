@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const {createAuthUser, makeClient} = require('./product-rules-smoke.cjs');
-const {handle} = require('../worker/house-rules/handler.js');
+const {handle} = require('../worker/house-rules.js');
 
 async function smoke() {
   const env = {MODE: 'local', FIREBASE_PROJECT_ID: 'demo-jiran'};
@@ -47,6 +47,13 @@ async function smoke() {
   await check(b, accept, 200);
   const votes = async () => (await rules())[0].mapValue.fields.acceptedBy.arrayValue.values || [];
   assert.deepEqual((await votes()).map(v => v.stringValue), [a.uid, b.uid]);
+  await check(b, {...edit, text: '😀'.repeat(201)}, 400);
+  await check(b, {...add, text: 'a'.repeat(201)}, 400);
+  env.HOUSE_RULES_LIMITER = {limit: async ({key}) => ({success: key !== 'change:' + b.uid})};
+  await check(b, edit, 429);
+  await check(b, accept, 200);
+  assert.equal((await votes()).length, 2);
+  delete env.HOUSE_RULES_LIMITER;
   await check(b, edit, 200);
   assert.deepEqual(await votes(), []);
   await check(a, accept, 409);
@@ -59,6 +66,7 @@ async function smoke() {
   assert.equal((await client(b.token).get(note.name.split('/documents/')[1])).status, 403);
   await check(a, {...remove, expected: edit.text}, 200);
   assert.deepEqual(await rules(), []);
+  await check(a, {...add, text: '😀'.repeat(200)}, 200);
   assert.ok((await admin.set(path, {status: 'closed'}, ['status'])).ok);
   await denied(b, true);
   for (const actor of [former, outsider, unverified, {}]) await denied(actor);

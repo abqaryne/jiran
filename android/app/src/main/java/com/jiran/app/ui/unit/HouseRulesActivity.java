@@ -81,9 +81,10 @@ public final class HouseRulesActivity extends AppCompatActivity {
         if (!ready || !model.active) {
             dismissEditor();
         }
-        if (model.failedWrite) {
-            model.failedWrite = false;
-            Toast.makeText(this, R.string.rules_failed, Toast.LENGTH_LONG).show();
+        if (model.writeError != 0) {
+            int message = model.writeError == 429 ? R.string.rules_limited : R.string.rules_failed;
+            model.writeError = 0;
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         }
         if (!ready) {
             if (model.error) {
@@ -209,6 +210,10 @@ public final class HouseRulesActivity extends AppCompatActivity {
             String text = input.getText().toString().trim();
             if (text.isEmpty()) {
                 input.setError(getString(R.string.rules_hint));
+                return;
+            }
+            if (text.codePointCount(0, text.length()) > HouseRules.MAX_LENGTH) {
+                input.setError(getString(R.string.rules_too_long, HouseRules.MAX_LENGTH));
                 return;
             }
             dismissEditor();

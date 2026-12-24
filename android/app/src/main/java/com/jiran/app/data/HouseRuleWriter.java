@@ -6,7 +6,7 @@ import com.jiran.app.BuildConfig;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -18,12 +18,16 @@ public final class HouseRuleWriter {
 
     private HouseRuleWriter() { }
 
-    public static Task<Boolean> send(FirebaseUser actor, String home, String action,
+    public static Task<Integer> send(FirebaseUser actor, String home, String action,
                                      int index, String expected, String text) {
         return actor.getIdToken(false).continueWith(IO, result -> {
-            String base = BuildConfig.USE_FIREBASE_EMULATORS
-                    ? "http://127.0.0.1:8787" : BuildConfig.HOUSE_RULES_API_BASE_URL;
-            if (!BuildConfig.USE_FIREBASE_EMULATORS && !base.startsWith("https://")) {
+            String base = BuildConfig.LISTING_API_BASE_URL;
+            if (BuildConfig.USE_FIREBASE_EMULATORS && base.isEmpty()) {
+                base = "http://127.0.0.1:8787";
+            }
+            URI endpoint = WorkerEndpoint.of(base, "/households/" + home + "/rules",
+                    BuildConfig.USE_FIREBASE_EMULATORS);
+            if (endpoint == null) {
                 throw new IOException("House rules service unavailable");
             }
             JSONObject body = new JSONObject().put("action", action).put("text", text);
@@ -31,8 +35,7 @@ public final class HouseRuleWriter {
                 body.put("index", index).put("expected", expected);
             }
             byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
-            URL url = new URL(base + "/households/" + home + "/rules");
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            HttpURLConnection conn = (HttpURLConnection) endpoint.toURL().openConnection();
             try {
                 conn.setInstanceFollowRedirects(false);
                 conn.setConnectTimeout(10000);
@@ -45,7 +48,7 @@ public final class HouseRuleWriter {
                 try (OutputStream out = conn.getOutputStream()) {
                     out.write(payload);
                 }
-                return conn.getResponseCode() == 200;
+                return conn.getResponseCode();
             } finally {
                 conn.disconnect();
             }

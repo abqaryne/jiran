@@ -478,3 +478,27 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** The GitHub connector initially refused new PRs and comments. The team must decide how to meet Appendix 2(b)’s prompt requirement before submission. Earlier Git revisions may contain longer prompts.
+
+## 2026-12-24 · E8.1 / E8.5 · Branch coordination
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Sync Ilham's dependent branches in Ary's order after #98.
+- **Prompt (exact):** ry told me to fic branch conflicts and sequence. also dont merge the pr
+- **Output used:** Preserved the provider measurements and the updated free-plan limits for #42 and its dependent evaluation branches.
+- **How it was tested or checked:** Compared both sides of conflicts and checked branch ancestry. See the PR checks for test results.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No PR merged or deployed. Human review remains with the team.
+
+## 2026-12-24 · E8.3 / E8.4 / E3.5 · Branch coordination
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Sync Ilham's dependent branches in Ary's order after #98.
+- **Prompt (exact):** ry told me to fic branch conflicts and sequence. also dont merge the pr
+- **Output used:** Synced #43, #44 and #49 with #98, preserved the debug activities and server-only contract results, and kept both sets of routes, syntax checks and Rules tests. The combined search branch passed 874 Jest tests and the demo-jiran emulator suite. The Rules runtime printed an exception on shutdown after the script exited successfully.
+- **How it was tested or checked:** Compared both sides of conflicts and checked branch ancestry. See the PR checks for test results.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No PR merged or deployed. Human review remains with the team.

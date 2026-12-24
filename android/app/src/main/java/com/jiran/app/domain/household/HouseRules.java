@@ -9,6 +9,7 @@ import java.util.Map;
 
 /** FR5.3 snapshot. Only current Household members count towards acceptance. */
 public final class HouseRules {
+    public static final int MAX_LENGTH = 200;
     public static final int MAX_RULES = 20;
 
     public static final class Rule {
@@ -68,17 +69,25 @@ public final class HouseRules {
         return value.trim();
     }
 
+    private static String validate(String text) {
+        String value = clean(text);
+        if (value.codePointCount(0, value.length()) > MAX_LENGTH) {
+            throw new IllegalArgumentException("Rule too long");
+        }
+        return value;
+    }
+
     public HouseRules add(String text) {
         if (rules.size() >= MAX_RULES) {
             throw new IllegalStateException("Household rule limit reached");
         }
         ArrayList<Rule> copy = new ArrayList<>(rules);
-        copy.add(new Rule(text, members, Collections.emptyList()));
+        copy.add(new Rule(validate(text), members, Collections.emptyList()));
         return new HouseRules(members, copy);
     }
 
     public HouseRules edit(int index, String text) {
-        if (rules.get(index).text.equals(clean(text))) {
+        if (rules.get(index).text.equals(validate(text))) {
             return this;
         }
         ArrayList<Rule> copy = new ArrayList<>(rules);

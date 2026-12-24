@@ -19,6 +19,8 @@ public final class MatchQuestionsViewModelTest {
         MatchProfileRepository.Callback<Void> save;
         MatchAnswers saved;
         int saves;
+        int finished;
+        @Override public void answersFinished() { finished++; }
         @Override public void load(Callback<Loaded> callback) { load = callback; }
         @Override public void save(MatchAnswers answers, Callback<Void> callback) {
             saved = answers;
@@ -125,5 +127,47 @@ public final class MatchQuestionsViewModelTest {
         MatchQuestionsViewModel signedOut = new MatchQuestionsViewModel(repository);
         repository.load.failure(MatchProfileRepository.Problem.SIGN_IN_REQUIRED);
         assertEquals(MatchQuestionsViewModel.State.AUTH, signedOut.state());
+    }
+
+    private static MatchAnswers all() {
+        MatchAnswers answers = new MatchAnswers();
+        answers.sleep = 0;
+        answers.cleanliness = 1;
+        answers.noise = 2;
+        answers.cooking = 3;
+        answers.smoking = false;
+        answers.pets = true;
+        answers.budgetMinSen = 40000L;
+        answers.budgetMaxSen = 60000L;
+        return answers;
+    }
+
+    @Test public void aRetakeAsksForNewScoresOnceAtTheEnd() {
+        MatchQuestionsViewModel model = loaded(all(), true);
+        for (int i = 0; i < MatchAnswers.QUESTIONS; i++) {
+            assertEquals(0, repository.finished);
+            model.next();
+            repository.save.success(null);
+        }
+        assertEquals(MatchQuestionsViewModel.State.DONE, model.state());
+        assertEquals(1, repository.finished);
+    }
+
+    @Test public void leavingARetakeEarlyStillAsksForNewScores() {
+        MatchQuestionsViewModel model = loaded(all(), true);
+        model.sleep(MatchAnswers.Sleep.AFTER_1AM);
+        model.next();
+        repository.save.success(null);
+        model.close();
+        assertEquals(1, repository.finished);
+    }
+
+    @Test public void aDraftOrAnUnchangedVisitAsksForNothing() {
+        MatchQuestionsViewModel draft = loaded(new MatchAnswers(), false);
+        draft.sleep(MatchAnswers.Sleep.AFTER_1AM);
+        draft.close();
+        repository.save.success(null);
+        loaded(all(), true).close();
+        assertEquals(0, repository.finished);
     }
 }

@@ -22,6 +22,7 @@ import com.jiran.app.data.ConnectionGateway;
 import com.jiran.app.data.FirestoreChatRepository;
 import com.jiran.app.data.FirestoreRequestsRepository;
 import com.jiran.app.data.RequestsRepository;
+import com.jiran.app.data.WorkerConnectionGateway;
 import com.jiran.app.databinding.FragmentMessagesBinding;
 import com.jiran.app.databinding.ItemChatRowBinding;
 import com.jiran.app.databinding.ItemRequestReceivedBinding;
@@ -50,7 +51,7 @@ public class MessagesFragment extends Fragment {
     private boolean leaving;
 
     protected RequestsRepository createRepository() { return new FirestoreRequestsRepository(); }
-    protected ConnectionGateway createGateway() { return new ConnectionGateway.Unavailable(); }
+    protected ConnectionGateway createGateway() { return new WorkerConnectionGateway(); }
     protected ChatRepository createChatRepository() { return new FirestoreChatRepository(); }
     protected void openChat(String chatId) {
         NavHostFragment.findNavController(this).navigate(R.id.chatFragment, ChatFragment.args(chatId));
@@ -61,6 +62,13 @@ public class MessagesFragment extends Fragment {
         Bundle args = new Bundle();
         args.putString(RequestDetailFragment.ARG_ID, id);
         NavHostFragment.findNavController(this).navigate(R.id.requestDetailFragment, args);
+    }
+
+    /** Opens on the Requests tab or on Chats. */
+    public static Bundle args(boolean requests) {
+        Bundle args = new Bundle();
+        args.putBoolean(TAB, requests);
+        return args;
     }
 
     static MessagesViewModel viewModel(Fragment owner, RequestsRepository repository, ConnectionGateway gateway) {
@@ -81,7 +89,8 @@ public class MessagesFragment extends Fragment {
                 return (T) new ChatListViewModel(createChatRepository());
             }
         }).get(ChatListViewModel.class);
-        requestsTab = state != null && state.getBoolean(TAB, false);
+        Bundle from = state != null ? state : getArguments();
+        requestsTab = from != null && from.getBoolean(TAB, false);
     }
 
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -202,6 +211,14 @@ public class MessagesFragment extends Fragment {
             binding.messagesStatus.setText(getString(message));
         }
         binding.messagesRetry.setVisibility(state == MessagesViewModel.State.LOAD_ERROR ? View.VISIBLE : View.GONE);
+        String chatId = model.openChatId();
+        if (outcome == MessagesViewModel.Outcome.ACCEPTED_CHAT_OPEN && chatId != null) {
+            // Posted: this can run while the fragment manager is still coming back from the request detail.
+            binding.getRoot().post(() -> {
+                if (binding != null) { openChat(chatId); }
+            });
+            return;
+        }
         int toast = outcomeMessage(outcome);
         if (toast != 0) { JiranSnackbar.make(binding.getRoot(), getString(toast)).show(); }
     }

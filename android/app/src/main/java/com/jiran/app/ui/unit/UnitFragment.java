@@ -26,16 +26,24 @@ import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.JiranSnackbar;
 import java.util.List;
 
-/** Unit tab: Household Money (E7.3, FR5.1), Chores placeholder and House rules. */
+/** Unit tab: Household Money (E7.3, FR5.1), Chores (E7.5) and House rules (E7.6). */
 public class UnitFragment extends Fragment {
     private static final String SUBTAB_KEY = "unit_subtab";
     private static final int TAB_MONEY = 0;
-    private static final int TAB_CHORES = 1;
+    public static final int TAB_CHORES = 1;
+    public static final int TAB_RULES = 2;
 
     private FragmentUnitBinding binding;
     private UnitViewModel model;
     private int selectedSubTab = TAB_MONEY;
     private boolean leaving;
+
+    /** Opens on the Chores or House rules part. */
+    public static Bundle args(int subTab) {
+        Bundle args = new Bundle();
+        args.putInt(SUBTAB_KEY, subTab);
+        return args;
+    }
 
     protected UnitDataSource createDataSource() {
         return new FirestoreUnitDataSource();
@@ -53,7 +61,8 @@ public class UnitFragment extends Fragment {
                 return (T) new UnitViewModel(dataSource);
             }
         }).get(UnitViewModel.class);
-        selectedSubTab = savedInstanceState == null ? TAB_MONEY : savedInstanceState.getInt(SUBTAB_KEY, TAB_MONEY);
+        Bundle from = savedInstanceState != null ? savedInstanceState : getArguments();
+        selectedSubTab = from == null ? TAB_MONEY : from.getInt(SUBTAB_KEY, TAB_MONEY);
     }
 
     @Nullable
@@ -85,7 +94,12 @@ public class UnitFragment extends Fragment {
                 new JoinHouseholdSheet().show(getChildFragmentManager(), JoinHouseholdSheet.TAG));
 
         binding.unitSubtabMoney.setOnClickListener(v -> selectSubTab(TAB_MONEY));
-        binding.unitSubtabChores.setOnClickListener(v -> selectSubTab(TAB_CHORES));
+        binding.unitSubtabChores.setOnClickListener(v -> {
+            if (model.household() != null) {
+                startActivity(new Intent(requireContext(), ChoresActivity.class)
+                        .putExtra(ChoresActivity.HOME, model.household().householdId));
+            }
+        });
         binding.unitSubtabRules.setOnClickListener(v -> {
             if (model.household() != null) {
                 startActivity(new Intent(requireContext(), HouseRulesActivity.class)
@@ -107,7 +121,9 @@ public class UnitFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
-        if (model.state() == UnitViewModel.State.LOADING && model.household() == null) {
+        // Also after "no Household": the student may have confirmed a move-in since this tab was last open.
+        if (model.household() == null && (model.state() == UnitViewModel.State.LOADING
+                || model.state() == UnitViewModel.State.NO_HOUSEHOLD)) {
             model.load();
         }
     }
@@ -163,6 +179,11 @@ public class UnitFragment extends Fragment {
         }
 
         Household household = model.household();
+        if ((selectedSubTab == TAB_CHORES || selectedSubTab == TAB_RULES) && household != null) {
+            boolean chores = selectedSubTab == TAB_CHORES;
+            selectedSubTab = TAB_MONEY;
+            (chores ? binding.unitSubtabChores : binding.unitSubtabRules).performClick();
+        }
         boolean closed = household != null && "closed".equals(household.status);
         String name = household != null && household.name != null && !household.name.trim().isEmpty()
                 ? household.name : getString(R.string.unit_title);
@@ -180,10 +201,9 @@ public class UnitFragment extends Fragment {
 
     private void renderSubTabs() {
         styleTab(binding.unitSubtabMoney, selectedSubTab == TAB_MONEY);
-        styleTab(binding.unitSubtabChores, selectedSubTab == TAB_CHORES);
+        styleTab(binding.unitSubtabChores, false);
         styleTab(binding.unitSubtabRules, false);
         binding.unitSectionMoney.setVisibility(selectedSubTab == TAB_MONEY ? View.VISIBLE : View.GONE);
-        binding.unitSectionChores.setVisibility(selectedSubTab == TAB_CHORES ? View.VISIBLE : View.GONE);
     }
 
     private void styleTab(TextView tab, boolean active) {

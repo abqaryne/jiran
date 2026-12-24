@@ -36,7 +36,7 @@ public final class HouseRulesViewModel extends ViewModel {
     boolean active;
     boolean error;
     boolean saving;
-    boolean failedWrite;
+    int writeError;
 
     void watch(String id) {
         stop();
@@ -101,7 +101,8 @@ public final class HouseRulesViewModel extends ViewModel {
         changes.setValue(true);
         HouseRuleWriter.send(user, home, action, index, previous, text).addOnCompleteListener(result -> {
             saving = false;
-            failedWrite = !result.isSuccessful() || !Boolean.TRUE.equals(result.getResult());
+            int status = result.isSuccessful() ? result.getResult() : 503;
+            writeError = status == 200 ? 0 : status;
             changes.setValue(true);
         });
     }

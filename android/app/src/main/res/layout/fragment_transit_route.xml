@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E4.4 Public transport route (Figma 50:2352): map on top, then times, fare, the steps and what is estimated. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg_surface"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/top_bar_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/route_back"
+            style="@style/Widget.Jiran.IconButton.Soft"
+            android:layout_width="@dimen/icon_button_size"
+            android:layout_height="@dimen/icon_button_size"
+            android:contentDescription="@string/profile_back"
+            app:icon="@drawable/ic_arrow_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/icon_button_size"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/route_title"
+            android:textAppearance="@style/TextAppearance.Jiran.Title" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/route_progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/spacing_32"
+        android:contentDescription="@string/route_loading" />
+
+    <com.jiran.app.ui.common.InfoBannerView
+        android:id="@+id/route_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/screen_margin"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/route_retry"
+        style="@style/Widget.Jiran.Button.Soft"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:text="@string/shell_gate_retry"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/route_map_frame"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/route_map_height"
+        android:background="@color/color_bg_fill"
+        android:visibility="gone">
+
+        <org.maplibre.android.maps.MapView
+            android:id="@+id/route_map"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/route_map" />
+
+        <com.jiran.app.ui.common.InfoBannerView
+            android:id="@+id/route_map_failed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_margin="@dimen/screen_margin"
+            android:visibility="gone"
+            app:bannerKind="warning"
+            app:bannerText="@string/route_map_failed" />
+    </FrameLayout>
+
+    <ScrollView
+        android:id="@+id/route_content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/route_subtitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:textAppearance="@style/TextAppearance.Jiran.Section" />
+
+                    <TextView
+                        android:id="@+id/route_summary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+                </LinearLayout>
+
+                <com.jiran.app.ui.common.BadgeView
+                    android:id="@+id/route_sample"
+                    style="@style/Widget.Jiran.Badge.Warning"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/room_details_sample"
+                    android:visibility="gone"
+                    app:badgeIcon="@drawable/ic_info"
+                    app:badgeStatus="warning" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card_ground"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_12">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/route_leave"
+                            android:textAppearance="@style/TextAppearance.Jiran.Caption" />
+
+                        <TextView
+                            android:id="@+id/route_leave"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Jiran.Title" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="@dimen/spacing_8"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card_ground"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_12">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/route_arrive"
+                            android:textAppearance="@style/TextAppearance.Jiran.Caption" />
+
+                        <TextView
+                            android:id="@+id/route_arrive"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Jiran.Title" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="@dimen/spacing_8"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_card_ground"
+                        android:orientation="vertical"
+                        android:padding="@dimen/spacing_12">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/route_per_trip"
+                            android:textAppearance="@style/TextAppearance.Jiran.Caption" />
+
+                        <TextView
+                            android:id="@+id/route_fare"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Jiran.Title" />
+                    </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_24"
+                android:layout_marginBottom="@dimen/spacing_12"
+                android:accessibilityHeading="true"
+                android:text="@string/route_steps"
+                android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+            <LinearLayout
+                android:id="@+id/route_steps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/route_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:textAppearance="@style/TextAppearance.Jiran.Caption" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

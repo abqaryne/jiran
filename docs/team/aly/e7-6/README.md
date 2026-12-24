@@ -17,7 +17,7 @@ The header, list, selected rule, reset warning and fixed add button follow the f
 Use the project’s Android debug setup, JDK from Android Studio, Node 22 and a disposable emulator. From the repository root, start each service in a separate terminal.
 
 1. Run `cd backend && firebase emulators:start --only auth,firestore --project demo-jiran`.
-2. Run `npm ci --prefix backend/worker/house-rules && node backend/scripts/house-rules-local.mjs`.
+2. Run `cd backend/worker && npx --yes wrangler@4.153.0 dev --local --ip 127.0.0.1 --port 8787`.
 3. With backend/functions dependencies installed, run the following from the root. Select the disposable emulator with ANDROID_SERIAL if multiple devices are connected. The fixture resets only its own demo accounts and households.
 
 ```sh
@@ -34,12 +34,16 @@ cd android
 
 ## Results · 24 Dec 2026 MYT
 
-- Android build, Checkstyle, lint and 368 unit tests passed. Lint flags the invariant word “accepted” as a possible plural.
+- Android build, Checkstyle, lint and 526 unit tests passed. Lint flags the invariant word “accepted” as a possible plural.
 - Three instrumentation tests passed via AndroidJUnitRunner. They exercise the screen directly, including denied access, roster, closed controls and add → accept → edit → accept button returns → remove.
-- The Worker smoke test passed for every access table row, forged and duplicate votes, former member filtering, stale text, reset, recipient-only notification and removal. Existing Firestore suite passed 752 denials and 289 permissions. All 566 Functions tests passed.
+- The Worker smoke test passed for every access table row, forged and duplicate votes, former member filtering, stale text, reset, recipient-only notification and removal. Existing Firestore suite passed 789 denials and 302 permissions. All 975 Functions tests passed.
 
 ## Integration
 
-The Worker authenticates with Identity Toolkit, reads under the caller’s Firestore permissions and checks active membership. The update uses a document version precondition. Editing atomically clears that rule’s votes and writes generic rule_change inbox entries for the other current members. No FCM delivery. Existing Firestore rules still block direct changes. The emulator uses a loopback HTTP adapter and owner commits. Production OAuth and Cloudflare runtime remain untested.
+The shared jiran-api Worker verifies Firebase tokens, reads the Household as the caller and checks membership. The write uses a document version precondition, resetting votes and adding generic rule_change inbox notices atomically. Existing Firestore rules block direct changes. No FCM delivery for House rules.
 
-Before release the team needs to configure FIREBASE_WEB_KEY, GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY as Worker secrets, deploy the production environment and set the Android Gradle property houseRulesApiBaseUrl to its HTTPS origin without a trailing slash. Never put server secrets in Android or Git. Recheck both Unit tab links after integrating E7.5.
+POST /households/{id}/rules accepts add, edit, remove and accept. Add and edit accept at most 200 Unicode code points after trimming. HOUSE_RULES_LIMITER permits five changes per student per minute and five separate acceptances. The app shows a retry message on 429. The smoke test simulates rejection and confirms no vote reset. The production dry run verified the binding. Live quota enforcement and service credentials remain untested.
+
+The Android app uses listingApiBaseUrl for the shared server. Emulator builds default to loopback port 8787 when unset. The production Worker uses the existing FIREBASE_SERVICE_ACCOUNT secret. No extra server or key is required.
+
+All three ChoresFlowTest cases also passed on the integrated build. The initial House Rules run returned 503 because Wrangler rejected redirect mode error. Switching to manual without following redirects fixed the issue. The retry passed all three House Rules tests via the local shared Worker.

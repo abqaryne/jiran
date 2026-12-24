@@ -1,5 +1,6 @@
 package com.jiran.app.ui.gallery;
 
+import com.jiran.app.data.ListingPublisher;
 import com.jiran.app.data.RoomAllocation;
 import com.jiran.app.data.RoomRepository;
 import com.jiran.app.domain.listing.RoomPriceRule;
@@ -10,11 +11,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-/** Synthetic RM1,500 fixture with one of each type; Save only updates this in-memory sample. */
+/** Synthetic RM1,500 fixture with one of each type; Save and Publish only update this in-memory sample. */
 public final class SampleRoomPricesFragment extends RoomPricesFragment {
     @Override protected boolean allowsSampleData() { return true; }
     @Override protected void closeForm() { requireActivity().finish(); }
-    @Override protected RoomRepository createRepository() {
+    @Override protected ListingPublisher createPublisher() { return (id, callback) -> callback.published(); }
+    @Override protected RoomRepository createRepository() { return sample(); }
+
+    static RoomRepository sample() {
         return new RoomRepository() {
             private List<RoomAllocation> saved = Arrays.asList(
                     new RoomAllocation("sample-master", "master", 0, false, null),
