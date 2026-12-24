@@ -64,8 +64,12 @@ function createSearchWorker({fetchImpl = globalThis.fetch, verifier = createToke
 
       // Who is asking comes first: nothing is read or sent to Gemini for an unknown caller.
       const authorization = request.headers.get('authorization');
-      if (production) await verifier.verify(authorization, 'jiran-mad');
-      else readEmulatorToken(authorization);
+      const identity = production ? await verifier.verify(authorization, 'jiran-mad') : readEmulatorToken(authorization);
+      // AI_LIMITER is the shared per-student Gemini guard. Production fails closed when it is absent.
+      if (!env.AI_LIMITER) { if (production) throw new RequestError(503, 'service-unavailable'); }
+      else if ((await env.AI_LIMITER.limit({key: identity.uid})).success !== true) {
+        throw new RequestError(429, 'too-many-requests');
+      }
 
       if (!/^application\/json(\s*;.*)?$/i.test(request.headers.get('content-type') || '')) {
         throw new RequestError(415, 'json-required');

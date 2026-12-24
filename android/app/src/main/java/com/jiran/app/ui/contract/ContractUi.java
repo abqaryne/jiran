@@ -37,8 +37,10 @@ final class ContractUi {
         ContentResolver resolver = context.getContentResolver();
         String name = fallbackName;
         long size = -1;
+        String type;
         try (Cursor cursor = resolver.query(uri, new String[] {OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE},
                 null, null, null)) {
+            type = resolver.getType(uri);
             if (cursor != null && cursor.moveToFirst()) {
                 int nameColumn = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
                 int sizeColumn = cursor.getColumnIndex(OpenableColumns.SIZE);
@@ -50,10 +52,10 @@ final class ContractUi {
                 }
             }
         } catch (SecurityException | IllegalArgumentException error) {
-            return new ContractFile(uri.toString(), name, resolver.getType(uri), -1, 0);
+            return new ContractFile(uri.toString(), name, null, -1, 0);
         }
-        String type = resolver.getType(uri);
-        return new ContractFile(uri.toString(), name, type, size, "application/pdf".equals(type) ? pages(resolver, uri) : 0);
+        boolean countPages = "application/pdf".equals(type) && size > 0 && size <= ContractFile.MAX_BYTES;
+        return new ContractFile(uri.toString(), name, type, size, countPages ? pages(resolver, uri) : 0);
     }
 
     /** Page count for the "PDF · 2.1 MB · 9 pages" line; 0 when the PDF cannot be opened. */

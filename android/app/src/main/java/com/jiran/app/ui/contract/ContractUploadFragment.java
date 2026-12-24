@@ -17,7 +17,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import com.jiran.app.R;
 import com.jiran.app.data.ContractCheckRepository;
-import com.jiran.app.data.PendingContractCheckRepository;
+import com.jiran.app.data.WorkerContractCheckRepository;
 import com.jiran.app.databinding.FragmentContractUploadBinding;
 import com.jiran.app.domain.contract.ContractFile;
 import com.jiran.app.ui.common.JiranSnackbar;
@@ -38,10 +38,9 @@ public class ContractUploadFragment extends Fragment {
     private ContractCheckViewModel model;
     private ActivityResultLauncher<String[]> pickFile;
     private ActivityResultLauncher<Uri> takePhoto;
-    private Uri photoUri;
 
     protected ContractCheckRepository createRepository() {
-        return new PendingContractCheckRepository();
+        return new WorkerContractCheckRepository(requireContext());
     }
 
     protected void openResult() {
@@ -58,9 +57,10 @@ public class ContractUploadFragment extends Fragment {
             }
         });
         takePhoto = registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
+            // The address comes from the fixed file name, so a photo survives when Android closes the app meanwhile.
             File photo = photoFile();
-            if (Boolean.TRUE.equals(saved) && photo.length() > 0 && photoUri != null) {
-                model.choose(new ContractFile(photoUri.toString(), getString(R.string.contract_upload_photo_name),
+            if (Boolean.TRUE.equals(saved) && photo.length() > 0) {
+                model.choose(new ContractFile(photoUri(photo).toString(), getString(R.string.contract_upload_photo_name),
                         "image/jpeg", photo.length(), 0));
             }
         });
@@ -126,7 +126,8 @@ public class ContractUploadFragment extends Fragment {
             binding.contractUploadFileMeta.setText(R.string.contract_upload_no_file_meta);
         } else {
             binding.contractUploadFileName.setText(file.name);
-            binding.contractUploadFileMeta.setText(ContractUi.meta(requireContext(), file));
+            binding.contractUploadFileMeta.setText(file.kind() == ContractFile.Kind.OTHER || file.sizeBytes <= 0
+                    ? "" : ContractUi.meta(requireContext(), file));
         }
         boolean rejected = fileState == ContractCheckViewModel.FileState.REJECTED;
         binding.contractUploadFileError.setVisibility(rejected ? View.VISIBLE : View.GONE);
@@ -143,13 +144,15 @@ public class ContractUploadFragment extends Fragment {
             JiranSnackbar.make(binding.getRoot(), getString(R.string.contract_upload_unreadable)).show();
             return;
         }
-        photoUri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".contractfiles",
-                photo);
         try {
-            takePhoto.launch(photoUri);
+            takePhoto.launch(photoUri(photo));
         } catch (ActivityNotFoundException error) {
             JiranSnackbar.make(binding.getRoot(), getString(R.string.contract_upload_no_camera)).show();
         }
+    }
+
+    private Uri photoUri(File photo) {
+        return FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".contractfiles", photo);
     }
 
     private File photoFile() {
@@ -167,6 +170,7 @@ public class ContractUploadFragment extends Fragment {
         super.onDestroy();
         // The check flow is closing (not a rotation): the photo of the agreement must not stay on the phone.
         if (isRemoving() || (getActivity() != null && getActivity().isFinishing())) {
+            model.reset();
             File photo = new File(new File(requireContext().getCacheDir(), PHOTO_DIR), PHOTO_NAME);
             if (photo.exists() && !photo.delete()) {
                 photo.deleteOnExit();

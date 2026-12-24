@@ -12,7 +12,9 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.jiran.app.R;
 import com.jiran.app.databinding.FragmentProfilePreferencesBinding;
+import com.jiran.app.domain.profile.OwnProfile;
 import com.jiran.app.domain.profile.ProfileCheck.Problem;
+import com.jiran.app.domain.profile.Ringgit;
 
 /** Step 2, Profile step 2: monthly Room budget, car ownership and About you tags; no timetable or campus-day count. */
 public class PreferencesStepFragment extends Fragment {
@@ -44,6 +46,14 @@ public class PreferencesStepFragment extends Fragment {
                     Chips.checked(binding.lifestyle),
                     binding.carRow.toggle.isChecked());
         });
+        boolean editing = viewModel.saved().getValue() != null;
+        if (editing && savedInstanceState == null) {
+            OwnProfile saved = viewModel.saved().getValue();
+            binding.budgetMin.setText(Ringgit.toInput(saved.budgetMinSen));
+            binding.budgetMax.setText(Ringgit.toInput(saved.budgetMaxSen));
+            binding.carRow.toggle.setChecked(saved.hasCar);
+            Chips.check(binding.lifestyle, saved.tags);
+        }
         viewModel.fieldProblems().observe(getViewLifecycleOwner(), problems -> {
             if (problems != null) {
                 setError(binding.budgetMinLayout, problems.budgetMin);
@@ -53,7 +63,8 @@ public class PreferencesStepFragment extends Fragment {
         viewModel.state().observe(getViewLifecycleOwner(), state -> {
             boolean saving = state == ProfileSetupViewModel.State.SAVING;
             binding.next.setEnabled(!saving);
-            binding.next.setText(saving ? R.string.profile_saving : R.string.profile_next);
+            binding.next.setText(saving ? R.string.profile_saving
+                    : editing ? R.string.profile_edit_save : R.string.profile_next);
         });
     }
 

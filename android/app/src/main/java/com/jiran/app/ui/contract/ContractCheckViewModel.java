@@ -68,7 +68,7 @@ public final class ContractCheckViewModel extends ViewModel {
 
     /** "Check contract" works only for a file that passes the type and size check, and not twice at once. */
     public boolean canCheck() {
-        return fileState() == FileState.READY && state != State.LOADING;
+        return fileState() == FileState.READY && state != State.LOADING && state != State.DELETING;
     }
 
     public Notice takeNotice() {
@@ -127,6 +127,9 @@ public final class ContractCheckViewModel extends ViewModel {
                     return;
                 }
                 problem = value;
+                if (value == ContractProblem.SIGN_IN_REQUIRED) {
+                    file = null;
+                }
                 state = value == ContractProblem.SIGN_IN_REQUIRED ? State.AUTH : State.ERROR;
                 changed();
             }
@@ -146,6 +149,7 @@ public final class ContractCheckViewModel extends ViewModel {
         if (state != State.RESULT && state != State.EMPTY) {
             return;
         }
+        int mine = ++request;
         State before = state;
         state = State.DELETING;
         changed();
@@ -153,6 +157,9 @@ public final class ContractCheckViewModel extends ViewModel {
         repository.delete(checkId, new ContractCheckRepository.Callback<Void>() {
             @Override
             public void success(Void value) {
+                if (mine != request) {
+                    return;
+                }
                 result = null;
                 file = null;
                 state = State.DELETED;
@@ -161,7 +168,17 @@ public final class ContractCheckViewModel extends ViewModel {
 
             @Override
             public void failure(ContractProblem value) {
-                state = value == ContractProblem.SIGN_IN_REQUIRED ? State.AUTH : before;
+                if (mine != request) {
+                    return;
+                }
+                if (value == ContractProblem.SIGN_IN_REQUIRED) {
+                    file = null;
+                    result = null;
+                    state = State.AUTH;
+                    changed();
+                    return;
+                }
+                state = before;
                 notice = Notice.DELETE_FAILED;
                 changed();
             }

@@ -27,6 +27,7 @@ import com.jiran.app.data.ChatPhotoGateway;
 import com.jiran.app.data.ChatRepository;
 import com.jiran.app.data.FirestoreChatRepository;
 import com.jiran.app.data.ListingPhotoReader;
+import com.jiran.app.data.WorkerChatPhotoGateway;
 import com.jiran.app.databinding.FragmentChatBinding;
 import com.jiran.app.domain.chat.ChatMessage;
 import com.jiran.app.domain.chat.ChatText;
@@ -67,7 +68,7 @@ public class ChatFragment extends Fragment implements ChatAdapter.Actions {
     }
 
     protected ChatRepository createRepository() { return new FirestoreChatRepository(); }
-    protected ChatPhotoGateway createPhotoGateway() { return new ChatPhotoGateway.Unavailable(); }
+    protected ChatPhotoGateway createPhotoGateway() { return new WorkerChatPhotoGateway(); }
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
     /** E8.3 contract check is not built yet. */
     protected void openContractCheck() { notify(R.string.chat_contract_later); }
