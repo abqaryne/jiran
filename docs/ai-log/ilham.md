@@ -478,3 +478,15 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** The GitHub connector initially refused new PRs and comments. The team must decide how to meet Appendix 2(b)’s prompt requirement before submission. Earlier Git revisions may contain longer prompts.
+
+## 2026-12-24 · E8.1 / E8.5 · Branch coordination
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Sync Ilham's dependent branches in Ary's order after #98.
+- **Prompt (exact):** ry told me to fic branch conflicts and sequence. also dont merge the pr
+- **Output used:** Preserved the provider measurements and the updated free-plan limits for #42 and its dependent evaluation branches.
+- **How it was tested or checked:** Compared both sides of conflicts and checked branch ancestry. See the PR checks for test results.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No PR merged or deployed. Human review remains with the team.
