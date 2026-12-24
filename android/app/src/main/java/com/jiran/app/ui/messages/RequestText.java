@@ -4,6 +4,7 @@ import android.content.Context;
 import com.jiran.app.R;
 import com.jiran.app.domain.request.ConnectionRequest;
 import com.jiran.app.ui.common.BadgeView;
+import com.jiran.app.ui.profile.ProfileText;
 
 /** Labels shared by the Requests list and the request detail. Only Match-stage fields appear. */
 final class RequestText {
@@ -35,8 +36,8 @@ final class RequestText {
 
     static String facultyYear(Context context, ConnectionRequest request) {
         if (request.faculty.isEmpty()) { return ""; }
-        return request.year > 0 ? context.getString(R.string.request_faculty_year, request.faculty, request.year)
-                : request.faculty;
+        return request.year > 0 ? context.getString(R.string.request_faculty_year, ProfileText.faculty(context, request.faculty), request.year)
+                : ProfileText.faculty(context, request.faculty);
     }
 
     static String sentAgo(Context context, ConnectionRequest request, long now) {

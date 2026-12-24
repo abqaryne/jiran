@@ -74,6 +74,10 @@ public final class UnitViewModel extends ViewModel {
         return expenses;
     }
 
+    public UnitExtras extras() {
+        return source.extras();
+    }
+
     public Map<String, Long> balances() {
         return balances;
     }

@@ -13,6 +13,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.jiran.app.R;
+import com.jiran.app.data.FirestoreProfileRepository;
+import com.jiran.app.data.ProfileRepository;
 import com.jiran.app.databinding.ActivityProfileSetupBinding;
 import com.jiran.app.domain.profile.SetupProgress;
 import com.jiran.app.ui.auth.AuthActivity;
@@ -32,6 +34,8 @@ public class ProfileSetupActivity extends AppCompatActivity {
     private ProfileSetupViewModel viewModel;
     private int shownStep;
 
+    protected ProfileRepository createRepository() { return new FirestoreProfileRepository(); }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -45,7 +49,7 @@ public class ProfileSetupActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
-        viewModel = new ViewModelProvider(this, new ProfileViewModelFactory()).get(ProfileSetupViewModel.class);
+        viewModel = new ViewModelProvider(this, new ProfileViewModelFactory(createRepository())).get(ProfileSetupViewModel.class);
         binding.back.setOnClickListener(button -> getOnBackPressedDispatcher().onBackPressed());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

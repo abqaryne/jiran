@@ -25,10 +25,13 @@ import com.jiran.app.data.FirestoreRoomDetailsRepository;
 import com.jiran.app.data.RemotePhotoLoader;
 import com.jiran.app.data.RoomCommuteGateway;
 import com.jiran.app.data.RoomDetailsRepository;
+import com.jiran.app.data.WorkerRoomCommuteGateway;
 import com.jiran.app.databinding.FragmentRoomDetailsBinding;
 import com.jiran.app.domain.rooms.RoomDetails;
 import com.jiran.app.domain.rooms.VacantRoomCard;
 import com.jiran.app.ui.common.InfoBannerView;
+import com.jiran.app.ui.profile.ProfileText;
+import com.jiran.app.ui.route.TransitRouteFragment;
 import com.jiran.app.ui.common.JiranSnackbar;
 import com.jiran.app.ui.common.ListRowView;
 import com.jiran.app.ui.request.SendRequestSheet;
@@ -55,7 +58,14 @@ public class RoomDetailsFragment extends Fragment {
 
     protected RoomDetailsRepository createRepository() { return new FirestoreRoomDetailsRepository(); }
 
-    protected RoomCommuteGateway createCommuteGateway() { return new RoomCommuteGateway.Unavailable(); }
+    protected RoomCommuteGateway createCommuteGateway() { return new WorkerRoomCommuteGateway(); }
+
+    /** E4.4: the step-by-step public transport route; loads only when opened (NFR1). */
+    protected void openRoute(RoomDetails details) {
+        NavHostFragment.findNavController(this).navigate(R.id.transitRouteFragment,
+                TransitRouteFragment.args(details.listingId, details.roomId,
+                        ProfileText.faculty(requireContext(), details.faculty)));
+    }
 
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
 
@@ -157,6 +167,7 @@ public class RoomDetailsFragment extends Fragment {
         binding.roomDetailsScroll.setOnScrollChangeListener((View.OnScrollChangeListener)
                 (scroll, x, y, oldX, oldY) -> renderTopBar(y));
         binding.roomDetailsCommuteRetry.setOnClickListener(button -> commute.retry());
+        binding.roomDetailsCommuteRows.setOnTransit(() -> openRoute(model.details()));
         commute.changes().observe(getViewLifecycleOwner(), ignored -> renderCommute());
         model.changes().observe(getViewLifecycleOwner(), ignored -> render());
         ViewCompat.requestApplyInsets(view);
@@ -230,7 +241,8 @@ public class RoomDetailsFragment extends Fragment {
 
         binding.roomDetailsCommuteTitle.setText(details.faculty.isEmpty()
                 ? getString(R.string.room_details_commute_title_none)
-                : getString(R.string.room_details_commute_title, details.faculty));
+                : getString(R.string.room_details_commute_title,
+                        ProfileText.faculty(requireContext(), details.faculty)));
         if (!details.faculty.isEmpty()) { commute.start(details.listingId, details.roomId); }
         renderCommute();
 
@@ -334,6 +346,8 @@ public class RoomDetailsFragment extends Fragment {
             view.setContentDescription(type + ", " + status + ", " + price);
             if (row.current) {
                 view.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.color_brand_tint));
+                int inset = getResources().getDimensionPixelSize(R.dimen.spacing_8);
+                view.setPaddingRelative(inset, view.getPaddingTop(), inset, view.getPaddingBottom());
             }
             if (row.opensDetails) {
                 view.setOnClickListener(button -> openRoom(row.room.roomId));

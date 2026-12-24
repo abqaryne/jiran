@@ -64,6 +64,7 @@ final class SampleMatchListRepository implements MatchListRepository {
 
     @Override public void connect(MatchCandidate match, String message, Callback<Void> callback) {
         set(match, MatchCandidate.Side.REQUESTED);
+        SampleRequestsRepository.INSTANCE.addSent(match, message);
         callback.success(null);
     }
 

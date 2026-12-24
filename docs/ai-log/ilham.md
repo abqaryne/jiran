@@ -18,6 +18,19 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** Not written by Ilham: on 21 Dec 2026 Ilham asked the AI to complete the log, so what Ilham understands is not verified. Topics Ilham should be able to explain: why only the Worker calls Gemini and the app never does; why the key goes in the `x-goog-api-key` header and not the URL; what `{ok, data, aiGenerated}` and `{ok: false, reason}` are for and what the app does on `ok: false`.
 - **Limits:** No live call, so 3 request fields and the key header are not confirmed against the current API reference. Free quota, latency and Malay quality not measured. The free-tier data terms conflict with the private contract check (ADR-0005); Ary had not decided yet (Ary answered on 8 Dec 2026, see the next entry). The Claude column is not measured (no free plan).
 
+## 23 Dec 2026 · Publication follow-up
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Submit the prepared draft pull requests and ask Ary to confirm the AI response format.
+- **Prompt (verbatim excerpt):**
+  > now pr finished tasks. also check comments
+- **Output used:** Opened drafts #83–#87 for the provider, Match reasons, contracts and reports, then #88–#92 for assumptions, API formats, video, report and log review. Posted [the E0.6 question](https://github.com/abqaryne/jiran/pull/62#issuecomment-7988470878).
+- **How it was tested or checked:** Confirmed the ten draft numbers, source and target branches, open status and comment URL with GitHub CLI. No product code changed.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Drafts await review. No merge, deployment or human approval is implied.
+
 ## 2026-12-09 · E8.1 Write Ary's Gemini answers into the docs · AI (supports FR6.1, FR6.2, FR3.2)
 
 - **Human owner:** Ilham
@@ -30,6 +43,18 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** Recorded by the AI from the session, at Ilham's request (ADR-0012): Ilham asked for the issue doc and sent it to Ary. Ilham asked why not `gemini-3.8-flash`; Flash-Lite stayed the default after the smoke test. Ilham created the key, read the free limits in AI Studio and shared the chart; Ilham's first figure of 250k RPD was corrected to TPM from that chart. Ilham replaced the key after it was exposed in the chat. Ilham asked whether the HTTP-status fix belonged to E8.1 and moved it to E3.5 subtask 4 instead. On 21 Dec 2026 Ilham asked the AI to finish this field and added nothing else.
 - **What the human understands and can explain:** Not written by Ilham: on 21 Dec 2026 Ilham asked the AI to complete the log, so what Ilham understands is not verified. Topics Ilham should be able to explain: why only sample agreements go to Gemini (free-tier data terms, ADR-0005); what 15 RPM and 500 RPD mean for the evaluation and for a real launch; what the smoke test showed and why 3 requests are not an evaluation.
 - **Limits:** The recommended options in the questions doc were drafted by the AI; Ary chose from them. The free quota (15 RPM, 250K TPM, 500 RPD) was read by the AI from where the Limit line sits on Ilham's AI Studio chart; Ilham's first guess of 250k RPD was the TPM. The AI wrote `backend/scripts/gemini-smoke.cjs` and ran it once on 9 Dec 2026 (6 live requests): Flash-Lite 3 of 3 correct, 3.8 Flash 1 of 3 (2 `provider-error`). The key Ilham saved in `.dev.vars` was shown to the AI by the tool's file-change notice; Ilham replaced the key; a second Flash-Lite run with the new key gave 2 of 3 correct and 1 `provider-error`. The on-screen wording for the E8.3 "sample agreements only" notice is not decided.
+
+## 2026-12-23 · E0.6 format decision update · AI contracts
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Apply Ary's recorded decision to retain the tested direct response formats and remove the stale wrapper constraint.
+- **Prompt summary (abridged):** `Resume E0.6 ... Apply Ary's decision to your E0.6 task constraint and stale AI notes in your branch. Match the three tested response formats including failure/fallback flags.`
+- **Output used:** Updated `TASKS/E0/E0.6.md`, `docs/engineering/api-contracts.md` and the E0.6 row in `TASK.md`.
+- **How it was tested or checked:** Compared `e936a6f` task, contract and `ai-contract-examples.test.js` evidence. Codex (GPT-6) checked the function name and retained the three-sentence limit against the original constraint. Existing contract test result and final Android result were not rerun in this resumed session.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Aaron and Ilham's agreement remains not recorded. No live claims, deployment or external comments.
 
 ## 2026-12-21 · E3.5 plain-language search function (mock filters) · FR6.1
 
@@ -56,6 +81,19 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (ilham)
 - **What the human understands and can explain:** TODO (ilham)
 - **Limits:** No live Gemini call, so Gemini's real answers, their quality in Malay, and whether they pass `checkAiReasons` are not measured. The Malay rule text and factor names were written by the AI and are not checked by a Malay speaker. The guard values (160 characters, 6 s limit) were proposed by the AI and accepted by Ilham on 22 Dec 2026. The check that a `different` factor is named is a word list, so a correct AI sentence that uses other words falls back to rule reasons. Not built: the Worker route, the write to `matches`, the Android display with the AI-generated label and rating.
+
+## 2026-12-23 · E8.4 discard saved report note
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Add an explicit local discard action for a saved report note whose remote acceptance is unknown, without deleting remote reports.
+- **Prompts (exact):**
+  > finish everything you can without waiting for the others.
+- **Output used:** Added account- and storage-gated discard behavior to `AiReportViewModel` and `ReportNotes`, a confirmed Material dialog in `AiReportSheet`, design-system button resources, tests, and E8.4 tracker updates.
+- **How it was tested or checked:** Android offline lint, unit tests, Checkstyle and debug assembly passed after adding discard safeguards and tests. Backend Jest passed 24 suites and 610 tests using the installed sibling dependency.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Device UI, Rules, remote report deletion and QA acceptance were not verified. Discard removes only the private local copy.
 
 ## 2026-12-22 · E8.2 Sample agreements and the contract function · FR6.2, FR6.3
 
@@ -478,3 +516,164 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** The GitHub connector initially refused new PRs and comments. The team must decide how to meet Appendix 2(b)’s prompt requirement before submission. Earlier Git revisions may contain longer prompts.
+
+## 2026-12-24 · E8.1 / E8.5 · Branch coordination
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Sync Ilham's dependent branches in Ary's order after #98.
+- **Prompt (exact):** ry told me to fic branch conflicts and sequence. also dont merge the pr
+- **Output used:** Preserved the provider measurements and the updated free-plan limits for #42 and its dependent evaluation branches.
+- **How it was tested or checked:** Compared both sides of conflicts and checked branch ancestry. See the PR checks for test results.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No PR merged or deployed. Human review remains with the team.
+
+## 2026-12-24 · E8.3 / E8.4 / E3.5 · Branch coordination
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Sync Ilham's dependent branches in Ary's order after #98.
+- **Prompt (exact):** ry told me to fic branch conflicts and sequence. also dont merge the pr
+- **Output used:** Synced #43, #44 and #49 with #98, preserved the debug activities and server-only contract results, and kept both sets of routes, syntax checks and Rules tests. The combined search branch passed 874 Jest tests and the demo-jiran emulator suite. The Rules runtime printed an exception on shutdown after the script exited successfully.
+- **How it was tested or checked:** Compared both sides of conflicts and checked branch ancestry. See the PR checks for test results.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No PR merged or deployed. Human review remains with the team.
+
+## 2026-12-24 · T4.2 · Follow-up on #98 · Branch coordination
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Resume Ilham's branch conflict fixes after #84, following Ary's order on #49.
+- **Prompt (exact):** continue
+- **Output used:** Reconciled the #85–#92 task and log entries with the upstream contract writer, Match UI, tested API examples and updated team drafts. Preserved the QA decision from #62. All three AI contract example tests passed locally.
+- **How it was tested or checked:** Compared both sides of conflicts and checked branch ancestry. See the PR checks for test results.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No PR merged or deployed. Human review remains with the team.
+## 2026-12-23 · E8.5 ratings validation · FR3.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-5.6-luna)
+- **Task:** Fix blank rater-code handling and prepare offline review materials.
+- **Prompt (verbatim excerpt):**
+  > finish everything you can without waiting for the others.
+- **Output used:** `backend/scripts/ai-evaluation-score.cjs` and `backend/functions/test/ai-evaluation.test.js`. Local review copies for the owner and raters stayed outside the repository.
+- **How it was tested or checked:** 642 backend tests passed. Offline report reproduced 44/50. No ratings mean was reported. Checked 162 reference items and 10 rating items in the local copies.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Student ratings and human reference review are pending.
+
+## 2026-12-24 · Ilham’s project decisions and review confirmations · T4.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6). GPT-6-luna checked the 20 E8.1 examples.
+- **Task:** Record Ilham’s instructions and distinguish his decisions from AI-generated task prompts, checks and recommendations.
+- **Prompts (selected verbatim excerpts from Ilham):**
+  > Keep rule text only until Ary and Aaron decide.
+
+  > ask ary about this
+
+  > review the search samples
+
+  > so my prompts go into the ai logs.
+- **Output used:**
+  - **E6.3 · Match reasons.** Ilham kept rule-based text in the writer while the team decides how to handle two language preferences on one Match and up to 100 Matches per refresh. The Android work in [#84](https://github.com/abqaryne/jiran/pull/84) handles validated AI reasons if available.
+  - **E0.6 · Response formats.** Ilham referred the proposed response wrapper to Ary. [Ary confirmed the tested formats](https://github.com/abqaryne/jiran/pull/62#issuecomment-7993085244). Search and contract checks return fields directly. Match reasons use `aiGenerated` and `fallbackUsed` without `ok`. [#89](https://github.com/abqaryne/jiran/pull/89) records the decision.
+  - **E8.1 · Search samples.** The AI reviewer compared 20 requests with their expected filters. It flagged ambiguous budget boundaries and found no clear reference error. Ilham later confirmed completion with “e8.1 done”. Individual decisions and corrections were not supplied.
+  - **T1.1 · Survey.** Ilham confirmed “survey is distributed.” The distribution date, channels and reach were not recorded. This confirmation covers Ilham’s contribution only.
+- **How it was tested or checked:** Compared the quotations with Ilham’s messages and the contract decision with #62. All three AI contract example tests passed on #89. The [combined CI run](https://github.com/abqaryne/jiran/actions/runs/51524680436) passed Android, backend including emulator tests, and Worker checks.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** This entry identifies selected messages from Ilham. Task instructions generated for AI sessions elsewhere in the log remain distinct from his own words. Retention of a full conversation export is not verified. Appendix 2(b) still requires the owners’ reflections and a prompt completeness check.
+
+## 2026-12-24 · E8.1 · Provider reference review
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** E8.1 · Provider reference review
+- **Prompts (exact):**
+  > e8.1 done
+
+  > let ary answer
+
+- **Output used:** Updated the provider evidence and task status. Preserved the filters and historical scores.
+- **How it was tested or checked:** Matched the 20 exported provider IDs and decisions against the source examples.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No replacement answer supplied for #5 or #15. No personal export committed.
+
+## 2026-12-24 · #107 · Launch scope and reference decision
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** #107 · Launch scope and reference decision
+- **Prompts (exact):**
+  > read pr #107 comment
+
+- **Output used:** Resolved the two main conflicts, kept the E7 rows and sample app notes, and retained Ilham’s E8 evidence and video plan. Updated the Match launch wording in E6.3 and the report. Aligned Ilham’s 20-second script and caption cues with Aaron’s 0:55–1:15 slot. Clarified unmatched phrases for provider examples 5 and 15.
+- **How it was tested or checked:** Compared Ary’s comment with matches.js and the original fixture. Added mocked search cases for both languages.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No live provider call, new score or PR merge.
+
+## 2026-12-24 · E3.5 · English and Malay rent limits
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** E3.5 · English and Malay rent limits
+- **Prompts (exact):**
+  > do everything for me
+
+- **Output used:** Revised the search instructions based on four incorrect filter sets in the original E8.5 run. Added mocked request tests.
+- **How it was tested or checked:** Compared the recorded misses with the system text. Tests inspect the request and returned filter bounds.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No provider call. The historical accuracy does not measure this change.
+
+## 2026-12-24 · E8.2 · Independent clause review
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6), independent review by GPT-6.3 Astra (high)
+- **Task:** E8.2 · Independent clause review
+- **Prompts (exact):**
+  > you review e8.2 and e8.5 for me also
+
+  > for review use smarter agent
+
+- **Output used:** Added docs/research/contract-reference-review.md and linked the review from the task.
+- **How it was tested or checked:** Compared the independent classifications to the original 15 Red flag, 14 Check and 63 OK labels. Read the 11 disputed clauses against their original text.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** AI review only. No changes to original references or scores.
+
+## 2026-12-24 · E8.5 · Review 50 search references
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6), independent review by GPT-6.3 Astra (high)
+- **Task:** E8.5 · Review 50 search references
+- **Prompts (exact):**
+  > you review e8.2 and e8.5 for me also
+
+  > for review use smarter agent
+
+- **Output used:** Documented the limitations of the closest available filters in docs/research/ai-evaluation.md.
+- **How it was tested or checked:** Derived filters from the 50 requests before seeing the key. Compared the key and saved responses, then ran the offline report and ratings commands.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** 44/50 on the original run. Zero complete raters. No human approval or new provider run.
+
+## 2026-12-24 · E8.5 · Align the two report evaluations with ADR-0011
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** E8.5 · Align the two report evaluations with ADR-0011
+- **Prompts (exact):**
+  > read pr #107 comment
+
+- **Output used:** Applied the subsequent #111 decision. Removed the Match rating request and updated the evaluation tables, launch checklist and report draft.
+- **How it was tested or checked:** Checked the new main branch, report word count and both offline evaluations.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Archived experimental responses remain available. No new student data collected.

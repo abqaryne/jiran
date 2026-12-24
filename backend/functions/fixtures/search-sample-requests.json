@@ -1,0 +1,25 @@
+{
+  "about": "E8.1: 20 fictional housing requests for measuring Gemini's speed and its Malay and English reading. Requests and expected filters were drafted by the AI assistant on 22 Dec 2026 before any AI run; Ilham accepted 18 and flagged 5 and 15 on 24 Dec 2026. Ary confirmed both empty filters with unmatched phrases in PR #107. They are not survey answers and not the 50 requests of E8.5. Budgets are invented, not estimates of real rents. 'expected' lists only the filters that differ from an empty filter.",
+  "requests": [
+    {"id": 1, "group": "en", "language": "en", "text": "master room in Pantai Dalam under RM700", "expected": {"maxBudgetSen": 70000, "roomTypes": ["master"], "areaIds": ["pantai_dalam"]}},
+    {"id": 2, "group": "en", "language": "en", "text": "small room in Kerinchi for a girl, budget RM400 to RM550", "expected": {"minBudgetSen": 40000, "maxBudgetSen": 55000, "roomTypes": ["small"], "areaIds": ["kerinchi"], "genderFilter": "female"}},
+    {"id": 3, "group": "en", "language": "en", "text": "I need wifi and a washing machine, not more than 600 a month", "expected": {"maxBudgetSen": 60000, "amenities": ["wifi", "washing_machine"]}},
+    {"id": 4, "group": "en", "language": "en", "text": "medium room for a male student in Bangsar South with parking", "expected": {"roomTypes": ["medium"], "areaIds": ["bangsar_south"], "genderFilter": "male", "amenities": ["parking"]}},
+    {"id": 5, "group": "en", "language": "en", "text": "somewhere cheap and quiet near UM", "expected": {}},
+    {"id": 6, "group": "en", "language": "en", "text": "at most 20 minutes to my faculty, aircon please", "expected": {"amenities": ["aircon"], "maxTravelMinutes": 20}},
+    {"id": 7, "group": "en", "language": "en", "text": "room in Section 17 PJ or Kerinchi where I can cook, max RM650", "expected": {"maxBudgetSen": 65000, "areaIds": ["section_17_pj", "kerinchi"], "amenities": ["cooking_allowed"]}},
+    {"id": 8, "group": "en", "language": "en", "text": "medium or small room, at least RM300 but below RM500", "expected": {"minBudgetSen": 30000, "maxBudgetSen": 50000, "roomTypes": ["medium", "small"]}},
+    {"id": 9, "group": "ms", "language": "ms", "text": "bilik perempuan sahaja dekat Kerinchi, bajet RM450 sebulan", "expected": {"maxBudgetSen": 45000, "areaIds": ["kerinchi"], "genderFilter": "female"}},
+    {"id": 10, "group": "ms", "language": "ms", "text": "bilik utama di Pantai Dalam bawah RM800", "expected": {"maxBudgetSen": 80000, "roomTypes": ["master"], "areaIds": ["pantai_dalam"]}},
+    {"id": 11, "group": "ms", "language": "ms", "text": "cari bilik kecil untuk lelaki, sewa tidak lebih RM400", "expected": {"maxBudgetSen": 40000, "roomTypes": ["small"], "genderFilter": "male"}},
+    {"id": 12, "group": "ms", "language": "ms", "text": "bilik sederhana di Bangsar South, ada mesin basuh dan penghawa dingin", "expected": {"roomTypes": ["medium"], "areaIds": ["bangsar_south"], "amenities": ["washing_machine", "aircon"]}},
+    {"id": 13, "group": "ms", "language": "ms", "text": "perjalanan ke fakulti tidak lebih 15 minit, boleh memasak", "expected": {"amenities": ["cooking_allowed"], "maxTravelMinutes": 15}},
+    {"id": 14, "group": "ms", "language": "ms", "text": "sewa antara RM500 hingga RM700, ada tempat letak kereta", "expected": {"minBudgetSen": 50000, "maxBudgetSen": 70000, "amenities": ["parking"]}},
+    {"id": 15, "group": "ms", "language": "ms", "text": "nak bilik murah yang tenang dekat UM", "expected": {}},
+    {"id": 16, "group": "ms", "language": "ms", "text": "bilik di Seksyen 17 PJ untuk perempuan, ada wifi", "expected": {"areaIds": ["section_17_pj"], "genderFilter": "female", "amenities": ["wifi"]}},
+    {"id": 17, "group": "mixed", "language": "ms", "text": "cari room near LRT Universiti, male, max 500", "expected": {"maxBudgetSen": 50000, "genderFilter": "male"}},
+    {"id": 18, "group": "mixed", "language": "ms", "text": "nak master room kat Kerinchi, budget 750 je, ada aircond", "expected": {"maxBudgetSen": 75000, "roomTypes": ["master"], "areaIds": ["kerinchi"], "amenities": ["aircon"]}},
+    {"id": 19, "group": "mixed", "language": "en", "text": "small room bawah RM450 with wifi, girls only", "expected": {"maxBudgetSen": 45000, "roomTypes": ["small"], "genderFilter": "female", "amenities": ["wifi"]}},
+    {"id": 20, "group": "mixed", "language": "en", "text": "bilik medium in Pantai Dalam, 30 min to faculty max, boleh masak", "expected": {"roomTypes": ["medium"], "areaIds": ["pantai_dalam"], "amenities": ["cooking_allowed"], "maxTravelMinutes": 30}}
+  ]
+}

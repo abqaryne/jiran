@@ -1,65 +1,70 @@
 # Aaron report and demonstration drafts
 
-**AI-assisted draft — needs human review.** Aaron must revise these passages,
-complete his AI log, and explain the code before using them. They describe the
-current prototype, not a completed production product. Counts exclude headings,
-this notice and evidence notes. Section4 is Aaron's contribution; the final team
-section still needs the other owners' reviewed contributions.
+**AI-assisted draft, needs human review.** Aaron must revise these passages, complete the AI log and explain the code
+before using them. Rewritten on 23 Dec 2026 for the per-trip commute guide and the Cloudflare Worker. The text says
+what is built; it must be updated once the Worker is deployed and measured. Word counts exclude headings.
 
-## Section3: Architecture and design
+## Section 3: Architecture and design (limit 350 words)
 
 <!-- architecture-start -->
-Jiran uses a native Android application written in Java and a JavaScript backend. Android code, Firebase configuration and project documentation occupy separate repository folders. This structure separates interface responsibilities from calculations and infrastructure, while preserving a shared API contract for the team. The existing Firebase project supplies Authentication and Firestore; local development uses the demo project and loopback emulators.
+Jiran has three parts: a native Android app in Java, Firebase, and a small JavaScript server called `jiran-api` that runs as a Cloudflare Worker. All three use free plans, because the project has no budget. Firebase supplies sign-in and the Firestore database. The Worker does the work that a phone must not do alone.
 
-Authentication establishes identity through Firebase tokens rather than a user identifier supplied in request data. Local callable handlers reject anonymous and unverified requests. This verified email requirement does not establish Universiti Malaya affiliation. Production eligibility rules and access to listing, profile and timetable records still require agreed schemas and authorization. Private addresses and contact information must remain outside public responses until the required Connection exists.
+| Part | Responsibility |
+|---|---|
+| Android app | Screens, input checks, reading and writing the user's own data |
+| Firestore and Security Rules | Storing data and deciding who may read or write each document |
+| Worker | Routes and fares, publishing a Listing, creating a Connection, photo uploads, AI calls, nightly cleanup |
+| Outside services | openrouteservice (routes), Cloudinary (photos), Gemini (AI) |
 
-The commute design separates route retrieval, sourced pricing, emissions and monthly aggregation. Travel duration includes waiting or pickup time before checking class arrival. The monthly calculator selects the cheapest available mode that arrives on time, then adds room rent and the occupant's utilities share. Missing fares or schedules remain explicit unavailable states. Deposit is separate. Published emissions factors retain provenance and geographic limitations, preventing synthetic examples or foreign proxies from appearing as measured Malaysian results.
+Three decisions shape this design. First, keys stay on the server. The app never holds a key for routing, photos or AI, so nobody can extract one from the installed file.
 
-Matching uses deterministic weighted factors and stable ranking. Missing answers are reported explicitly, and the response exposes bounded explanations rather than unrestricted candidate profiles. Survey approval of weights and the production candidate reader remain pending. Typed Java response models copy data into immutable structures and support developer previews for normal, incomplete and empty results.
+Second, the server trusts the sign-in token, never a user ID in a request. For most requests the Worker passes the student's own token on to Firestore, so the same Security Rules protect data on both paths. Only four jobs use a server key: scoring Matches, creating a Connection, which opens contact details after both sides accept, publishing a Listing, and deleting expired data at night.
 
-The budget constraint changes deployment planning. Paid Functions and Google routing have not been activated. An isolated Worker experiment evaluates JavaScript compatibility, token verification, bounded requests and SQLite quota reservations. This candidate preserves Firebase Authentication and Firestore, but requires team approval before replacing the planned runtime. Continuous integration checks backend behavior, Android quality and the experiment separately. Local fixtures establish reproducibility; they do not establish live transit coverage, production security or the required search performance under concurrent load. These remaining gates are documented so implementation evidence remains distinguishable from architectural intent and team decisions still awaiting confirmation.
+Third, tested functions calculate commute estimates, Match scores and room price splits. The same inputs give the same results. Rules explain Matches at launch. AI interprets searches and reads agreements. Jiran checks and labels the AI output.
+
+The free plans also set limits. Commute results are shared between students in a cache that holds no user identity. Each student has a request limit, and the nightly cleanup works in small steps. Estimates that lack a source are shown as unavailable instead of zero. Public transport comes from published timetables rather than live arrivals, and road times are typical times without traffic. During development, everything runs on local emulators with fictional data, separate from the live project.
 <!-- architecture-end -->
 
-## Section4: Aaron's implementation contribution
+## Section 4: Aaron's implementation (limit 400 words)
 
 <!-- implementation-start -->
-The implemented backend foundation keeps calculations independent of Firebase transport and external routing providers. JavaScript modules handle commute timing, exact monetary arithmetic, emissions and match ranking. Emulator handlers expose synthetic scenarios so Android integration can be checked without paid services or private student data. Outside the guarded local environment, diagnostic and fixture endpoints are not exported.
+**Commute guide (FR4.1 to FR4.3).** For a Listing and the student's faculty, the server compares walking, public transport, e-hailing and driving for one trip, leaving now. Walking and road routes come from openrouteservice. Public transport uses a planner written for this project: it searches published bus and rail timetables and the UM shuttle schedule, then returns the steps to walk, board, change and alight. Money is stored in whole sen to avoid rounding errors. The app highlights the lowest known fare, and the shorter trip wins a tie. An unknown fare is shown as unavailable and never ranked as free. CO₂ is calculated per trip from published factors.
 
-The commute calculator compares walking, transit, e-hailing and driving against the class time. It distinguishes missing information from a valid route that arrives late. Monetary values use integer sen, with monthly trip assumptions and rounding. The selected on-time mode contributes to the room's true monthly cost; a missing qualifying mode produces an explanatory state instead of a fabricated total. The pricing layer requires explicit inputs for fares, fuel, parking, tolls and pickup time rather than supplying unsupported production defaults.
+**Match score (FR3.2).** The score compares seven questionnaire answers: sleep time, cleanliness, noise, cooking, smoking, pets and budget. Each answer gives a similarity, and a weighted average gives the score. The order is stable, and missing answers are listed instead of guessed. The current weights are placeholders until the survey result is applied.
 
-Emissions calculations use a versioned catalogue with publication provenance and gas-specific units. Mixed journeys sum available leg estimates and account for vehicle occupancy. Foreign factors require explicit acceptance of their proxy limitations. Missing distances or factors leave emissions unknown. Match scoring similarly stays deterministic: seven factors contribute weighted values, candidates receive stable ordering, and missing questionnaire answers remain visible. The formula is implemented, while survey-derived approval and production candidate authorization remain open.
+**Server routes.** The Worker creates a Connection only when Firestore shows an accepted request or Match. It publishes a Listing only if it has a photo, a vacant room with a price, and room prices within the total rent. The app removes location data from photos before upload. For the contract check it accepts only the team's fictional sample agreements, because the free AI plan is not private. A photo of an agreement is read on the phone, and only the text is sent.
 
-On Android, typed repositories and immutable response models connect the local callables to developer previews. The previews display mode comparisons, provenance, warnings, selected costs and match breakdowns. Incomplete and empty responses clear prior content. These screens support integration testing; Ary's final product interface remains a separate handoff. Authentication checks and native tests exercise local SDK calls, while backend tests cover validation, projection and calculation edge cases.
+**Nightly cleanup.** Contract results older than 30 days and Households past their retention date are deleted automatically. A review of this job found that a crafted document name could have pointed the deletion at another student's data. The fault was reproduced in a test and fixed.
 
-The free-runtime experiment bundles shared calculations into local workerd. Firebase-style token verification uses generated RSA keys in tests, bounded public-key fetching, response freshness and rotation cooldowns. Request bodies have byte and time limits. SQLite reservation tests check concurrent account and user limits, rollback, window boundaries and persistence after runtime restart. No live routing request or production deployment is represented by these results.
+**Testing.** The server routes were written test-first. The server has 759 automated tests. Further checks run the real Security Rules on emulators and confirm that signed-out users, unverified emails and strangers are refused. The same checks run in Cloudflare's own runtime, which revealed a setting that would have broken every AI call. Each pull request repeats the tests, Android checks and build automatically.
 
-Verification evidence includes automated backend tests, Android lint, Checkstyle, JVM tests and local emulator smoke checks. Updated continuous integration preserves Node22 and JDK25 while selecting basic GitHub caching. Production completion still depends on real route evidence, approved assumptions, secure data readers, measured load performance and team review. Aaron must inspect, modify where necessary, and explain this assisted implementation before claiming understanding or submitting the contribution.
+**Remaining gaps.** The server is deployed, but the routes have been tested only with simulated answers from routing, photo storage and AI. Performance with 100 users has not been measured. Most fares wait for the team to confirm their sources.
 <!-- implementation-end -->
 
-## Evidence to attach after human review
+## Evidence
 
-- Requirements: [FR3.2 and FR4.1–FR4.3](../../product/PRD.md); the canonical PRD's
-  NFR1 remains p95 below3s at100 concurrent users. The50/100-user wording in
-  AGENTS differs; keep both scenarios until the owner resolves it.
-- Implementation: [backend modules](../../../backend/functions/src),
-  [Java data models](../../../android/app/src/main/java/com/jiran/app/data),
-  [Worker experiment](../../../experiments/worker-feasibility/README.md).
-- Verification and remaining gates: [solo ledger](../../plans/2026-10-27-aaron-solo-work.md),
-  [API contracts](../../engineering/api-contracts.md), [AI log](../../ai-log/aaron.md).
-- Aaron's personal changes, commands run and understanding: **TODO (owner)**.
-  No survey, usability, QA or production performance outcome is claimed here.
+| Claim | Where |
+|---|---|
+| Commute, fares, CO₂ | `backend/functions/src/commute.js`, `commute-pricing.js`, `emissions.js`, `transit-planner.js`; PRs #57 to #60 |
+| Match score | `backend/functions/src/match.js` |
+| Server routes and cleanup | `backend/worker/`; PRs #70 to #76 |
+| Refused requests and Rules | `backend/scripts/worker-smoke.cjs`, `product-rules-smoke.cjs`, `household-rules-smoke.cjs` |
+| 759 tests | `npm test` in `backend/functions`, 23 Dec 2026; update the number before submission |
+| Aaron's own changes and understanding | **TODO (owner)** |
 
-## Technical implementation video:90-second rehearsal
+NFR1 in the [PRD](../../product/PRD.md) is p95 below 3 seconds at 100 concurrent users. It is not measured on the real search.
 
-| Time | Owner | Show and explain |
-|---|---|---|
-| 0:00–0:20 | Aaron | Open the local commute preview. Say: “This is synthetic emulator data. The backend compares four modes against class arrival time, then selects the cheapest qualifying mode.” Show selected mode, monthly total and unavailable states. |
-| 0:20–0:40 | Aaron | Show pricing/emissions modules and one focused test. Explain integer sen, sourced factors, proxy labels and missing-data handling. Use an actual observed result; do not describe a fixture fare as a real fare. |
-| 0:40–0:50 | Aaron | Show the typed Java repository and match breakdown. Explain that identity comes from Firebase and matching is deterministic; verified email alone does not prove UM eligibility. |
-| 0:50–1:10 | Ilham | Reserved20-second AI-flow contribution. **TODO (Ilham): supply a verified implementation, AI-generated label, fallback and evaluation example.** If unavailable at recording, identify the gap instead of staging a working feature. |
-| 1:10–1:30 | Aaron | Show actual CI results and the free-only research boundary. Say what is local, what is proposed, and what still needs route, authorization and load verification. End on the observed state; do not claim production completion. |
+## Video: technical implementation, 90 seconds (T3.1)
 
-Before recording, Aaron rehearses the70-second portion with a timer, checks that
-only synthetic data is visible, and replaces narration he cannot explain. Build
-and emulator commands are in [README](../../../README.md). This is a script, not evidence
-that a video was recorded or that another team member approved their segment.
+Aaron speaks for 70 seconds and Ilham for 20. Put the FR numbers on screen. Record on an emulator with fictional data.
+The live version needs the deployed Worker; until then use the local previews and say so.
+
+| Time | Speaker | Show | Say |
+|---|---|---|---|
+| 0:00–0:15 | Aaron | The architecture table | "Jiran is a Java Android app, Firebase, and a small server on Cloudflare. All keys stay on the server." |
+| 0:15–0:40 | Aaron | "Getting to [faculty]" on Room details (FR4.1, FR4.3) | "For each Room we compare four ways to reach your faculty, leaving now. These are estimates. If we do not know a fare, we say so; we never show zero." |
+| 0:40–0:55 | Aaron | Match list with its reasons (FR3.2) | "The match score is plain code. It compares seven answers, so the same answers always give the same score." |
+| 0:55–1:15 | Ilham | AI search or contract check (FR6.1, FR6.2) | [Ilham’s search demonstration](../ilham/t3.1.md#segment-4--ai-data-flow) covers the typed request, AI-generated label, manual fallback and separate evaluation. |
+| 1:15–1:30 | Aaron | A passing pull request on GitHub, then a refused request in the smoke test | "Every change runs the tests. Strangers and unverified accounts are refused, and we test that too." |
+
+Before recording, rehearse with a timer and replace any sentence you cannot explain. This is a script, not proof that a video exists.

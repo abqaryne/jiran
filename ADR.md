@@ -251,6 +251,12 @@ addresses" on the screen; match reasons send only the score breakdown from `matc
 team accepts the 18+ rule as a risk for a course project and notes it in the report. (4) "Not for consumer use" is written as a
 limitation in report section 6. (5) The PRD names the Gemini API free tier.
 
+**Update 2026-12-24 (Ary):** two features use AI: plain-language search (FR6.1) and the contract check (FR6.2). The match
+reasons (FR3.2) stay fixed sentences that code chooses from the score breakdown. One update can touch up to 100 Matches, and
+the free tier allows 500 requests a day for the whole project, shared with search and the contract check. FR3.2 does not
+change, because it asks for reasons, not for AI text. The student rating of AI reasons (E8.5) is no longer needed. The
+server module `explainMatch` and the app's reader for AI reasons stay in the code but the Worker does not call the AI for them.
+
 ## ADR-0012: The lecturer allows the project to be built fully with AI
 
 - **Status:** Accepted

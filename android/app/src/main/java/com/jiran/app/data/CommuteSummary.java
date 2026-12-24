@@ -7,13 +7,20 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Immutable, validated response for the local fixture preview, in the per-trip format (PRD Module 4, 11 Nov 2026):
+ * Immutable, validated response of the commute API or of the local fixture preview, in the per-trip format (PRD Module 4, 11 Nov 2026):
  * one-way time and fare per mode, no monthly total and no arrival-before-class logic.
  */
 public final class CommuteSummary {
     private static final List<String> MODES = Arrays.asList("walking", "transit", "e_hailing", "driving");
     private static final long MAX_SAFE_INTEGER = 9007199254740991L;
+    /** Fixture scenario, or null for a server estimate. */
     public final String scenarioId;
+    /** Faculty key the server used, or null for a fixture. */
+    public final String faculty;
+    /** ISO time the estimate is for, or null for a fixture. */
+    public final String departTime;
+    /** True when the origin is the centre of the area, not the Building. */
+    public final boolean originIsAreaCenter;
     /** "ok" when a mode has a known fare, "no_known_fare" otherwise. */
     public final String status;
     /** Lowest known one-way fare among available modes, or null. */
@@ -23,10 +30,23 @@ public final class CommuteSummary {
     public final List<Option> options;
 
     private CommuteSummary(Map<?, ?> raw) {
-        require("fixture".equals(raw.get("dataSource")) && Boolean.TRUE.equals(raw.get("isEstimate")));
+        require(Boolean.TRUE.equals(raw.get("isEstimate")));
         text(raw.get("assumptionVersion"));
-        scenarioId = text(raw.get("scenarioId"));
-        require(Arrays.asList("per-trip", "no-known-fare", "missing-data").contains(scenarioId));
+        if ("estimate".equals(raw.get("dataSource"))) {
+            scenarioId = null;
+            faculty = text(raw.get("faculty"));
+            departTime = text(raw.get("departTime"));
+            String precision = text(raw.get("originPrecision"));
+            require(Arrays.asList("area_center", "unspecified").contains(precision));
+            originIsAreaCenter = "area_center".equals(precision);
+        } else {
+            require("fixture".equals(raw.get("dataSource")));
+            scenarioId = text(raw.get("scenarioId"));
+            require(Arrays.asList("per-trip", "no-known-fare", "missing-data").contains(scenarioId));
+            faculty = null;
+            departTime = null;
+            originIsAreaCenter = false;
+        }
         status = text(raw.get("status"));
         require(raw.get("comparisonLimited") instanceof Boolean);
         comparisonLimited = (Boolean) raw.get("comparisonLimited");
@@ -124,6 +144,51 @@ public final class CommuteSummary {
         return (long) result;
     }
 
+    private static List<Step> steps(Map<?, ?> raw) {
+        if (!raw.containsKey("steps")) {
+            return Collections.emptyList();
+        }
+        require(raw.get("steps") instanceof List);
+        List<?> values = (List<?>) raw.get("steps");
+        require(values.size() <= 20);
+        List<Step> copy = new ArrayList<>();
+        for (Object value : values) {
+            copy.add(new Step(map(value)));
+        }
+        return Collections.unmodifiableList(copy);
+    }
+
+    /** One leg: a walk, or a ride from one stop to another. */
+    public static final class Step {
+        /** walk, bus, rail or shuttle. */
+        public final String type;
+        /** Stop names. Null at the start (the Listing) and at the end (the faculty). */
+        public final String from;
+        public final String to;
+        /** The next three are null for a walk. Times are ISO 8601 and scheduled, not live. */
+        public final String line;
+        public final String departTime;
+        public final String arriveTime;
+        public final long durationSeconds;
+        public final long distanceMetres;
+        /** True when the timetable gives no exact time at the stop. */
+        public final boolean isEstimated;
+
+        private Step(Map<?, ?> raw) {
+            type = text(raw.get("type"));
+            require(Arrays.asList("walk", "bus", "rail", "shuttle").contains(type));
+            boolean ride = !"walk".equals(type);
+            from = ride || raw.get("from") != null ? text(raw.get("from")) : null;
+            to = ride || raw.get("to") != null ? text(raw.get("to")) : null;
+            line = ride ? text(raw.get("line")) : null;
+            departTime = ride ? text(raw.get("departTime")) : null;
+            arriveTime = ride ? text(raw.get("arriveTime")) : null;
+            durationSeconds = number(raw.get("durationSeconds"));
+            distanceMetres = number(raw.get("distanceMetres"));
+            isEstimated = Boolean.TRUE.equals(raw.get("isEstimated"));
+        }
+    }
+
     public static final class Option {
         public final String mode;
         /** Why the mode has no route, or null when it is available. */
@@ -138,6 +203,8 @@ public final class CommuteSummary {
         public final String routeSource;
         public final List<String> warnings;
         public final Boolean trafficFallback;
+        /** Public transport legs in travel order; empty for other modes and when there is no trip. */
+        public final List<Step> steps;
 
         private Option(Map<?, ?> raw) {
             mode = text(raw.get("mode"));
@@ -146,6 +213,7 @@ public final class CommuteSummary {
             warnings = warnings(raw);
             require(!raw.containsKey("trafficFallback") || raw.get("trafficFallback") instanceof Boolean);
             trafficFallback = raw.containsKey("trafficFallback") ? (Boolean) raw.get("trafficFallback") : null;
+            steps = steps(raw);
             if ("unavailable".equals(raw.get("status"))) {
                 reason = text(raw.get("reason"));
                 require(Arrays.asList("missing_route", "missing_schedule", "missing_fare_assumption",

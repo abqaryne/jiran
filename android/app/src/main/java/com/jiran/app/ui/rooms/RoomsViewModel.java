@@ -43,6 +43,8 @@ public class RoomsViewModel extends ViewModel {
 
     private final List<VacantRoomCard> allRooms = new ArrayList<>();
     private final Map<String, Integer> travelMinutesByListing = new HashMap<>();
+    /** Only the newest lookup may change the list. */
+    private int commuteRequest;
     private final Set<String> savingRoomIds = new HashSet<>();
 
     public RoomsViewModel(RoomsRepository repository) {
@@ -91,6 +93,7 @@ public class RoomsViewModel extends ViewModel {
     }
 
     public void load() {
+        commuteRequest++;
         state.setValue(State.LOADING);
         errorReason.setValue(ErrorReason.NONE);
         repository.loadVacantRooms(new RoomsRepository.Callback<RoomsRepository.Loaded>() {
@@ -122,6 +125,18 @@ public class RoomsViewModel extends ViewModel {
         });
     }
 
+    private void storeEstimates(Map<String, CommuteLookup.Estimate> estimates) {
+        travelMinutesByListing.clear();
+        for (int i = 0; i < allRooms.size(); i++) {
+            VacantRoomCard card = allRooms.get(i);
+            CommuteLookup.Estimate estimate = estimates.get(card.listingId);
+            if (estimate != null) {
+                travelMinutesByListing.put(card.listingId, estimate.minutes);
+                allRooms.set(i, card.withCommute(estimate.minutes, estimate.distanceMetres));
+            }
+        }
+    }
+
     public void applyFilter(RoomFilter nextFilter) {
         RoomFilter resolved = nextFilter == null ? RoomFilter.empty() : nextFilter;
         filter.setValue(resolved);
@@ -136,6 +151,7 @@ public class RoomsViewModel extends ViewModel {
         applyFilter(RoomFilter.empty());
     }
 
+    /** Travel times are asked for only when the travel-time filter needs them (Ary, 23 Dec 2026). */
     private void applyCurrentFilter(RoomFilter active) {
         if (active.maxTravelMinutes == null) {
             publishFiltered(active);
@@ -153,27 +169,24 @@ public class RoomsViewModel extends ViewModel {
         }
         state.setValue(State.LOADING);
         errorReason.setValue(ErrorReason.NONE);
-        commuteLookup.estimateOneWayMinutes(new ArrayList<>(allRooms), faculty, new CommuteLookup.Callback() {
+        int request = ++commuteRequest;
+        commuteLookup.estimateOneWay(new ArrayList<>(allRooms), faculty, new CommuteLookup.Callback() {
             @Override
-            public void success(Map<String, Integer> listingMinutes) {
-                travelMinutesByListing.clear();
-                if (listingMinutes != null) {
-                    travelMinutesByListing.putAll(listingMinutes);
+            public void success(Map<String, CommuteLookup.Estimate> estimates) {
+                if (request == commuteRequest) {
+                    storeEstimates(estimates);
+                    publishFiltered(filter.getValue() != null ? filter.getValue() : active);
                 }
-                for (int i = 0; i < allRooms.size(); i++) {
-                    VacantRoomCard card = allRooms.get(i);
-                    Integer minutes = travelMinutesByListing.get(card.listingId);
-                    if (minutes != null) {
-                        allRooms.set(i, card.withCommute(minutes, card.commuteDistanceMeters));
-                    }
-                }
-                publishFiltered(active);
             }
 
             @Override
             public void failure(CommuteLookup.Problem problem) {
-                errorReason.setValue(ErrorReason.COMMUTE_UNAVAILABLE);
-                state.setValue(State.ERROR);
+                RoomFilter current = filter.getValue();
+                boolean stillNeeded = current != null && current.maxTravelMinutes != null;
+                if (request == commuteRequest && stillNeeded) {
+                    errorReason.setValue(ErrorReason.COMMUTE_UNAVAILABLE);
+                    state.setValue(State.ERROR);
+                }
             }
         });
     }

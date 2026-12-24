@@ -59,19 +59,6 @@ public final class RoomCardAdapter extends ListAdapter<VacantRoomCard, RoomCardA
             holder.cardView.setMeta(context.getString(R.string.rooms_listed_days_ago, item.areaName, days));
         }
 
-        if (item.hasCommuteEstimate()) {
-            holder.cardView.setCommute(context.getString(
-                    R.string.rooms_commute_estimate,
-                    item.commuteDurationMin,
-                    VacantRoomCard.formatDistance(item.commuteDistanceMeters),
-                    item.faculty));
-        } else if (item.faculty != null && !item.faculty.trim().isEmpty()) {
-            holder.cardView.setCommute(context.getString(
-                    R.string.rooms_commute_unavailable_faculty, item.faculty));
-        } else {
-            holder.cardView.setCommute(context.getString(R.string.rooms_commute_unavailable));
-        }
-
         holder.cardView.setSaved(item.saved);
         holder.cardView.setOnSaveClickListener(v -> listener.onSaveToggled(item));
         holder.cardView.setOnClickListener(v -> listener.onRoomSelected(item));
@@ -115,10 +102,7 @@ public final class RoomCardAdapter extends ListAdapter<VacantRoomCard, RoomCardA
                             && Objects.equals(oldItem.roomType, newItem.roomType)
                             && Objects.equals(oldItem.buildingName, newItem.buildingName)
                             && Objects.equals(oldItem.areaName, newItem.areaName)
-                            && Objects.equals(oldItem.photoUrl, newItem.photoUrl)
-                            && Objects.equals(oldItem.faculty, newItem.faculty)
-                            && Objects.equals(oldItem.commuteDurationMin, newItem.commuteDurationMin)
-                            && Objects.equals(oldItem.commuteDistanceMeters, newItem.commuteDistanceMeters);
+                            && Objects.equals(oldItem.photoUrl, newItem.photoUrl);
                 }
             };
 }

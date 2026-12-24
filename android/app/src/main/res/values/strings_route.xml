@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E4.4 Public transport route. -->
+<resources>
+    <string name="route_title">Public transport</string>
+    <string name="route_subtitle">To %1$s, leaving now</string>
+    <string name="route_loading">Loading the route</string>
+    <string name="route_map">Map of the route. The steps below say the same in words.</string>
+    <string name="route_map_failed">The map could not load. The steps below still work.</string>
+    <string name="route_error">Could not load the route. Check your internet and try again.</string>
+    <string name="route_none">No public transport trip was found for leaving now. Compare the other ways on the room page.</string>
+    <string name="route_unavailable">The step-by-step route is not available yet.</string>
+    <string name="route_leave">Leave</string>
+    <string name="route_arrive">Arrive</string>
+    <string name="route_per_trip">Per trip</string>
+    <string name="route_fare_unknown">Unknown</string>
+    <string name="route_summary">About %1$d min · %2$s</string>
+    <string name="route_no_change">no change</string>
+    <plurals name="route_changes">
+        <item quantity="one">%1$d change</item>
+        <item quantity="other">%1$d changes</item>
+    </plurals>
+    <string name="route_steps">Route</string>
+    <string name="route_walk_to">Walk to %1$s</string>
+    <string name="route_walk_detail">%1$d min · %2$s</string>
+    <string name="route_board">%1$s from %2$s</string>
+    <string name="route_bus">Bus %1$s</string>
+    <string name="route_rail">Train %1$s</string>
+    <string name="route_shuttle">UM shuttle %1$s</string>
+    <string name="route_wait">Wait about %1$d min</string>
+    <string name="route_ride">%1$d min ride, get off at %2$s at %3$s</string>
+    <plurals name="route_stops">
+        <item quantity="one">%1$d stop on the way: %2$s</item>
+        <item quantity="other">%1$d stops on the way: %2$s</item>
+    </plurals>
+    <string name="route_arrive_at">Arrive at %1$s</string>
+    <string name="route_scheduled">Scheduled</string>
+    <string name="route_estimated">Estimated</string>
+    <string name="route_note">All times and fares are estimates from timetables, not live. The map joins the stops with straight lines, not the real road.</string>
+    <string name="route_note_centre">The start is the centre of the area, not the exact building.</string>
+    <string name="route_see">See the route</string>
+</resources>
