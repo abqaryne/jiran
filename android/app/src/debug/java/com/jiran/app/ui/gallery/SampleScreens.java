@@ -3,6 +3,7 @@ package com.jiran.app.ui.gallery;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import androidx.fragment.app.Fragment;
+import com.jiran.app.data.AiReportRepository;
 import com.jiran.app.data.ChatRepository;
 import com.jiran.app.data.ConnectionGateway;
 import com.jiran.app.data.ContractCheckRepository;
@@ -20,6 +21,7 @@ import com.jiran.app.data.RoomCommuteGateway;
 import com.jiran.app.data.RoomDetailsRepository;
 import com.jiran.app.data.RoomRepository;
 import com.jiran.app.data.RoomsRepository;
+import com.jiran.app.data.SearchRequestRepository;
 import com.jiran.app.domain.contract.ContractFile;
 import com.jiran.app.domain.request.ConnectionRequest;
 import com.jiran.app.domain.rooms.RoomDetails;
@@ -42,6 +44,7 @@ import com.jiran.app.ui.notifications.NotificationsFragment;
 import com.jiran.app.ui.profile.PrivacyFragment;
 import com.jiran.app.ui.profile.ProfileFragment;
 import com.jiran.app.ui.profile.ProfileSetupActivity;
+import com.jiran.app.ui.rooms.PlainSearchFragment;
 import com.jiran.app.ui.rooms.RoomDetailsFragment;
 import com.jiran.app.ui.rooms.RoomsFragment;
 import com.jiran.app.ui.rooms.SavedRoomsFragment;
@@ -62,6 +65,7 @@ public final class SampleScreens {
 
     static {
         SCREENS.put(RoomsFragment.class.getName(), Rooms::new);
+        SCREENS.put(PlainSearchFragment.class.getName(), PlainSearch::new);
         SCREENS.put(SavedRoomsFragment.class.getName(), SavedRooms::new);
         SCREENS.put(RoomDetailsFragment.class.getName(), Details::new);
         SCREENS.put(MatchFragment.class.getName(), Matches::new);
@@ -128,6 +132,15 @@ public final class SampleScreens {
 
     public static final class Rooms extends RoomsFragment {
         @Override protected RoomsRepository createRepository() { return new SampleRoomsRepository(); }
+    }
+
+    /** Fixed, fictional answer; the rooms are the ones of the Rooms tab. */
+    public static final class PlainSearch extends PlainSearchFragment {
+        @Override protected SearchRequestRepository createRepository() { return SampleSearch.INSTANCE; }
+
+        @Override protected RoomsRepository createRoomsRepository() { return new SampleRoomsRepository(); }
+
+        @Override protected AiReportRepository createReportRepository() { return SampleAiReportRepository.INSTANCE; }
     }
 
     public static final class SavedRooms extends SavedRoomsFragment {
@@ -213,6 +226,8 @@ public final class SampleScreens {
 
     public static final class ContractResult extends ContractResultFragment {
         @Override protected ContractCheckRepository createRepository() { return SampleContractCheckRepository.INSTANCE; }
+
+        @Override protected AiReportRepository createReportRepository() { return SampleAiReportRepository.INSTANCE; }
     }
 
     public static final class MyListing extends MyListingFragment {

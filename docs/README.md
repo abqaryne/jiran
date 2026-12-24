@@ -18,6 +18,7 @@ docs/
 │   ├── schema.md             Firestore collections, fields, who may read and write (Gathan)
 │   └── transit-processing.md bounded GTFS processor
 ├── research/       dated evidence behind the numbers and the free-only stack
+│   ├── ai-evaluation.md            measured AI results for the report, with the rating sheet (E8.5)
 │   ├── commute-input-evidence.md   fares, fuel, parking, five route probes
 │   ├── emission-methodology.md     CO2 factors and sources
 │   ├── free-transit-evidence.md    official GTFS snapshot
