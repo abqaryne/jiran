@@ -110,7 +110,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E7.4](TASKS/E7/E7.4.md) | E7 - Household flow (Unit tab) | inreview | ui / logic | Dafi | 13 Dec | Move out |
 | [E7.5](TASKS/E7/E7.5.md) | E7 - Household flow (Unit tab) | backlog | logic / ui | Aly | 13 Dec | Recurring chores |
 | [E7.6](TASKS/E7/E7.6.md) | E7 - Household flow (Unit tab) | backlog | logic / ui | Aly | 13 Dec | House rules |
-| [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | inprogress | ai / process | Ilham | 8 Nov | Choose and set up the AI provider (E8.5 results recorded, Worker secret and review pending) |
+| [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | inprogress | ai / process | Ilham | 8 Nov | Choose and set up the AI provider (18 provider references accepted, two flagged for Ary, Worker secret and review pending) |
 | [E8.2](TASKS/E8/E8.2.md) | E8 - Private Contract Check flow | inprogress | ai | Ilham | 13 Dec | Sample agreements and the contract function (10 samples scored); Worker route for PDF and photo connected to the app and deployed (24 Dec 2026), in main via #98, no live check yet |
 | [E8.3](TASKS/E8/E8.3.md) | E8 - Private Contract Check flow | inprogress | ui / rules | Ilham | 20 Dec | Upload and result screens (failure and privacy fixes on branch, rows 1 and 4 and live verification pending) |
 | [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | inprogress | ai / ui | Ilham | 20 Dec | AI labels, reporting and local note recovery (rule-only Match writer) |

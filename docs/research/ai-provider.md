@@ -73,5 +73,5 @@ The questions and Ary's answers (8 Dec 2026) are in [2026-12-06-gemini-free-tier
 
 - The request format works: the 9 Dec 2026 smoke test used `systemInstruction`, `responseMimeType`, `responseJsonSchema` and the `x-goog-api-key` header, and got valid JSON back. `promptFeedback.blockReason` has not been seen live.
 - Latency from the deployed Worker, and at busy times of day. One smoke-test call took 13.7 s, so E3.5 stops each try after 6 s. Why two 3.8 Flash calls failed is not known.
-- The 20 requests and their expected answers were written by the AI assistant; Ilham has not checked them. The E8.5 expected filters also await human review.
+- Ilham reviewed all 20 provider examples on 24 Dec 2026. He accepted 18 and flagged #5 and #15 for Ary. Both ask for a cheap, quiet room near UM without a price or travel time. The original key has no structured filters for either request. Unmatched phrases are outside this score. The recorded measurements retain the original key. The E8.5 expected filters also await human review.
 - The 3.8 Flash free quota was not read.

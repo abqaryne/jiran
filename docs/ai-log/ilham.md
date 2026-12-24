@@ -587,3 +587,19 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** This entry identifies selected messages from Ilham. Task instructions generated for AI sessions elsewhere in the log remain distinct from his own words. Retention of a full conversation export is not verified. Appendix 2(b) still requires the owners’ reflections and a prompt completeness check.
+
+## 2026-12-24 · E8.1 · Provider reference review
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** E8.1 · Provider reference review
+- **Prompts (exact):**
+  > e8.1 done
+
+  > let ary answer
+
+- **Output used:** Updated the provider evidence and task status. Preserved the filters and historical scores.
+- **How it was tested or checked:** Matched the 20 exported provider IDs and decisions against the source examples.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No replacement answer supplied for #5 or #15. No personal export committed.
