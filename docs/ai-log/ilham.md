@@ -564,3 +564,26 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** Student ratings and human reference review are pending.
+
+## 2026-12-24 · Ilham’s project decisions and review confirmations · T4.2
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6). GPT-6-luna checked the 20 E8.1 examples.
+- **Task:** Record Ilham’s instructions and distinguish his decisions from AI-generated task prompts, checks and recommendations.
+- **Prompts (selected verbatim excerpts from Ilham):**
+  > Keep rule text only until Ary and Aaron decide.
+
+  > ask ary about this
+
+  > review the search samples
+
+  > so my prompts go into the ai logs.
+- **Output used:**
+  - **E6.3 · Match reasons.** Ilham kept rule-based text in the writer while the team decides how to handle two language preferences on one Match and up to 100 Matches per refresh. The Android work in [#84](https://github.com/abqaryne/jiran/pull/84) handles validated AI reasons if available.
+  - **E0.6 · Response formats.** Ilham referred the proposed response wrapper to Ary. [Ary confirmed the tested formats](https://github.com/abqaryne/jiran/pull/62#issuecomment-7993085244). Search and contract checks return fields directly. Match reasons use `aiGenerated` and `fallbackUsed` without `ok`. [#89](https://github.com/abqaryne/jiran/pull/89) records the decision.
+  - **E8.1 · Search samples.** The AI reviewer compared 20 requests with their expected filters. It flagged ambiguous budget boundaries and found no clear reference error. Ilham later confirmed completion with “e8.1 done”. Individual decisions and corrections were not supplied.
+  - **T1.1 · Survey.** Ilham confirmed “survey is distributed.” The distribution date, channels and reach were not recorded. This confirmation covers Ilham’s contribution only.
+- **How it was tested or checked:** Compared the quotations with Ilham’s messages and the contract decision with #62. All three AI contract example tests passed on #89. The [combined CI run](https://github.com/abqaryne/jiran/actions/runs/51524680436) passed Android, backend including emulator tests, and Worker checks.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** This entry identifies selected messages from Ilham. Task instructions generated for AI sessions elsewhere in the log remain distinct from his own words. Retention of a full conversation export is not verified. Appendix 2(b) still requires the owners’ reflections and a prompt completeness check.
