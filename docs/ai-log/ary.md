@@ -1778,3 +1778,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary). Be able to explain that the sample app swaps only the data source and is not in release builds.
 - **Limits:** the sample app proves the screens, not the server; a real Accept still waits for the Worker endpoint.
+
+## 2026-12-24 · T3.1 Sample data for the AI search
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** merge the finished PRs in order, and add the new AI search screen (E3.5) to the sample app.
+- **Prompts (exact):**
+  > oke merge sekarang, satu per satu
+- **Output used:** `SampleScreens` (AI search with a fixed answer, sample report sending). The sample test found the missing screen before PR #66 was merged.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed on Ilham's and Ary's work combined. The search was opened on the Pixel 9 emulator in the sample app. Not verified: a real AI answer, a physical phone.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the sample answer is always the same, whatever is typed.
