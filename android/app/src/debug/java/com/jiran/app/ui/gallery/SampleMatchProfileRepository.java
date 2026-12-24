@@ -8,6 +8,9 @@ final class SampleMatchProfileRepository implements MatchProfileRepository {
     static final SampleMatchProfileRepository INSTANCE = new SampleMatchProfileRepository();
     private MatchAnswers saved;
 
+    /** A new student: no question answered yet. */
+    void reset() { saved = null; }
+
     /** Fictional complete answers, so the preview opens on the Match list. */
     void fillSample() {
         MatchAnswers answers = new MatchAnswers();

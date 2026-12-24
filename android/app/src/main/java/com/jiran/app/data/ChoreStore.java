@@ -29,7 +29,7 @@ public final class ChoreStore {
 
     public static ChoreRotation schedule(Chore chore) {
         return new ChoreRotation(chore.rotation, chore.currentUid, chore.frequency,
-                chore.dueDate.toInstant().atZone(ZONE).toLocalDate(), chore.done);
+                chore.displayDate().toInstant().atZone(ZONE).toLocalDate(), chore.done);
     }
 
     private Household active(Transaction tx) throws FirebaseFirestoreException {

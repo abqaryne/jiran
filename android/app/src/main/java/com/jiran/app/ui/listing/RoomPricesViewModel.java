@@ -3,6 +3,7 @@ package com.jiran.app.ui.listing;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+import com.jiran.app.data.ListingPublisher;
 import com.jiran.app.data.RoomAllocation;
 import com.jiran.app.data.RoomRepository;
 import com.jiran.app.domain.listing.RoomPriceRule;
@@ -17,7 +18,7 @@ import java.util.UUID;
 
 /** FR2.1: retains edits across rotation; every room contributes regardless of occupancy. */
 public final class RoomPricesViewModel extends ViewModel {
-    public enum State { LOADING, EDITING, SAVING, SAVED, LOAD_ERROR, SAVE_ERROR, AUTH }
+    public enum State { LOADING, EDITING, SAVING, SAVED, PUBLISHING, PUBLISHED, LOAD_ERROR, SAVE_ERROR, PUBLISH_ERROR, AUTH }
     public static final class Row {
         public final String id;
         public final String type;
@@ -38,6 +39,7 @@ public final class RoomPricesViewModel extends ViewModel {
     }
 
     private final RoomRepository repository;
+    private final ListingPublisher publisher;
     private final String listingId;
     private final List<Row> rows = new ArrayList<>();
     private final MutableLiveData<Integer> changes = new MutableLiveData<>(0);
@@ -45,6 +47,7 @@ public final class RoomPricesViewModel extends ViewModel {
     private RoomRepository.Subscription subscription;
     private State state = State.LOADING;
     private RoomRepository.Problem problem;
+    private ListingPublisher.Problem publishProblem;
     private long rent;
     private long deposit = -1;
     private boolean configFallback = true;
@@ -52,9 +55,10 @@ public final class RoomPricesViewModel extends ViewModel {
     private boolean ended;
     private boolean dirty;
 
-    public RoomPricesViewModel(String listingId, RoomRepository repository) {
+    public RoomPricesViewModel(String listingId, RoomRepository repository, ListingPublisher publisher) {
         this.listingId = listingId;
         this.repository = repository;
+        this.publisher = publisher;
         subscription = repository.observeConfig(new RoomRepository.Callback<Map<String, ?>>() {
             @Override public void success(Map<String, ?> value) {
                 if (ended) { return; }
@@ -88,6 +92,7 @@ public final class RoomPricesViewModel extends ViewModel {
     public List<Row> rows() { return Collections.unmodifiableList(rows); }
     public State state() { return state; }
     public RoomRepository.Problem problem() { return problem; }
+    public ListingPublisher.Problem publishProblem() { return publishProblem; }
     public long rent() { return rent; }
     /** Deposit from step 1, or -1 when the repository did not provide it. Display only. */
     public long deposit() { return deposit; }
@@ -96,8 +101,11 @@ public final class RoomPricesViewModel extends ViewModel {
     public boolean dirty() { return dirty; }
     public boolean editable() { return !ended && state == State.EDITING; }
 
+    /** A server write is running, so the form must not be left or changed. */
+    public boolean busy() { return state == State.SAVING || state == State.PUBLISHING; }
+
     public void reload() {
-        if (ended || state == State.SAVING) { return; }
+        if (ended || busy() || state == State.PUBLISHED) { return; }
         state = State.LOADING;
         changed();
         repository.load(listingId, new RoomRepository.Callback<RoomRepository.Loaded>() {
@@ -206,6 +214,39 @@ public final class RoomPricesViewModel extends ViewModel {
                 changed();
             }
             @Override public void failure(RoomRepository.Problem value) { fail(value, State.SAVE_ERROR); }
+        });
+    }
+
+    /** The Rooms are saved and at least one vacant Room has a price; the server checks the stored draft again. */
+    public boolean canPublish() {
+        if (ended || (state != State.SAVED && state != State.PUBLISH_ERROR)) { return false; }
+        for (Row row : rows) {
+            Long price = Ringgit.toSen(row.price);
+            if (!row.occupied && price != null && price > 0) { return true; }
+        }
+        return false;
+    }
+
+    public void publish() {
+        if (!canPublish()) { return; }
+        state = State.PUBLISHING;
+        changed();
+        publisher.publish(listingId, new ListingPublisher.Callback() {
+            @Override public void published() {
+                if (ended) { return; }
+                state = State.PUBLISHED;
+                changed();
+            }
+            @Override public void failed(ListingPublisher.Problem value) {
+                if (ended) { return; }
+                if (value == ListingPublisher.Problem.AUTH) {
+                    endSession();
+                    return;
+                }
+                publishProblem = value;
+                state = State.PUBLISH_ERROR;
+                changed();
+            }
         });
     }
 

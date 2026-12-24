@@ -115,6 +115,19 @@ public class ChoresFlowTest {
         }
     }
 
+    @Test public void archivedChoreIsStillReadableAfterClosure() {
+        Intent intent = new Intent(runner.getTargetContext(), ChoresActivity.class)
+                .putExtra(ChoresActivity.HOME, "chores-closed");
+        try (ActivityScenario<ChoresActivity> screen = ActivityScenario.launch(intent)) {
+            visible(screen, R.id.name);
+            screen.onActivity(a -> {
+                assertEquals("Archived task", ((android.widget.TextView) a.findViewById(R.id.name)).getText().toString());
+                assertTrue(!a.findViewById(R.id.mark).isShown());
+                assertTrue(!a.findViewById(R.id.add).isEnabled());
+            });
+        }
+    }
+
     @Test public void memberAddsAndCompletesExactlyOnce() throws Exception {
         FirebaseAuth auth = FirebaseAuth.getInstance();
         ChoreStore store = new ChoreStore(HOME, auth.getUid());

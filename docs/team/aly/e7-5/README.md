@@ -39,3 +39,11 @@ From the repository root in another terminal, seed before each Android run. The 
     node backend/scripts/firestore-rule-check.cjs
     (cd android && ./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug)
     (cd backend/functions && npm test)
+
+## PR #94 follow-up · 24 December 2026
+
+On main db9ff8c plus the local E7.5 changes, Android lint, Checkstyle, both debug APKs and 518 unit tests passed. The first device attempt timed out and the AVD reported insufficient space. After space became available and boot completed, all three Android 17 ChoresFlowTest cases passed with zero skips, including reading an archived chore without edit controls.
+
+The 971 backend tests passed. The simulated crowded run used at most 44 requests including token acquisition. On demo-jiran, an invalid first item did not block seven valid notifications. The next run delivered three more, and a replay produced zero new notifications. After closure the archived record kept the date and required no further transaction reads. All 60 chore access cases passed. The general rules suite recorded 789 denials and 302 permissions.
+
+The shared Worker bundled with `npx --yes wrangler@4.153.0 deploy --dry-run --env production`. No deployment, real device delivery or live credentials were tested. Review the shared account's FCM permission and the hourly trigger before deployment.

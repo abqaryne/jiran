@@ -30,12 +30,20 @@ import java.util.List;
 public class UnitFragment extends Fragment {
     private static final String SUBTAB_KEY = "unit_subtab";
     private static final int TAB_MONEY = 0;
-    private static final int TAB_RULES = 2;
+    public static final int TAB_CHORES = 1;
+    public static final int TAB_RULES = 2;
 
     private FragmentUnitBinding binding;
     private UnitViewModel model;
     private int selectedSubTab = TAB_MONEY;
     private boolean leaving;
+
+    /** Opens on the Chores or House rules part. */
+    public static Bundle args(int subTab) {
+        Bundle args = new Bundle();
+        args.putInt(SUBTAB_KEY, subTab);
+        return args;
+    }
 
     protected UnitDataSource createDataSource() {
         return new FirestoreUnitDataSource();
@@ -53,7 +61,8 @@ public class UnitFragment extends Fragment {
                 return (T) new UnitViewModel(dataSource);
             }
         }).get(UnitViewModel.class);
-        selectedSubTab = savedInstanceState == null ? TAB_MONEY : savedInstanceState.getInt(SUBTAB_KEY, TAB_MONEY);
+        Bundle from = savedInstanceState != null ? savedInstanceState : getArguments();
+        selectedSubTab = from == null ? TAB_MONEY : from.getInt(SUBTAB_KEY, TAB_MONEY);
     }
 
     @Nullable
@@ -107,7 +116,9 @@ public class UnitFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
-        if (model.state() == UnitViewModel.State.LOADING && model.household() == null) {
+        // Also after "no Household": the student may have confirmed a move-in since this tab was last open.
+        if (model.household() == null && (model.state() == UnitViewModel.State.LOADING
+                || model.state() == UnitViewModel.State.NO_HOUSEHOLD)) {
             model.load();
         }
     }
@@ -163,6 +174,10 @@ public class UnitFragment extends Fragment {
         }
 
         Household household = model.household();
+        if (selectedSubTab == TAB_CHORES && household != null) {
+            selectedSubTab = TAB_MONEY;
+            binding.unitSubtabChores.performClick();
+        }
         boolean closed = household != null && "closed".equals(household.status);
         String name = household != null && household.name != null && !household.name.trim().isEmpty()
                 ? household.name : getString(R.string.unit_title);

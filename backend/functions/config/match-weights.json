@@ -1,0 +1,1 @@
+{"note":"Placeholders until the survey result (assumption #9). Change the version together with the weights.","version":"synthetic-v1","weights":{"sleep":2000,"cleanliness":2000,"noise":1000,"cooking":1000,"smoking":1500,"pets":1500,"budget":1000}}

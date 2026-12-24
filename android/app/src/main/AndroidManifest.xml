@@ -40,6 +40,16 @@
             android:theme="@style/Theme.Jiran" />
         <!-- Developer screen from the backend foundation. Debug builds open it from the "Jiran dev" launcher icon. -->
         <activity android:name=".ui.MainActivity" android:exported="true" />
+        <!-- E8.3: shares the photo of an agreement with the camera app. Only the cache folder "contract/". -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.contractfiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/contract_file_paths" />
+        </provider>
         <!-- The front door: reads the saved session and opens Welcome, Verify email or the product. -->
         <activity
             android:name=".ui.auth.LauncherActivity"

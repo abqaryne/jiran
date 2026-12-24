@@ -33,6 +33,11 @@ async function seed() {
       memberUids: ['Rina-test'], status: 'active'});
     batch.set(db.doc('households/' + householdId), {householdId, memberUids, hostUid: memberUids[0],
       name: 'Demo Household', inviteCode: 'TEST75', status: 'active', rules: [], createdAt: now, updatedAt: now});
+    batch.set(db.doc('households/chores-closed'), {householdId: 'chores-closed',
+      memberUids, hostUid: memberUids[0], status: 'closed', name: 'Former Household'});
+    batch.set(db.doc('chores/archived-demo'), {choreId: 'archived-demo', householdId: 'chores-closed',
+      task: 'Archived task', frequency: 'weekly', rotation: memberUids, currentUid: memberUids[0],
+      closedDueDate: new Date('2026-04-01T16:00:00Z'), done: false, createdAt: now, updatedAt: now});
     await batch.commit();
   } finally {
     await deleteApp(app);

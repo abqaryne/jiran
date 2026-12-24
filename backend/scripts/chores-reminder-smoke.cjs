@@ -30,8 +30,32 @@ async function check() {
     assert.equal(notifications.docs[0].data().recipientUid, 'B');
     await home.update({status: 'closed'});
     now.setUTCDate(4);
-    await run();
+    assert.equal((await run()).retired, 1);
+    const archived = (await chore.get()).data();
+    assert.equal(archived.dueDate, undefined);
+    assert.equal(archived.closedDueDate.toMillis(), updated.dueDate.toMillis());
+    const requests = [];
+    await runReminders({project, token: 'owner', now, request(url, init) {
+      requests.push(url);
+      return fetch(url, init);
+    }});
+    assert.ok(!requests.some(url => url.endsWith(':batchGet')));
     assert.equal((await inbox.get()).size, 1);
+
+    const active = db.collection('households').doc();
+    await active.set({memberUids: ['B', 'C'], status: 'active'});
+    // Same timestamp tests document name as the cursor tie-breaker.
+    for (let i = 0; i < 11; i++) {
+      const id = active.id + '_' + String(i).padStart(2, '0');
+      await db.doc('chores/' + id).set({...updated, householdId: active.id, choreId: id,
+        frequency: i === 0 ? 'invalid' : 'daily', dueDate: new Date('2026-04-03T16:00:00Z')});
+    }
+    const first = await run();
+    assert.equal(first.failed, 1);
+    assert.equal(first.notified, 7);
+    assert.equal((await run()).notified, 3);
+    assert.equal((await run()).notified, 0);
+    console.log('PASS: closed chore retired, invalid first chore isolated, next page resumed without duplicates');
     console.log('PASS: departed assignee skipped, one reminder across retries, none after closure');
   } finally {
     await deleteApp(app);

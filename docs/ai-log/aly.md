@@ -43,3 +43,16 @@ No entries yet.
 - **What the human changed or rejected:** TODO (Aly)
 - **What the human understands and can explain:** TODO (Aly)
 - **Limits:** No push or GitHub PR. Human review and live delivery verification pending.
+
+## 2026-12-24 · E7.5 review follow-up · FR5.2
+
+- **Human owner:** Aly Zakki Yaza
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Address the five comments on PR #94 in the Chores worktree.
+- **Prompts (exact):**
+  > Okay, let's start with E7.5 and fix all five issues from PR #94. Follow the master prompt, keep my T2.1 and E7.6 changes safe, and don't push anything yet.
+- **Output used:** Local main integration, Unit navigation, shared Worker scheduling and credentials, bounded paging, closed chore history, per-item error handling, tests and schema notes. [Review](https://github.com/abqaryne/jiran/pull/94#issuecomment-8019892714).
+- **How it was tested or checked:** [Test evidence](../team/aly/e7-5/README.md). Android lint, build, Checkstyle, 518 unit tests, 3 device tests after retry, 971 backend tests, emulator access and reminder suites and Wrangler dry run passed.
+- **What the human changed or rejected:** Not recorded.
+- **What the human understands and can explain:** TODO(Aly) confirm the request budget, cursor, archive and failure handling after review.
+- **Limits:** Simulated push only. Deployment and real FCM delivery unverified. The local main integration remains uncommitted.

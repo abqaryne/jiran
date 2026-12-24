@@ -17,15 +17,25 @@ import com.jiran.app.databinding.ActivityShellBinding;
 import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.JiranTabBar;
 import com.jiran.app.ui.profile.ProfileSetupActivity;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * The product shell (single-activity architecture). It hosts the navigation graph and the floating tab bar.
  * Screens are Fragments, one package per feature under ui/.
  */
 public class ShellActivity extends AppCompatActivity {
+    /** E9.2 screens cover the tab bar, like every screen opened from a tab. */
+    private static final List<Integer> GROUP_SCREENS = Arrays.asList(R.id.groupCreateFragment, R.id.groupJoinFragment,
+            R.id.groupFragment, R.id.groupInviteFragment, R.id.groupRequestsFragment, R.id.groupUnitFragment,
+            R.id.groupPricesFragment, R.id.groupReadyFragment, R.id.groupHostFragment,
+            R.id.evaluateFormFragment, R.id.evaluationFragment, R.id.evaluationCommuteFragment,
+            R.id.compareFragment, R.id.compareAddFragment, R.id.comparePickFragment);
 
     private ActivityShellBinding binding;
     private ProfileGate gate;
+
+    protected ProfileRepository createProfileRepository() { return new FirestoreProfileRepository(); }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,7 +50,7 @@ public class ShellActivity extends AppCompatActivity {
         }
         NavController navController = host.getNavController();
         bindTabs(navController);
-        gate = new ProfileGate(new FirestoreProfileRepository(), new ProfileGate.Listener() {
+        gate = new ProfileGate(createProfileRepository(), new ProfileGate.Listener() {
             @Override
             public void onOpenTabs() {
                 binding.gateError.setVisibility(View.GONE);
@@ -123,9 +133,10 @@ public class ShellActivity extends AppCompatActivity {
                 binding.tabBar.setVisibility(id == R.id.postListingFragment || id == R.id.roomPricesFragment
                         || id == R.id.myListingFragment || id == R.id.messagesFragment || id == R.id.requestDetailFragment
                         || id == R.id.matchQuestionsFragment || id == R.id.matchProfileFragment
+                        || id == R.id.contractUploadFragment || id == R.id.contractResultFragment
                         || id == R.id.chatFragment || id == R.id.roomDetailsFragment
-                        || id == R.id.profileFragment || id == R.id.privacyFragment
-                        || id == R.id.moveInFragment
+                        || id == R.id.notificationsFragment || id == R.id.profileFragment || id == R.id.privacyFragment
+                        || id == R.id.moveInFragment || id == R.id.transitRouteFragment || GROUP_SCREENS.contains(id)
                         ? View.GONE : View.VISIBLE);
             }
             if (id == R.id.homeFragment) {

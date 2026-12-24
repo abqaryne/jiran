@@ -1,12 +1,65 @@
-name = "jiran-listings"
+name = "jiran-api"
 main = "index.mjs"
 compatibility_date = "2026-10-23"
 
+# Default: local development with the emulators. Never deployed.
 [vars]
 MODE = "local"
 FIREBASE_PROJECT_ID = "demo-jiran"
+# ADR-0011: a setting, not code. The key is the secret GEMINI_API_KEY and never goes in this file.
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
-# No credentials or deploy scripts. Production activation requires team review.
+# Deploy with: wrangler deploy --env production
+# Secrets are set with `wrangler secret put <NAME> --env production` and never written here (see README.md).
+[env.production]
+name = "jiran-api"
+workers_dev = true
+
+# E7.2 retention cleanup: six short runs a night, 02:00 to 02:50 in Kuala Lumpur (Cron uses UTC). One of the five free triggers.
+[env.production.triggers]
+crons = ["0 * * * *"] # Chores only. Nightly cleanup remains paused pending review.
+
 [env.production.vars]
 MODE = "production"
 FIREBASE_PROJECT_ID = "jiran-mad"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+# Shared route facts without any user data. Wrangler creates the namespace at the first deploy.
+[[env.production.kv_namespaces]]
+binding = "COMMUTE_CACHE"
+
+# Commute requests per student per minute (engineering bound, protects the free routing quota).
+[[env.production.ratelimits]]
+name = "COMMUTE_LIMITER"
+namespace_id = "1001"
+
+[env.production.ratelimits.simple]
+limit = 20
+period = 60
+
+# Photo uploads per student per minute (engineering bound, protects the free Cloudinary quota).
+[[env.production.ratelimits]]
+name = "PHOTO_LIMITER"
+namespace_id = "1002"
+
+[env.production.ratelimits.simple]
+limit = 10
+period = 60
+
+# AI checks per student per minute (engineering bound, protects the free Gemini quota).
+[[env.production.ratelimits]]
+name = "AI_LIMITER"
+namespace_id = "1003"
+
+[env.production.ratelimits.simple]
+limit = 5
+period = 60
+
+# Match score updates per student per minute (engineering bound, protects the free Firestore quota).
+[[env.production.ratelimits]]
+name = "MATCH_LIMITER"
+namespace_id = "1004"
+
+[env.production.ratelimits.simple]
+limit = 5
+period = 60

@@ -1724,3 +1724,106 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** housemates can read a saved number even when sharing is off (Rules differ from the PRD, open point); no screen shows a Connection's number yet; Contract check and Notifications rows open nothing.
+
+## 2026-12-23 · E9.2 Group screens with sample data
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build the Group flow: create, join with a code, invite, join requests, pick a Unit, split options, status and checklist, choose the signer.
+- **Prompts (exact):**
+  > oke intinya lanjut dh kerjain semua
+  >
+  > intinya tugas kita coba kerjain semuanya dlu deh, pake data mock juga gapapa
+  >
+  > intinya aku pengen semuanya kyk udh bekerja secara frontend klo diklik muncul page ini, gitu gitu ya pake data mock dlu aja ya
+- **Output used:** `domain/group/*`, `data/GroupRepository.java`, debug and release `GroupSource.java`, debug `SampleGroupRepository.java`, `ui/group/*`, layouts, strings, navigation, changes in `MatchFragment`, `ChatFragment` and `ShellActivity`; `TASKS/E9/E9.2.md`. Claude chose the sample behaviour, people sharing rooms when there are more people than rooms, and swapping rooms.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (358 unit tests, 15 new). Walked the real app on the Pixel 9 emulator as a fictional student: join with an expired and a valid code, create, invite, accept, pick a Unit, swap rooms, equal split, choose the signer, confirm and leave. No backend file changed, so backend tests were not run. The release build was not made (it needs the live Firebase file); its one new file was compiled alone. Not verified: TalkBack, large fonts, the chat entry on a device, error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why any price change resets every acceptance and how the total stays exact.
+- **Limits:** nothing is saved on the server and the Group is lost when the app closes; no Rules or emulator tests in this part.
+
+## 2026-12-23 · E9.1 Evaluate form and result with sample data
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** row 2 of E9.1: the Evaluate form, the Room prices result and the commute page, opened from "Pick a Unit".
+- **Prompts (exact):** the same as the E9.2 entry above; no separate prompt.
+- **Output used:** `domain/unit/*`, `data/UnitEvaluationRepository.java`, debug and release `UnitEvaluationSource.java`, sample data, `ui/evaluate/*`, `TASKS/E9/E9.1.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (366 unit tests, 8 new). Walked in the real app on the Pixel 9 emulator: form errors, building picker, result, picking a room, a taken room, the commute page and attaching to a Group. No backend file changed, so backend tests were not run. Not verified: TalkBack, large fonts, rotation, editing a price on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the total must be exact and why one room holds one member.
+- **Limits:** travel times and people are fictional; nothing is saved on the server.
+
+## 2026-12-23 · E9.3 Compare Units with sample data
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** compare two or three Units side by side, add or remove Units, and use one as the Target Unit.
+- **Prompts (exact):** the same as the E9.2 entry above; no separate prompt.
+- **Output used:** `UnitComparison.java`, `CompareFragment.java`, `CompareAddFragment.java`, `ComparePickFragment.java`, changes in the Group and Evaluation screens and their sample data, `TASKS/E9/E9.3.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (370 unit tests, 4 new). Walked in the real app on the Pixel 9 emulator with three Units: table, remove, and use a Unit; the numbers matched the Evaluation result. No backend file changed, so backend tests were not run. Not verified: TalkBack, large fonts, rotation.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the screen shows no best Unit.
+- **Limits:** travel times, deposits and people are fictional.
+
+## 2026-12-23 · T3.1 Sample app, and E5.1 Accept opens the chat
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** a debug-only app in which every existing screen can be clicked through with fictional data; opening the chat right after Accept.
+- **Prompts (exact):**
+  > intinya aku pengen semuanya kyk udh bekerja secara frontend klo diklik muncul page ini, gitu gitu ya pake data mock dlu aja ya
+- **Output used:** `SampleShellActivity`, `SampleScreens` and new sample repositories in the debug source set; small hooks in `ShellActivity`, `ProfileSetupActivity` and `ProfileViewModelFactory`; the chat opening in `MessagesFragment`; the Unit tab loads again after a move-in (`UnitFragment`); `TASKS/E5/E5.1.md`, `TASKS/T3/T3.1.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (372 unit tests, 2 new). Walked the sample app on the Pixel 9 emulator: Rooms, Room details, Housemates, Messages, Accept from the list and from the detail, move-in, Unit, Profile, edit, My listing, New Listing. No backend file changed, so backend tests were not run. Not verified: TalkBack, large fonts, rotation.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain that the sample app swaps only the data source and is not in release builds.
+- **Limits:** the sample app proves the screens, not the server; a real Accept still waits for the Worker endpoint.
+
+## 2026-12-23 · E5.4 Notifications screen (row 2)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** the Notifications screen with a read state; each item opens its screen.
+- **Prompts (exact):** the same as the T3.1 entry above; no separate prompt.
+- **Output used:** `ui/notifications/*`, layout, strings, navigation, the entry in Profile, arguments in `MessagesFragment` and `UnitFragment`, sample notifications, `TASKS/E5/E5.4.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (377 unit tests, 5 new). Walked in the sample app on the Pixel 9 emulator: list, a message, back with the item read, a request. No backend file changed, so backend tests were not run. Not verified: the Firestore path on a device, TalkBack, large fonts, the empty and error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why a notification has no message text.
+- **Limits:** no push; the real list stays empty until the Worker writes notifications.
+
+## 2026-12-23 · E1.4 Home content
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** replace the Home placeholder with the real screen.
+- **Prompts (exact):** the same as the T3.1 entry above; no separate prompt.
+- **Output used:** `ui/home/*`, `fragment_home.xml`, `strings_home.xml`, sample Home, `TASKS/E1/E1.4.md`. Claude chose the order of the parts and to leave out the area name and the housemate post of the Figma frame.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (383 unit tests, 6 new). Walked in the sample app on the Pixel 9 emulator as a new student and after a move-in. This found and fixed that a swipe on the room list did not scroll the page. No backend file changed, so backend tests were not run. Not verified: the Firestore path on a device, TalkBack, large fonts, error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why each part loads on its own.
+- **Limits:** "Join a Household with a code" opens the Unit tab; joining itself is in PR #47.
+
+## 2026-12-23 · E4.4 Public transport route page (row 2)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** the route page with map and steps, on sample data.
+- **Prompts (exact):** the same as the T3.1 entry above; no separate prompt.
+- **Output used:** `ui/route/*`, `TransitRoute`, `TransitRouteGateway`, sample trip, MapLibre dependency, `TASKS/E4/E4.4.md`. Claude chose OpenFreeMap as the free tile provider (the PRD names MapLibre and free OpenStreetMap tiles, not the provider).
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (391 unit tests, 8 new). Walked in the sample app on the Pixel 9 emulator, also with the network off. No backend file changed, so backend tests were not run. Not verified: a real Worker answer, a physical phone, TalkBack, large fonts, rotation.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the lines are straight and why an unknown fare is not RM 0.
+- **Limits:** stops, lines, times and fares in the sample are fictional.
+
+## 2026-12-24 · T3.1 Sample data for the AI search
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** merge the finished PRs in order, and add the new AI search screen (E3.5) to the sample app.
+- **Prompts (exact):**
+  > oke merge sekarang, satu per satu
+- **Output used:** `SampleScreens` (AI search with a fixed answer, sample report sending). The sample test found the missing screen before PR #66 was merged.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed on Ilham's and Ary's work combined. The search was opened on the Pixel 9 emulator in the sample app. Not verified: a real AI answer, a physical phone.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the sample answer is always the same, whatever is typed.

@@ -97,7 +97,7 @@ public final class ChoresViewModel extends ViewModel {
                                     fail();
                                     return;
                                 }
-                                chores.sort(Comparator.comparing(c -> c.dueDate));
+                                chores.sort(Comparator.comparing(Chore::displayDate));
                                 state.setValue(State.READY);
                             });
                 });

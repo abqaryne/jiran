@@ -6,6 +6,7 @@ import com.jiran.app.data.ChatRepository;
 import com.jiran.app.domain.chat.ChatDraft;
 import com.jiran.app.domain.chat.ChatMessage;
 import com.jiran.app.domain.chat.ChatSummary;
+import com.jiran.app.domain.request.ConnectionRequest;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -52,6 +53,18 @@ final class SampleChatRepository implements ChatRepository {
         ended.add(text("e1", ME, "Thanks, I found a room already.", now - 3 * 24 * 60 * MINUTE));
         messages.put("sample-ended", ended);
         next = 0;
+    }
+
+    /** After an accept: opens a chat with the first name, which a Connection may see. All names are fictional. */
+    String connect(ConnectionRequest request) {
+        String name = request.initials.startsWith("H") ? "Hana" : request.initials.startsWith("M") ? "Mei Ling" : "Sofea";
+        if (!chats.containsKey(request.id)) {
+            chats.put(request.id, new Chat(request.id, request.otherUid, name, request.place, true));
+            List<ChatMessage> first = new ArrayList<>();
+            first.add(text("first", request.otherUid, request.message, request.createdAtMillis));
+            messages.put(request.id, first);
+        }
+        return request.id;
     }
 
     private static ChatMessage text(String id, String sender, String body, long at) {

@@ -1,4 +1,19 @@
 'use strict';
+const {createAdminTokens} = require('./admin-token');
+const CRON = '0 * * * *';
+// One OAuth request, cursor read, query and cursor write leave 46 subrequests.
+// Eight chores use at most 3 requests each before pushes. Reserve two pushes per chore.
+const PAGE = 8;
+const PUSH_LIMIT = 2;
+
+function createChoreSchedule({tokens = createAdminTokens({messaging: true}), request = fetch} = {}) {
+  return async (env, now) => {
+    if (env.MODE !== 'production' || env.FIREBASE_PROJECT_ID !== 'jiran-mad') {
+      throw new Error('Chore schedule is production only');
+    }
+    return runReminders({project: env.FIREBASE_PROJECT_ID, token: await tokens.get(env), now, request});
+  };
+}
 
 // Kuala Lumpur has a fixed UTC+8 offset. Keep in sync with Android ChoreRotation.
 const DAY = 86400000;
@@ -43,36 +58,74 @@ async function runReminders({project, token, now, request = fetch}) {
     return response.json();
   }
   const day = localDay(now);
+  const cursorPath = '/workerState/choreReminders';
+  const cursor = await api(cursorPath);
+  const after = cursor?.fields?.after?.arrayValue?.values;
   const due = await api(':runQuery', {structuredQuery: {from: [{collectionId: 'chores'}],
-    where: {fieldFilter: {field: {fieldPath: 'dueDate'}, op: 'LESS_THAN', value: time(start(day + 1))}}}});
-  const stats = {advanced: 0, notified: 0, sent: 0};
-  for (const {document: doc} of due) {
-    if (!doc) continue;
+    where: {fieldFilter: {field: {fieldPath: 'dueDate'}, op: 'LESS_THAN', value: time(start(day + 1))}},
+    orderBy: ['dueDate', '__name__'].map(fieldPath => ({field: {fieldPath}, direction: 'ASCENDING'})),
+    ...(after?.length ? {startAt: {values: after, before: false}} : {}), limit: PAGE + 1}});
+  const stats = {advanced: 0, notified: 0, sent: 0, retired: 0, failed: 0};
+  const page = due.map(row => row.document).filter(Boolean);
+  const docs = page.slice(0, PAGE);
+  for (const doc of docs) {
+    try {
+      await processChore(doc);
+    } catch {
+      stats.failed++; // No task text, tokens or member identifiers in logs.
+    }
+  }
+  // Advance even past failed, stale and already-notified entries. Wrap at the end.
+  if (page.length > PAGE || after?.length) {
+    const last = docs.at(-1);
+    const values = page.length > PAGE ? [last.fields.dueDate, {referenceValue: last.name}] : [];
+    const saved = await api(':commit', {writes: [{update: {name: root + cursorPath,
+      fields: {after: {arrayValue: {values}}}}, currentDocument: cursor
+        ? {updateTime: cursor.updateTime} : {exists: false}}]});
+    if (!saved) throw new Error('Reminder cursor changed');
+  }
+  return stats;
+
+  async function processChore(doc) {
     const f = doc.fields;
     const choreId = f.choreId?.stringValue;
     const householdId = f.householdId?.stringValue;
-    if (!id(choreId) || !id(householdId) || doc.name !== root + '/chores/' + choreId) continue;
+    if (!id(choreId) || !id(householdId) || doc.name !== root + '/chores/' + choreId) throw new Error('Invalid chore');
     const homeName = root + '/households/' + householdId;
     const read = await api(':batchGet', {documents: [doc.name, homeName], newTransaction: {readWrite: {}}});
-    if (!read) continue;
+    if (!read) return;
     const transaction = read.find(item => item.transaction)?.transaction;
     if (!transaction) throw new Error('Missing reminder transaction');
     const home = read.find(item => item.found?.name === homeName)?.found;
     const current = read.find(item => item.found?.name === doc.name)?.found;
-    if (home?.fields.status.stringValue !== 'active' || current?.updateTime !== doc.updateTime) {
-      await api(':rollback', {transaction});
-      continue;
+    if (home?.fields?.status?.stringValue === 'closed' && current?.updateTime === doc.updateTime) {
+      // Preserve history for members and retention cleanup, but remove the dueDate index entry.
+      const archived = await api(':commit', {transaction, writes: [{update: {name: doc.name,
+        fields: {closedDueDate: f.dueDate}}, updateMask: {fieldPaths: ['closedDueDate', 'dueDate']},
+        currentDocument: {updateTime: doc.updateTime}}]});
+      if (archived) stats.retired++;
+      return;
     }
-    const chore = {currentUid: f.currentUid.stringValue, frequency: f.frequency.stringValue,
-      rotation: users(f.rotation), dueDate: new Date(f.dueDate.timestampValue), done: f.done.booleanValue};
-    const next = advance(chore, users(home.fields.memberUids), now);
+    if (home?.fields?.status?.stringValue !== 'active' || current?.updateTime !== doc.updateTime) {
+      await api(':rollback', {transaction});
+      return;
+    }
+    let chore, next;
+    try {
+      chore = {currentUid: f.currentUid.stringValue, frequency: f.frequency.stringValue,
+        rotation: users(f.rotation), dueDate: new Date(f.dueDate.timestampValue), done: f.done.booleanValue};
+      next = advance(chore, users(home.fields.memberUids), now);
+    } catch (error) {
+      await api(':rollback', {transaction});
+      throw error;
+    }
     const uid = next.currentUid;
     const changed = chore.done !== next.done || chore.currentUid !== uid ||
       localDay(chore.dueDate) !== localDay(next.dueDate) || chore.rotation.join() !== next.rotation.join();
     const notify = localDay(next.dueDate) === day && now.getTime() >= start(day).getTime() + 8 * 3600000;
     if (!changed && !notify) {
       await api(':rollback', {transaction});
-      continue;
+      return;
     }
 
     // A concurrent completion or move-out invalidates this commit. Retry on the next tick.
@@ -94,13 +147,13 @@ async function runReminders({project, token, now, request = fetch}) {
       writes.push({update: {name: root + '/notifications/' + notificationId, fields},
         currentDocument: {exists: false}});
     }
-    if (!await api(':commit', {transaction, writes})) continue;
+    if (!await api(':commit', {transaction, writes})) return;
     if (changed) stats.advanced++;
-    if (!notify) continue;
+    if (!notify) return;
     stats.notified++;
-    if (local) continue;
+    if (local) return;
     const devices = await api('/users/' + uid + '/fcmTokens');
-    for (const device of devices?.documents || []) {
+    for (const device of (devices?.documents || []).slice(0, PUSH_LIMIT)) {
       const address = device.fields.token?.stringValue;
       if (!address) continue;
       const response = await request('https://fcm.googleapis.com/v1/projects/jiran-mad/messages:send',
@@ -110,6 +163,5 @@ async function runReminders({project, token, now, request = fetch}) {
       else console.warn('Chore delivery failed', response.status);
     }
   }
-  return stats;
 }
-module.exports = {advance, runReminders};
+module.exports = {advance, runReminders, createChoreSchedule, CRON};
