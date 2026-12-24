@@ -21,6 +21,8 @@ public final class MatchQuestionsViewModel extends ViewModel {
     private int index;
     private boolean dirty;
     private boolean closeAfterSave;
+    /** Something was saved since the questions opened. */
+    private boolean saved;
     private String budgetMinText = "";
     private String budgetMaxText = "";
 
@@ -138,7 +140,7 @@ public final class MatchQuestionsViewModel extends ViewModel {
     public void close() {
         if (busy()) { return; }
         if (!dirty) {
-            state = State.CLOSED;
+            leave(State.CLOSED);
             changed();
             return;
         }
@@ -152,10 +154,11 @@ public final class MatchQuestionsViewModel extends ViewModel {
         repository.save(answers.copy(), new MatchProfileRepository.Callback<Void>() {
             @Override public void success(Void ignored) {
                 dirty = false;
+                saved = true;
                 if (closeAfterSave) {
-                    state = State.CLOSED;
+                    leave(State.CLOSED);
                 } else if (last()) {
-                    state = State.DONE;
+                    leave(State.DONE);
                 } else {
                     index++;
                     state = State.READY;
@@ -167,6 +170,12 @@ public final class MatchQuestionsViewModel extends ViewModel {
                 changed();
             }
         });
+    }
+
+    /** One score update when the student leaves, not one for each question of a retake. */
+    private void leave(State end) {
+        state = end;
+        if (saved && answers.complete()) { repository.answersFinished(); }
     }
 
     private boolean editable() { return state == State.READY || state == State.SAVE_ERROR; }

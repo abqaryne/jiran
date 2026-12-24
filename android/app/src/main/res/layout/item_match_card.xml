@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   E6.4 Match card (Figma "Match · Results"): initials, faculty and year, score or "Not enough data", up to two
-  rule reasons, then Pass and Connect (or the request state). Match-stage fields only: no name, area or budget.
+  reasons, then Pass and Connect (or the request state). Match-stage fields only: no name, area or budget.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

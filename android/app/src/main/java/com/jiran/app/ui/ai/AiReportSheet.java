@@ -15,8 +15,10 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jiran.app.R;
 import com.jiran.app.data.AiReportRepository;
 import com.jiran.app.data.FirestoreAiReportRepository;
@@ -37,6 +39,13 @@ public final class AiReportSheet extends BottomSheetDialogFragment {
 
     private SheetAiReportBinding binding;
     private AiReportViewModel model;
+    private FirebaseAuth auth;
+    private final FirebaseAuth.AuthStateListener listener = ignored -> {
+        if (!model.currentAccount()) {
+            if (binding != null) { binding.getRoot().setVisibility(View.INVISIBLE); }
+            dismissAllowingStateLoss();
+        }
+    };
 
     /** @param outputId the ID of the output, or null when it has none; only a contract check's ID is ever sent */
     public static void show(Fragment host, AiReportRepository repository, AiFeature feature, @Nullable String outputId) {
@@ -47,6 +56,7 @@ public final class AiReportSheet extends BottomSheetDialogFragment {
         Bundle args = new Bundle();
         args.putString(ARG_FEATURE, feature.stored);
         args.putString(ARG_OUTPUT, outputId);
+        args.putBoolean("production", repository instanceof FirestoreAiReportRepository);
         sheet.setArguments(args);
         sheet.show(manager, TAG);
     }
@@ -55,16 +65,37 @@ public final class AiReportSheet extends BottomSheetDialogFragment {
         return new ViewModelProvider(activity, new ViewModelProvider.Factory() {
             @NonNull @Override @SuppressWarnings("unchecked")
             public <T extends ViewModel> T create(@NonNull Class<T> type) {
-                return (T) new AiReportViewModel(repository);
+                return (T) new AiReportViewModel(repository, activity.getNoBackupFilesDir().toPath());
             }
-        }).get(AiReportViewModel.class);
+        }).get("aiReport:" + (repository instanceof FirestoreAiReportRepository ? "user:" : "preview:")
+                + repository.account(), AiReportViewModel.class);
     }
 
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
-        model = viewModel(requireActivity(), new FirestoreAiReportRepository());
+        AiReportRepository repository = new FirestoreAiReportRepository();
+        if (requireArguments().getBoolean("production")) {
+            auth = FirebaseAuth.getInstance();
+        } else {
+            // Preview repositories exist only in memory. Never send a restored preview to Firestore.
+            repository = (report, callback) -> callback.failed(AiReportRepository.Problem.FAILED);
+        }
+        model = viewModel(requireActivity(), repository);
         model.open(AiFeature.fromStored(requireArguments().getString(ARG_FEATURE)),
                 requireArguments().getString(ARG_OUTPUT));
+    }
+
+    @Override public void onStart() {
+        super.onStart();
+        if (auth != null) {
+            listener.onAuthStateChanged(auth);
+            auth.addAuthStateListener(listener);
+        }
+    }
+
+    @Override public void onStop() {
+        if (auth != null) { auth.removeAuthStateListener(listener); }
+        super.onStop();
     }
 
     @NonNull @Override public Dialog onCreateDialog(@Nullable Bundle state) {
@@ -94,6 +125,14 @@ public final class AiReportSheet extends BottomSheetDialogFragment {
             @Override public void afterTextChanged(Editable text) { model.type(text.toString()); }
         });
         binding.aiReportSend.setOnClickListener(button -> model.send());
+        binding.aiReportDiscard.setOnClickListener(button -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.ai_report_discard_title)
+                .setMessage(R.string.ai_report_discard_message)
+                .setNegativeButton(R.string.report_close, null)
+                .setPositiveButton(R.string.ai_report_discard, (dialog, which) -> {
+                    model.discard();
+                    render();
+                }).show());
         model.changes().observe(getViewLifecycleOwner(), ignored -> render());
     }
 
@@ -116,12 +155,17 @@ public final class AiReportSheet extends BottomSheetDialogFragment {
         }
         binding.aiReportNoteLayout.setEnabled(!busy);
         binding.aiReportSend.setEnabled(model.canSend());
+        binding.aiReportDiscard.setVisibility(model.canDiscard() ? View.VISIBLE : View.GONE);
+        binding.aiReportDiscard.setEnabled(model.canDiscard());
         binding.aiReportSend.setText(busy ? R.string.report_sending : R.string.report_send);
         AiReportRepository.Problem problem = model.problem();
         binding.aiReportProblem.setVisibility(problem == null ? View.GONE : View.VISIBLE);
         if (problem != null) {
-            binding.aiReportProblem.setText(getString(problem == AiReportRepository.Problem.SIGN_IN
-                    ? R.string.ai_report_sign_in : R.string.ai_report_failed));
+            int message = R.string.ai_report_failed;
+            if (problem == AiReportRepository.Problem.SIGN_IN) { message = R.string.ai_report_sign_in; }
+            if (problem == AiReportRepository.Problem.UNCONFIRMED) { message = R.string.ai_report_unconfirmed; }
+            if (problem == AiReportRepository.Problem.LOCAL_DISCARD) { message = R.string.ai_report_discard_failed; }
+            binding.aiReportProblem.setText(getString(message));
         }
     }
 
