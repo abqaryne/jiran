@@ -493,9 +493,7 @@ response metadata (`assumptionVersion`) remain caller/integration responsibiliti
 
 ## AI functions (E3.5, E6.3, E8.2)
 
-These shapes are copied from Ilham's merged code; `ai-contract-examples.test.js` fails if the code and the examples differ. **Ilham's
-agreement to them as the final contract: `not recorded`.** They are server modules; no Worker route calls them yet. None of them throws.
-`reason` is `invalid-input`, `unchecked-output`, `not-a-sample` or a reason of `gemini-client.js` (`quota`, `not-configured`, `provider-error`, ...).
+The examples below are tested by `ai-contract-examples.test.js`. Ary confirmed the direct response fields on [#62](https://github.com/abqaryne/jiran/pull/62#issuecomment-7993085244). Internal functions can return `invalid-input`, `unchecked-output`, `not-a-sample` or a Gemini client failure.
 
 **Difference from the starting shape in E0.6:** the fields sit directly in the answer, not inside `data`, and `explainMatch` has no `ok`,
 because it always has rule reasons to fall back on. The app checks `aiGenerated` to show the **AI-generated** label.
@@ -519,6 +517,19 @@ On failure the app opens the manual filters. `status` is present only after an H
 ```json
 {"ok":false,"reason":"quota","status":429,"aiGenerated":false}
 ```
+
+Worker route (E3.5, `backend/worker/search.js`, **needs human review by Aaron, not deployed**): `POST /search-request` with
+`Authorization: Bearer <Firebase ID token>` and JSON holding exactly `text` (1 to 300 characters) and `language` (`en` or `ms`), at most
+2,048 bytes. The Worker verifies the token and applies the shared AI_LIMITER per student. Every answer is `no-store`.
+
+| Status | Body | Meaning |
+|---|---|---|
+| 200 | the success response above | filters to confirm |
+| 503 | `{"ok":false,"reason":"timeout","aiGenerated":false}` | the AI failed; Gemini's own status is not returned |
+| 401 / 403 | `{"error":"authentication-required"}` / `{"error":"um-student-required"}` | no valid token / not a verified UM student |
+| 400, 404, 405, 408, 413, 415 | `{"error":"..."}` | the request is not as described |
+| 429 | `{"error":"too-many-requests"}` | student rate limit reached |
+| 503 | `{"error":"..."}` | Google's public keys could not be loaded, or the environment is wrong |
 
 ### `explainMatch` (`match-reasons.js`)
 

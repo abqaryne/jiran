@@ -91,7 +91,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E3.2](TASKS/E3/E3.2.md) | E3 - Find a Room flow | inprogress | ui / logic | Gathan | 3 Dec | Filters; Room rent budget and one-way travel time |
 | [E3.3](TASKS/E3/E3.3.md) | E3 - Find a Room flow | qa | api / logic | Aaron | start now, due 29 Nov | Per-trip commute modes and basic transit instructions; most fares wait for assumptions #3 to #5 |
 | [E3.4](TASKS/E3/E3.4.md) | E3 - Find a Room flow | inprogress | logic / ui | Aaron | 4 Dec | One-way estimate: server, cache and app data built; deployed (23 Dec 2026); Ary removed the travel time from the card, the line on the card still has to go (Ary); a live estimate is not verified |
-| [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search |
+| [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search (E3.2 filters checked, survey requests pending) |
 | [E4.1](TASKS/E4/E4.1.md) | E4 - Room Details flow | qa | ui | Ary | 4 Dec | Room details; rent separate from per-trip commute |
 | [E4.2](TASKS/E4/E4.2.md) | E4 - Room Details flow | inprogress | ui | Ary | 7 Dec | Card on Room details built with sample data; waits for Aaron's endpoint and instructions |
 | [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | qa | ui / rules | Ary | 7 Dec | Send a request to the Host; sheet built, opens from Room details (E4.1) |
@@ -113,8 +113,8 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | inprogress | ai / process | Ilham | 8 Nov | Choose and set up the AI provider |
 | [E8.2](TASKS/E8/E8.2.md) | E8 - Private Contract Check flow | inprogress | ai | Ilham | 13 Dec | Sample agreements and the contract function; Worker route for PDF and photo connected to the app and deployed (24 Dec 2026), not merged, no live check yet |
 | [E8.3](TASKS/E8/E8.3.md) | E8 - Private Contract Check flow | inprogress | ui / rules | Ilham | 20 Dec | Upload and result screens |
-| [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | backlog | ai / ui | Ilham | 20 Dec | AI labels and reporting a wrong result |
-| [E8.5](TASKS/E8/E8.5.md) | E8 - Private Contract Check flow | backlog | ai / research | Ilham | 20 Dec | AI evaluation for the report |
+| [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | inprogress | ai / ui | Ilham | 20 Dec | AI labels and reporting a wrong result |
+| [E8.5](TASKS/E8/E8.5.md) | E8 - Private Contract Check flow | inprogress | ai / research | Ilham | 20 Dec | AI evaluation for the report ([tables](docs/team/ilham/e8.5-report.md) ready, reference review and ratings pending) |
 | [E9.1](TASKS/E9/E9.1.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / logic | Gathan | 17 Dec | Evaluate any unit; Gathan Row 1 implementation recorded, Ary Row 2 remains pending |
 | [E9.2](TASKS/E9/E9.2.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / persistence | Ary | 19 Dec | Group screens built with sample data; saving waits for Gathan's `groups` fields and the code function |
 | [E9.3](TASKS/E9/E9.3.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui | Ary | 20 Dec | Compare Units; Room prices and separate per-trip commute |

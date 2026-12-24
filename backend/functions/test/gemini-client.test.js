@@ -119,3 +119,10 @@ test('a blocked prompt becomes blocked', async () => {
     {status: 200}));
   expect(await result).toEqual({ok: false, reason: 'blocked'});
 });
+
+test('uses redirect "manual", the only safe value Cloudflare accepts, and treats a redirect as a failure', async () => {
+  const {fetchImpl, result} = call(() => new Response(null, {status: 302, headers: {location: 'https://example.com'}}));
+  expect(await result).toEqual({ok: false, reason: 'provider-error', status: 302});
+  expect(fetchImpl.mock.calls[0][1].redirect).toBe('manual');
+  expect(fetchImpl).toHaveBeenCalledTimes(1);
+});
