@@ -18,7 +18,9 @@ public final class SamplePostFragment extends PostListingFragment {
     @Override protected void openRooms(String listingId) {
         startActivity(new android.content.Intent(requireContext(), RoomPricesPreviewActivity.class));
     }
-    @Override protected ListingGateway createGateway() {
+    @Override protected ListingGateway createGateway() { return sample(); }
+
+    static ListingGateway sample() {
         return new ListingGateway() {
             private final Handler main = new Handler(Looper.getMainLooper());
             @Override public void create(Map<String, Object> input, Callback callback) {

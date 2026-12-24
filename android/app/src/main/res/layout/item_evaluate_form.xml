@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E9.1 the four facts of an Evaluation (Figma "Evaluate unit · Form"). Own IDs, so a rotation restores each field. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/evaluate_building_layout"
+        style="@style/Widget.Jiran.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_12"
+        android:hint="@string/evaluate_building">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/evaluate_building"
+            style="@style/Widget.Jiran.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusable="false"
+            android:inputType="none"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/evaluate_rent_layout"
+        style="@style/Widget.Jiran.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_12"
+        android:hint="@string/evaluate_rent">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/evaluate_rent"
+            style="@style/Widget.Jiran.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/evaluate_deposit_layout"
+        style="@style/Widget.Jiran.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_12"
+        android:hint="@string/evaluate_deposit">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/evaluate_deposit"
+            style="@style/Widget.Jiran.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_20"
+        android:accessibilityHeading="true"
+        android:text="@string/evaluate_rooms"
+        android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+    <LinearLayout
+        android:id="@+id/evaluate_steppers"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        android:id="@+id/evaluate_rooms_error"
+        style="@style/Widget.Jiran.ProfileFieldError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/evaluate_rooms_error"
+        android:visibility="gone" />
+</LinearLayout>

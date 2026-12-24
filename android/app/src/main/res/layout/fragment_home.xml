@@ -1,45 +1,319 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home tab placeholder. The Log out button is temporary: it moves to Profile and settings (E10.1). -->
+<!--
+  E1.4 Home (Figma "Home" 13:63): greeting with messages, notifications and profile; Get started until the housemate
+  questions are answered; the two ways in for a student without a Household, or the Unit; and the newest vacant Rooms.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/color_bg_surface"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="@dimen/screen_margin">
+    android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/title"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/top_bar_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/spacing_12">
+
+        <ImageView
+            android:layout_width="@dimen/avatar_small"
+            android:layout_height="@dimen/avatar_small"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_logo" />
+
+        <TextView
+            android:id="@+id/home_hello"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_8"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/home_title"
+            android:textAppearance="@style/TextAppearance.Jiran.Title" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/home_messages"
+            style="@style/Widget.Jiran.IconButton.Soft"
+            android:layout_width="@dimen/icon_button_size"
+            android:layout_height="@dimen/icon_button_size"
+            android:layout_marginEnd="@dimen/spacing_8"
+            android:contentDescription="@string/messages_open"
+            app:icon="@drawable/ic_chat_bubble" />
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/spacing_8">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/home_notifications"
+                style="@style/Widget.Jiran.IconButton.Soft"
+                android:layout_width="@dimen/icon_button_size"
+                android:layout_height="@dimen/icon_button_size"
+                android:contentDescription="@string/notifications_title"
+                app:icon="@drawable/ic_notifications" />
+
+            <View
+                android:id="@+id/home_notifications_dot"
+                android:layout_width="@dimen/spacing_12"
+                android:layout_height="@dimen/spacing_12"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_dot_brand"
+                android:elevation="@dimen/elevation_raised"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/home_profile"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:contentDescription="@string/own_profile_title"
+            android:foreground="?attr/selectableItemBackgroundBorderless">
+
+            <com.jiran.app.ui.common.AvatarView
+                android:id="@+id/home_avatar"
+                android:layout_width="@dimen/avatar_medium"
+                android:layout_height="@dimen/avatar_medium"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/home_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/color_bg_ground"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/tab_content_bottom">
+
+      <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/home_title"
-        android:textAppearance="@style/TextAppearance.Jiran.Headline" />
+        android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_8"
-        android:text="@string/coming_soon"
-        android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+        <LinearLayout
+            android:id="@+id/home_start"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:background="@color/color_bg_surface"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin"
+            android:visibility="gone">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/my_listing" style="@style/Widget.Jiran.Button.Soft"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:minHeight="@dimen/touch_target_min" android:text="@string/my_listing_title" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/home_start_title"
+                android:textAppearance="@style/TextAppearance.Jiran.Section" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/messages" style="@style/Widget.Jiran.Button.Soft"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_8"
-        android:minHeight="@dimen/touch_target_min" android:text="@string/messages_open"
-        app:icon="@drawable/ic_chat_bubble" app:iconTint="@color/color_text_primary" />
+            <com.jiran.app.ui.common.StepProgressView
+                android:id="@+id/home_start_progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/log_out"
-        style="@style/Widget.Jiran.Button.Soft"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_24"
-        android:text="@string/home_log_out" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/spacing_12"
+                    android:layout_weight="1"
+                    android:text="@string/home_start_body"
+                    android:textAppearance="@style/TextAppearance.Jiran.Body" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/home_start_action"
+                    style="@style/Widget.Jiran.Button.Ink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_start_action" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_unit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:background="@color/color_bg_surface"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin"
+            android:visibility="gone">
+
+            <com.jiran.app.ui.common.ListRowView
+                android:id="@+id/home_unit_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_door_front"
+                app:rowShowChevron="true"
+                app:rowShowDivider="false"
+                app:rowSubtitle="@string/home_unit_body"
+                app:rowTitle="@string/unit_title" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_find"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:background="@color/color_bg_surface"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/home_find_room"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_outline"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_12">
+
+                    <ImageView
+                        android:layout_width="@dimen/icon_button_size"
+                        android:layout_height="@dimen/icon_button_size"
+                        android:background="@drawable/bg_icon_circle"
+                        android:importantForAccessibility="no"
+                        android:padding="@dimen/spacing_8"
+                        android:src="@drawable/ic_bed"
+                        app:tint="@color/color_text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        android:text="@string/home_find_room"
+                        android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_find_room_body"
+                        android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/home_find_housemates"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="@dimen/spacing_12"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_outline"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:orientation="vertical"
+                    android:padding="@dimen/spacing_12">
+
+                    <ImageView
+                        android:layout_width="@dimen/icon_button_size"
+                        android:layout_height="@dimen/icon_button_size"
+                        android:background="@drawable/bg_icon_circle"
+                        android:importantForAccessibility="no"
+                        android:padding="@dimen/spacing_8"
+                        android:src="@drawable/ic_group"
+                        app:tint="@color/color_text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_12"
+                        android:text="@string/home_find_housemates"
+                        android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_find_housemates_body"
+                        android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/home_join"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_4"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/home_join_code"
+                android:textAppearance="@style/TextAppearance.Jiran.Label"
+                android:textColor="@color/color_brand_primary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_rooms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:background="@color/color_bg_surface"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin">
+
+            <com.jiran.app.ui.common.SectionHeaderView
+                android:id="@+id/home_rooms_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:headerAction="@string/home_see_all"
+                app:headerTitle="@string/home_new_rooms" />
+
+            <ProgressBar
+                android:id="@+id/home_rooms_progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_margin="@dimen/spacing_24"
+                android:contentDescription="@string/home_rooms_loading" />
+
+            <com.jiran.app.ui.common.InfoBannerView
+                android:id="@+id/home_rooms_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/home_rooms_retry"
+                style="@style/Widget.Jiran.Button.Soft"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:text="@string/shell_gate_retry"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/home_rooms_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8" />
+        </LinearLayout>
+      </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

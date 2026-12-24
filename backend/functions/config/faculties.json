@@ -1,0 +1,91 @@
+{
+  "source": "OpenStreetMap contributors (ODbL 1.0), read through Overpass on 2026-12-23",
+  "precision": "mapped building or campus point, not a verified entrance; needs human review",
+  "faculties": {
+    "fsktm": {
+      "latitude": 3.128407,
+      "longitude": 101.650494,
+      "osm": "way/992791286"
+    },
+    "engineering": {
+      "latitude": 3.117474,
+      "longitude": 101.655102,
+      "osm": "way/992791287"
+    },
+    "business_economics": {
+      "latitude": 3.118603,
+      "longitude": 101.652755,
+      "osm": "way/995983171"
+    },
+    "arts_social_sciences": {
+      "latitude": 3.121088,
+      "longitude": 101.65185,
+      "osm": "relation/14768850"
+    },
+    "science": {
+      "latitude": 3.124108,
+      "longitude": 101.653808,
+      "osm": "relation/13828714"
+    },
+    "law": {
+      "latitude": 3.11799,
+      "longitude": 101.661219,
+      "osm": "way/996093251"
+    },
+    "medicine": {
+      "latitude": 3.115191,
+      "longitude": 101.652865,
+      "osm": "node/9197859038"
+    },
+    "education": {
+      "latitude": 3.120145,
+      "longitude": 101.652388,
+      "osm": "relation/14768851"
+    },
+    "built_environment": {
+      "latitude": 3.116326,
+      "longitude": 101.655202,
+      "osm": "way/992791288"
+    },
+    "dentistry": {
+      "latitude": 3.111231,
+      "longitude": 101.653193,
+      "osm": "way/996093253"
+    },
+    "pharmacy": {
+      "latitude": 3.115289,
+      "longitude": 101.651872,
+      "osm": "node/9197859029"
+    },
+    "nursing": {
+      "latitude": 3.114537,
+      "longitude": 101.652818,
+      "osm": "node/9199438809"
+    },
+    "languages_linguistics": {
+      "latitude": 3.122429,
+      "longitude": 101.65092,
+      "osm": "way/1031983519"
+    },
+    "creative_arts": {
+      "latitude": 3.121143,
+      "longitude": 101.657003,
+      "osm": "node/9197859028"
+    },
+    "sport_exercise": {
+      "latitude": 3.130039,
+      "longitude": 101.659698,
+      "osm": "node/9197859039"
+    },
+    "islamic_studies": {
+      "latitude": 3.132887,
+      "longitude": 101.657413,
+      "osm": "way/996053340"
+    },
+    "malay_studies": {
+      "latitude": 3.124755,
+      "longitude": 101.652482,
+      "osm": "node/9197840692"
+    }
+  }
+}

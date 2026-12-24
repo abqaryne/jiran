@@ -1,0 +1,23 @@
+FICTIONAL SAMPLE AGREEMENT - written by the Jiran team for testing the contract check (E8.2).
+All names, places and amounts are invented. This is not a real contract.
+
+ROOM TENANCY AGREEMENT 02
+
+1. Parties
+This agreement is between Landlord B (the Landlord) and Tenant B (the Tenant).
+2. Room and term
+The Tenant rents one small room at Pangsapuri Sampel, Jalan Contoh 2, Kuala Lumpur, for 12 months from the move-in date.
+3. Rent
+The rent is RM 450 per month. The Landlord may increase the rent at any time during the term by giving 7 days' notice.
+4. Deposit
+The Tenant pays a deposit of two months' rent. The deposit will be returned within a reasonable time after the tenancy ends, less any deductions.
+5. Repairs
+The Tenant pays for all repairs in the room, including the air conditioner, the water heater and the wiring, whatever the cause.
+6. Utilities
+Electricity and water are shared equally between the tenants of the unit, according to the monthly bills.
+7. Use of the room
+The room is for the Tenant's own residence only. Subletting is not allowed.
+8. Early termination
+If the Tenant leaves before the end of the term, the Tenant loses the whole deposit and must also pay the rent for the rest of the term.
+9. Keys
+The Tenant receives one room key and one main door key, and returns them when the tenancy ends.

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Unit tab shell & tabs -->
+    <string name="unit_tab_money">Money</string>
+    <string name="unit_tab_chores">Chores</string>
+    <string name="unit_tab_rules">House rules</string>
+    <string name="unit_loading">Loading your Household…</string>
+    <string name="unit_retry">Try again</string>
+    <string name="unit_close">Close</string>
+    <string name="unit_error_title">Something went wrong</string>
+
+    <!-- No Household state -->
+    <string name="unit_no_household_title">You are not in a Household yet</string>
+    <string name="unit_no_household_body">Start a Household with the people you already live with, join one with a code, or find a room.</string>
+    <string name="unit_create_household">Create a Household</string>
+    <string name="unit_create_household_desc">Already living together? Name your Unit and invite housemates.</string>
+    <string name="unit_join_code">Join with a code</string>
+    <string name="unit_join_code_soon">Invite code redemption arrives in E7.2 Row 2.</string>
+    <string name="unit_find_room">Find a room</string>
+
+    <!-- Create Household sheet -->
+    <string name="unit_create_sheet_title">Create a Household</string>
+    <string name="unit_name_hint">Unit name</string>
+    <string name="unit_name_error">Enter a Unit name (1–100 characters).</string>
+    <string name="unit_create_submit">Create</string>
+
+    <!-- Money dashboard -->
+    <string name="unit_balance_card_label">Your net balance</string>
+    <string name="unit_balance_owed_to_you">You are owed %1$s</string>
+    <string name="unit_balance_you_owe">You owe %1$s</string>
+    <string name="unit_balance_settled">All settled up</string>
+    <string name="unit_balance_note">Jiran tracks who owes whom. No payments are processed in the app.</string>
+    <string name="unit_closed_banner">This Household is closed and read-only for 6 months.</string>
+    <string name="unit_add_expense">Add expense</string>
+    <string name="unit_view_balances">Balances &amp; settle up</string>
+    <string name="unit_expenses_header">Expenses</string>
+    <string name="unit_expenses_empty_title">No expenses yet</string>
+    <string name="unit_expenses_empty_body">Add rent, utilities, or groceries to see who owes whom.</string>
+    <string name="unit_expense_paid_by">Paid by %1$s</string>
+    <string name="unit_expense_share_count">Split %1$d ways</string>
+    <string name="unit_expense_mark_settled">Mark settled</string>
+    <string name="unit_expense_delete">Delete</string>
+    <string name="unit_status_settled">Settled</string>
+    <string name="unit_status_unsettled">Unsettled</string>
+    <string name="unit_status_closed">Closed</string>
+
+    <!-- Chores / House rules P1 placeholders -->
+    <string name="unit_chores_empty_title">Chores coming soon</string>
+    <string name="unit_chores_empty_body">Recurring chore rotation is part of E7.5 (P1).</string>
+    <string name="unit_rules_empty_title">House rules coming soon</string>
+    <string name="unit_rules_empty_body">Shared house rules and acceptances are part of E7.6 (P1).</string>
+
+    <!-- Add expense sheet -->
+    <string name="add_expense_title">Add expense</string>
+    <string name="add_expense_name_hint">Title (e.g. Electricity bill)</string>
+    <string name="add_expense_amount_hint">Amount (RM)</string>
+    <string name="add_expense_paid_by_label">Who paid</string>
+    <string name="add_expense_split_mode_label">How to split</string>
+    <string name="add_expense_mode_equal">Equal</string>
+    <string name="add_expense_mode_amount">By amount</string>
+    <string name="add_expense_mode_percent">By percent</string>
+    <string name="add_expense_custom_hint_amount">%1$s (RM)</string>
+    <string name="add_expense_custom_hint_percent">%1$s (%%)</string>
+    <string name="add_expense_save">Save expense</string>
+    <string name="add_expense_amount_error">Enter a valid amount greater than RM 0.</string>
+    <string name="add_expense_percent_error">Enter valid percentages (0–100, up to 2 decimals) summing to 100%.</string>
+    <string name="add_expense_custom_amount_error">Enter valid RM amounts for each member summing to the total.</string>
+
+    <!-- Balances sheet -->
+    <string name="balances_title">Balances &amp; settle up</string>
+    <string name="balances_members_header">Net balance</string>
+    <string name="balances_transfers_header">Suggested transfers</string>
+    <string name="balances_transfers_empty">Everyone is settled up.</string>
+    <string name="balances_transfer_line">%1$s pays %2$s</string>
+    <string name="balances_owed">Owed %1$s</string>
+    <string name="balances_owes">Owes %1$s</string>
+    <string name="balances_settled">Settled</string>
+    <string name="balances_note">Fewest transfers calculated from unsettled expenses. Mark expenses settled once paid outside the app.</string>
+
+    <!-- Move out sheet (E7.4) -->
+    <string name="move_out_action">Move out</string>
+    <string name="move_out_title">Move out</string>
+    <string name="move_out_confirm_copy">Leave this Household? Your share of expenses up to today stays in the record. Settle what you owe before you leave. You will lose access to the chat, chores and rules.</string>
+    <string name="move_out_last_member_banner">You are the last member. Moving out will close this Household (kept read-only for 6 months).</string>
+    <string name="move_out_unsettled_warning">You have an unsettled balance (%1$s). It stays recorded until settled, and you keep read-only access to your own history.</string>
+    <string name="move_out_settled_ok">Your balance is settled (RM 0).</string>
+    <string name="move_out_handover_label">Hand over the Host role</string>
+    <string name="move_out_handover_hint">Ask a housemate if they agree to take over as Host, or choose Nobody to close the Listing.</string>
+    <string name="move_out_handover_required">Choose a housemate who agreed to be Host, or select Nobody (close Listing).</string>
+    <string name="move_out_handover_none">Nobody (close Listing)</string>
+    <string name="move_out_room_note">Your Room becomes vacant at its previous price. Other members\' prices only change if each accepts.</string>
+    <string name="move_out_submit">Confirm move out</string>
+    <string name="move_out_close_household">Close Household</string>
+
+    <!-- Join Household sheet (E7.2 Row 2) -->
+    <string name="join_household_title">Join with a code</string>
+    <string name="join_household_desc">Enter the 6-character invite code shared by your housemate (valid 7 days).</string>
+    <string name="join_household_code_hint">Invite code (e.g. AB12CD)</string>
+    <string name="join_household_code_error">Enter a valid 6-character code (A–Z, 0–9).</string>
+    <string name="join_household_submit">Join Household</string>
+</resources>

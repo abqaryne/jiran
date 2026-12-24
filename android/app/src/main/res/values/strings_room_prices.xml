@@ -37,7 +37,15 @@
     <string name="room_prices_empty">Add the Rooms in this Unit to get started.</string>
     <string name="room_prices_ready">Edit each Room price below.</string>
     <string name="room_prices_saving">Saving all Rooms together…</string>
-    <string name="room_prices_saved">Rooms saved. Your Listing remains a private draft.</string>
+    <string name="room_prices_saved">Rooms saved. Your Listing is still a private draft. Publish it so UM students can find it.</string>
+    <string name="room_prices_saved_no_vacant">Rooms saved as a private draft. To publish, at least one Room must be vacant and have a price.</string>
+    <string name="room_prices_edit">Edit Rooms</string>
+    <string name="room_prices_publish">Publish Listing</string>
+    <string name="room_prices_publishing">Publishing your Listing…</string>
+    <string name="room_prices_published">Published. UM students can find your vacant Rooms for 30 days.</string>
+    <string name="room_prices_publish_incomplete">Not published. The Listing needs a photo, a vacant Room with a price, and Room prices within the Unit rent. If you changed it elsewhere, open it again.</string>
+    <string name="room_prices_publish_error">Publishing was not confirmed. Check your connection and try again; your Rooms are saved.</string>
+    <string name="room_prices_publish_unavailable">Publishing is not available in this version of the app. Your Rooms are saved as a private draft.</string>
     <string name="room_prices_load_error">Could not load this draft and all its Rooms. Check your connection and try again.</string>
     <string name="room_prices_save_error">Save was not confirmed. Your edits are still here. Reload to check the saved Rooms before trying again.</string>
     <string name="room_prices_conflict">This draft changed elsewhere. Reload the saved Rooms before editing again.</string>

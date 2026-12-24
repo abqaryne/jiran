@@ -1473,6 +1473,21 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why Rules cannot check the sum over all Rooms and where that check will live.
 - **Limits:** the total over all Rooms is still only checked by the app (server check is E2.2 subtask 3, with publication). The footer says "Save Rooms", not "Publish listing". Large fonts and TalkBack not checked. Gathan has not read these changes (needs human review).
 
+## 2026-12-08 · Answer Ilham's Gemini free-tier questions (E8.1)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** summarise Ilham's five questions on the Gemini free-tier terms and record Ary's answers.
+- **Prompts (exact):**
+  > ilham ada buat update?
+  >
+  > ikut rekomendasi kamu aja, Q3 pilih B
+- **Output used:** an "Answers" section in `docs/team/ilham/2026-12-06-gemini-free-tier-questions.md` on `feature/e8.1-ai-provider`: Q1 A, Q2 agreed, Q3 B (Ary's choice), Q4 agreed, Q5 Ilham edits the PRD. Claude recommended Q1, Q2, Q4 and Q5; Ary decided Q3.
+- **How it was tested or checked:** documentation only; no tests run. The Gemini terms quoted by Ilham were not re-read by Claude (not verified).
+- **What the human changed or rejected:** Ary chose B for Q3 instead of the recommended A. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the contract check uses sample agreements only.
+- **Limits:** the ADR, PRD and task-file updates are Ilham's work and are not done here.
+
 ## 2026-12-08 · Review Gathan's PR #22: only the Host closes a Household
 
 - **Human owner:** Ary
@@ -1607,3 +1622,208 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** no Connection is created until Aaron's Worker endpoint exists; the Group parts of "Housemates · Your group" wait for E9.2; reasons are rule text until E6.3.
+
+## 2026-12-16 · E5.2 Chat and viewing
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** merge PR #27 (E6.4), then build E5.2: Messages · Chats, the chat screen, viewing proposals, "Add to this chat", Arrange a viewing, and the `chats` Security Rules.
+- **Prompts (exact):**
+  > lanjut task yang bisa kita kerjain apalagi
+  >
+  > merge #27 dlu, trus lanjut E5.2
+- **Output used:** merged PR #27 on Ary's request; `domain/chat/*` (`ChatMessage`, `ChatDraft`, `ChatText`, `Viewing`, `ChatSummary`), `ChatRepository`, `FirestoreChatRepository`, `ChatPhotoGateway`, `ui/chat/*` (`ChatFragment`, `ChatAdapter`, `ChatAddSheet`, `ChatViewingSheet`, `ChatViewModel`, `ChatListViewModel`, `ChatRows`, `ChatFormat`), the Chats tab in `MessagesFragment` (now the default tab), layouts, `strings_chat.xml`, navigation, the offline chats in "Messages and requests preview (offline)"; `chats` Rules in `backend/firestore.rules`, `backend/scripts/chat-rules.cjs`, updated section 4 of `product-rules-smoke.cjs`; `TASKS/E5/E5.2.md` (constraints, states, Access table, status `qa`), `TASK.md`, `docs/engineering/schema.md` (chat ID is the pair ID; message `kind`, `viewingAt`, `replyTo`). Claude chose: one chat per Connection with the pair ID, immutable messages with "suggest another time" as a new proposal pointing at the old one, read-only chats after the Connection ends, photos as an "Open photo" button, and leaving the private agreement card out because the task's constraints forbid contract files in a chat.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (242 unit tests, 17 new); `backend/functions` `npm test` passed (414); emulator smoke passed (483 denials, 153 permissions; section 4b adds 33 denials and 14 permissions). Walked through the offline preview on the Pixel 9 emulator (chats list, chat, confirm, send, add drawer, date and time pickers, proposal, ended chat); this found and fixed a cut-off "Suggest another time" button and the send button touching the field border. Not verified: signed-in Firestore paths, photos, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no chat opens for real until Aaron's Worker writes `connections`; photos need a Worker upload route; the agreement card waits for Ary's decision; chat deletion after 30 days has no job on the free plan.
+
+## 2026-12-22 · Review and merge the team's open PRs (#29–#38) · review
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** review the ten open teammate PRs against AGENTS.md and their task files, post review comments, merge the ready ones in order, explain the single-value budget rule in #32 and record Ary's decision.
+- **Prompts (exact):**
+  > coba kamu cek pr pr yang temen aku udh buat deh
+  >
+  > coba tulis komennya dalam bahasa inggris dan yang boleh di merge itu berarti harus dibenerin dlu atau gimana?
+  >
+  > coba langsung taro commentnya di pr nya deh. buat yang catetan kecil itu gimana ya? apa nanti aja?
+  >
+  > Merge in order
+  >
+  > Merge #28
+  >
+  > rumus budget itu gimana? apa yang perlu kita putusin? bukan udh di comment?
+  >
+  > terima usulan aaron, merge #32
+- **Output used:** English review comments posted on PRs #29–#38. Claude read the diffs and found: #38 writes `notifications` from the app although the Rules deny `create` (left open, changes requested); #32 changes the match score rule (Ary accepted it). Merged #29, #34, #36, #37, #31, #35, #30, #33, #28 and #32. For #36 and #37 Claude merged `main` into the branches to resolve an append conflict in `docs/ai-log/ilham.md` (both entries kept) and pushed the merge commits. Added the budget decision to `TASKS/E6/E6.2.md` (commit on PR #32).
+- **How it was tested or checked:** CI passed on every PR before its merge. On main after the merges: `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (291 unit tests); `npm test` passed (545 before #32, 556 after); emulator smoke passed (483 denials, 153 permissions) before #32. Not verified: the app on a device after the merges, and the emulator smoke after #32 (backend tests only).
+- **What the human changed or rejected:** Ary chose option A (accept Aaron's budget rule) and decided small notes do not block a merge. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why #38 cannot work under the current Rules and why a single-value budget scored 0 before #32.
+- **Limits:** the review read code; it did not run each PR's feature. Small notes (emulator tests for `savedRooms` and `fcmTokens`, #35 walkthrough and Figma screenshots, Malay text check, contract samples check, filter field names) are left to their owners before QA. #38 stays open.
+
+## 2026-12-22 · E4.1 Room details and Report listing
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.5)
+- **Task:** build E4.1: the Room details screen (photos, price, Host initials, public address, terms, amenities, request bar, share, save, commute placeholder, rooms in the unit) and the Report listing sheet, with the `reports` Security Rules and emulator tests.
+- **Prompts (exact):**
+  > lanjut task yang bisa kita kerjain apalagi
+  >
+  > ilham tasknya udh selesai semua kah?
+  >
+  > lanjut E4.1
+  >
+  > kenapa kamu malah ngebuka design systemnya dh bukan aplikasi uinya?
+  >
+  > tes di app asli pakai emulator dulu
+- **Output used:** `domain/rooms/RoomDetails.java`, `ReportReason.java`; `data/RoomDetailsRepository.java`, `FirestoreRoomDetailsRepository.java`, `RemotePhotoLoader.java`; `ui/rooms/RoomDetailsFragment.java`, `RoomDetailsViewModel.java`, `RoomDetailsText.java`, `ReportListingSheet.java`; layouts, strings, styles and `nav_main.xml`; Rooms and Saved rooms now open the page; debug "Room details preview (offline)"; `reports` Rules in `backend/firestore.rules`, `backend/scripts/report-rules.cjs`; a fix for a flaky E5.2 test in `chat-rules.cjs` (client time one minute in the past); `TASKS/E4/E4.1.md` (right Figma frame, States, Access table, status `inreview`), `TASK.md` (E4.1, and E4.3 and E6.1 to `qa` because their PRs are merged), `docs/engineering/schema.md` (`reports`). Claude chose: one report per student per Listing through the document ID, a write-only `reports` collection, an "estimates not available yet" banner in place of the commute card until E3.4 and E4.2, Share and Report as the only action buttons (Chat and Housemates need a Connection), and a small photo loader limited to Cloudinary instead of adding an image library.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (306 unit tests, 15 new); `backend/functions` `npm test` passed (556); emulator smoke passed 3 times in a row (503 denials, 155 permissions). Walked through the offline preview on the Pixel 9 emulator: details, save, another room of the unit, request sheet, report sheet, reported, closed listing, gone. This found and fixed "RM RM" on the request sheet, content running under the status bar, and the gone banner touching the screen edge. After Ary asked, also walked the real app against the Firebase emulator with E2.4 seed data and a fictional test student: Rooms, Room details, save (shows in Saved rooms), report (one document written), repeat report (denied, "already reported"), request sheet; checked the written documents with the Admin SDK. Not verified: Cloudinary photos, TalkBack, large fonts.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the commute block is a placeholder until E3.4 and E4.2; reports have no moderator screen (console only); the Rules cannot stop one person reporting from several accounts.
+
+## 2026-12-23 · E5.3 Move-in confirmation (Host marks, person confirms)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build row 1 of E5.3: the Host marks a Room occupied, the named person confirms the move-in; Security Rules, emulator tests, and E4.1 moved to `qa` after its merge.
+- **Prompts (exact):**
+  > coba lanjut task kita dlu deh
+  >
+  > oke intinya lanjut dh kerjain semua
+- **Output used:** `MarkOccupiedSheet`, `ui/movein/*` (card, Confirm move-in screen, ViewModel), `MoveInRepository`, `FirestoreMoveInRepository`, `OccupancyChange`, `OccupantOption`, `markOccupied` and `occupantOptions` in `FirestoreMyListingRepository`, layouts, strings, navigation, offline previews; new Rules for `rooms.movedInAt`, `rooms.occupiedByUid` and `residentUids`; `backend/scripts/move-in-rules.cjs`; `TASKS/E5/E5.3.md` (States, Access table, hand-over), `docs/engineering/schema.md`, `TASK.md`. Claude chose: the confirmation is a server timestamp on the Room (`movedInAt`) that only the named person can write; the Host can name only a person with an active Connection, or with an accepted request while the Worker has not created the Connection; nobody is picked by default; other occupants are counted, not named; "You moved in" does not claim membership because the Household is Dafi's row.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (327 unit tests, 10 new); `backend/functions` `npm test` passed; emulator smoke passed with every Access table row. Walked the real app on the Pixel 9 emulator against the Firebase emulator with fictional accounts: Host marks the Small room for a connected student, the student sees the card in Messages and Unit, confirms, the Host sees "Moved in", the last Room is given to someone without Jiran and the listing closes; checked the documents with the Admin SDK. Not verified: TalkBack, large fonts, the live Firebase project, the error states on a device (unit tests only).
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the Host cannot confirm for the person, and what adding someone to `residentUids` unlocks.
+- **Limits:** no Household is created until Dafi's row; no undo for a wrong mark in the app; no push notification for the person; one person in one Room is checked by the app, not by Rules.
+
+## 2026-12-23 · E4.2 Commute options card
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build the "Getting to [faculty]" card on Room details: one row per mode with one-way time, fare and CO₂, truthful "cheapest" labels, and all states, against a stub until Aaron's endpoint exists.
+- **Prompts (exact):**
+  > oke intinya lanjut dh kerjain semua
+- **Output used:** `data/RoomCommuteGateway.java`, `domain/rooms/CommuteRow.java`, `ui/rooms/RoomCommuteViewModel.java`, `ui/rooms/CommuteRowsView.java`, changes in `RoomDetailsFragment`, `CommuteOptionView`, `fragment_room_details.xml` and strings; debug `SampleRoomCommuteGateway`; `TASKS/E4/E4.2.md` (right Figma frame, States, hand-over), `TASK.md`. Claude chose: highlight walking when it is the lowest fare and label the lowest paid mode "Cheapest paid transport", weaker labels when a fare is unknown, leave Driving out for a student without a car, and show "not available yet" in the real app instead of the synthetic fixture.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (323 unit tests, 6 new). On the Pixel 9 emulator: offline preview with sample data (ready, loading, error, Try again) and the real app against the Firebase emulator with a fictional student (shows "not available yet"). No backend file changed, so backend tests were not run. Not verified: real route data, TalkBack, large fonts; the missing-route and unknown-fare rows are covered by unit tests only.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why an unknown fare is never shown as RM 0.
+- **Limits:** no real estimates until Aaron's endpoint; no transit instructions; the "Public transport" row opens nothing until E4.4.
+
+## 2026-12-23 · E10.1 Profile and privacy settings
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build the Profile and Privacy screens, Edit profile, and move Log out from Home.
+- **Prompts (exact):**
+  > oke intinya lanjut dh kerjain semua
+- **Output used:** `domain/profile/OwnProfile.java`, `StageView.java`, `PhoneNumber.java`; `ui/profile/ProfileFragment.java`, `PrivacyFragment.java`, `ProfileViewModel.java`, `ProfileText.java`; edit mode in the E1.3 setup files; `ProfileRepository` and its Firestore class; layouts, strings, navigation; eight emulator cases in `product-rules-smoke.cjs`; `TASKS/E10/E10.1.md`, `TASK.md`. Claude chose: a switch only for the phone number (the only choice the Rules read), a phone number dialog because no screen could store a number, and "Not available yet" on rows whose screens do not exist.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (327 unit tests, 10 new); `npm test` passed (556); emulator smoke passed with the new phone switch cases. Walked the real app on the Pixel 9 emulator against the Firebase emulator with a fictional student: Profile, all stages except Connection request, add a number, share it, edit, log out; checked the documents with the Admin SDK. This found and fixed a crash on opening Profile and an edit that shortened the saved full name. Not verified: TalkBack, large fonts, live project, error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** housemates can read a saved number even when sharing is off (Rules differ from the PRD, open point); no screen shows a Connection's number yet; Contract check and Notifications rows open nothing.
+
+## 2026-12-23 · E9.2 Group screens with sample data
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build the Group flow: create, join with a code, invite, join requests, pick a Unit, split options, status and checklist, choose the signer.
+- **Prompts (exact):**
+  > oke intinya lanjut dh kerjain semua
+  >
+  > intinya tugas kita coba kerjain semuanya dlu deh, pake data mock juga gapapa
+  >
+  > intinya aku pengen semuanya kyk udh bekerja secara frontend klo diklik muncul page ini, gitu gitu ya pake data mock dlu aja ya
+- **Output used:** `domain/group/*`, `data/GroupRepository.java`, debug and release `GroupSource.java`, debug `SampleGroupRepository.java`, `ui/group/*`, layouts, strings, navigation, changes in `MatchFragment`, `ChatFragment` and `ShellActivity`; `TASKS/E9/E9.2.md`. Claude chose the sample behaviour, people sharing rooms when there are more people than rooms, and swapping rooms.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (358 unit tests, 15 new). Walked the real app on the Pixel 9 emulator as a fictional student: join with an expired and a valid code, create, invite, accept, pick a Unit, swap rooms, equal split, choose the signer, confirm and leave. No backend file changed, so backend tests were not run. The release build was not made (it needs the live Firebase file); its one new file was compiled alone. Not verified: TalkBack, large fonts, the chat entry on a device, error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why any price change resets every acceptance and how the total stays exact.
+- **Limits:** nothing is saved on the server and the Group is lost when the app closes; no Rules or emulator tests in this part.
+
+## 2026-12-23 · E9.1 Evaluate form and result with sample data
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** row 2 of E9.1: the Evaluate form, the Room prices result and the commute page, opened from "Pick a Unit".
+- **Prompts (exact):** the same as the E9.2 entry above; no separate prompt.
+- **Output used:** `domain/unit/*`, `data/UnitEvaluationRepository.java`, debug and release `UnitEvaluationSource.java`, sample data, `ui/evaluate/*`, `TASKS/E9/E9.1.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (366 unit tests, 8 new). Walked in the real app on the Pixel 9 emulator: form errors, building picker, result, picking a room, a taken room, the commute page and attaching to a Group. No backend file changed, so backend tests were not run. Not verified: TalkBack, large fonts, rotation, editing a price on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the total must be exact and why one room holds one member.
+- **Limits:** travel times and people are fictional; nothing is saved on the server.
+
+## 2026-12-23 · E9.3 Compare Units with sample data
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** compare two or three Units side by side, add or remove Units, and use one as the Target Unit.
+- **Prompts (exact):** the same as the E9.2 entry above; no separate prompt.
+- **Output used:** `UnitComparison.java`, `CompareFragment.java`, `CompareAddFragment.java`, `ComparePickFragment.java`, changes in the Group and Evaluation screens and their sample data, `TASKS/E9/E9.3.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (370 unit tests, 4 new). Walked in the real app on the Pixel 9 emulator with three Units: table, remove, and use a Unit; the numbers matched the Evaluation result. No backend file changed, so backend tests were not run. Not verified: TalkBack, large fonts, rotation.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the screen shows no best Unit.
+- **Limits:** travel times, deposits and people are fictional.
+
+## 2026-12-23 · T3.1 Sample app, and E5.1 Accept opens the chat
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** a debug-only app in which every existing screen can be clicked through with fictional data; opening the chat right after Accept.
+- **Prompts (exact):**
+  > intinya aku pengen semuanya kyk udh bekerja secara frontend klo diklik muncul page ini, gitu gitu ya pake data mock dlu aja ya
+- **Output used:** `SampleShellActivity`, `SampleScreens` and new sample repositories in the debug source set; small hooks in `ShellActivity`, `ProfileSetupActivity` and `ProfileViewModelFactory`; the chat opening in `MessagesFragment`; the Unit tab loads again after a move-in (`UnitFragment`); `TASKS/E5/E5.1.md`, `TASKS/T3/T3.1.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (372 unit tests, 2 new). Walked the sample app on the Pixel 9 emulator: Rooms, Room details, Housemates, Messages, Accept from the list and from the detail, move-in, Unit, Profile, edit, My listing, New Listing. No backend file changed, so backend tests were not run. Not verified: TalkBack, large fonts, rotation.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain that the sample app swaps only the data source and is not in release builds.
+- **Limits:** the sample app proves the screens, not the server; a real Accept still waits for the Worker endpoint.
+
+## 2026-12-23 · E5.4 Notifications screen (row 2)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** the Notifications screen with a read state; each item opens its screen.
+- **Prompts (exact):** the same as the T3.1 entry above; no separate prompt.
+- **Output used:** `ui/notifications/*`, layout, strings, navigation, the entry in Profile, arguments in `MessagesFragment` and `UnitFragment`, sample notifications, `TASKS/E5/E5.4.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (377 unit tests, 5 new). Walked in the sample app on the Pixel 9 emulator: list, a message, back with the item read, a request. No backend file changed, so backend tests were not run. Not verified: the Firestore path on a device, TalkBack, large fonts, the empty and error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why a notification has no message text.
+- **Limits:** no push; the real list stays empty until the Worker writes notifications.
+
+## 2026-12-23 · E1.4 Home content
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** replace the Home placeholder with the real screen.
+- **Prompts (exact):** the same as the T3.1 entry above; no separate prompt.
+- **Output used:** `ui/home/*`, `fragment_home.xml`, `strings_home.xml`, sample Home, `TASKS/E1/E1.4.md`. Claude chose the order of the parts and to leave out the area name and the housemate post of the Figma frame.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (383 unit tests, 6 new). Walked in the sample app on the Pixel 9 emulator as a new student and after a move-in. This found and fixed that a swipe on the room list did not scroll the page. No backend file changed, so backend tests were not run. Not verified: the Firestore path on a device, TalkBack, large fonts, error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why each part loads on its own.
+- **Limits:** "Join a Household with a code" opens the Unit tab; joining itself is in PR #47.
+
+## 2026-12-23 · E4.4 Public transport route page (row 2)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** the route page with map and steps, on sample data.
+- **Prompts (exact):** the same as the T3.1 entry above; no separate prompt.
+- **Output used:** `ui/route/*`, `TransitRoute`, `TransitRouteGateway`, sample trip, MapLibre dependency, `TASKS/E4/E4.4.md`. Claude chose OpenFreeMap as the free tile provider (the PRD names MapLibre and free OpenStreetMap tiles, not the provider).
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (391 unit tests, 8 new). Walked in the sample app on the Pixel 9 emulator, also with the network off. No backend file changed, so backend tests were not run. Not verified: a real Worker answer, a physical phone, TalkBack, large fonts, rotation.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the lines are straight and why an unknown fare is not RM 0.
+- **Limits:** stops, lines, times and fares in the sample are fictional.
+
+## 2026-12-24 · T3.1 Sample data for the AI search
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** merge the finished PRs in order, and add the new AI search screen (E3.5) to the sample app.
+- **Prompts (exact):**
+  > oke merge sekarang, satu per satu
+- **Output used:** `SampleScreens` (AI search with a fixed answer, sample report sending). The sample test found the missing screen before PR #66 was merged.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed on Ilham's and Ary's work combined. The search was opened on the Pixel 9 emulator in the sample app. Not verified: a real AI answer, a physical phone.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the sample answer is always the same, whatever is typed.

@@ -1,0 +1,299 @@
+package com.jiran.app.ui.unit;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+import com.jiran.app.data.Expense;
+import com.jiran.app.data.Household;
+import com.jiran.app.domain.balance.Transfer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.Rule;
+import org.junit.Test;
+
+public class UnitViewModelTest {
+
+    @Rule
+    public final InstantTaskExecutorRule instant = new InstantTaskExecutorRule();
+
+    private static final class FakeUnitDataSource implements UnitDataSource {
+        String uid = "u1";
+        String householdId;
+        Household household;
+        List<Expense> expenses = new ArrayList<>();
+        Exception failWith;
+
+        @Override
+        public String currentUid() {
+            return uid;
+        }
+
+        @Override
+        public void loadMembership(Callback<String> callback) {
+            if (failWith != null) {
+                callback.onError(failWith);
+                return;
+            }
+            callback.onSuccess(householdId);
+        }
+
+        @Override
+        public void loadHousehold(String id, Callback<Household> callback) {
+            if (failWith != null) {
+                callback.onError(failWith);
+                return;
+            }
+            callback.onSuccess(household);
+        }
+
+        @Override
+        public void loadExpenses(String id, Callback<List<Expense>> callback) {
+            if (failWith != null) {
+                callback.onError(failWith);
+                return;
+            }
+            callback.onSuccess(new ArrayList<>(expenses));
+        }
+
+        @Override
+        public void createStandalone(String name, Callback<String> callback) {
+            if (failWith != null) {
+                callback.onError(failWith);
+                return;
+            }
+            householdId = "h_new";
+            household = new Household();
+            household.householdId = householdId;
+            household.hostUid = uid;
+            household.name = name;
+            household.memberUids = Collections.singletonList(uid);
+            household.status = "active";
+            callback.onSuccess(householdId);
+        }
+
+        @Override
+        public void createExpense(Expense expense, Callback<Void> callback) {
+            expenses.add(expense);
+            callback.onSuccess(null);
+        }
+
+        @Override
+        public void updateExpense(Expense expense, Callback<Void> callback) {
+            for (int i = 0; i < expenses.size(); i++) {
+                if (expenses.get(i).expenseId.equals(expense.expenseId)) {
+                    expenses.set(i, expense);
+                }
+            }
+            callback.onSuccess(null);
+        }
+
+        @Override
+        public void deleteExpense(String expenseId, Callback<Void> callback) {
+            expenses.removeIf(e -> e.expenseId.equals(expenseId));
+            callback.onSuccess(null);
+        }
+
+        @Override
+        public void closeHousehold(String id, Callback<Void> callback) {
+            if (household != null && household.householdId.equals(id)) {
+                household.status = "closed";
+            }
+            callback.onSuccess(null);
+        }
+
+        @Override
+        public void redeemInviteCode(String code, Callback<String> callback) {
+            if ("JOIN99".equals(code)) {
+                householdId = "h_joined";
+                household = new Household();
+                household.householdId = householdId;
+                household.hostUid = "u_host";
+                household.name = "Joined Unit";
+                household.memberUids = Arrays.asList("u_host", uid);
+                household.status = "active";
+                callback.onSuccess(householdId);
+                return;
+            }
+            callback.onError(new IllegalStateException("Code not found"));
+        }
+    }
+
+    @Test
+    public void noMembershipShowsNoHouseholdState() {
+        FakeUnitDataSource source = new FakeUnitDataSource();
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertEquals(UnitViewModel.State.NO_HOUSEHOLD, model.state());
+        assertNull(model.household());
+    }
+
+    @Test
+    public void signedOutUserMovesToAuthState() {
+        FakeUnitDataSource source = new FakeUnitDataSource();
+        source.uid = "";
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertEquals(UnitViewModel.State.AUTH, model.state());
+    }
+
+    @Test
+    public void createStandaloneTransitionsToReadyWithEmptyExpenses() {
+        FakeUnitDataSource source = new FakeUnitDataSource();
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        model.createStandaloneHousehold("Residensi Pantai Dalam");
+        assertEquals(UnitViewModel.State.READY, model.state());
+        assertEquals("Residensi Pantai Dalam", model.household().name);
+        assertTrue(model.expenses().isEmpty());
+        assertEquals(0L, model.myBalanceSen());
+    }
+
+    @Test
+    public void addEqualExpenseUpdatesBalancesAndTransfers() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2", "u3");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+
+        String error = model.addExpense("Internet", 10000L, "u1",
+                Arrays.asList("u1", "u2", "u3"), UnitViewModel.SplitMode.EQUAL, null, null);
+        assertNull(error);
+        assertEquals(1, model.expenses().size());
+        // u1 paid 10000, owes 3334 -> +6666; u2 owes 3333; u3 owes 3333.
+        assertEquals(Long.valueOf(6666L), model.balances().get("u1"));
+        assertEquals(Long.valueOf(-3333L), model.balances().get("u2"));
+        assertEquals(Long.valueOf(-3333L), model.balances().get("u3"));
+        assertEquals(6666L, model.myBalanceSen());
+
+        List<Transfer> transfers = model.transfers();
+        assertEquals(2, transfers.size());
+    }
+
+    @Test
+    public void addByAmountAndByPercentValidateExactTotals() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+
+        Map<String, Long> badAmounts = new LinkedHashMap<>();
+        badAmounts.put("u1", 500L);
+        badAmounts.put("u2", 400L);
+        assertNotNull(model.addExpense("Water", 1000L, "u1",
+                Arrays.asList("u1", "u2"), UnitViewModel.SplitMode.AMOUNT, badAmounts, null));
+
+        Map<String, Integer> goodBp = new LinkedHashMap<>();
+        goodBp.put("u1", 6000);
+        goodBp.put("u2", 4000);
+        assertNull(model.addExpense("Water", 1000L, "u1",
+                Arrays.asList("u1", "u2"), UnitViewModel.SplitMode.PERCENT, null, goodBp));
+        assertEquals(Long.valueOf(400L), model.balances().get("u1"));
+        assertEquals(Long.valueOf(-400L), model.balances().get("u2"));
+    }
+
+    @Test
+    public void markSettledAndDeleteRecomputeBalances() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        model.addExpense("Groceries", 8000L, "u1",
+                Arrays.asList("u1", "u2"), UnitViewModel.SplitMode.EQUAL, null, null);
+        assertEquals(4000L, model.myBalanceSen());
+
+        Expense created = model.expenses().get(0);
+        model.markSettled(created);
+        assertEquals(0L, model.myBalanceSen());
+        assertTrue(model.transfers().isEmpty());
+
+        model.deleteExpense(model.expenses().get(0));
+        assertTrue(model.expenses().isEmpty());
+    }
+
+    @Test
+    public void closedHouseholdRejectsNewExpenses() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2");
+        source.household.status = "closed";
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertNotNull(model.addExpense("Late bill", 1000L, "u1",
+                Arrays.asList("u1", "u2"), UnitViewModel.SplitMode.EQUAL, null, null));
+        assertNotNull(model.requestMoveOut(null));
+    }
+
+    @Test
+    public void lastMemberMoveOutClosesHousehold() {
+        FakeUnitDataSource source = activeHouseholdSource("u1");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertTrue(model.isLastMember());
+        assertNull(model.requestMoveOut(null));
+        assertEquals("closed", model.household().status);
+        assertNotNull(model.consumeStatusMessage());
+    }
+
+    @Test
+    public void hostHandoverAndNoSuccessorShowUnavailableMessageWithoutDismissing() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2", "u3");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertTrue(model.isHost());
+        model.addExpense("Wifi", 9000L, "u1",
+                Arrays.asList("u1", "u2", "u3"), UnitViewModel.SplitMode.EQUAL, null, null);
+
+        String handoverErr = model.requestMoveOut("u2");
+        assertNotNull(handoverErr);
+        assertTrue(handoverErr.contains("not available yet"));
+
+        String noSuccessorErr = model.requestMoveOut(null);
+        assertNotNull(noSuccessorErr);
+        assertTrue(noSuccessorErr.contains("not available yet"));
+
+        String invalidErr = model.requestMoveOut("stranger");
+        assertNotNull(invalidErr);
+        assertTrue(invalidErr.contains("Check your selection"));
+    }
+
+    @Test
+    public void redeemInviteCodeValidatesFormatAndJoinsHousehold() {
+        FakeUnitDataSource source = new FakeUnitDataSource();
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+
+        assertNotNull(model.redeemInviteCode("abc"));
+        assertNull(model.redeemInviteCode(" join99 "));
+        assertEquals(UnitViewModel.State.READY, model.state());
+        assertEquals("Joined Unit", model.household().name);
+        assertEquals(2, model.household().memberUids.size());
+    }
+
+    @Test
+    public void errorStateAndRetryWork() {
+        FakeUnitDataSource source = new FakeUnitDataSource();
+        source.failWith = new IllegalStateException("offline");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertEquals(UnitViewModel.State.ERROR, model.state());
+        assertNotNull(model.errorMessage());
+
+        source.failWith = null;
+        model.load();
+        assertEquals(UnitViewModel.State.NO_HOUSEHOLD, model.state());
+    }
+
+    private static FakeUnitDataSource activeHouseholdSource(String... members) {
+        FakeUnitDataSource source = new FakeUnitDataSource();
+        source.householdId = "h1";
+        source.household = new Household();
+        source.household.householdId = "h1";
+        source.household.hostUid = members[0];
+        source.household.name = "Pantai Dalam Unit";
+        source.household.memberUids = Arrays.asList(members);
+        source.household.status = "active";
+        return source;
+    }
+}

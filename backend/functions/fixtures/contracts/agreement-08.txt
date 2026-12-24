@@ -1,0 +1,25 @@
+FICTIONAL SAMPLE AGREEMENT - written by the Jiran team for testing the contract check (E8.2).
+All names, places and amounts are invented. This is not a real contract.
+
+ROOM TENANCY AGREEMENT 08
+
+1. Parties
+This agreement is between Landlord H (the Landlord) and Tenant H (the Tenant).
+2. Room and term
+The Tenant rents one master room at Residensi Contoh, Jalan Contoh 8, Kuala Lumpur, for 12 months.
+3. Rent
+The rent is RM 750 per month, paid by bank transfer by the 7th day of each month.
+4. Advance rent
+The Tenant pays three months' rent in advance when signing. The advance rent is not returned if the Tenant leaves for any reason, including before moving in.
+5. Repairs
+The Landlord repairs the structure, wiring, plumbing and the appliances supplied with the room.
+6. Utilities
+The Tenant pays a share of the electricity and water bills, according to the bills.
+7. Deposit
+The Tenant pays a deposit of RM 1500. The Landlord may deduct any amount from the deposit for general wear and tear.
+8. House rules
+No smoking and no pets inside the unit.
+9. Internet
+Internet is included in the rent. The Landlord may stop the internet service at any time without notice.
+10. Ending the tenancy
+Either party may end this agreement by giving one month's written notice.

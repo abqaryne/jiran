@@ -37,6 +37,7 @@ android {
     }
     sourceSets {
         liveDebug.java.srcDirs = ['src/release/java']
+        androidTest.assets.srcDirs += '../../backend/functions/fixtures/contracts'
     }
     buildFeatures {
         buildConfig = true
@@ -93,12 +94,16 @@ dependencies {
     implementation 'androidx.navigation:navigation-ui:2.10.2'
     implementation 'androidx.lifecycle:lifecycle-viewmodel:2.11.0'
     implementation 'androidx.lifecycle:lifecycle-livedata:2.11.0'
+    // Map of the public transport route (PRD section 9). OpenGL: also runs on phones without Vulkan
+    implementation 'org.maplibre.gl:android-sdk-opengl:13.8.1'
 
     implementation platform('com.google.firebase:firebase-bom:35.1.0')
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'
     implementation 'com.google.firebase:firebase-functions'
     implementation 'com.google.firebase:firebase-storage'
+    // E8.2: reads a photo of a sample agreement on the phone; the model is inside the app and free.
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'androidx.arch.core:core-testing:2.2.0'
     androidTestImplementation 'androidx.test.ext:junit:1.3.0'

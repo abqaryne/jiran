@@ -12,6 +12,35 @@ function localTime(text) {
 const bounded=(value,min,max)=>Number.isInteger(value) && value>=min && value<=max;
 const unavailable=reason=>({status:'unavailable',reason,fareSen:null,onTime:null,legs:[]});
 
+/** Earliest arrival first, then fewer rides, then scheduled before estimated, then the newest label. */
+function before(a,b) {
+  return (a.at-b.at || a.rides-b.rides || Number(a.estimated)-Number(b.estimated) || b.order-a.order)<0;
+}
+function push(heap,item) {
+  let index=heap.length;
+  heap.push(item);
+  while(index) {
+    const parent=(index-1)>>1;
+    if(!before(item,heap[parent])) break;
+    heap[index]=heap[parent];index=parent;
+  }
+  heap[index]=item;
+}
+function pop(heap) {
+  const top=heap[0],item=heap.pop();
+  if(!heap.length) return top;
+  let index=0;
+  while(true) {
+    let child=2*index+1;
+    if(child>=heap.length) break;
+    if(child+1<heap.length && before(heap[child+1],heap[child])) child++;
+    if(!before(heap[child],item)) break;
+    heap[index]=heap[child];index=child;
+  }
+  heap[index]=item;
+  return top;
+}
+
 /** Bounded schedule research. No fare inference, geographic transfer inference or live guarantee. */
 function planJourney(feeds,query) {
   if(!Array.isArray(feeds) || !feeds.length || feeds.length>8 || !query || typeof query!=='object') invalid();
@@ -20,7 +49,7 @@ function planJourney(feeds,query) {
   try {asOf=instantMillis(query.asOf);} catch {invalid();}
   const maxLegs=query.maxLegs??3,maxDuration=query.maxJourneySeconds??21600;
   const workLimit=query.workLimit??200000,buffer=query.minTransferSeconds;
-  if(!bounded(query.maxFeedAgeSeconds,1,604800) || !bounded(buffer,0,3600)
+  if(!bounded(query.maxFeedAgeSeconds,1,120*86400) || !bounded(buffer,0,3600)
       || !bounded(maxLegs,1,4) || !bounded(maxDuration,1,21600) || !bounded(workLimit,1,200000)) invalid();
   const ids=new Set(),allStops=new Set();
   for(const feed of feeds) {
@@ -55,19 +84,29 @@ function planJourney(feeds,query) {
   let work=0,activeTrips=0;
   function tick() {if(++work>workLimit) throw new Error('search-limit');}
   const end=departure+maxDuration;
+  const dates=[-2,-1,0,1].map(offset=>{
+    const day=dayZero+offset*DAY;
+    return {day,base:day/1000-OFFSET,text:new Date(day).toISOString().slice(0,10).replaceAll('-','')};
+  });
   try {
-    for(const feed of fresh) for(const trip of feed.trips) {
+    for(const feed of fresh) {
+     const running=new Map(); // service day -> active or not
+     const runs=(service,date)=>{
+       const key=service+'|'+date.text;
+       if(!running.has(key)) running.set(key,isServiceActive(feed,service,date.text));
+       return running.get(key);
+     };
+     for(const trip of feed.trips) {
       tick();
       const days=[];
       const first=trip.stops[0].departure,last=trip.stops.at(-1).arrival;
       const earliest=trip.frequencies.length?trip.frequencies.reduce((value,window)=>Math.min(value,window.start),Infinity):first;
       const latest=trip.frequencies.length?trip.frequencies.reduce((value,window)=>Math.max(value,window.end),0)+last-first:last;
-      for(let offset=-2;offset<=1;offset++) {
-        const day=dayZero+offset*DAY,date=new Date(day).toISOString().slice(0,10).replaceAll('-','');
-        const base=day/1000-OFFSET;
+      for(const date of dates) {
+        const {day,base}=date;
         if(base+latest<departure || base+earliest>end) continue;
         if((!feed.coverage || (day>=feed.coverage.start && day<=feed.coverage.end))
-            && isServiceActive(feed,trip.serviceId,date)) days.push(base);
+            && runs(trip.serviceId,date)) days.push(base);
       }
       if(!days.length) continue;
       activeTrips++;
@@ -77,10 +116,11 @@ function planJourney(feeds,query) {
         if(!boarding.has(stop.id)) boarding.set(stop.id,[]);
         boarding.get(stop.id).push({trip,index,days,coverage:feed.coverage});
       });
+     }
     }
     if(!activeTrips) return unavailable('no-active-service');
     const queue=[],best=new Map();
-    let labelCount=0;
+    let labelCount=0,order=0;
     const stateKey=state=>JSON.stringify([state.stop,state.rides,state.estimated,state.alightStop]);
     const dominates=(a,b)=>a.at<=b.at && (a.alightAt??-Infinity)<=(b.alightAt??-Infinity);
     function offer(state) {
@@ -91,14 +131,14 @@ function planJourney(feeds,query) {
       const retained=previous.filter(label=>!dominates(state,label));
       labelCount+=1+retained.length-previous.length;
       if(labelCount>10000) throw new Error('search-limit');
-      best.set(key,[...retained,state]);queue.push(state);
+      state.key=key;state.order=order++;
+      best.set(key,[...retained,state]);push(queue,state);
     }
     offer({stop:query.fromStopId,at:departure,rides:0,estimated:false,legs:[],warnings:[]});
     while(queue.length) {
       tick();
-      queue.sort((a,b)=>b.at-a.at || b.rides-a.rides || Number(b.estimated)-Number(a.estimated));
-      const state=queue.pop();
-      if(!best.get(stateKey(state)).includes(state)) continue;
+      const state=pop(queue);
+      if(!best.get(state.key).includes(state)) continue;
       if(state.stop===query.toStopId) {
         return {status:state.estimated?'estimated':'scheduled',dataSource:'gtfs-schedule',estimated:state.estimated,
           departureTime:new Date(departure*1000).toISOString(),arrivalTime:new Date(state.at*1000).toISOString(),
@@ -107,6 +147,8 @@ function planJourney(feeds,query) {
           sources:fresh.map(feed=>({...feed.source}))};
       }
       for(const link of links.get(state.stop)??[]) {
+        // With requireRide, walking past a stop to the end is not a public transport journey.
+        if(query.requireRide && !state.rides && link.toStopId===query.toStopId) continue;
         offer({stop:link.toStopId,at:state.at+link.seconds,rides:state.rides,
           alightStop:state.alightStop,alightAt:state.alightAt,
           estimated:state.estimated||!link.verified,

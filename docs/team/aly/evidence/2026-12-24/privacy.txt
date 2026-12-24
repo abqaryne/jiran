@@ -1,0 +1,40 @@
+200 owner saves Room
+200 owner reads saved Room
+403 signed out saved Room read
+403 unverified saved Room read
+403 other student cannot read saved Room
+403 other student cannot replace saved Room
+403 other student cannot delete saved Room
+200 owner removes saved Room
+403 creator cannot pre-enrol other members
+200 creator starts alone
+200 creator adds members
+403 non-creator cannot change roster
+200 second member reads Group
+200 creator saves private Evaluation
+403 membership alone does not share private Evaluation
+200 creator shares Evaluation with Group
+200 member reads shared Evaluation
+403 member cannot delete creator Evaluation
+403 signed out Group read
+403 signed out shared Evaluation read
+403 signed out Group update
+403 signed out Evaluation update
+403 unverified Group read
+403 unverified shared Evaluation read
+403 unverified Group update
+403 unverified Evaluation update
+403 unrelated Group read
+403 unrelated shared Evaluation read
+403 unrelated Group update
+403 unrelated Evaluation update
+200 remove second member
+403 former member loses Group access
+403 former member loses Evaluation access
+200 creator retains access
+200 creator removes Evaluation
+200 owner saves fictional phone
+403 unrelated student phone read
+REVIEW: active Household without Connection, phone read HTTP 200
+403 closed Household no longer grants phone access
+PASS: 13 allowed and 25 denied

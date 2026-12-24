@@ -579,3 +579,249 @@ Guardrails:\
 - **Limits:** Gathan approved submission; detailed human verification not recorded. Occupancy UI deferred to E5.3. Live deployment, device persistence, publication, Node 22 CI and Aly’s QA remain not verified.
 
 - **Submission result:** Subtask 3 committed as `a2e81b1`; branch pushed to origin. Created [PR #20](https://github.com/abqaryne/jiran/pull/20) into `main` using `gh pr create`. GitHub CLI had no saved login; existing Git credential was used only in process memory without printing or saving it. PR link recorded in task tracking in a follow-up documentation commit. No merge/deployment.
+
+
+## 2026-12-22 · Notifications data layer, schema, and rules (Row 1) · E5.4
+
+- **Human owner:** Gathan
+- **AI tool and model:** Antigravity (Gemini Hydrogen Medium)
+- **Task:** Implement E5.4 Row 1 on branch `gathan/e5.4-notifications` (from `main`): confirm `notifications` and `users/{uid}/fcmTokens/{tokenId}` schema, update `backend/firestore.rules`, build Android `AppNotification` / `NotificationType` / `NotificationData` / `NotificationsRepository` / `FirestoreNotificationsRepository` / `NotificationTokenCleanup`, wire E5.1 request notification hooks, add unit tests, and update `TASKS/E5/E5.4.md`.
+- **Prompts (exact):**
+  > We are starting **E5.4: Notifications** (`TASKS/E5/E5.4.md`) — **Row 1 (Gathan's part only)**.
+  >
+  > **Important Git note:** Branch our new branch `gathan/e5.4-notifications` from **`main`** (NOT from `gathan/e3.2-filters`, since E5.4 is independent of E3.1/E3.2). Leave any pre-existing untracked `gradle/` files untouched.
+  >
+  > Please read `TASKS/E5/E5.4.md`, `docs/engineering/schema.md`, and `backend/firestore.rules` carefully before making any changes.
+- **Output used:** Updated `docs/engineering/schema.md`, `backend/firestore.rules`, `TASKS/E5/E5.4.md`, `FirestoreSendRequestRepository.java`, `FirestoreRequestsRepository.java`; added `NotificationType.java`, `AppNotification.java`, `NotificationData.java`, `NotificationsRepository.java`, `FirestoreNotificationsRepository.java`, `NotificationTokenCleanup.java`, `NotificationDataTest.java`, `NotificationTokenCleanupTest.java`.
+- **How it was tested or checked:** Android `./gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug` (results below).
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Notifications UI (Row 2), Worker FCM push sending (deferred P1), and live Firestore emulator rules execution for `fcmTokens`/`notifications` not run in this turn. E5.2 chat is not yet merged on `main`, so `writeNewChatMessageNotification` is ready to call without chat wiring.
+
+
+## 2026-12-22 · E5.4 notification review fixes · E5.4
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App (Auto mode; concrete model not recorded)
+- **Task:** Address all three E5.4 Row 1 review items: make notification creation Worker-only, add a matching Access table and emulator Rules cases, and update task tracking.
+- **Prompts (exact):**
+  > We got PR review feedback on **E5.4: Notifications (Row 1)** on branch `gathan/e5.4-notifications`. Please fix all three items cleanly, keeping changes strictly scoped to E5.4 (do not touch unrelated files or the untracked `gradle/` folder).
+  >
+  > ### Review items to fix
+  > 1. **Option (a) — Keep `notifications` creation server-only:**
+  >    - Remove the client-side notification writes (`writeNewRequestNotification` / `writeRequestDecisionNotification`) from `FirestoreSendRequestRepository.java` and `FirestoreRequestsRepository.java`.
+  >    - In `NotificationsRepository.java` and `FirestoreNotificationsRepository.java`, either remove those client write methods or clearly document them as Worker/server-side contracts (never calling `set()` from the Android client against `allow create, delete: if false`). Prefer removing the dead client write code so nobody accidentally calls it, and keep `NotificationData` payload sanitization + its tests if still useful for the server contract / parsing.
+  >    - Make sure `docs/engineering/schema.md` and `TASKS/E5/E5.4.md` clearly state that notification document creation is server-only (Worker).
+  >
+  > 2. **Add Access table + emulator Rules smoke tests:**
+  >    - In `TASKS/E5/E5.4.md`, add an **Access** table (matching the Task file checklist in `TASK.md`) covering:
+  >      - `notifications/{notificationId}`: recipient read, recipient update (`read` as `bool` only), non-recipient denied, recipient updating other fields denied, non-bool `read` denied, client create/delete denied.
+  >      - `users/{uid}/fcmTokens/{tokenId}`: owner read/create/update/delete allowed, other user read/create/update/delete denied, unauthenticated denied.
+  >    - In `backend/.../product-rules-smoke.cjs` (find its exact path in the repo), add **one test case per row** of that Access table.
+  >
+  > 3. **Update `TASK.md`:**
+  >    - Update the **E5.4** row in `TASK.md` to reflect Row 1 status (in review / done pending merge).
+  >
+  > ### After making the changes
+  > - Run `./gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` in `android/`.
+  > - Run the Rules smoke test (`product-rules-smoke.cjs` via the project's npm/emulator script) if the Firebase emulator is available; otherwise tell me the exact command to run.
+  > - Summarize every file changed and the test results before I commit and push.
+  >
+  > Context/instructions: Work only on this E5.4 request. Preserve the existing `gradle/` untracked directory; do not edit unrelated files. Before changes, read `AGENTS.md`, `docs/team/gathan/README.md`, `docs/team/TEAM_PLAN.md`, `docs/product/PRD.md`, `docs/product/GLOSSARY.md`, `docs/design/DESIGN.md`, and the E5.4 task file. Check the worktree and preserve pre-existing changes. PRD is source of truth; E5.4 is supporting P1 work with no FR. Keep Java/XML/Material Components, Firebase Auth/Firestore and existing JavaScript server stack; no billing or secrets. Follow glossary/design/privacy requirements. Update only Gathan's AI usage log according to its template (exact prompt, use/output, validation, limits; leave human-change/understanding TODO) as required by the repository instructions. Do not commit or push. Run the exact requested Android checks and, if emulator tooling is available, the project Rules smoke script; report exact commands/results and any blocked validation. Keep edits narrowly scoped; use only the relevant E5.4 files plus required AI log.
+- **Output used:** Removed Android client notification creation APIs and request/decision hooks in `FirestoreSendRequestRepository.java`, `FirestoreRequestsRepository.java`, `NotificationsRepository.java`, and `FirestoreNotificationsRepository.java`; updated the repository test double in `NotificationTokenCleanupTest.java`; added 19 E5.4 access checks to `backend/scripts/product-rules-smoke.cjs`; clarified Worker-only creation in `docs/engineering/schema.md` and `TASKS/E5/E5.4.md`; added the Access table and checklist notes to `TASKS/E5/E5.4.md`; marked E5.4 `inreview` in `TASK.md`. `NotificationData` and its sanitization tests were retained. No changes to `backend/firestore.rules`.
+- **How it was tested or checked:** `.\gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` from `android/` passed (53 actionable tasks). The first attempt found JDK 16; the successful rerun used Android Studio JBR 25 and the installed SDK through shell environment variables. From `backend/`, `npx.cmd --yes firebase-tools@15.34.1 emulators:exec --project demo-jiran --only auth,firestore "node scripts/product-rules-smoke.cjs"` passed with 457 denied and 145 permitted checks. `node --check .\backend\scripts\product-rules-smoke.cjs` and `git diff --check` passed.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Worker notification creation and FCM delivery are not implemented or live-verified by this Row 1 review fix; the smoke run used only the local `demo-jiran` emulators. Notifications UI (Row 2), device walkthroughs and Aly's acceptance QA remain not verified. Row 2 Figma frame name/node ID is not recorded.
+
+
+## 2026-12-22 · E5.4 Functions test follow-up · E5.4
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App (Auto mode; concrete model not recorded)
+- **Task:** Run the required `backend/functions` Jest test suite after the E5.4 review fixes.
+- **Prompts (exact):**
+  > One required check from Gathan's standing task instructions is still missing: run `npm test` in `backend/functions/` even though the later scoped checklist didn't repeat it. Please run it now, report the exact result, and do not alter files unless a failure is directly caused by this change; no commit or push.
+- **Output used:** No source changes. Restored local test dependencies with `npm.cmd ci`; the repository lockfile remained unchanged.
+- **How it was tested or checked:** The first `npm test` PowerShell invocation was blocked by the local execution policy. After `npm.cmd ci` restored the absent `node_modules`, `npm.cmd test` passed: 19 suites and 414 tests. The installed runtime is Node v26.13.0 while `backend/functions/package.json` specifies Node 22; npm emitted an unsupported-engine warning.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** Tests passed on Node 26, not the package's declared Node 22 runtime. `npm ci` reported 26 dependency audit findings; none were changed or auto-fixed.
+## 2026-12-21 · E3.1: Rooms screen, Room cards, and Saved rooms · FR2.2
+
+- **Human owner:** Gathan
+- **AI tool and model:** Antigravity (Gemini Hydrogen (Medium))
+- **Task:** Implement E3.1 (vacant rooms + active/unexpired listings query, `RoomCardView` extensions, `RoomsFragment`, `SavedRoomsFragment`, `savedRooms` schema/rules, unit tests) on `gathan/e3.1-rooms-screen` and stop before staging/committing.
+- **Prompt (exact, rendered without transport escaping):**
+  > My name is Gathan and i've finished E0.5, E2.1, E2.2, E2.3, E2.4 and E7.2
+  > We're continouing to E3.1
+  >
+  > We are starting **E3.1: Rooms screen and Room cards** (`TASKS/E3/E3.1.md`).
+  >
+  > Please read `TASKS/E3/E3.1.md` carefully, along with `docs/engineering/schema.md`, `docs/product/PRD.md` (Module 4), `docs/plans/2026-11-11-commute-per-trip.md`, and the existing `RoomCardView` component (from E0.3 / E2.4).
+  > ... (abbreviated here only for scope/instructions; full task: query vacant rooms joined to active unexpired listings newest-first, Rooms screen + Saved rooms screen matching Figma frames and design system tokens with 48 dp touch targets, saved room persistence, unit/state tests, Android checks, stop before staging/committing, flag `buildingAddress` discrepancy).
+- **Output used:** `VacantRoomCard.java`, `RoomsRepository.java`, `FirestoreRoomsRepository.java`, `RoomsViewModel.java`, `RoomCardView.java`, `component_room_card.xml`, `RoomCardAdapter.java`, `RoomsFragment.java`, `fragment_rooms.xml`, `SavedRoomsFragment.java`, `fragment_saved_rooms.xml`, `nav_main.xml`, `strings_rooms.xml`, `backend/firestore.rules`, `docs/engineering/schema.md`, `VacantRoomCardTest.java`, `RoomsViewModelTest.java`, `TASKS/E3/E3.1.md`, `TASK.md`. No staging, commit, push, or merge.
+- **How it was tested or checked:** Initial sandboxed Gradle run failed on `C:\Users\Gatha\.gradle` lock access; retried with elevated cache access (`gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain`): `BUILD SUCCESSFUL` in 2m 14s; `testDebugUnitTest` passed 41 suites / 233 tests (0 failures/errors, 0 skipped), `lintDebug` passed, `checkstyleMain` passed, `assembleDebug` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Needs human review (including `savedRooms` Security Rules and the `buildingAddress` discrepancy in `TASKS/E3/E3.1.md`). Not verified: live Firestore / emulator walkthrough, `savedRooms` emulator rules tests, Figma visual side-by-side screenshots, and Aly's QA checks. Pre-existing untracked `gradle/` directory preserved.
+
+
+## 2026-12-21 · E3.2: Filters · FR2.2
+
+- **Human owner:** Gathan
+- **AI tool and model:** Antigravity (Gemini Hydrogen (Medium))
+- **Task:** Implement E3.2 (`RoomFilter`, Firestore vs. client-side filtering split, `CommuteLookup` / `CardCommuteLookup` E3.3 bridge, `FiltersBottomSheet` matching Figma `31:378`, `RoomsViewModel` & `RoomsFragment` wiring, unit tests) on `gathan/e3.2-filters` (branched from `gathan/e3.1-rooms-screen`) and stop before staging/committing.
+- **Prompt (exact, rendered without transport escaping):**
+  > We are starting **E3.2: Filters** (`TASKS/E3/E3.2.md`).
+  >
+  > **Important Git note:** E3.1 (`gathan/e3.1-rooms-screen`) is pushed on GitHub but NOT merged to `main` yet. Please create our new branch `gathan/e3.2-filters` directly from `gathan/e3.1-rooms-screen` (NOT from `main`). We will hold off on opening the PR until E3.1 is merged.
+  > ... (abbreviated here only for scope/instructions; full task: immutable `RoomFilter` in sen with AND logic, Firestore vs. client-side split, E3.3 travel-time filter integration, Filters bottom sheet matching Figma `31:378` with 48 dp touch targets, active filter count, clear/reset, empty/error states, unit tests, Android checks, stop before staging/committing).
+- **Output used:** `RoomFilter.java`, `VacantRoomCard.java`, `FirestoreRoomsRepository.java`, `CommuteLookup.java`, `CardCommuteLookup.java`, `RoomsViewModel.java`, `FiltersBottomSheet.java`, `sheet_room_filters.xml`, `RoomsFragment.java`, `fragment_rooms.xml`, `strings_rooms.xml`, `RoomFilterTest.java`, `RoomsViewModelTest.java`, `TASKS/E3/E3.2.md`, `TASK.md`. No staging, commit, push, or PR.
+- **How it was tested or checked:** `.\gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` (run with elevated Gradle cache access): `BUILD SUCCESSFUL` in 1m 12s; `testDebugUnitTest` passed 42 suites / 240 tests (0 failures/errors, 0 skipped); `lintDebug`, `checkstyleMain`, and `assembleDebug` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Needs human review. Live E3.3 Worker commute endpoint is not yet deployed for Android (`CommuteRepository` only has fixture preview; `CardCommuteLookup` avoids inventing travel times by returning `UNAVAILABLE` unless durations are already present). Not verified: live device/emulator walkthrough, Figma `31:378` side-by-side screenshots, live E3.3/E3.4 commute integration, and Aly's QA checks. Pre-existing untracked `gradle/` directory preserved.
+
+## 2026-12-22 · E9.1 Row 1: Unit evaluation logic and retention · FR2.3
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Implement only E9.1 Row 1: evaluation room pricing/validation, private Rules coverage, and 90-day cleanup, without UI, commit, push or PR.
+- **Prompts (exact):**
+  > Work on my part (Row 1 - Gathan) of task E9.1 (Evaluate any unit). Do NOT touch PR #38 / branch `gathan/e5.4-notifications`.
+  >
+  > First, make sure we're on a clean new branch off the latest `origin/main` named `gathan/e9.1-unit-evaluations`.
+  >
+  > Before making changes, inspect:
+  > 1. `TASKS/E9/E9.1.md`
+  > 2. `docs/engineering/schema.md` (`unitEvaluations` fields)
+  > 3. `backend/firestore.rules` (existing `unitEvaluations` rules from E0.5)
+  > 4. `backend/scripts/product-rules-smoke.cjs`
+  > 5. Existing E2.2 room price split logic
+  > 6. Existing E7.2 daily cleanup job
+  >
+  > Implement only Row 1 (backend/data/logic/tests):
+  >
+  > 1. `unitEvaluations` data & Rules tests
+  > - Verify schema/fields match E9.1 (`createdByUid`, `groupId`, `buildingName`, `areaId`, `lat`, `lng`, `referenceUrl` as a typed note, `totalRentSen`, `depositSen`, `rooms` with `type`, `priceSen`, `assignedUid`, `createdAt`, `expiresAt`). Keep monthly rent separate from per-trip commute estimates (no true monthly cost, no timetable/campus-day fields).
+  > - Verify `backend/firestore.rules` keeps `unitEvaluations` strictly private to its creator (`createdByUid`) or members of its `groupId`, and never turns it into a Listing. Only adjust rules if there is a real gap.
+  > - Add emulator smoke tests for `unitEvaluations` (both allowed and denied cases) in `backend/scripts/product-rules-smoke.cjs`.
+  >
+  > 2. Room price split & validation logic
+  > - Reuse the existing E2.2 default split logic for setting prices per room type.
+  > - Add validation so total assigned room prices equal `totalRentSen` exactly (reject any mismatch).
+  > - Two members cannot be assigned to same room (block duplicate room assignment).
+  > - Add focused unit tests covering default split, exact-sum enforcement, duplicate member blocking.
+  >
+  > 3. 90-day deletion
+  > - Add `unitEvaluations` cleanup to the same daily cleanup job as E7.2: delete documents older than 90 days (`expiresAt`) unless attached to a Group as its Target Unit.
+  > - Add unit tests covering deletion of expired unattached evaluations and preservation of evaluations attached to a Group (or not yet expired).
+  >
+  > Out of scope: Row 2 UI / Evaluate form and result screens (Ary's part), E3.4 commute card UI, scraping/fetching external sites, P2 AI Paste listing shortcut.
+  >
+  > After implementing:
+  > - Update `docs/engineering/schema.md` only if any field/note changed, list files/tests in `TASKS/E9/E9.1.md`, append an entry to `docs/ai-log/gathan.md`.
+  > - Run relevant checks (`backend/functions` tests, `product-rules-smoke.cjs` on emulator if available, Android/unit tests for any changed Kotlin code, `node --check`, `git diff --check`).
+  > - Do not commit or push yet. Report what changed, checks passed/failed, and gaps/assumptions left for Ary (Row 2).
+- **Output used:** `UnitEvaluationRoomRule.java`, its JUnit test, `backend/firestore.rules`, `backend/scripts/product-rules-smoke.cjs`, `backend/worker/household-cleanup.js`, `backend/functions/test/household-cleanup.test.js`, `docs/engineering/schema.md`, `TASKS/E9/E9.1.md`, and `TASK.md`. Work is on `gathanakhtar-e9-1-unit-evaluations`; exact requested branch creation was permission-blocked, and the user authorized this branch-name exception. No commit, push or PR.
+- **How it was tested or checked:** `.\gradlew.bat lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` passed (`BUILD SUCCESSFUL`) using Android Studio JDK 25. `npm.cmd test` passed 23 suites / 559 tests under Node 26.13.0 (the package engine requests Node 22; parity is not verified). `npx.cmd -y firebase-tools@latest emulators:exec --only auth,firestore --project demo-jiran "node scripts/product-rules-smoke.cjs"` passed with 528 denials and 166 permissions on local emulators only. `node --check` passed for all changed JavaScript files, and `git diff --check` passed after the log entry was appended.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Ary's Row 2 UI and Aly's acceptance checks are not part of this row. Cron/admin-auth scheduling remains Aaron's work; only the Worker cleanup service is extended. Exact-sum and unique-member checks run in Java and are not enforced against direct crafted Firestore writes by Rules. Android device/Figma validation and server-side aggregate enforcement are not verified.
+
+## 2026-12-22 · E9.1 review fixes: Group sharing and cleanup pagination · FR2.3
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Close the two E9.1 Row 1 review gaps: prevent a non-member creator from sharing an Evaluation with a Group, and paginate cleanup beyond retained documents while preserving the delete budget.
+- **Prompts (exact):**
+  > I reviewed the final diff and found two E9.1 gaps; please make a focused revision on the same authorized branch, without touching unrelated files:
+  >
+  > 1) `unitEvaluations` Rules allow a creator to set/change `groupId` to any existing group without being a member. Since group members can then read the Evaluation, this permits sharing private data with an unrelated group. Require, on create and update, that absent/null `groupId` stays allowed, otherwise the creator is a member of the referenced existing Group. Add emulator smoke cases for nonmember create/attach denied and authorized member attachment allowed (plus update if relevant); update the E9.1 Access table and AI log test count/results.
+  >
+  > 2) Cleanup queries only the first 25 expired evaluations. Because retained Group-linked documents remain in that prefix, they can permanently starve later unattached expired docs. Implement bounded pagination/continuation so a run scans past retained docs (or otherwise guarantees eventual cleanup), and add a focused test where a retained first page does not prevent deleting a later expired unattached doc. Preserve max-delete safety and verify adapter behavior. Update docs/test note if needed.
+  >
+  > Keep all earlier constraints: no UI, no Cron wiring, no live Firebase, no commit/push/PR. Rerun affected tests/emulator checks, syntax, diff check; report exact results and any checks blocked by approvals. This is a new revision based on direct diff review.
+- **Output used:** Updated `backend/firestore.rules`, `backend/scripts/product-rules-smoke.cjs`, `backend/worker/household-cleanup.js`, `backend/functions/test/household-cleanup.test.js`, and the E9.1 Access table/test notes in `TASKS/E9/E9.1.md`.
+- **How it was tested or checked:** `npm.cmd test` in `backend/functions` passed 23 suites / 560 tests. `node --check` passed for `backend/worker/household-cleanup.js`, `backend/functions/test/household-cleanup.test.js`, and `backend/scripts/product-rules-smoke.cjs`; `git diff --check` passed. The first local emulator invocation failed because the default Java was below 25; rerunning with `JAVA_HOME` set to Android Studio JDK 25 passed the local Auth/Firestore smoke: 530 denied and 168 allowed cases. No live Firebase project was accessed.
+- **What the human changed or rejected:** Chose to restrict room assignment to at most one room per member (allowing unassigned rooms), preserve expired evaluations only when Group.targetEvalId references them, and authorized using the session-generated branch (gathanakhtar-e9-1-unit-evaluations) after branch creation was permission-blocked.
+- **What the human understands and can explain:** unitEvaluations Row 1 covers schema alignment, Firestore rules tests, Java price-split validation (UnitEvaluationRoomRule.java), and 90-day cleanup in the Worker service; Row 2 UI and E3.4 commute cards remain Ary's part.
+- **Limits:** Pagination uses bounded Firestore query pages and a deterministic `expiresAt`/document-name cursor; total pages are not capped, so a run can scan all expired evaluations while `maxDeletes` still caps writes. No UI, Cron wiring, Android changes, live Firebase, commit, push or PR were part of this follow-up.
+
+## 2026-12-23 · T2.3 privacy and security evidence · NFR2
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Build T2.3's Firestore read access matrix, targeted emulator cases, local evidence output and PDPA checklist. Restrict `_connectionChecks` to verified UM users and Group roster membership to the creator, including a creator-only initial roster.
+- **Prompts (exact):**
+  > Work on T2.3 (NFR2: privacy and security evidence). Create and work on a new branch named EXACTLY `gathan/T2.3-nfr2-evidence` branched off `gathan/e9.1-unit-evaluations`. Do NOT use a random generated branch name like `ubiquitous-memory`—if your environment blocks creating `gathan/t2.3-nfr2-evidence`, stop and ask me before writing any files.
+  >
+  > First, read `TASKS/T2/T2.3.md` completely—including Description, Work needed, Subtasks, Constraints, Acceptance, and Not in scope—before writing any code or docs. Also read `backend/firestore.rules`, `backend/storage.rules` (if present), `docs/engineering/schema.md`, `backend/scripts/product-rules-smoke.cjs`, and `docs/ai-log/gathan.md`.
+  >
+  > Do not modify app UI or production rules logic unless a real unauthorized read/write bug is found (stop and report if found).
+  >
+  > 1. Build a complete Collection × Stage Access Matrix table (stages: unverified/non-UM, stranger, Match, Connection, Household member, owner) covering every collection and subcollection in the rules. Map every cell to the exact test name/case in `backend/scripts/product-rules-smoke.cjs` (and mark any missing cells).
+  > 2. Add missing emulator smoke test cases in `backend/scripts/product-rules-smoke.cjs` so every cell in the matrix and every starter case in `TASKS/T2/T2.3.md` has a test (including `private/*`, Match public-only fields, contact/phone gated on `connections/{pairId}`, app cannot create/delete `connections`, non-member cannot read Household, unverified/non-UM cannot write, and `contractChecks` owner-only).
+  > 3. Run the local Auth/Firestore emulator smoke tests (`demo-jiran`, no live Firebase) and save the full output as an evidence artifact (e.g. `docs/testing/t2.3-rules-smoke-output.txt` or wherever testing evidence lives in this repo). Report exact denied/allowed counts.
+  > 4. Draft a PDPA 2010 privacy checklist document covering: consent at sign-up, data minimization (collect only what a feature needs), retention periods, and deletion/cleanup, with clear `[SCREENSHOT TODO]` placeholders telling Gathan exactly which screen or Firestore view to capture.
+  > 5. Update `TASKS/T2/T2.3.md` (replace the stale PR #8 counts and "Not started" text, link the matrix/evidence/checklist, list files & tests) and append an entry to `docs/ai-log/gathan.md` with `TODO (Gathan)` placeholders for the two human lines.
+  > 6. Run `node --check` on changed JS/CJS files and `git diff --check`. Do not commit, push, or open a PR.
+  >
+  > `restrict`
+  >
+  > `creator_only`
+  >
+  > `restrict_initial_roster`
+- **Output used:** Updated `backend/firestore.rules`, `backend/scripts/product-rules-smoke.cjs`, `backend/scripts/firestore-rule-check.cjs`, `backend/scripts/firestore-smoke.cjs`, `docs/engineering/schema.md`, `docs/testing/t2.3-access-matrix.md`, `docs/testing/t2.3-privacy-checklist.md`, `docs/testing/t2.3-rules-smoke-output.txt`, `TASKS/T2/T2.3.md`, and `TASK.md`. No app UI change, commit, push or PR.
+- **How it was tested or checked:** `node --check` passed for all three changed JS/CJS files. Local Auth/Firestore emulator run with explicit `demo-jiran` passed: NFR2 product Rules reported 701 denied and 243 allowed; E7.2 Rules reported 123 denied and 41 allowed. Full successful output is saved in `docs/testing/t2.3-rules-smoke-output.txt`. An initial emulator attempt exposed a fixture using a verified non-UM email for the now UM-only diagnostic rule; the fixture was changed to a verified `@siswa.um.edu.my` account and the full run passed. Final `git diff --check` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Screenshot placeholders remain; no screenshots or human walkthrough were recorded. Storage Rules were inspected but Storage emulator tests were not run. The matrix covers every Firestore read cell but is not a formal audit or exhaustive write/query analysis. Retention values remain assumptions; production cleanup scheduling, account deletion and some cleanup mechanisms are not verified. No live Firebase project was accessed.
+
+## 2026-12-23 · Fix T2.3 emulator smoke identity · NFR2
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Fix the PR #53 backend emulator smoke failure without changing Security Rules, preserving explicit denied and allowed access coverage.
+- **Prompts (exact):**
+  > Fix the CI failure on PR #53 only. User request:
+  >
+  > "CI failed on PR #53 in the `backend` job running:
+  > `firebase emulators:exec --project demo-jiran --only auth,firestore,functions,storage 'node scripts/emulator-smoke.cjs'`
+  >
+  > Error: `AssertionError [ERR_ASSERTION]: actual: 403, expected: 200`.
+  >
+  > Do NOT weaken `backend/firestore.rules`. Read `backend/scripts/emulator-smoke.cjs`, find which request is now returning 403 due to the T2.3 rules hardening (`_connectionChecks/{userId}` UM-only check or `groups/{groupId}` creator-only roster/creation check), and update `emulator-smoke.cjs` to match the intended hardened behavior (keeping coverage that unauthorized access is denied with 403 and authorized UM/creator access returns 200).
+  >
+  > Run the exact CI command locally to confirm it exits 0, run `node --check backend/scripts/emulator-smoke.cjs` and `git diff --check`, and do not commit or push."
+  >
+  > Instructions: Start from PR #53's actual head `gathan/T2.3-nfr2-evidence`. Inspect `backend/scripts/emulator-smoke.cjs` and surrounding fixtures/assertions first; reproduce the 403 and identify the specific request before editing. Make the smallest targeted fix to align the smoke script's test identity/payload/expected status with the hardened Rules, while retaining explicit assertions that unauthorized non-UM/unverified access is denied (403) and intended verified UM owner/Group creator access succeeds (200). Do not modify `backend/firestore.rules`, Storage Rules, or unrelated code. Run the exact CI emulator command from `backend/` with project `demo-jiran` and only local emulators (never live Firebase), plus `node --check` and `git diff --check`. If the emulator/CLI is unavailable, report the exact blocker and command; never fake an output. Follow repository instructions: append a Gathan AI-log entry for this AI-assisted change with exact prompt, test and limits; no other person's log. No commit, push, merge, or PR description edits.
+- **Output used:** Changed the smoke account email from `@example.com` to verified-UM domain `@siswa.um.edu.my` in `backend/scripts/emulator-smoke.cjs`; appended this entry. No Rules changes, commit, push, merge, or PR description edits.
+- **How it was tested or checked:** With the original `@example.com` identity, reproduced `403 !== 200` at `firestore-smoke.cjs:21` (`Verified UM owner can create a timestamp-only check`). After switching to `@siswa.um.edu.my`, the smoke command passed (exit code 0) on local `demo-jiran` Auth, Firestore, Functions, and Storage emulators using Firebase CLI 16.0.1 and Android Studio JDK 25: `firebase emulators:exec --project demo-jiran --only auth,firestore,functions,storage 'node scripts/emulator-smoke.cjs'` (invoked through `npx.cmd` because `firebase` was not on PATH). NFR2 reported 701 denials and 243 permissions; E7.2 reported 123 denials and 41 permissions. `node --check backend/scripts/emulator-smoke.cjs` passed. `git diff --check` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** The exact failing assertion was identified in `checkConnectionRules`: the verified `@example.com` test token was not a verified UM account, so the hardened `_connectionChecks` rule correctly returned 403 where the smoke expected 200. This local run used Node 26.13.0 although `backend/functions/package.json` specifies Node 22; Node 22 parity is not verified. Firebase CLI emitted metadata lookup warnings, but all four selected emulators ran under the demo project; no live Firebase project was accessed.
+
+## 2026-12-23 · Document server-handled Leave Group and review follow-ups · E9.2
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Following Ary's review comment on T2.3 PR #53, document the server-handled Group leave transition and the related creator-handoff and acceptance-authorization follow-ups in E9.2.
+- **Prompts (exact):**
+  > Following Ary's review comment on PR #53 T2.3(`abqaryne/jiran#53`), we are keeping the strict creator-only `memberUids` rule in `backend/firestore.rules` (do NOT weaken it or add a client-side self-removal rule). Instead, **Leave Group** will go through the server (Worker/Cloud Function) so the transition is atomic.
+  >
+  > Please:
+  >
+  > 1. Find the E9.2 task/spec file (e.g., under `TASKS/E9/` or wherever E9.2 is tracked) and document clearly that:
+  >    - **Leave Group** must go through the server (Worker/Cloud Function), not direct client-side Firestore writes to `memberUids`, because leaving must atomically remove the caller's UID, reset every remaining member's acceptance, and dissolve the Group if fewer than two members remain.
+  >    - Open follow-up items for E9.2 from PR #53 review:
+  >      - Transferring `createdByUid` (admin handoff) when the creator leaves, since `createdByUid` is immutable from the client.
+  >      - Restricting acceptance updates so a member can only change their own acceptance status (not another member's).
+  > 2. Confirm whether `backend/firestore.rules` stays completely untouched.
+  > 3. Run `git diff --check` and summarize the exact file(s) changed. Do not commit or push yet.
+- **Output used:** Added the server-only Leave Group requirement and acceptance-reset/dissolution rule to `TASKS/E9/E9.2.md`; added open creator-handoff and own-acceptance-only follow-ups to the same task file; appended this AI usage entry.
+- **How it was tested or checked:** Confirmed `backend/firestore.rules` has no working-tree change in this request. Final `git diff --check` is required after the documentation edits.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** This documents the server leave transition and follow-ups; it does not implement the Worker/Cloud Function, Group UI, creator handoff, acceptance Rules, or emulator tests.

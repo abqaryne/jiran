@@ -21,6 +21,26 @@ final class FakeProfileRepository implements ProfileRepository {
         return name;
     }
 
+    OwnCallback ownCallback;
+
+    @Override
+    public void loadOwn(OwnCallback callback) {
+        calls.add("loadOwn");
+        ownCallback = callback;
+    }
+
+    @Override
+    public void savePhoneShared(boolean shared, Callback callback) {
+        calls.add("savePhoneShared " + shared);
+        pending = callback;
+    }
+
+    @Override
+    public void savePhone(String phoneNumber, Callback callback) {
+        calls.add("savePhone " + phoneNumber);
+        pending = callback;
+    }
+
     @Override
     public void loadProgress(ProgressCallback callback) {
         calls.add("loadProgress");

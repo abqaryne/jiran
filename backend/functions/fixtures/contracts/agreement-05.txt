@@ -1,0 +1,23 @@
+FICTIONAL SAMPLE AGREEMENT - written by the Jiran team for testing the contract check (E8.2).
+All names, places and amounts are invented. This is not a real contract.
+
+WHOLE UNIT TENANCY AGREEMENT 05
+
+1. Parties
+This agreement is between Landlord E (the Landlord) and four tenants, Tenant E1, Tenant E2, Tenant E3 and Tenant E4 (the Tenants).
+2. Unit and term
+The Tenants rent a whole three-room unit at Pangsapuri Sampel, Jalan Contoh 5, Kuala Lumpur, for 12 months.
+3. Rent
+The rent for the unit is RM 2000 per month, paid in one transfer by the 7th day of each month.
+4. Deposit
+The Tenants pay a deposit of two months' rent and a utilities deposit of RM 300. The Landlord returns both within 30 days after the tenancy ends, less the cost of any damage shown with receipts.
+5. Liability for rent
+Each Tenant is responsible for the full rent of the unit. If one Tenant does not pay, the Landlord may claim the whole amount from any of the other Tenants.
+6. Repairs
+The Landlord repairs the structure, wiring, plumbing and the appliances supplied with the unit.
+7. Utilities
+The Tenants pay the electricity, water and internet bills of the unit directly to the providers.
+8. Guests
+No guest may stay overnight. The Tenants pay a fine of RM 100 for each guest found staying overnight.
+9. Termination by the Landlord
+The Landlord may end this agreement at any time, for any reason, by giving 24 hours' notice.

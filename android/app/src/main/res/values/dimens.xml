@@ -39,11 +39,14 @@
     <dimen name="avatar_medium">40dp</dimen>
     <dimen name="avatar_large">56dp</dimen>
     <dimen name="list_row_min_height">64dp</dimen>
+    <dimen name="route_map_height">240dp</dimen>
     <dimen name="top_bar_height">60dp</dimen>
     <dimen name="tab_bar_height">60dp</dimen>
     <dimen name="post_button_size">60dp</dimen>
     <!-- Bottom space a tab screen leaves under its content so the floating tab bar never covers it. -->
     <dimen name="tab_content_bottom">112dp</dimen>
+    <!-- E1.4: a Room card in the horizontal list on Home; the next card stays partly visible. -->
+    <dimen name="home_room_card_width">184dp</dimen>
     <dimen name="icon_size">24dp</dimen>
     <dimen name="icon_size_small">18dp</dimen>
 </resources>

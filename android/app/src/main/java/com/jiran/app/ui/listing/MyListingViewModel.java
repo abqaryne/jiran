@@ -4,8 +4,11 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import com.jiran.app.data.MyListingRepository;
+import com.jiran.app.data.OccupantOption;
+import com.jiran.app.data.RoomAllocation;
 import com.jiran.app.data.RoomRepository;
 import com.jiran.app.domain.listing.ListingLifecycle;
+import java.util.List;
 import java.util.function.LongSupplier;
 
 /** FR2.1: no optimistic writes; a failed renewal keeps the previous expiry visible. */
@@ -19,6 +22,10 @@ public final class MyListingViewModel extends ViewModel {
     private State state = State.LOADING;
     private RoomRepository.Problem problem;
     private int generation;
+    private List<OccupantOption> occupants;
+    private boolean occupantsFailed;
+    private boolean occupantsLoading;
+    private int occupantsToken;
     private boolean ended;
 
     public MyListingViewModel(String listingId, MyListingRepository repository, LongSupplier clock) {
@@ -92,6 +99,59 @@ public final class MyListingViewModel extends ViewModel {
             }
         }
     }
+    public boolean canMark(String roomId) {
+        if (!canAct()) { return false; }
+        for (RoomAllocation room : listing.rooms) {
+            if (room.id.equals(roomId)) { return !room.occupied; }
+        }
+        return false;
+    }
+    /** Null while loading or after a failure; see {@link #occupantsFailed()}. */
+    public List<OccupantOption> occupants() { return occupants; }
+    public boolean occupantsFailed() { return occupantsFailed; }
+    /** True when the sheet is open but nothing was loaded, for example after Android restored the screen. */
+    public boolean needsOccupants() { return canAct() && occupants == null && !occupantsFailed && !occupantsLoading; }
+    public void loadOccupants() {
+        if (!canAct()) { return; }
+        int token = ++occupantsToken;
+        occupants = null;
+        occupantsFailed = false;
+        occupantsLoading = true;
+        changed();
+        repository.occupantOptions(listingId, new RoomRepository.Callback<List<OccupantOption>>() {
+            @Override public void success(List<OccupantOption> value) {
+                if (ended || token != occupantsToken) { return; }
+                occupantsLoading = false;
+                occupants = value;
+                changed();
+            }
+            @Override public void failure(RoomRepository.Problem error) {
+                if (ended || token != occupantsToken) { return; }
+                occupantsLoading = false;
+                if (error == RoomRepository.Problem.AUTH) {
+                    endSession();
+                    return;
+                }
+                occupantsFailed = true;
+                changed();
+            }
+        });
+    }
+    /** E5.3: null means someone without a Jiran account; anyone else must be one of the loaded options. */
+    public boolean markOccupied(String roomId, String occupantUid) {
+        if (!canMark(roomId) || (occupantUid != null && !isOption(occupantUid))) { return false; }
+        state = State.SAVING;
+        changed();
+        repository.markOccupied(listingId, roomId, occupantUid, mutationCallback());
+        return true;
+    }
+    private boolean isOption(String uid) {
+        if (occupants == null) { return false; }
+        for (OccupantOption option : occupants) {
+            if (option.uid.equals(uid)) { return true; }
+        }
+        return false;
+    }
     private RoomRepository.Callback<Void> mutationCallback() {
         int token = generation;
         return new RoomRepository.Callback<Void>() {
@@ -118,6 +178,7 @@ public final class MyListingViewModel extends ViewModel {
         ended = true;
         generation++;
         listing = null;
+        occupants = null;
         state = State.AUTH;
         changed();
     }

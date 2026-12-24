@@ -30,10 +30,6 @@ function validateProfile(profile) {
     else valid = object(value) && integer(value.minSen) && integer(value.maxSen) && value.minSen <= value.maxSen;
     if (!valid) invalid(`Invalid normalized ${factor} answer`);
   }
-  const days = profile.classDays;
-  if (days != null && (!Array.isArray(days) || days.length > 7
-      || days.some(day => !Number.isInteger(day) || day < 1 || day > 7)
-      || new Set(days).size !== days.length)) invalid('Invalid ISO class weekdays');
 }
 function similarity(factor, a, b) {
   if (a == null || b == null) return null;
@@ -43,6 +39,11 @@ function similarity(factor, a, b) {
   }
   if (['cleanliness','noise','cooking'].includes(factor)) return ratio(4 - Math.abs(a - b), 4);
   if (factor === 'smoking' || factor === 'pets') return a === b ? 10000 : 0;
+  // A single-value budget (min = max) has no width to overlap, so it is compatible only if it lies inside the other range.
+  if (a.minSen === a.maxSen || b.minSen === b.maxSen) {
+    const [point, other] = a.minSen === a.maxSen ? [a.minSen, b] : [b.minSen, a];
+    return point >= other.minSen && point <= other.maxSen ? 10000 : 0;
+  }
   const union = Math.max(a.maxSen, b.maxSen) - Math.min(a.minSen, b.minSen);
   const intersection = Math.max(0, Math.min(a.maxSen, b.maxSen) - Math.max(a.minSen, b.minSen));
   return union === 0 ? 10000 : ratio(intersection, union);
@@ -77,8 +78,6 @@ function rankMatches(input) {
     return {candidateId:candidate.id, status:missingFactors.length ? 'insufficient_data' : 'scored',
       scoreBasisPoints, score:scoreBasisPoints === null ? null : scoreBasisPoints / 100,
       missingFactors, factors,
-      overlappingClassDays:subject.classDays == null || candidate.classDays == null ? null
-        : subject.classDays.filter(day => candidate.classDays.includes(day)).sort((a,b) => a-b),
       reasons:factors.filter(f => f.weightBasisPoints > 0 && f.similarityBasisPoints !== null).map(f => ({
         factor:f.factor, code:f.similarityBasisPoints >= 7500 ? 'similar'
           : f.similarityBasisPoints <= 2500 ? 'different' : 'partial_overlap',

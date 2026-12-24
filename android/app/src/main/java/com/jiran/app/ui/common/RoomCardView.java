@@ -66,4 +66,22 @@ public class RoomCardView extends FrameLayout {
     public void setSampleData(boolean isSample) {
         binding.sampleBadge.setVisibility(isSample ? View.VISIBLE : View.GONE);
     }
+
+    /** Shows the room type badge on the photo, or hides it when blank. */
+    public void setRoomType(CharSequence roomType) {
+        ViewAttrs.setTextOrHide(binding.roomTypeBadge, roomType);
+    }
+
+    /** Updates the bookmark icon state and accessibility label. */
+    public void setSaved(boolean saved) {
+        binding.saveButton.setImageResource(saved ? R.drawable.ic_bookmark_filled : R.drawable.ic_bookmark);
+        binding.saveButton.setContentDescription(getContext().getString(
+                saved ? R.string.rooms_unsave_room : R.string.rooms_save_room));
+    }
+
+    /** Shows the 48 dp bookmark button when a listener is attached; hides it otherwise. */
+    public void setOnSaveClickListener(View.OnClickListener listener) {
+        binding.saveButton.setVisibility(listener != null ? View.VISIBLE : View.GONE);
+        binding.saveButton.setOnClickListener(listener);
+    }
 }
