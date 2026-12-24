@@ -119,6 +119,9 @@
     <fragment android:id="@+id/comparePickFragment"
         android:name="com.jiran.app.ui.evaluate.ComparePickFragment"
         android:label="@string/compare_pick" />
+    <fragment android:id="@+id/householdSettingsFragment"
+        android:name="com.jiran.app.ui.unit.HouseholdSettingsFragment"
+        android:label="@string/household_settings_title" />
     <fragment android:id="@+id/transitRouteFragment"
         android:name="com.jiran.app.ui.route.TransitRouteFragment"
         android:label="@string/route_title" />

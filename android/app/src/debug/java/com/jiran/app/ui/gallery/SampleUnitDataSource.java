@@ -4,6 +4,7 @@ import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
 import com.jiran.app.domain.balance.ExpenseSplitter;
 import com.jiran.app.ui.unit.UnitDataSource;
+import com.jiran.app.ui.unit.UnitExtras;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -31,6 +32,7 @@ final class SampleUnitDataSource implements UnitDataSource {
     void moveIn(String name) {
         household = household(name, Arrays.asList(ME, "occupant_master", "occupant_medium"));
         household.areaId = "pantai_dalam";
+        household.inviteCode = "K7M2QX";
         expenses.clear();
         expenses.add(expense("sample-wifi", "Wifi", 9000, "occupant_master", 2));
         expenses.add(expense("sample-groceries", "Groceries", 6000, ME, 1));
@@ -56,6 +58,13 @@ final class SampleUnitDataSource implements UnitDataSource {
         expense.splitAmong = new ArrayList<>(ExpenseSplitter.splitEqual(amountSen, household.memberUids));
         expense.date = new Date(System.currentTimeMillis() - daysAgo * DAY);
         return expense;
+    }
+
+    /** Only after the move-in: a Household made in the app has no Room price, chore or rule yet. */
+    @Override public UnitExtras extras() {
+        return household == null || household.areaId == null ? UnitExtras.NONE : new UnitExtras(45000, "Small room",
+                "Take out the rubbish", "Your turn · due today", "Today",
+                "Quiet hours 11 pm to 7 am", "Rule · 2 of 3 accepted");
     }
 
     @Override public String currentUid() { return ME; }

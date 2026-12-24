@@ -35,7 +35,6 @@ public class RoomCardView extends FrameLayout {
             setPrice(array.getString(R.styleable.RoomCardView_roomPrice));
             setTitle(array.getString(R.styleable.RoomCardView_roomTitle));
             setMeta(array.getString(R.styleable.RoomCardView_roomMeta));
-            setCommute(array.getString(R.styleable.RoomCardView_roomCommute));
             setSampleData(array.getBoolean(R.styleable.RoomCardView_roomIsSample, false));
             array.recycle();
         }
@@ -51,11 +50,6 @@ public class RoomCardView extends FrameLayout {
 
     public void setMeta(CharSequence meta) {
         binding.meta.setText(meta);
-    }
-
-    /** Separate one-way travel time/fare with its mode; never a combined monthly total. */
-    public void setCommute(CharSequence commute) {
-        ViewAttrs.setTextOrHide(binding.commute, commute);
     }
 
     public ImageView getPhotoView() {

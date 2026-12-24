@@ -24,7 +24,7 @@ public final class JiranSnackbar {
         snackbar.setActionTextColor(ContextCompat.getColor(anchor.getContext(), R.color.color_text_on_brand));
         View tabBar = anchor.getRootView().findViewById(R.id.tab_bar);
         if (tabBar != null && tabBar.isShown()) {
-            snackbar.setAnchorView(tabBar); // Above the floating tab bar, not behind it.
+            snackbar.setAnchorView(tabBar); // Above the floating tab bar and its fade, not behind them.
         }
         return snackbar;
     }

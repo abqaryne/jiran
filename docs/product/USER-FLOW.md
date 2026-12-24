@@ -26,7 +26,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["Rooms tab: type a request in plain language or use filters"] --> B["Room cards: monthly Room rent; separate one-way commute time/fare"]
+    A["Rooms tab: type a request in plain language or use filters"] --> B["Room cards: monthly Room rent, Building, area"]
     B --> C["Room details: Host, rooms in the Unit, commute options card"]
     C --> D["See one-way time/fare and basic transit instructions; full route map and timeline in P1"]
     C --> S["Save the room"]

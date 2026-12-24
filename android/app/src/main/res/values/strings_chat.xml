@@ -57,7 +57,6 @@
     <string name="chat_add_contract_body">Check it privately. Only you see the result</string>
     <string name="chat_add_group">Form a group</string>
     <string name="chat_add_group_body">Rent a Unit together with 2 to 4 people</string>
-    <string name="chat_contract_later">The contract check is not available yet.</string>
 
     <string name="chat_viewing_sheet_title">Arrange a viewing</string>
     <string name="chat_viewing_sheet_change">Suggest another time</string>

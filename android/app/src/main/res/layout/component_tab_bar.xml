@@ -1,39 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Figma: Tab bar + Post button. A floating white pill with four tabs (Home, Rooms, Housemates, Unit) and a blue Post button beside it.
-  Use it through JiranTabBar. The selected tab gets the filled icon and ink colour. Content above needs ~96 dp bottom padding.
+  Figma: Tab bar (62:2933) + Post button (62:2934). A floating white pill with four tabs (Home, Rooms, Housemates, Unit)
+  that fills the width up to the blue Post button. Use it through JiranTabBar, which also draws the fade behind it.
+  "Housemates" is the longest label, so that tab is wider. Content above needs @dimen/tab_content_bottom.
 -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:baselineAligned="false"
     android:clipChildren="false"
     android:clipToPadding="false"
+    android:orientation="horizontal"
     android:paddingStart="@dimen/spacing_16"
-    android:paddingEnd="@dimen/spacing_16"
-    android:paddingBottom="@dimen/spacing_16">
+    android:paddingEnd="@dimen/spacing_16">
 
     <LinearLayout
-        android:id="@+id/tab_bar"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="@dimen/tab_bar_height"
-        android:layout_gravity="bottom|start"
+        android:layout_marginEnd="@dimen/spacing_12"
+        android:layout_weight="1"
         android:background="@drawable/bg_tab_bar"
+        android:baselineAligned="false"
         android:elevation="@dimen/elevation_floating"
         android:orientation="horizontal"
-        android:padding="@dimen/spacing_4">
+        android:outlineAmbientShadowColor="@color/color_shadow_floating"
+        android:outlineSpotShadowColor="@color/color_shadow_floating"
+        android:paddingHorizontal="@dimen/spacing_8"
+        android:paddingVertical="@dimen/spacing_4"
+        tools:targetApi="28">
 
         <LinearLayout
             android:id="@+id/tab_home"
-            android:layout_width="64dp"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:contentDescription="@string/home_title"
             android:gravity="center"
             android:orientation="vertical">
 
             <ImageView
-                android:layout_width="@dimen/icon_size"
-                android:layout_height="@dimen/icon_size"
+                android:layout_width="@dimen/tab_icon_size"
+                android:layout_height="@dimen/tab_icon_size"
                 android:contentDescription="@null"
                 app:srcCompat="@drawable/ic_tab_home"
                 app:tint="@color/tab_item_color" />
@@ -41,6 +50,8 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_2"
+                android:maxLines="1"
                 android:text="@string/home_title"
                 android:textAppearance="@style/TextAppearance.Jiran.Caption"
                 android:textColor="@color/tab_item_color" />
@@ -48,15 +59,16 @@
 
         <LinearLayout
             android:id="@+id/tab_rooms"
-            android:layout_width="64dp"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:contentDescription="@string/rooms_title"
             android:gravity="center"
             android:orientation="vertical">
 
             <ImageView
-                android:layout_width="@dimen/icon_size"
-                android:layout_height="@dimen/icon_size"
+                android:layout_width="@dimen/tab_icon_size"
+                android:layout_height="@dimen/tab_icon_size"
                 android:contentDescription="@null"
                 app:srcCompat="@drawable/ic_tab_bed"
                 app:tint="@color/tab_item_color" />
@@ -64,6 +76,8 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_2"
+                android:maxLines="1"
                 android:text="@string/rooms_title"
                 android:textAppearance="@style/TextAppearance.Jiran.Caption"
                 android:textColor="@color/tab_item_color" />
@@ -71,15 +85,16 @@
 
         <LinearLayout
             android:id="@+id/tab_match"
-            android:layout_width="76dp"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1.25"
             android:contentDescription="@string/match_title"
             android:gravity="center"
             android:orientation="vertical">
 
             <ImageView
-                android:layout_width="@dimen/icon_size"
-                android:layout_height="@dimen/icon_size"
+                android:layout_width="@dimen/tab_icon_size"
+                android:layout_height="@dimen/tab_icon_size"
                 android:contentDescription="@null"
                 app:srcCompat="@drawable/ic_tab_group"
                 app:tint="@color/tab_item_color" />
@@ -87,6 +102,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_2"
                 android:maxLines="1"
                 android:text="@string/match_title"
                 android:textAppearance="@style/TextAppearance.Jiran.Caption"
@@ -95,15 +111,16 @@
 
         <LinearLayout
             android:id="@+id/tab_unit"
-            android:layout_width="64dp"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:contentDescription="@string/unit_title"
             android:gravity="center"
             android:orientation="vertical">
 
             <ImageView
-                android:layout_width="@dimen/icon_size"
-                android:layout_height="@dimen/icon_size"
+                android:layout_width="@dimen/tab_icon_size"
+                android:layout_height="@dimen/tab_icon_size"
                 android:contentDescription="@null"
                 app:srcCompat="@drawable/ic_tab_door_front"
                 app:tint="@color/tab_item_color" />
@@ -111,18 +128,43 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_2"
+                android:maxLines="1"
                 android:text="@string/unit_title"
                 android:textAppearance="@style/TextAppearance.Jiran.Caption"
                 android:textColor="@color/tab_item_color" />
         </LinearLayout>
     </LinearLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <LinearLayout
         android:id="@+id/post_button"
-        style="@style/Widget.Jiran.FloatingActionButton.Post"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
+        android:layout_width="@dimen/post_button_size"
+        android:layout_height="@dimen/post_button_size"
+        android:background="@drawable/bg_post_button"
         android:contentDescription="@string/tab_post"
-        app:srcCompat="@drawable/ic_add" />
-</FrameLayout>
+        android:elevation="@dimen/elevation_floating"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:outlineAmbientShadowColor="@color/color_shadow_floating"
+        android:outlineSpotShadowColor="@color/color_shadow_floating"
+        tools:targetApi="28">
+
+        <ImageView
+            android:layout_width="@dimen/post_icon_size"
+            android:layout_height="@dimen/post_icon_size"
+            android:contentDescription="@null"
+            app:srcCompat="@drawable/ic_add"
+            app:tint="@color/color_text_on_brand" />
+
+        <TextView
+            android:id="@+id/post_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/tab_post_label"
+            android:textAppearance="@style/TextAppearance.Jiran.Caption"
+            android:textColor="@color/color_text_on_brand" />
+    </LinearLayout>
+</LinearLayout>

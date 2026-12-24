@@ -6,7 +6,9 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -27,13 +29,20 @@ import com.jiran.app.databinding.FragmentUnitBinding;
 import com.jiran.app.databinding.ItemExpenseBinding;
 import com.jiran.app.domain.balance.MoneyFormat;
 import com.jiran.app.ui.auth.LauncherActivity;
+import com.jiran.app.ui.common.AvatarView;
 import com.jiran.app.ui.common.JiranSnackbar;
+import com.jiran.app.ui.common.ListRowView;
 import com.jiran.app.ui.route.TransitRouteFragment;
+import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.Locale;
 
 /** Unit tab: Household Money (E7.3, FR5.1), plus P1 placeholders for Chores (E7.5) and House rules (E7.6). */
 public class UnitFragment extends Fragment {
     private static final String SUBTAB_KEY = "unit_subtab";
+    private static final String SHOW_ALL_KEY = "unit_show_all";
+    private static final int LATEST = 2;
+    private static final int AVATARS = 4;
     private static final int TAB_MONEY = 0;
     public static final int TAB_CHORES = 1;
     public static final int TAB_RULES = 2;
@@ -42,6 +51,8 @@ public class UnitFragment extends Fragment {
     private UnitViewModel model;
     private int selectedSubTab = TAB_MONEY;
     private boolean leaving;
+    private boolean showAll;
+    private OnBackPressedCallback closeAll;
 
     /** Opens on the Chores or House rules part. */
     public static Bundle args(int subTab) {
@@ -92,6 +103,15 @@ public class UnitFragment extends Fragment {
         }).get(UnitViewModel.class);
         Bundle from = savedInstanceState != null ? savedInstanceState : getArguments();
         selectedSubTab = from == null ? TAB_MONEY : from.getInt(SUBTAB_KEY, TAB_MONEY);
+        showAll = savedInstanceState != null ? savedInstanceState.getBoolean(SHOW_ALL_KEY)
+                : from != null && from.containsKey(SUBTAB_KEY);
+        closeAll = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                openAll(false, selectedSubTab);
+            }
+        };
+        requireActivity().getOnBackPressedDispatcher().addCallback(this, closeAll);
     }
 
     @Nullable
@@ -117,8 +137,8 @@ public class UnitFragment extends Fragment {
         binding.unitRetry.setOnClickListener(v -> model.load());
         binding.unitCreateBtn.setOnClickListener(v ->
                 new CreateHouseholdSheet().show(getChildFragmentManager(), CreateHouseholdSheet.TAG));
-        binding.unitFindRoomBtn.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.roomsFragment));
+        binding.unitFormGroupBtn.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.groupCreateFragment));
         binding.unitJoinCodeBtn.setOnClickListener(v ->
                 new JoinHouseholdSheet().show(getChildFragmentManager(), JoinHouseholdSheet.TAG));
 
@@ -130,10 +150,20 @@ public class UnitFragment extends Fragment {
                 new AddExpenseSheet().show(getChildFragmentManager(), AddExpenseSheet.TAG));
         binding.unitBalancesBtn.setOnClickListener(v ->
                 new BalancesSheet().show(getChildFragmentManager(), BalancesSheet.TAG));
-        binding.unitMoveOutBtn.setOnClickListener(v ->
-                new MoveOutSheet().show(getChildFragmentManager(), MoveOutSheet.TAG));
 
         binding.unitCommute.setOnClickListener(v -> openCommute());
+        binding.unitCommuteRow.setCardIcon(R.drawable.ic_directions_bus);
+        binding.unitBack.setOnClickListener(v -> openAll(false, selectedSubTab));
+        binding.unitSettings.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.householdSettingsFragment));
+        binding.unitQuickAdd.setOnClickListener(v ->
+                new AddExpenseSheet().show(getChildFragmentManager(), AddExpenseSheet.TAG));
+        binding.unitQuickSettle.setOnClickListener(v ->
+                new BalancesSheet().show(getChildFragmentManager(), BalancesSheet.TAG));
+        binding.unitMoneyHeader.setOnActionClickListener(v -> openAll(true, TAB_MONEY));
+        binding.unitTogetherHeader.setOnActionClickListener(v -> openAll(true, TAB_CHORES));
+        binding.unitChoreRow.setOnClickListener(v -> openAll(true, TAB_CHORES));
+        binding.unitRuleRow.setOnClickListener(v -> openAll(true, TAB_RULES));
 
         model.changes().observe(getViewLifecycleOwner(), ignored -> render());
         ViewCompat.requestApplyInsets(binding.unitHeader);
@@ -153,6 +183,13 @@ public class UnitFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(SUBTAB_KEY, selectedSubTab);
+        outState.putBoolean(SHOW_ALL_KEY, showAll);
+    }
+
+    private void openAll(boolean open, int tab) {
+        showAll = open;
+        selectedSubTab = tab;
+        render();
     }
 
     private void selectSubTab(int tab) {
@@ -181,7 +218,17 @@ public class UnitFragment extends Fragment {
         binding.unitError.setVisibility(state == UnitViewModel.State.ERROR ? View.VISIBLE : View.GONE);
         binding.unitNoHousehold.setVisibility(
                 state == UnitViewModel.State.NO_HOUSEHOLD ? View.VISIBLE : View.GONE);
-        binding.unitReady.setVisibility(state == UnitViewModel.State.READY ? View.VISIBLE : View.GONE);
+        boolean ready = state == UnitViewModel.State.READY;
+        boolean all = ready && showAll;
+        closeAll.setEnabled(all);
+        binding.unitReady.setVisibility(all ? View.VISIBLE : View.GONE);
+        binding.unitOverview.setVisibility(ready && !all ? View.VISIBLE : View.GONE);
+        binding.unitBack.setVisibility(all ? View.VISIBLE : View.GONE);
+        binding.unitSettings.setVisibility(ready && !all ? View.VISIBLE : View.GONE);
+        binding.unitHousehold.setVisibility(ready && !all ? View.VISIBLE : View.GONE);
+        binding.unitChoose.setVisibility(state == UnitViewModel.State.NO_HOUSEHOLD ? View.VISIBLE : View.GONE);
+        TextViewCompat.setTextAppearance(binding.unitTitle,
+                all ? R.style.TextAppearance_Jiran_Title : R.style.TextAppearance_Jiran_Headline);
 
         if (state == UnitViewModel.State.ERROR) {
             String message = model.errorMessage();
@@ -189,13 +236,11 @@ public class UnitFragment extends Fragment {
                 binding.unitErrorState.setMessage(message);
             }
             binding.unitClosedBadge.setVisibility(View.GONE);
-            binding.unitMoveOutBtn.setVisibility(View.GONE);
             return;
         }
         if (state != UnitViewModel.State.READY) {
             binding.unitTitle.setText(R.string.unit_title);
             binding.unitClosedBadge.setVisibility(View.GONE);
-            binding.unitMoveOutBtn.setVisibility(View.GONE);
             return;
         }
 
@@ -203,10 +248,14 @@ public class UnitFragment extends Fragment {
         boolean closed = household != null && "closed".equals(household.status);
         String name = household != null && household.name != null && !household.name.trim().isEmpty()
                 ? household.name : getString(R.string.unit_title);
-        binding.unitTitle.setText(name);
+        binding.unitTitle.setText(all ? name : getString(R.string.unit_title));
+        binding.unitOverviewClosed.setVisibility(closed ? View.VISIBLE : View.GONE);
+        binding.unitQuickAdd.setEnabled(!closed && !model.isSaving());
+        if (household != null) {
+            renderWho(household, name);
+        }
+        renderOverview();
         binding.unitClosedBadge.setVisibility(closed ? View.VISIBLE : View.GONE);
-        binding.unitMoveOutBtn.setVisibility(closed ? View.GONE : View.VISIBLE);
-        binding.unitMoveOutBtn.setEnabled(!model.isSaving());
         binding.unitClosedBanner.setVisibility(closed ? View.VISIBLE : View.GONE);
         binding.unitCommute.setVisibility(closed ? View.GONE : View.VISIBLE);
         binding.unitAddExpenseBtn.setEnabled(!closed && !model.isSaving());
@@ -214,6 +263,78 @@ public class UnitFragment extends Fragment {
         renderBalanceSummary();
         renderExpenses(closed);
         renderSubTabs();
+    }
+
+    private void renderWho(Household household, String name) {
+        List<String> members = household.memberUids;
+        binding.unitName.setText(name);
+        String count = getResources().getQuantityString(R.plurals.unit_housemates, members.size(), members.size());
+        binding.unitSince.setText(household.createdAt == null ? count : getString(R.string.unit_since, count,
+                new SimpleDateFormat("MMM yyyy", Locale.ENGLISH).format(household.createdAt)));
+        binding.unitAvatars.removeAllViews();
+        int overlap = getResources().getDimensionPixelSize(R.dimen.spacing_8);
+        for (int i = 0; i < Math.min(AVATARS, members.size()); i++) {
+            AvatarView avatar = new AvatarView(requireContext());
+            avatar.setInitial(UnitOverview.initial(members.get(i), model.currentUid()));
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.setMarginStart(i == 0 ? 0 : -overlap);
+            binding.unitAvatars.addView(avatar, params);
+        }
+    }
+
+    private void renderOverview() {
+        String me = model.currentUid();
+        long net = model.myBalanceSen();
+        List<String> others = UnitOverview.others(model.transfers(), me);
+        binding.unitOwedLabel.setText(net < 0L ? R.string.unit_owe_label : R.string.unit_owed_label);
+        binding.unitOwedValue.setText(MoneyFormat.ringgit(Math.abs(net)));
+        binding.unitOwedDetail.setText(others.isEmpty() ? getString(R.string.unit_owed_none)
+                : TextUtils.join(", ", others));
+
+        UnitExtras extras = model.extras();
+        boolean rent = extras.rentSen > 0L;
+        binding.unitRentValue.setText(rent ? MoneyFormat.ringgit(extras.rentSen) : getString(R.string.unit_rent_none));
+        binding.unitRentDetail.setText(rent ? extras.rentDetail : getString(R.string.unit_rent_none_detail));
+
+        boolean chore = !extras.chore.isEmpty();
+        binding.unitChoreRow.setCardIcon(R.drawable.ic_cleaning_services);
+        binding.unitChoreRow.setTitle(chore ? extras.chore : getString(R.string.unit_tab_chores));
+        binding.unitChoreRow.setSubtitle(chore ? extras.choreDetail : getString(R.string.unit_not_yet));
+        binding.unitChoreRow.setTrailing(extras.choreDue);
+        boolean rule = !extras.rule.isEmpty();
+        binding.unitRuleRow.setCardIcon(R.drawable.ic_gavel);
+        binding.unitRuleRow.setTitle(rule ? extras.rule : getString(R.string.unit_tab_rules));
+        binding.unitRuleRow.setSubtitle(rule ? extras.ruleDetail : getString(R.string.unit_not_yet));
+
+        renderLatest(me);
+    }
+
+    private void renderLatest(String me) {
+        List<Expense> expenses = model.expenses();
+        binding.unitLatestExpenses.removeAllViews();
+        int shown = Math.min(LATEST, expenses.size());
+        for (int i = 0; i < shown; i++) {
+            Expense expense = expenses.get(i);
+            ListRowView row = new ListRowView(requireContext());
+            row.setCardIcon(UnitOverview.icon(expense.description));
+            row.setTitle(expense.description);
+            row.setSubtitle(getString(R.string.unit_expense_paid_by, MoneyFormat.memberLabel(expense.paidByUid, me))
+                    + " · " + getString(UnitOverview.equalSplit(expense) ? R.string.unit_split_equal
+                            : R.string.unit_split_custom));
+            row.setTrailing(MoneyFormat.ringgit(expense.amountSen));
+            row.setDividerVisible(i < shown - 1);
+            row.setOnClickListener(v -> openAll(true, TAB_MONEY));
+            binding.unitLatestExpenses.addView(row);
+        }
+        if (shown == 0) {
+            ListRowView empty = new ListRowView(requireContext());
+            empty.setCardIcon(R.drawable.ic_receipt_long);
+            empty.setTitle(getString(R.string.unit_expenses_empty_title));
+            empty.setSubtitle(getString(R.string.unit_expenses_empty_body));
+            empty.setDividerVisible(false);
+            binding.unitLatestExpenses.addView(empty);
+        }
     }
 
     private void renderSubTabs() {

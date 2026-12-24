@@ -22,9 +22,6 @@
     <string name="rooms_type_master">Master</string>
     <string name="rooms_type_medium">Medium</string>
     <string name="rooms_type_small">Small</string>
-    <string name="rooms_commute_estimate">Est. %1$d min (%2$s) to %3$s</string>
-    <string name="rooms_commute_unavailable_faculty">Est. commute to %1$s unavailable</string>
-    <string name="rooms_commute_unavailable">Est. commute unavailable</string>
     <string name="rooms_save_room">Save room</string>
     <string name="rooms_unsave_room">Remove saved room</string>
     <string name="rooms_saved_toast">Saved to your rooms.</string>

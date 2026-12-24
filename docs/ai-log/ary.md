@@ -1856,6 +1856,95 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** times, fares and CO₂ in the sample are fictional.
 
+## 2026-12-23 · E10.2 Java-only build and smaller icons
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** remove the "kotlin+java" folder label in Android Studio; make the icons of "Create a group" and "Join with a code" smaller.
+- **Prompts (exact):**
+  > kenapa kita kotlin + java deh?
+
+  > nama foldernya itu ada kotlin + java. coba diupdate.
+
+  > sama icon di create gorup, join with a code kegedean deh, kecilin
+- **Output used:** `enableKotlin = false` in `android/app/build.gradle` (no Kotlin file existed); circle 48 dp to 32 dp and icon to 18 dp in `fragment_match.xml`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (397 unit tests). The smaller icons were checked on the Pixel 9 emulator later the same day. Not verified: the new label in Android Studio after a Gradle sync.
+- **What the human changed or rejected:** Ary found both points while trying the app. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+
+## 2026-12-23 · E7.3 Unit tab matched to Figma, one card icon size
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** give every icon inside a card the same size; make the Unit tab look like its Figma frames.
+- **Prompts (exact):**
+  > ikon ikon yang ada di card samain aja ya stylingnya kayak icon yang tadi kamu benerin. sama ui unit kenapa beda dh sama yang ada di figma
+- **Output used:** `fragment_unit.xml`, `UnitFragment`, `UnitOverview`, `UnitExtras`, `HouseholdSettingsFragment`, card icons in Home, Housemates and the commute options, sample data. The screen was first built by Dafi (E7.3); Dafi's Money view is kept behind "See all".
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (400 unit tests, 3 new). Eight screens were rendered to images with a temporary Robolectric test (not committed) and compared with Figma "Unit", "Unit · No Household" and "Household · Settings". Later the same day also walked in the sample app on the Pixel 9 emulator (Home, Housemates, both Unit states, Household settings, the commute sheet). Not verified: a physical phone, 200% font size, TalkBack.
+- **What the human changed or rejected:** Ary saw that the screen did not match Figma. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** rent share, chore and rule are fictional sample data; the real app has no source for them yet.
+
+## 2026-12-23 · E3.4 Travel time removed from the Room card
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** remove the estimated travel time from the listing card.
+- **Prompts (exact):**
+  > remove the estimated time on the listing card
+- **Output used:** `RoomCardView`, `RoomCardAdapter`, the card layout and strings; FR4.2 and related lines in the PRD, USER-FLOW, DESIGN and the task files. The whole line (time, distance, faculty) was removed.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (400 unit tests). Checked on the Pixel 9 emulator in the sample app: Home, Rooms and Room details. Not verified: a physical phone.
+- **What the human changed or rejected:** Ary decided to take the estimate off the card. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the Figma Room card still shows the old line.
+
+## 2026-12-23 · E0.3 Tab bar matched to Figma, with a fade behind it
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** compare the tab bar with Figma, correct it and add a soft fade behind it.
+- **Prompts (exact):**
+  > eh navigation bar nya kita itu common di android sekarang ga si?
+
+  > iya tambahin gradasinya tapi kayaknya yang sekarang itu ga terlalu mirip sama yang ada di figma
+- **Output used:** `component_tab_bar.xml`, `JiranTabBar`, `bg_post_button.xml`, sizes and shadow colour, `ShellActivity` (page colour), DESIGN.md. The AI proposed the fade; Ary agreed.
+- **How it was tested or checked:** compared with Figma "Tab bar" (62:2933) and "Post button" (62:2934). `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (400 unit tests). Checked on the Pixel 9 emulator: the four tabs, gesture and three-button navigation, a 360 dp wide screen, a message above the bar. Not verified: a physical phone, TalkBack.
+- **What the human changed or rejected:** Ary saw that the bar did not match Figma. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the active tab keeps its filled icon (DESIGN.md), while the Figma instance draws it outlined; the fade is not in Figma.
+
+## 2026-12-23 · E6.1 Tell students that two answers can be seen
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** decide whether a match may see "Different" for smoking and pets (question from PR #81), and tell the student before they answer.
+- **Prompts (exact):**
+  > label different itu apa?
+
+  > ya gapapa dong biar tau soalnya rokok itu sensitif
+
+  > tapi ga menutup kemungkinan jg mereka jadi housemates ya klo mereka ga keberatan gapapa
+
+  > iya kerjakan keduanya
+- **Output used:** the info box on the smoking and pets questions (`MatchQuestionsFragment`, `strings_match.xml`), TASKS/E6/E6.1.md, and a comment with the decision on PR #81. The AI had recommended hiding the labels.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (400 unit tests). Both questions were opened on the Pixel 9 emulator in the sample app. Not verified: a physical phone, TalkBack.
+- **What the human changed or rejected:** Ary rejected hiding the labels: students should know, and a difference must not stop two people from living together. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the level labels themselves are in PR #81, not on this branch. The new line is not in Figma.
+
+## 2026-12-24 · E4.4, E5.2, E7.4, E10.1, T3.1 Bring Ary's branches up to date with main
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** solve the conflicts between Ary's 12 branches and `main` after PR #98, and connect the screens that waited for it.
+- **Prompts (exact):**
+  > oke beresin yang punya kita dlu
+- **Output used:** `main` merged into #63 and carried up through every branch. The route page calls the Worker (`WorkerTransitRouteGateway`). "Move out" moved from the old Unit header to Household settings. The contract check opens from Profile and from Chat. The sample app has data for the contract check, publishing, joining and closing a Household, and the travel-time filter.
+- **How it was tested or checked:** unit tests and checkstyle passed on each branch that changes the app; `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed on the last one (478 unit tests). Checked on the Pixel 9 emulator in the sample app: join with a code, move out, close a Household, the contract check from Profile and from Chat. Not verified: a signed-in request to the live server, a physical phone, TalkBack, the travel-time filter by hand.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the public transport route from a Unit still says it is not available, because the server has no route for it.
+
 ## 2026-12-24 · T3.1 Sample data for the AI search
 
 - **Human owner:** Ary
@@ -1868,3 +1957,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the sample answer is always the same, whatever is typed.
+
+## 2026-12-24 · E10.2, E7.3 Three PRs without the video and the report
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** separate the video script and the report draft from the app work, and open one PR for each of the three remaining branches.
+- **Prompts (exact):**
+  > Buat video, dan laporan nanti dlu aja, maksud nya perjalanan dari unit itu apa ya?
+
+  > oke pisahkan, push tiga itu dan buka PR nya
+- **Output used:** the branches `feature/e10.2-accessibility`, `feature/e7.3-commute-from-unit` and `feature/e7.3-unit-tab`. The app code is the same as before the split.
+- **How it was tested or checked:** the new top branch was compared with the old one: only the video and report files differ. Unit tests and checkstyle passed on each branch; `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed on the last one. Not verified: a physical phone, TalkBack.
+- **What the human changed or rejected:** Ary decided that the video and the report come later. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the video script and the report draft are only on Ary's computer for now.
