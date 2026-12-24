@@ -35,6 +35,7 @@ function displayMetadata(route) {
     if (typeof route.trafficFallback !== 'boolean') invalid('Invalid traffic fallback flag');
     metadata.trafficFallback = route.trafficFallback;
   }
+  if (route.steps !== undefined) metadata.steps = route.steps;
   return metadata;
 }
 

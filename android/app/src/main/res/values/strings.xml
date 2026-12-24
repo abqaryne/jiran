@@ -84,8 +84,6 @@
     <string name="match_insufficient">Not enough answers</string>
     <string name="match_missing">Missing answers: %1$s</string>
     <string name="match_candidate">%1$d. %2$s — %3$s</string>
-    <string name="match_overlap">Overlapping class days: %1$s</string>
-    <string name="match_none">None</string>
     <string name="match_unknown">Unknown</string>
     <string name="match_rule_heading">Rule-based reasons (no AI)</string>
     <string name="match_reason">%1$s: %2$s</string>
@@ -100,8 +98,5 @@
     <string-array name="match_factors">
         <item>Sleep time</item><item>Cleanliness</item><item>Noise</item><item>Cooking</item>
         <item>Smoking</item><item>Pets</item><item>Budget</item>
-    </string-array>
-    <string-array name="match_weekdays">
-        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
     </string-array>
 </resources>

@@ -110,6 +110,16 @@ public class BasicsStepFragment extends Fragment {
             viewModel.submitBasics(name, Chips.single(binding.gender), selectedFaculty,
                     year == null ? null : Integer.valueOf(year));
         });
+        boolean[] filled = {savedInstanceState != null};
+        viewModel.saved().observe(getViewLifecycleOwner(), saved -> {
+            if (saved != null && !filled[0]) {
+                filled[0] = true;
+                binding.name.setText(saved.fullName);
+                pickFaculty(saved.faculty);
+                Chips.check(binding.year, java.util.Collections.singletonList(String.valueOf(saved.year)));
+                Chips.check(binding.gender, java.util.Collections.singletonList(saved.gender));
+            }
+        });
         viewModel.fieldProblems().observe(getViewLifecycleOwner(), problems -> {
             if (problems == null) {
                 return;

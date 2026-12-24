@@ -2,8 +2,7 @@ package com.jiran.app.data;
 
 /**
  * Uploads a chat photo (already resized on the phone to at most 1600 px, EXIF removed) to Cloudinary through the
- * Worker, like Listing photos (E2.1), and returns its https URL. The chat photo route is Aaron's part and does not
- * exist yet, so the app uses {@link Unavailable} until it lands.
+ * Worker, like Listing photos (E2.1), and returns its https URL. {@link Unavailable} serves the sample chat.
  */
 public interface ChatPhotoGateway {
     interface Callback {

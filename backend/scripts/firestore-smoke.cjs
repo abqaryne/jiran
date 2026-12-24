@@ -18,8 +18,8 @@ async function checkConnectionRules({token, unverifiedToken, uid}) {
   assert.equal((await commit({}, unverifiedToken)).status, 403, 'Unverified caller must be denied');
   assert.equal((await commit({}, token, `${name}-another-user`)).status, 403, 'Cross-user create denied');
   assert.equal((await commit({role: {stringValue: 'admin'}}, token)).status, 403, 'Unknown field denied');
-  assert.equal((await commit({}, token)).status, 200, 'Verified owner can create a timestamp-only check');
-  assert.equal((await commit({}, token)).status, 200, 'Verified owner can update a valid check');
+  assert.equal((await commit({}, token)).status, 200, 'Verified UM owner can create a timestamp-only check');
+  assert.equal((await commit({}, token)).status, 200, 'Verified UM owner can update a valid check');
   assert.equal((await commit({}, token, name, false)).status, 403, 'Update must retain required timestamp');
   assert.equal((await commit({role: {stringValue: 'admin'}}, token)).status, 403, 'Invalid update denied');
   assert.equal((await fetch(`${base}/_connectionChecks/${uid}`, {
@@ -32,6 +32,6 @@ async function checkConnectionRules({token, unverifiedToken, uid}) {
   assert.equal((await fetch(`${base}/_connectionChecks/${uid}-another-user`, {
     headers: {Authorization: `Bearer ${token}`},
   })).status, 403, 'Cross-user read denied');
-  console.log('PASS: Firestore verified-owner create/read/update, missing/extra field and unauthorized access checks');
+  console.log('PASS: Firestore verified-UM-owner create/read/update, missing/extra field and unauthorized access checks');
 }
 module.exports = {checkConnectionRules};
