@@ -31,7 +31,7 @@ public final class MatchCandidate {
     /** A factor and how close the two answers are, from the server breakdown. */
     public static final class Factor {
         public final String name;
-        /** 0 to 10000, or null when an answer is missing. */
+        /** Always null for stored Matches (E6.2): it would show how the other student answered. */
         public final Integer similarityBasisPoints;
 
         public Factor(String name, Integer similarityBasisPoints) {
@@ -42,11 +42,14 @@ public final class MatchCandidate {
             this.name = name;
             this.similarityBasisPoints = similarityBasisPoints;
         }
+    }
 
-        /** Whole percent for the bar, or null. */
-        public Integer percent() {
-            return similarityBasisPoints == null ? null : Math.round(similarityBasisPoints / 100f);
+    /** The level of one factor: "similar", "partial_overlap", "different", or null when an answer is missing. */
+    public String level(String factor) {
+        for (Reason reason : reasons) {
+            if (reason.factor.equals(factor)) { return reason.code; }
         }
+        return null;
     }
 
     /** A rule reason code for one factor: "similar", "partial_overlap" or "different" (E6.2). */

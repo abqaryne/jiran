@@ -130,6 +130,7 @@ public class ShellActivity extends AppCompatActivity {
                 binding.tabBar.setVisibility(id == R.id.postListingFragment || id == R.id.roomPricesFragment
                         || id == R.id.myListingFragment || id == R.id.messagesFragment || id == R.id.requestDetailFragment
                         || id == R.id.matchQuestionsFragment || id == R.id.matchProfileFragment
+                        || id == R.id.contractUploadFragment || id == R.id.contractResultFragment
                         || id == R.id.chatFragment || id == R.id.roomDetailsFragment
                         || id == R.id.profileFragment || id == R.id.privacyFragment
                         || id == R.id.moveInFragment || GROUP_SCREENS.contains(id)
