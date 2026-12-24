@@ -1791,6 +1791,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why a notification has no message text.
 - **Limits:** no push; the real list stays empty until the Worker writes notifications.
 
+## 2026-12-23 · E1.4 Home content
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** replace the Home placeholder with the real screen.
+- **Prompts (exact):** the same as the T3.1 entry above; no separate prompt.
+- **Output used:** `ui/home/*`, `fragment_home.xml`, `strings_home.xml`, sample Home, `TASKS/E1/E1.4.md`. Claude chose the order of the parts and to leave out the area name and the housemate post of the Figma frame.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (383 unit tests, 6 new). Walked in the sample app on the Pixel 9 emulator as a new student and after a move-in. This found and fixed that a swipe on the room list did not scroll the page. No backend file changed, so backend tests were not run. Not verified: the Firestore path on a device, TalkBack, large fonts, error states on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why each part loads on its own.
+- **Limits:** "Join a Household with a code" opens the Unit tab; joining itself is in PR #47.
+
 ## 2026-12-24 · T3.1 Sample data for the AI search
 
 - **Human owner:** Ary

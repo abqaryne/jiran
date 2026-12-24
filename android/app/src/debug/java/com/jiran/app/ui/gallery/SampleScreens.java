@@ -28,6 +28,7 @@ import com.jiran.app.domain.rooms.RoomDetails;
 import com.jiran.app.ui.chat.ChatFragment;
 import com.jiran.app.ui.contract.ContractResultFragment;
 import com.jiran.app.ui.contract.ContractUploadFragment;
+import com.jiran.app.ui.home.HomeFragment;
 import com.jiran.app.ui.listing.BuildingPickerDialog;
 import com.jiran.app.ui.listing.MyListingFragment;
 import com.jiran.app.ui.listing.PostListingFragment;
@@ -57,13 +58,14 @@ import java.util.function.Supplier;
 
 /**
  * The screens of the sample app (T3.1). Each class changes only where the data comes from; layout, view model and
- * navigation are the real ones. Screens that are not listed (Home, Group, Evaluate, Compare) need no change.
+ * navigation are the real ones. Screens that are not listed (Group, Evaluate, Compare) need no change.
  */
 public final class SampleScreens {
     private static final Map<String, Supplier<Fragment>> SCREENS = new HashMap<>();
     private static MyListingRepository myListing = SampleMyListingFragment.sample();
 
     static {
+        SCREENS.put(HomeFragment.class.getName(), Home::new);
         SCREENS.put(RoomsFragment.class.getName(), Rooms::new);
         SCREENS.put(PlainSearchFragment.class.getName(), PlainSearch::new);
         SCREENS.put(SavedRoomsFragment.class.getName(), SavedRooms::new);
@@ -101,7 +103,7 @@ public final class SampleScreens {
         SampleChatRepository.INSTANCE.reset();
         SampleNotificationsRepository.INSTANCE.reset();
         SampleMatchListRepository.INSTANCE.reset();
-        SampleMatchProfileRepository.INSTANCE.fillSample();
+        SampleMatchProfileRepository.INSTANCE.reset();
         SampleRoomDetailsRepository.INSTANCE.reset();
         SampleSendRequestRepository.INSTANCE.reset();
         SampleMoveInRepository.INSTANCE.reset();
@@ -127,6 +129,22 @@ public final class SampleScreens {
         @Override public void confirm(String roomId, RoomRepository.Callback<Void> callback) {
             SampleUnitDataSource.INSTANCE.moveIn("Fictional Sample Residence");
             SampleMoveInRepository.INSTANCE.confirm(roomId, callback);
+        }
+    }
+
+    public static final class Home extends HomeFragment {
+        @Override protected ProfileRepository createProfileRepository() { return SampleProfileRepository.INSTANCE; }
+
+        @Override protected MatchProfileRepository createAnswersRepository() {
+            return SampleMatchProfileRepository.INSTANCE;
+        }
+
+        @Override protected RoomsRepository createRoomsRepository() { return new SampleRoomsRepository(); }
+
+        @Override protected UnitDataSource createUnitDataSource() { return SampleUnitDataSource.INSTANCE; }
+
+        @Override protected NotificationsRepository createNotificationsRepository() {
+            return SampleNotificationsRepository.INSTANCE;
         }
     }
 
