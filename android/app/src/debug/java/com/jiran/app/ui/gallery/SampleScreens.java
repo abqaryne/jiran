@@ -5,7 +5,9 @@ import android.graphics.Bitmap;
 import androidx.fragment.app.Fragment;
 import com.jiran.app.data.ChatRepository;
 import com.jiran.app.data.ConnectionGateway;
+import com.jiran.app.data.ContractCheckRepository;
 import com.jiran.app.data.ListingGateway;
+import com.jiran.app.data.ListingPublisher;
 import com.jiran.app.data.MatchListRepository;
 import com.jiran.app.data.MatchProfileRepository;
 import com.jiran.app.data.MoveIn;
@@ -17,9 +19,12 @@ import com.jiran.app.data.RoomCommuteGateway;
 import com.jiran.app.data.RoomDetailsRepository;
 import com.jiran.app.data.RoomRepository;
 import com.jiran.app.data.RoomsRepository;
+import com.jiran.app.domain.contract.ContractFile;
 import com.jiran.app.domain.request.ConnectionRequest;
 import com.jiran.app.domain.rooms.RoomDetails;
 import com.jiran.app.ui.chat.ChatFragment;
+import com.jiran.app.ui.contract.ContractResultFragment;
+import com.jiran.app.ui.contract.ContractUploadFragment;
 import com.jiran.app.ui.listing.BuildingPickerDialog;
 import com.jiran.app.ui.listing.MyListingFragment;
 import com.jiran.app.ui.listing.PostListingFragment;
@@ -64,6 +69,8 @@ public final class SampleScreens {
         SCREENS.put(RequestDetailFragment.class.getName(), Request::new);
         SCREENS.put(ChatFragment.class.getName(), Chat::new);
         SCREENS.put(MoveInFragment.class.getName(), ConfirmMoveIn::new);
+        SCREENS.put(ContractUploadFragment.class.getName(), ContractUpload::new);
+        SCREENS.put(ContractResultFragment.class.getName(), ContractResult::new);
         SCREENS.put(MyListingFragment.class.getName(), MyListing::new);
         SCREENS.put(PostListingFragment.class.getName(), Post::new);
         SCREENS.put(RoomPricesFragment.class.getName(), Prices::new);
@@ -92,6 +99,7 @@ public final class SampleScreens {
         SampleMoveInRepository.INSTANCE.reset();
         SampleProfileRepository.INSTANCE.reset();
         SampleUnitDataSource.INSTANCE.reset();
+        SampleContractCheckRepository.INSTANCE.use(SampleContractCheckRepository.Scenario.RESULT);
         myListing = SampleMyListingFragment.sample();
     }
 
@@ -188,6 +196,17 @@ public final class SampleScreens {
         @Override protected MoveInRepository createRepository() { return new MoveIns(); }
     }
 
+    public static final class ContractUpload extends ContractUploadFragment {
+        @Override protected ContractCheckRepository createRepository() { return SampleContractCheckRepository.INSTANCE; }
+
+        /** A fictional agreement is picked in advance, so the flow needs no file on the phone. */
+        @Override protected ContractFile sharedFile() { return SampleContractUploadFragment.sampleFile(); }
+    }
+
+    public static final class ContractResult extends ContractResultFragment {
+        @Override protected ContractCheckRepository createRepository() { return SampleContractCheckRepository.INSTANCE; }
+    }
+
     public static final class MyListing extends MyListingFragment {
         @Override protected boolean allowsSampleData() { return true; }
 
@@ -206,6 +225,8 @@ public final class SampleScreens {
         @Override protected boolean allowsSampleData() { return true; }
 
         @Override protected RoomRepository createRepository() { return SampleRoomPricesFragment.sample(); }
+
+        @Override protected ListingPublisher createPublisher() { return (id, callback) -> callback.published(); }
     }
 
     public static final class Profile extends ProfileFragment {
