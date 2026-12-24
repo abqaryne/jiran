@@ -94,7 +94,6 @@ public final class MatchPreviewActivity extends Activity {
                 }
                 text.append('\n').append(getString(R.string.match_missing, String.join(", ", missing)));
             }
-            text.append('\n').append(getString(R.string.match_overlap, overlap(match.overlappingClassDays)));
             text.append("\n\n").append(getString(R.string.match_rule_heading));
             for (MatchSummary.Reason reason : match.reasons) {
                 text.append('\n').append(getString(R.string.match_reason, factorName(reason.factor), reasonName(reason.code)));
@@ -126,20 +125,6 @@ public final class MatchPreviewActivity extends Activity {
         }
     }
 
-    private String overlap(List<Integer> days) {
-        if (days == null) {
-            return getString(R.string.match_unknown);
-        }
-        if (days.isEmpty()) {
-            return getString(R.string.match_none);
-        }
-        String[] labels = getResources().getStringArray(R.array.match_weekdays);
-        List<String> names = new ArrayList<>();
-        for (int day : days) {
-            names.add(labels[day - 1]);
-        }
-        return String.join(", ", names);
-    }
 
     private String percent(Integer value) {
         return value == null ? getString(R.string.match_unknown)

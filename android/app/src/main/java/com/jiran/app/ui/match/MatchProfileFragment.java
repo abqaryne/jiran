@@ -131,21 +131,18 @@ public class MatchProfileFragment extends Fragment {
         }
         binding.matchProfileTags.setVisibility(match.lifestyleTags.isEmpty() ? View.GONE : View.VISIBLE);
 
-        binding.matchProfileReasons.removeAllViews();
-        for (MatchCandidate.Reason reason : match.reasons) { MatchUi.addReason(binding.matchProfileReasons, reason); }
-        binding.matchProfileWhySection.setVisibility(match.reasons.isEmpty() ? View.GONE : View.VISIBLE);
+        MatchUi.bindReasons(this, binding.matchProfileReasons, match, false);
+        binding.matchProfileReasonLabel.setVisibility(match.aiReasons.profile.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.matchProfileWhySection.setVisibility(binding.matchProfileReasons.getVisibility());
 
         binding.matchProfileFactors.removeAllViews();
         for (MatchCandidate.Factor factor : match.factors) {
             ItemMatchFactorBinding row = ItemMatchFactorBinding.inflate(getLayoutInflater(),
                     binding.matchProfileFactors, true);
             String name = MatchText.factorTitle(requireContext(), factor.name);
-            Integer percent = factor.percent();
-            String value = percent == null ? getString(R.string.match_profile_not_answered)
-                    : getString(R.string.match_score_percent, percent);
+            String value = MatchText.level(requireContext(), match, factor.name);
             row.matchFactorName.setText(name);
             row.matchFactorValue.setText(value);
-            row.matchFactorBar.setProgress(percent == null ? 0 : percent);
             row.getRoot().setContentDescription(name + ", " + value);
         }
         boolean breakdown = !match.factors.isEmpty();

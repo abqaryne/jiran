@@ -59,7 +59,15 @@ final class MatchText {
         }
     }
 
-    /** Rule-generated reason text from a reason code (E6.3 replaces it with labelled AI text when that ships). */
+    /** The level of a factor in one word. Not a percentage: that would show how the other student answered. */
+    static String level(Context context, MatchCandidate match, String factor) {
+        String code = match.level(factor);
+        return context.getString(code == null ? R.string.match_profile_not_answered
+                : "similar".equals(code) ? R.string.match_level_similar
+                : "different".equals(code) ? R.string.match_level_different : R.string.match_level_partial);
+    }
+
+    /** Rule-generated reason text from a reason code. */
     static String reason(Context context, MatchCandidate.Reason reason) {
         int format = "similar".equals(reason.code) ? R.string.match_reason_similar
                 : "different".equals(reason.code) ? R.string.match_reason_different : R.string.match_reason_partial;

@@ -1,5 +1,6 @@
 package com.jiran.app.data;
 
+import com.jiran.app.domain.profile.OwnProfile;
 import com.jiran.app.domain.profile.SetupProgress;
 import java.util.List;
 
@@ -26,6 +27,22 @@ public interface ProfileRepository {
 
         void onError(Problem problem);
     }
+
+    /** Result of {@link #loadOwn}. */
+    interface OwnCallback {
+        void onLoaded(OwnProfile profile);
+
+        void onError(Problem problem);
+    }
+
+    /** E10.1: the student's own profile, for the Profile and Privacy screens and for editing. */
+    void loadOwn(OwnCallback callback);
+
+    /** E10.1: changes only {@code privacy.showPhoneToConnections}, which Security Rules read on every request. */
+    void savePhoneShared(boolean shared, Callback callback);
+
+    /** E10.1: stores the number in {@code private/phone}. */
+    void savePhone(String phoneNumber, Callback callback);
 
     /** The full name given at sign-up, or "" when it is missing (setup then asks for it). */
     String signUpName();

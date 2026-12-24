@@ -31,7 +31,7 @@ public final class MatchCandidate {
     /** A factor and how close the two answers are, from the server breakdown. */
     public static final class Factor {
         public final String name;
-        /** 0 to 10000, or null when an answer is missing. */
+        /** Always null for stored Matches (E6.2): it would show how the other student answered. */
         public final Integer similarityBasisPoints;
 
         public Factor(String name, Integer similarityBasisPoints) {
@@ -42,11 +42,14 @@ public final class MatchCandidate {
             this.name = name;
             this.similarityBasisPoints = similarityBasisPoints;
         }
+    }
 
-        /** Whole percent for the bar, or null. */
-        public Integer percent() {
-            return similarityBasisPoints == null ? null : Math.round(similarityBasisPoints / 100f);
+    /** The level of one factor: "similar", "partial_overlap", "different", or null when an answer is missing. */
+    public String level(String factor) {
+        for (Reason reason : reasons) {
+            if (reason.factor.equals(factor)) { return reason.code; }
         }
+        return null;
     }
 
     /** A rule reason code for one factor: "similar", "partial_overlap" or "different" (E6.2). */
@@ -75,6 +78,7 @@ public final class MatchCandidate {
     public final Integer scoreBasisPoints;
     public final List<Factor> factors;
     public final List<Reason> reasons;
+    public final MatchReasons aiReasons;
     public final Side mine;
     public final Side theirs;
     /** The other student's request message when they connected first, else empty. */
@@ -85,6 +89,13 @@ public final class MatchCandidate {
     public MatchCandidate(String matchId, String otherUid, String initials, String faculty, int year,
             List<String> lifestyleTags, Integer scoreBasisPoints, List<Factor> factors, List<Reason> reasons,
             Side mine, Side theirs, String theirMessage, long updatedAtMillis) {
+        this(matchId, otherUid, initials, faculty, year, lifestyleTags, scoreBasisPoints, factors, reasons,
+                mine, theirs, theirMessage, updatedAtMillis, MatchReasons.RULES);
+    }
+
+    public MatchCandidate(String matchId, String otherUid, String initials, String faculty, int year,
+            List<String> lifestyleTags, Integer scoreBasisPoints, List<Factor> factors, List<Reason> reasons,
+            Side mine, Side theirs, String theirMessage, long updatedAtMillis, MatchReasons aiReasons) {
         if (matchId == null || matchId.isEmpty() || otherUid == null || otherUid.isEmpty() || mine == null
                 || theirs == null || (scoreBasisPoints != null && (scoreBasisPoints < 0 || scoreBasisPoints > 10000))) {
             throw new IllegalArgumentException("Invalid match");
@@ -98,6 +109,7 @@ public final class MatchCandidate {
         this.scoreBasisPoints = scoreBasisPoints;
         this.factors = copy(factors);
         this.reasons = copy(reasons);
+        this.aiReasons = scored() && !this.reasons.isEmpty() ? aiReasons : MatchReasons.RULES;
         this.mine = mine;
         this.theirs = theirs;
         this.theirMessage = theirMessage == null ? "" : theirMessage;
@@ -141,7 +153,7 @@ public final class MatchCandidate {
 
     public MatchCandidate withMine(Side side) {
         return new MatchCandidate(matchId, otherUid, initials, faculty, year, lifestyleTags, scoreBasisPoints,
-                factors, reasons, side, theirs, theirMessage, updatedAtMillis);
+                factors, reasons, side, theirs, theirMessage, updatedAtMillis, aiReasons);
     }
 
     public static Side side(String stored) {
