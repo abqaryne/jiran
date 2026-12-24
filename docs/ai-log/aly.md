@@ -68,6 +68,25 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** TODO(Aly) confirm after review.
 - **Limits:** No deployment or live push delivery.
 
+## 2026-12-24 · E7.5 Unit tab review · FR5.2
+
+- **Human owner:** Aly Zakki Yaza
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Integrate main and update the Chores row.
+- **Prompts (exact):**
+  > Aly, I left comments on your PRs abqaryne/jiran#94, abqaryne/jiran#99 and abqaryne/jiran#104. Please do them in this order:\
+  > \
+  > #94: update your branch with main, fix the conflict in strings_unit.xml, and replace "Coming soon" on the Chores row.\
+  > #99: do the same for the House rules row, after I merge abqaryne/jiran#94.\
+  > abqaryne/jiran#104: update your branch, run the two room tests again, and update the log.\
+  > \
+  > Mark each PR as ready when it is done, and I will merge it. We also need the survey results for the report.
+- **Output used:** PR #94, UnitFragment.java and strings_unit.xml. Kept the existing chore details and tap action, removed obsolete Chores placeholders and added a fallback inviting users to view chores and turns.
+- **How it was tested or checked:** Android lintDebug, testDebugUnitTest, checkstyleMain and assembleDebug passed. All 972 backend tests passed.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** No on-device UI check or deployment. Notification permissions still need review before Worker deployment.
+
 ## 2026-12-24 · House rules · FR5.3
 
 - **Human owner:** Aly Zakki Yaza
@@ -97,3 +116,22 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** Not recorded.
 - **What the human understands and can explain:** TODO(Aly) confirm the shared endpoint, validation and rate limits.
 - **Limits:** No E7.6 publication, deployment or live limiter test.
+
+## 2026-12-24 · E7.6 Unit tab review · FR5.3
+
+- **Human owner:** Aly Zakki Yaza
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Integrate main after #94 and finish the House rules row.
+- **Prompts (exact):**
+  > Aly, I left comments on your PRs abqaryne/jiran#94, abqaryne/jiran#99 and abqaryne/jiran#104. Please do them in this order:\
+  > \
+  > #94: update your branch with main, fix the conflict in strings_unit.xml, and replace "Coming soon" on the Chores row.\
+  > #99: do the same for the House rules row, after I merge abqaryne/jiran#94.\
+  > abqaryne/jiran#104: update your branch, run the two room tests again, and update the log.\
+  > \
+  > Mark each PR as ready when it is done, and I will merge it. We also need the survey results for the report.
+- **Output used:** PR #99, UnitFragment.java and strings_unit.xml. Preserved Chores, both log histories and existing rule details. The fallback now reads “View house rules” and uses the existing House rules action.
+- **How it was tested or checked:** Inspected the click path. Android lintDebug, testDebugUnitTest, checkstyleMain and assembleDebug passed. All 975 backend tests passed.
+- **What the human changed or rejected:** TODO (owner)
+- **What the human understands and can explain:** TODO (owner)
+- **Limits:** No device test or deployment in this run.

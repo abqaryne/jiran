@@ -10,19 +10,54 @@
     <string name="unit_error_title">Something went wrong</string>
 
     <!-- No Household state -->
-    <string name="unit_no_household_title">You are not in a Household yet</string>
-    <string name="unit_no_household_body">Start a Household with the people you already live with, join one with a code, or find a room.</string>
+    <string name="unit_choose">You are not in a Household yet. Choose how to start.</string>
+    <string name="unit_start_create">I already live with people</string>
+    <string name="unit_start_create_body">Create a Household and invite your housemates with a code.</string>
+    <string name="unit_start_join">I have an invite code</string>
+    <string name="unit_start_join_body">Join the Household your housemates created.</string>
+    <string name="unit_start_group">Rent a Unit together</string>
+    <string name="unit_start_group_body">Create a group of friends, set how many it holds, and find a Unit.</string>
+    <string name="unit_form_group">Form a group</string>
     <string name="unit_create_household">Create a Household</string>
     <string name="unit_create_household_desc">Already living together? Name your Unit and invite housemates.</string>
     <string name="unit_join_code">Join with a code</string>
-    <string name="unit_join_code_soon">Invite code redemption arrives in E7.2 Row 2.</string>
-    <string name="unit_find_room">Find a room</string>
 
     <!-- Create Household sheet -->
     <string name="unit_create_sheet_title">Create a Household</string>
     <string name="unit_name_hint">Unit name</string>
     <string name="unit_name_error">Enter a Unit name (1–100 characters).</string>
     <string name="unit_create_submit">Create</string>
+
+    <!-- First view of a Household -->
+    <string name="unit_back">Back to Unit</string>
+    <string name="unit_see_all">See all</string>
+    <plurals name="unit_housemates">
+        <item quantity="one">%1$d housemate</item>
+        <item quantity="other">%1$d housemates</item>
+    </plurals>
+    <string name="unit_since">%1$s · since %2$s</string>
+    <string name="unit_owed_label">You are owed</string>
+    <string name="unit_owe_label">You owe</string>
+    <string name="unit_owed_none">Nobody owes anything</string>
+    <string name="unit_rent_label">Your rent share</string>
+    <string name="unit_rent_none">Not set</string>
+    <string name="unit_rent_none_detail">No Room price yet</string>
+    <string name="unit_split_equal">split equally</string>
+    <string name="unit_split_custom">custom split</string>
+    <string name="unit_settle_up">Settle up</string>
+    <string name="unit_together">Chores and rules</string>
+    <string name="unit_open_rules">View house rules</string>
+
+    <!-- Household settings -->
+    <string name="household_settings_title">Household settings</string>
+    <string name="household_settings_body">Your Household’s name, invite code and members. Only members can see this page.</string>
+    <string name="household_settings_name">Unit name</string>
+    <string name="household_settings_code">Invite code</string>
+    <string name="household_settings_no_code">No code yet</string>
+    <string name="household_settings_members">Members</string>
+    <string name="household_settings_leave">Move out</string>
+    <string name="household_settings_leave_body">Leave this Household</string>
+    <string name="household_settings_note">Anyone with the code can join for 7 days. You can only be in one Household at a time.</string>
 
     <!-- Money dashboard -->
     <string name="unit_balance_card_label">Your net balance</string>
@@ -44,6 +79,7 @@
     <string name="unit_status_unsettled">Unsettled</string>
     <string name="unit_status_closed">Closed</string>
 
+    <string name="unit_open_chores">View chores and turns</string>
 
     <!-- Add expense sheet -->
     <string name="add_expense_title">Add expense</string>
@@ -61,6 +97,11 @@
     <string name="add_expense_percent_error">Enter valid percentages (0–100, up to 2 decimals) summing to 100%.</string>
     <string name="add_expense_custom_amount_error">Enter valid RM amounts for each member summing to the total.</string>
 
+    <!-- "Getting to [faculty]" from the student's own Unit -->
+    <string name="unit_commute_detail">Time and fare for one trip from your Unit</string>
+    <string name="unit_commute_unavailable">Travel estimates for your Unit are not available yet.</string>
+    <string name="unit_commute_no_area">This Household has no area yet, so travel cannot be estimated.</string>
+
     <!-- Balances sheet -->
     <string name="balances_title">Balances &amp; settle up</string>
     <string name="balances_members_header">Net balance</string>
@@ -73,7 +114,6 @@
     <string name="balances_note">Fewest transfers calculated from unsettled expenses. Mark expenses settled once paid outside the app.</string>
 
     <!-- Move out sheet (E7.4) -->
-    <string name="move_out_action">Move out</string>
     <string name="move_out_title">Move out</string>
     <string name="move_out_confirm_copy">Leave this Household? Your share of expenses up to today stays in the record. Settle what you owe before you leave. You will lose access to the chat, chores and rules.</string>
     <string name="move_out_last_member_banner">You are the last member. Moving out will close this Household (kept read-only for 6 months).</string>

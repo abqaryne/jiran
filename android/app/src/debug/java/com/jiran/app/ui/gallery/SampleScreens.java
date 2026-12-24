@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import androidx.fragment.app.Fragment;
 import com.jiran.app.data.AiReportRepository;
 import com.jiran.app.data.ChatRepository;
+import com.jiran.app.data.CommuteLookup;
 import com.jiran.app.data.ConnectionGateway;
 import com.jiran.app.data.ContractCheckRepository;
 import com.jiran.app.data.ListingGateway;
@@ -23,6 +24,8 @@ import com.jiran.app.data.RoomRepository;
 import com.jiran.app.data.RoomsRepository;
 import com.jiran.app.data.SearchRequestRepository;
 import com.jiran.app.data.TransitRouteGateway;
+import com.jiran.app.data.UnitCommuteGateway;
+import com.jiran.app.domain.rooms.VacantRoomCard;
 import com.jiran.app.domain.contract.ContractFile;
 import com.jiran.app.domain.request.ConnectionRequest;
 import com.jiran.app.domain.rooms.RoomDetails;
@@ -51,9 +54,11 @@ import com.jiran.app.ui.rooms.RoomDetailsFragment;
 import com.jiran.app.ui.rooms.RoomsFragment;
 import com.jiran.app.ui.rooms.SavedRoomsFragment;
 import com.jiran.app.ui.route.TransitRouteFragment;
+import com.jiran.app.ui.unit.HouseholdSettingsFragment;
 import com.jiran.app.ui.unit.UnitDataSource;
 import com.jiran.app.ui.unit.UnitFragment;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -89,6 +94,7 @@ public final class SampleScreens {
         SCREENS.put(ProfileFragment.class.getName(), Profile::new);
         SCREENS.put(PrivacyFragment.class.getName(), Privacy::new);
         SCREENS.put(UnitFragment.class.getName(), Unit::new);
+        SCREENS.put(HouseholdSettingsFragment.class.getName(), HouseholdSettings::new);
     }
 
     private SampleScreens() { }
@@ -114,6 +120,16 @@ public final class SampleScreens {
         SampleUnitDataSource.INSTANCE.reset();
         SampleContractCheckRepository.INSTANCE.use(SampleContractCheckRepository.Scenario.RESULT);
         myListing = SampleMyListingFragment.sample();
+    }
+
+    /** Fictional minutes for the travel-time filter: 10, 20, 30 and so on, in the order of the list. */
+    private static void travelTimes(List<VacantRoomCard> rooms, String faculty, CommuteLookup.Callback callback) {
+        Map<String, CommuteLookup.Estimate> times = new HashMap<>();
+        for (VacantRoomCard room : rooms) {
+            int minutes = 10 * (times.size() + 1);
+            times.putIfAbsent(room.listingId, new CommuteLookup.Estimate("walking", minutes, minutes * 80, 0L));
+        }
+        callback.success(times);
     }
 
     /** What the Worker will do after an accept (E5.1, Aaron's part): make the Connection and open its chat. */
@@ -153,6 +169,8 @@ public final class SampleScreens {
 
     public static final class Rooms extends RoomsFragment {
         @Override protected RoomsRepository createRepository() { return new SampleRoomsRepository(); }
+
+        @Override protected CommuteLookup createCommuteLookup() { return SampleScreens::travelTimes; }
     }
 
     /** Fixed, fictional answer; the rooms are the ones of the Rooms tab. */
@@ -161,11 +179,15 @@ public final class SampleScreens {
 
         @Override protected RoomsRepository createRoomsRepository() { return new SampleRoomsRepository(); }
 
+        @Override protected CommuteLookup createCommuteLookup() { return SampleScreens::travelTimes; }
+
         @Override protected AiReportRepository createReportRepository() { return SampleAiReportRepository.INSTANCE; }
     }
 
     public static final class SavedRooms extends SavedRoomsFragment {
         @Override protected RoomsRepository createRepository() { return new SampleRoomsRepository(); }
+
+        @Override protected CommuteLookup createCommuteLookup() { return SampleScreens::travelTimes; }
     }
 
     public static final class Route extends TransitRouteFragment {
@@ -293,7 +315,18 @@ public final class SampleScreens {
         @Override protected ProfileRepository createRepository() { return SampleProfileRepository.INSTANCE; }
     }
 
+    public static final class HouseholdSettings extends HouseholdSettingsFragment {
+        @Override protected UnitDataSource createDataSource() { return SampleUnitDataSource.INSTANCE; }
+    }
+
     public static final class Unit extends UnitFragment {
         @Override protected UnitDataSource createDataSource() { return SampleUnitDataSource.INSTANCE; }
+
+        @Override protected ProfileRepository createProfileRepository() { return SampleProfileRepository.INSTANCE; }
+
+        /** Fictional: 1.2 km from the Unit to the faculty. */
+        @Override protected UnitCommuteGateway createCommuteGateway() {
+            return (householdId, callback) -> callback.success(SampleRoomCommuteGateway.summary(1200));
+        }
     }
 }

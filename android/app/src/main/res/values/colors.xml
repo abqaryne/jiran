@@ -52,6 +52,8 @@
     <color name="color_bg_ground">@color/neutral_ground</color>
     <color name="color_bg_fill">@color/neutral_fill</color>
     <color name="color_bg_ink">@color/neutral_ink</color>
+    <!-- Tints the shadow of the tab bar and Post button (Figma Shadow/Floating is softer than the Android default) -->
+    <color name="color_shadow_floating">#8C0B0B0C</color>
 
     <!-- Semantic: status -->
     <color name="color_status_success_text">@color/status_success_text</color>
