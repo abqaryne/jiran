@@ -22,6 +22,7 @@ import com.jiran.app.data.ProfileRepository;
 import com.jiran.app.databinding.FragmentProfileBinding;
 import com.jiran.app.domain.profile.OwnProfile;
 import com.jiran.app.ui.auth.LauncherActivity;
+import com.jiran.app.ui.contract.ContractCheckEntry;
 
 /** E10.1 Profile (FR1.3, Figma "Profile" 41:882): the student's own details, the settings rows and Log out. */
 public class ProfileFragment extends Fragment {
@@ -76,7 +77,10 @@ public class ProfileFragment extends Fragment {
         binding.ownLogOut.setOnClickListener(button -> logOut());
         binding.ownSavedRooms.setOnClickListener(row -> open(R.id.savedRoomsFragment));
         binding.ownListing.setOnClickListener(row -> open(R.id.myListingFragment));
+        binding.ownNotifications.setOnClickListener(row -> open(R.id.notificationsFragment));
         binding.ownPrivacy.setOnClickListener(row -> open(R.id.privacyFragment));
+        binding.ownContract.setOnClickListener(row ->
+                ContractCheckEntry.openFromProfile(NavHostFragment.findNavController(this)));
         model.changes().observe(getViewLifecycleOwner(), ignored -> render());
     }
 

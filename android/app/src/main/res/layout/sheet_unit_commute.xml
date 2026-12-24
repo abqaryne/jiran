@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_margin">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/unit_commute_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:textAppearance="@style/TextAppearance.Jiran.Section" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/unit_commute_close"
+                style="@style/Widget.Jiran.IconButton.Soft"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:contentDescription="@string/unit_close"
+                app:icon="@drawable/ic_close" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_4"
+            android:text="@string/room_details_commute_caption"
+            android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+
+        <com.jiran.app.ui.common.InfoBannerView
+            android:id="@+id/unit_commute_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            app:bannerKind="info" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/unit_commute_retry"
+            style="@style/Widget.Jiran.Button.Soft"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:text="@string/commute_card_retry"
+            android:visibility="gone" />
+
+        <com.jiran.app.ui.rooms.CommuteRowsView
+            android:id="@+id/unit_commute_rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

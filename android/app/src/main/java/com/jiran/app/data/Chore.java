@@ -12,9 +12,16 @@ public final class Chore {
     public List<String> rotation;
     public String currentUid;
     public Date dueDate;
+    // Server archives the original date when a closed Household leaves the reminder queue.
+    public Date closedDueDate;
     public boolean done;
     public Date createdAt;
     public Date updatedAt;
+
+    /** Read-only history keeps the same date after the server retires a reminder. */
+    public Date displayDate() {
+        return dueDate != null ? dueDate : closedDueDate;
+    }
 
     /** Required by Firestore deserialization. */
     public Chore() { }

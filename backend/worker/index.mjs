@@ -1,3 +1,4 @@
+import houseRules from './house-rules.js';
 import chatPhotos from './chat-photos.js';
 import commute from './commute.js';
 import connections from './connections.js';
@@ -5,6 +6,7 @@ import contracts from './contracts.js';
 import listings from './listings.js';
 import matches from './matches.js';
 import publish from './publish.js';
+import reminders from './chore-reminders.js';
 import scheduled from './scheduled.js';
 import search from './search.js';
 import sample01 from '../functions/fixtures/contracts/agreement-01.txt';
@@ -26,12 +28,14 @@ const contractApi = contracts.createContractWorker({sampleTexts: [sample01, samp
 const listingApi = listings.createListingWorker();
 const matchApi = matches.createMatchWorker();
 const publishApi = publish.createPublishWorker();
+const runChores = reminders.createChoreSchedule();
 const cleanup = scheduled.createScheduledCleanup();
 const searchApi = search.createSearchWorker();
 
 export default {
   fetch(request, env) {
     const {pathname} = new URL(request.url);
+    if (houseRules.RULES_PATH.test(pathname)) return houseRules.handle(request, env);
     if (pathname === search.SEARCH_PATH) return searchApi.fetch(request, env);
     if (pathname === connections.CONNECTIONS_PATH) return connectionApi.fetch(request, env);
     if (pathname === contracts.CONTRACT_PATH) return contractApi.fetch(request, env);
@@ -41,6 +45,11 @@ export default {
     return (pathname.startsWith('/commute') || pathname === '/transit-route' ? commuteApi : listingApi).fetch(request, env);
   },
   async scheduled(controller, env) {
-    console.log(JSON.stringify(await cleanup.run(env, new Date(controller.scheduledTime)))); // Counts only.
+    const now = new Date(controller.scheduledTime);
+    if (controller.cron === reminders.CRON) {
+      console.log(JSON.stringify(await runChores(env, now)));
+    } else {
+      console.log(JSON.stringify(await cleanup.run(env, now))); // Counts only.
+    }
   },
 };

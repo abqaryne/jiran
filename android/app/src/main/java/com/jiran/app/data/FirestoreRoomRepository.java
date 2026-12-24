@@ -138,8 +138,12 @@ public final class FirestoreRoomRepository implements RoomRepository {
                 throw new FirebaseFirestoreException("Reload draft", FirebaseFirestoreException.Code.ABORTED);
             }
             RoomPriceRule.remainingSen(listing.getLong("totalRentSen"), prices);
-            // Read all documents before writing. A retry with the same IDs cannot duplicate rooms.
+            // Read the saved Rooms before writing. A new Room is not read: Rules decide by the stored listingId, so
+            // reading a missing Room is refused. The parent check above already stops a stale or repeated save.
             for (RoomAllocation room : input) {
+                if (!expectedRooms.containsKey(room.id)) {
+                    continue;
+                }
                 DocumentSnapshot stored = transaction.get(db.collection("rooms").document(room.id));
                 if (!Objects.equals(expectedRooms.get(room.id), stored.getData())) {
                     throw new FirebaseFirestoreException("Reload rooms", FirebaseFirestoreException.Code.ABORTED);

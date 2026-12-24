@@ -1,0 +1,18 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="@dimen/spacing_20">
+        <EditText android:id="@+id/task" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target_min" android:maxLength="200" android:hint="@string/chores_name"
+            android:inputType="textCapSentences" android:importantForAutofill="no" />
+        <Spinner android:id="@+id/frequency" android:layout_width="match_parent" android:layout_height="@dimen/touch_target_min"
+            android:entries="@array/chores_intervals" android:contentDescription="@string/chores_frequency" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/date"
+            style="@style/Widget.Jiran.Button.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_16" android:text="@string/chores_order"
+            android:textAppearance="@style/TextAppearance.Jiran.Label" />
+        <LinearLayout android:id="@+id/order" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

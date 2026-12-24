@@ -604,6 +604,20 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** No replacement answer supplied for #5 or #15. No personal export committed.
 
+## 2026-12-24 · #107 · Launch scope and reference decision
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** #107 · Launch scope and reference decision
+- **Prompts (exact):**
+  > read pr #107 comment
+
+- **Output used:** Resolved the two main conflicts, kept the E7 rows and sample app notes, and retained Ilham’s E8 evidence and video plan. Updated the Match launch wording in E6.3 and the report. Aligned Ilham’s 20-second script and caption cues with Aaron’s 0:55–1:15 slot. Clarified unmatched phrases for provider examples 5 and 15.
+- **How it was tested or checked:** Compared Ary’s comment with matches.js and the original fixture. Added mocked search cases for both languages.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No live provider call, new score or PR merge.
+
 ## 2026-12-24 · E3.5 · English and Malay rent limits
 
 - **Human owner:** Ilham

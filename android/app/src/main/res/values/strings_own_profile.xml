@@ -10,8 +10,8 @@
     <string name="own_profile_listing_detail">Rooms you offer as a Host</string>
     <string name="own_profile_privacy_detail">What others see at each stage</string>
     <string name="own_profile_contract">Contract check</string>
+    <string name="own_profile_contract_detail">Private. Only you see the result</string>
     <string name="own_profile_notifications">Notifications</string>
-    <string name="own_profile_not_yet">Not available yet</string>
     <string name="profile_edit_title">Edit profile</string>
     <string name="profile_edit_save">Save</string>
 

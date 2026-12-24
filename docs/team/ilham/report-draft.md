@@ -2,7 +2,7 @@
 
 ## 4. AI usage statement
 
-AI tools helped draft code, tests and report text. Appendix 2(b) documents prompts, outputs and checks. Jiran uses Gemini to interpret housing requests, flag tenancy clauses and explain matches. Code calculates compatibility and CO₂. Students can edit AI-generated filters or search manually. The private contract check includes a “Not legal advice” warning.
+AI tools helped draft code, tests and report text. Appendix 2(b) documents prompts, outputs and checks. Gemini interprets housing requests and flags tenancy clauses. Code calculates compatibility and CO₂. Rules explain Matches at launch. Students can edit AI-generated filters or search manually. The private contract check includes a “Not legal advice” warning.
 
 ## 6. Impact, limitations and future work
 
@@ -10,7 +10,7 @@ Jiran supports SDG 11.1 by helping students compare rent and estimated commuting
 
 In local tests, Gemini converted 44 of 50 requests correctly (88%, below the 90% target). Twice, it interpreted a budget as an exact rent, which could hide cheaper Rooms. Across ten sample agreements, it flagged 17 of 29 risky clauses and raised three false alarms on 63 safe clauses. Four agreements received no answer. These results are provisional because humans have yet to check the AI-drafted agreements and answer key.
 
-Gemini’s free tier requires users aged 18 or older. The API is not intended for consumer use, and Google may use submitted content. Before launch, assess a suitable paid plan or another provider, verify the samples and collect student ratings of match reasons.
+Gemini’s free tier requires users aged 18 or older. The API is not intended for consumer use, and Google may use submitted content. Before launch, assess a suitable paid plan or another provider, verify the samples and collect student ratings of sample explanations.
 
 ## Assembly notes for Dafi and Aaron (exclude from report)
 
