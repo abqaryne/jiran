@@ -25,7 +25,9 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.jiran.app.R;
 import com.jiran.app.data.FirestoreRoomRepository;
+import com.jiran.app.data.ListingPublisher;
 import com.jiran.app.data.RoomRepository;
+import com.jiran.app.data.WorkerListingPublisher;
 import com.jiran.app.databinding.FragmentRoomPricesBinding;
 import com.jiran.app.databinding.ItemRoomPriceEditorBinding;
 import com.jiran.app.domain.auth.VerifiedHostPolicy;
@@ -37,7 +39,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Draft Rooms editor. No publication or household membership changes happen here. */
+/** Draft Rooms editor, then publication by the server. No household membership changes happen here. */
 public class RoomPricesFragment extends Fragment {
     private FragmentRoomPricesBinding binding;
     private RoomPricesViewModel model;
@@ -50,6 +52,7 @@ public class RoomPricesFragment extends Fragment {
 
     protected boolean allowsSampleData() { return false; }
     protected RoomRepository createRepository() { return new FirestoreRoomRepository(); }
+    protected ListingPublisher createPublisher() { return new WorkerListingPublisher(); }
 
     @Override public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -62,7 +65,7 @@ public class RoomPricesFragment extends Fragment {
         model = new ViewModelProvider(this, new ViewModelProvider.Factory() {
             @NonNull @Override @SuppressWarnings("unchecked")
             public <T extends ViewModel> T create(@NonNull Class<T> type) {
-                return (T) new RoomPricesViewModel(listingId, createRepository());
+                return (T) new RoomPricesViewModel(listingId, createRepository(), createPublisher());
             }
         }).get(RoomPricesViewModel.class);
     }
@@ -84,8 +87,10 @@ public class RoomPricesFragment extends Fragment {
                 .setNegativeButton(R.string.post_stay, null)
                 .setPositiveButton(R.string.room_prices_apply, (dialog, which) -> model.applySplit()).show());
         binding.roomPricesSave.setOnClickListener(button -> {
-            if (model.state() == RoomPricesViewModel.State.SAVED) {
+            if (model.state() == RoomPricesViewModel.State.PUBLISHED) {
                 closeForm();
+            } else if (saved()) {
+                model.publish();
             } else {
                 model.save();
             }
@@ -180,10 +185,12 @@ public class RoomPricesFragment extends Fragment {
         }
         binding.roomPricesApply.setEnabled(edit && split != null);
         binding.roomPricesAdd.setEnabled(edit && model.rows().size() < RoomRepository.MAX_ROOMS);
-        binding.roomPricesBack.setEnabled(model.state() != RoomPricesViewModel.State.SAVING);
-        binding.roomPricesSave.setEnabled(model.canSave() || model.state() == RoomPricesViewModel.State.SAVED);
-        binding.roomPricesSave.setText(model.state() == RoomPricesViewModel.State.SAVED
-                ? R.string.room_prices_done : R.string.room_prices_save);
+        binding.roomPricesBack.setEnabled(!model.busy());
+        binding.roomPricesSave.setEnabled(model.canSave() || model.canPublish()
+                || model.state() == RoomPricesViewModel.State.PUBLISHED);
+        binding.roomPricesSave.setText(model.state() == RoomPricesViewModel.State.PUBLISHED ? R.string.room_prices_done
+                : saved() || model.state() == RoomPricesViewModel.State.PUBLISHING
+                ? R.string.room_prices_publish : R.string.room_prices_save);
         binding.roomPricesRemaining.setKind(over ? InfoBannerView.Kind.DANGER : InfoBannerView.Kind.INFO);
         binding.roomPricesRemaining.setText(remaining == null ? getString(R.string.room_prices_incomplete)
                 : getString(over ? R.string.room_prices_over : R.string.room_prices_remaining,
@@ -201,8 +208,19 @@ public class RoomPricesFragment extends Fragment {
                 break;
             case SAVING: message = R.string.room_prices_saving;
                 break;
-            case SAVED: message = R.string.room_prices_saved;
+            case SAVED: message = model.canPublish() ? R.string.room_prices_saved : R.string.room_prices_saved_no_vacant;
+                kind = model.canPublish() ? InfoBannerView.Kind.SUCCESS : InfoBannerView.Kind.WARNING;
+                break;
+            case PUBLISHING: message = R.string.room_prices_publishing;
+                break;
+            case PUBLISHED: message = R.string.room_prices_published;
                 kind = InfoBannerView.Kind.SUCCESS;
+                break;
+            case PUBLISH_ERROR:
+                message = model.publishProblem() == ListingPublisher.Problem.INCOMPLETE ? R.string.room_prices_publish_incomplete
+                        : model.publishProblem() == ListingPublisher.Problem.NOT_AVAILABLE
+                        ? R.string.room_prices_publish_unavailable : R.string.room_prices_publish_error;
+                kind = InfoBannerView.Kind.WARNING;
                 break;
             case LOAD_ERROR: message = R.string.room_prices_load_error;
                 kind = InfoBannerView.Kind.WARNING;
@@ -219,7 +237,8 @@ public class RoomPricesFragment extends Fragment {
         binding.roomPricesStatus.setKind(kind);
         binding.roomPricesStatus.setText(allowsSampleData() ? getString(R.string.post_sample, getString(message))
                 : getString(message));
-        binding.roomPricesReload.setVisibility(model.state() == RoomPricesViewModel.State.LOAD_ERROR
+        binding.roomPricesReload.setText(saved() ? R.string.room_prices_edit : R.string.room_prices_reload);
+        binding.roomPricesReload.setVisibility(saved() || model.state() == RoomPricesViewModel.State.LOAD_ERROR
                 || model.state() == RoomPricesViewModel.State.SAVE_ERROR ? View.VISIBLE : View.GONE);
     }
 
@@ -308,7 +327,7 @@ public class RoomPricesFragment extends Fragment {
     }
 
     private void leave() {
-        if (model.state() == RoomPricesViewModel.State.SAVING) { return; }
+        if (model.busy()) { return; }
         if (!model.dirty()) {
             closeForm();
             return;
@@ -318,8 +337,13 @@ public class RoomPricesFragment extends Fragment {
                 .setPositiveButton(R.string.post_leave, (dialog, which) -> closeForm()).show();
     }
 
+    /** The Rooms are stored and the Listing is still a draft. */
+    private boolean saved() {
+        return model.state() == RoomPricesViewModel.State.SAVED || model.state() == RoomPricesViewModel.State.PUBLISH_ERROR;
+    }
+
     protected void closeForm() {
-        if (model.state() == RoomPricesViewModel.State.SAVED) {
+        if (saved() || model.state() == RoomPricesViewModel.State.PUBLISHED) {
             NavHostFragment.findNavController(this).popBackStack(R.id.postListingFragment, true);
         } else {
             NavHostFragment.findNavController(this).popBackStack();

@@ -7,12 +7,14 @@ import com.jiran.app.data.RequestsRepository;
 import com.jiran.app.ui.chat.ChatFragment;
 import com.jiran.app.ui.messages.MessagesFragment;
 import com.jiran.app.ui.messages.RequestDetailFragment;
+import com.jiran.app.ui.movein.MoveInCardFragment;
 
 /** Messages with fictional chats and requests; no Firebase calls. Accept shows the "chat opens later" state. */
 public final class SampleMessagesFragment extends MessagesFragment {
     @Override protected RequestsRepository createRepository() { return SampleRequestsRepository.INSTANCE; }
     @Override protected ConnectionGateway createGateway() { return new ConnectionGateway.Unavailable(); }
     @Override protected ChatRepository createChatRepository() { return SampleChatRepository.INSTANCE; }
+    @Override protected MoveInCardFragment createMoveInCard() { return new SampleMoveInCardFragment(); }
     @Override protected void closeScreen() { requireActivity().finish(); }
     @Override protected void openChat(String chatId) {
         SampleChatFragment chat = new SampleChatFragment();

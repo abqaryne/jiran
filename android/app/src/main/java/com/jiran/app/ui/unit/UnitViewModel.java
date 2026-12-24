@@ -7,6 +7,8 @@ import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
 import com.jiran.app.domain.balance.BalanceCalculator;
 import com.jiran.app.domain.balance.ExpenseSplitter;
+import com.jiran.app.domain.balance.InviteCodePolicy;
+import com.jiran.app.domain.balance.MoveOutPolicy;
 import com.jiran.app.domain.balance.Transfer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -179,6 +181,36 @@ public final class UnitViewModel extends ViewModel {
         });
     }
 
+    public String redeemInviteCode(String rawCode) {
+        String code = InviteCodePolicy.normalize(rawCode);
+        if (!InviteCodePolicy.isValidFormat(code)) {
+            return "Enter a valid 6-character code (A–Z, 0–9).";
+        }
+        saving = true;
+        errorMessage = null;
+        bump();
+        source.redeemInviteCode(code, new UnitDataSource.Callback<String>() {
+            @Override
+            public void onSuccess(String householdId) {
+                saving = false;
+                statusMessage = "Joined Household.";
+                fetchHousehold(householdId);
+            }
+
+            @Override
+            public void onError(Exception error) {
+                saving = false;
+                if (error instanceof UnsupportedOperationException) {
+                    statusMessage = error.getMessage();
+                    bump();
+                    return;
+                }
+                handleError(error);
+            }
+        });
+        return null;
+    }
+
     public void createStandaloneHousehold(String name) {
         String trimmed = name == null ? "" : name.trim();
         if (trimmed.isEmpty() || trimmed.length() > 100) {
@@ -234,7 +266,7 @@ public final class UnitViewModel extends ViewModel {
                 shares = ExpenseSplitter.splitEqual(amountSen, participantUids);
             }
         } catch (IllegalArgumentException invalid) {
-            return invalid.getMessage();
+            return "Check the expense title, amount, and shares, then try again.";
         }
         if (paidByUid == null || paidByUid.trim().isEmpty()) {
             return "Choose who paid.";
@@ -290,6 +322,53 @@ public final class UnitViewModel extends ViewModel {
                 handleError(error);
             }
         });
+    }
+
+    public boolean isHost() {
+        return household != null && currentUid().equals(household.hostUid);
+    }
+
+    public boolean isLastMember() {
+        return household != null && household.memberUids != null && household.memberUids.size() == 1;
+    }
+
+    /**
+     * Requests a move-out for the current user (E7.4, FR5.1).
+     * When the last remaining member leaves, closes the Household via E7.2's Rules-checked
+     * {@code closeHousehold}. When other members remain, validates the plan (including Host
+     * handover and E7.1 balance snapshot) and reports that roster removal / private
+     * {@code balanceHistory/{uid}} snapshot wait for the E7.2 Row 2 Worker endpoint.
+     *
+     * @return validation error message if rejected synchronously, or {@code null} otherwise
+     */
+    public String requestMoveOut(String chosenHostUid) {
+        MoveOutPolicy.MoveOutPlan plan;
+        try {
+            plan = MoveOutPolicy.planMoveOut(household, currentUid(), chosenHostUid, expenses);
+        } catch (IllegalArgumentException invalid) {
+            return "Could not prepare move out. Check your selection and try again.";
+        }
+        if (plan.action == MoveOutPolicy.Action.CLOSE_HOUSEHOLD) {
+            saving = true;
+            errorMessage = null;
+            bump();
+            source.closeHousehold(household.householdId, new UnitDataSource.Callback<Void>() {
+                @Override
+                public void onSuccess(Void unused) {
+                    saving = false;
+                    statusMessage = "Household closed. Kept read-only for 6 months.";
+                    fetchHousehold(household.householdId);
+                }
+
+                @Override
+                public void onError(Exception error) {
+                    saving = false;
+                    handleError(error);
+                }
+            });
+            return null;
+        }
+        return "Moving out with other housemates is not available yet.";
     }
 
     public void deleteExpense(Expense target) {

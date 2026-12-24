@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+import com.jiran.app.data.ListingPublisher;
 import com.jiran.app.data.RoomAllocation;
 import com.jiran.app.data.RoomRepository;
 import java.math.BigInteger;
@@ -19,9 +20,16 @@ import org.junit.Test;
 public final class RoomPricesViewModelTest {
     @Rule public InstantTaskExecutorRule instant = new InstantTaskExecutorRule();
     private final Fake repository = new Fake();
+    private ListingPublisher.Callback publish;
+    private int publishes;
+    private final ListingPublisher publisher = (id, callback) -> {
+        assertEquals("draft", id);
+        publish = callback;
+        publishes++;
+    };
 
     private RoomPricesViewModel loaded() {
-        RoomPricesViewModel model = new RoomPricesViewModel("draft", repository);
+        RoomPricesViewModel model = new RoomPricesViewModel("draft", repository, publisher);
         repository.load.success(new RoomRepository.Loaded(150000, Collections.emptyList()));
         return model;
     }
@@ -36,7 +44,7 @@ public final class RoomPricesViewModelTest {
     }
 
     @Test public void waitsForLoadAndBlocksAnEmptyOrIncompleteForm() {
-        RoomPricesViewModel model = new RoomPricesViewModel("draft", repository);
+        RoomPricesViewModel model = new RoomPricesViewModel("draft", repository, publisher);
         model.add("master");
         model.save();
         assertTrue(model.rows().isEmpty());
@@ -177,7 +185,7 @@ public final class RoomPricesViewModelTest {
     }
 
     @Test public void existingOccupiedIdentityPreservedUntilMarkedVacant() {
-        RoomPricesViewModel model = new RoomPricesViewModel("draft", repository);
+        RoomPricesViewModel model = new RoomPricesViewModel("draft", repository, publisher);
         repository.load.success(new RoomRepository.Loaded(150000, Collections.singletonList(
                 new RoomAllocation("existing", "master", 150000, true, "fictional-resident"))));
         model.removeNew("existing");
@@ -222,11 +230,76 @@ public final class RoomPricesViewModelTest {
     }
 
     @Test public void failedLoadDoesNotEnableEditing() {
-        RoomPricesViewModel model = new RoomPricesViewModel("draft", repository);
+        RoomPricesViewModel model = new RoomPricesViewModel("draft", repository, publisher);
         repository.load.failure(RoomRepository.Problem.NETWORK);
         model.add("master");
         assertEquals(RoomPricesViewModel.State.LOAD_ERROR, model.state());
         assertTrue(model.rows().isEmpty());
+    }
+
+    private RoomPricesViewModel saved() {
+        RoomPricesViewModel model = trio();
+        model.save();
+        repository.save.success(null);
+        return model;
+    }
+
+    @Test public void publishesOnlyAfterTheRoomsAreSaved() {
+        RoomPricesViewModel model = trio();
+        model.publish();
+        assertEquals(0, publishes);
+        model.save();
+        model.publish();
+        assertEquals(0, publishes);
+        repository.save.success(null);
+        model.publish();
+        assertEquals(RoomPricesViewModel.State.PUBLISHING, model.state());
+        model.publish();
+        assertEquals(1, publishes);
+        publish.published();
+        assertEquals(RoomPricesViewModel.State.PUBLISHED, model.state());
+        model.reload();
+        assertEquals(RoomPricesViewModel.State.PUBLISHED, model.state());
+    }
+
+    @Test public void publishingNeedsAVacantRoomWithAPrice() {
+        RoomPricesViewModel model = trio();
+        for (RoomPricesViewModel.Row row : model.rows()) { model.occupied(row.id, true); }
+        model.save();
+        repository.save.success(null);
+        assertFalse(model.canPublish());
+        model.publish();
+        assertEquals(0, publishes);
+        model.reload();
+        repository.load.success(new RoomRepository.Loaded(150000, repository.saved));
+        assertTrue(model.editable());
+        model.occupied(model.rows().get(0).id, false);
+        model.price(model.rows().get(0).id, "0");
+        model.save();
+        repository.save.success(null);
+        assertFalse(model.canPublish());
+    }
+
+    @Test public void aFailedPublicationCanBeTriedAgainOrTheRoomsEdited() {
+        RoomPricesViewModel model = saved();
+        model.publish();
+        publish.failed(ListingPublisher.Problem.INCOMPLETE);
+        assertEquals(RoomPricesViewModel.State.PUBLISH_ERROR, model.state());
+        assertEquals(ListingPublisher.Problem.INCOMPLETE, model.publishProblem());
+        model.publish();
+        assertEquals(2, publishes);
+        publish.failed(ListingPublisher.Problem.FAILED);
+        model.reload();
+        assertEquals(RoomPricesViewModel.State.LOADING, model.state());
+    }
+
+    @Test public void lostSessionWhilePublishingClearsTheForm() {
+        RoomPricesViewModel model = saved();
+        model.publish();
+        publish.failed(ListingPublisher.Problem.AUTH);
+        assertEquals(RoomPricesViewModel.State.AUTH, model.state());
+        publish.published();
+        assertEquals(RoomPricesViewModel.State.AUTH, model.state());
     }
 
     private static final class Fake implements RoomRepository {

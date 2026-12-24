@@ -1,19 +1,27 @@
 package com.jiran.app.data;
 
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.Source;
 import com.jiran.app.domain.auth.VerifiedHostPolicy;
 import com.jiran.app.domain.listing.ListingLifecycle;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.LongSupplier;
 
 /** E2.3 client lifecycle. Current rules intentionally still deny renewal/closure until Subtask 3. */
@@ -176,6 +184,134 @@ public final class FirestoreMyListingRepository implements MyListingRepository {
                                 .addOnFailureListener(error -> fail(error, callback));
                     }).addOnFailureListener(error -> fail(error, callback));
         }).addOnFailureListener(error -> fail(error, callback));
+    }
+
+    @Override public void occupantOptions(String id, RoomRepository.Callback<List<OccupantOption>> callback) {
+        if (id == null || !ready(id, callback)) { return; }
+        Task<QuerySnapshot> asA = db.collection("connections").whereEqualTo("uidA", ownerUid).get(Source.SERVER);
+        Task<QuerySnapshot> asB = db.collection("connections").whereEqualTo("uidB", ownerUid).get(Source.SERVER);
+        Task<QuerySnapshot> requests = db.collection("listingRequests").whereEqualTo("hostUid", ownerUid)
+                .whereEqualTo("listingId", id).get(Source.SERVER);
+        Task<QuerySnapshot> rooms = db.collection("rooms").whereEqualTo("listingId", id).get(Source.SERVER);
+        Tasks.whenAllSuccess(asA, asB, requests, rooms).addOnSuccessListener(ignored -> {
+            Set<String> skipped = new HashSet<>();
+            for (DocumentSnapshot room : rooms.getResult()) { skipped.add(room.getString("occupiedByUid")); }
+            Map<String, Long> since = new HashMap<>();
+            Set<String> connected = new HashSet<>();
+            List<DocumentSnapshot> connections = new ArrayList<>(asA.getResult().getDocuments());
+            connections.addAll(asB.getResult().getDocuments());
+            for (DocumentSnapshot connection : connections) {
+                String a = connection.getString("uidA");
+                String other = ownerUid.equals(a) ? connection.getString("uidB") : a;
+                if (skipped.contains(other)) { continue; }
+                if ("active".equals(connection.getString("status"))) {
+                    since.put(other, millis(connection, "createdAt"));
+                    connected.add(other);
+                } else {
+                    // An ended Connection blocks the person even with an accepted request (E5.3 Access table).
+                    skipped.add(other);
+                }
+            }
+            for (DocumentSnapshot request : requests.getResult()) {
+                String uid = request.getString("requesterUid");
+                if ("accepted".equals(request.getString("status")) && !skipped.contains(uid) && !since.containsKey(uid)) {
+                    since.put(uid, millis(request, "updatedAt"));
+                }
+            }
+            loadProfiles(since, connected, callback);
+        }).addOnFailureListener(error -> fail(error, callback));
+    }
+
+    private void loadProfiles(Map<String, Long> since, Set<String> connected,
+            RoomRepository.Callback<List<OccupantOption>> callback) {
+        List<Task<DocumentSnapshot>> profiles = new ArrayList<>();
+        for (String uid : since.keySet()) {
+            if (uid != null && !uid.isEmpty() && !uid.contains("/")) {
+                profiles.add(db.collection("users").document(uid).get(Source.SERVER));
+            }
+        }
+        Tasks.whenAllSuccess(profiles).addOnSuccessListener(ignored -> {
+            if (!sameHost()) {
+                callback.failure(RoomRepository.Problem.AUTH);
+                return;
+            }
+            List<OccupantOption> options = new ArrayList<>();
+            for (Task<DocumentSnapshot> task : profiles) {
+                DocumentSnapshot profile = task.getResult();
+                Object year = profile.get("year");
+                Object faculty = profile.get("faculty");
+                Object initials = profile.get("initials");
+                options.add(new OccupantOption(profile.getId(), initials instanceof String ? (String) initials : null,
+                        faculty instanceof String ? (String) faculty : null,
+                        year instanceof Long ? ((Long) year).intValue() : 0, since.get(profile.getId()),
+                        connected.contains(profile.getId())));
+            }
+            options.sort((a, b) -> Long.compare(b.sinceMillis, a.sinceMillis));
+            callback.success(options);
+        }).addOnFailureListener(error -> fail(error, callback));
+    }
+
+    private static long millis(DocumentSnapshot doc, String field) {
+        Timestamp value = doc.getTimestamp(field);
+        return value == null ? 0 : value.toDate().getTime();
+    }
+
+    @Override public void markOccupied(String id, String roomId, String occupantUid,
+            RoomRepository.Callback<Void> callback) {
+        if (id == null || !ready(id, callback)) { return; }
+        if (roomId == null || roomId.contains("/") || ownerUid.equals(occupantUid)) {
+            callback.failure(RoomRepository.Problem.INVALID);
+            return;
+        }
+        DocumentReference parent = db.collection("listings").document(id);
+        parent.get(Source.SERVER).addOnSuccessListener(baseline -> db.collection("rooms").whereEqualTo("listingId", id)
+                .limit(RoomRepository.MAX_ROOMS + 1L).get(Source.SERVER).addOnSuccessListener(rooms -> {
+                    if (rooms.size() > RoomRepository.MAX_ROOMS) {
+                        callback.failure(RoomRepository.Problem.INVALID);
+                        return;
+                    }
+                    db.runTransaction(tx -> {
+                        // Same protocol as lifecycle(): the parent proves that no Room was added since the query.
+                        DocumentSnapshot listing = tx.get(parent);
+                        requireHost(listing);
+                        if (!Objects.equals(baseline.getData(), listing.getData())) { throw conflict(); }
+                        List<RoomAllocation> stored = new ArrayList<>();
+                        for (DocumentSnapshot ref : rooms) {
+                            DocumentSnapshot room = tx.get(ref.getReference());
+                            if (!id.equals(room.getString("listingId"))) { throw conflict(); }
+                            stored.add(RoomAllocation.fromFields(room.getId(), room.getData()));
+                        }
+                        DocumentReference location = parent.collection("private").document("location");
+                        List<String> residents = occupantUid == null ? null : residents(tx.get(location));
+                        OccupancyChange change = OccupancyChange.plan(stored, roomId, occupantUid);
+                        if (change == null) { throw conflict(); }
+                        Map<String, Object> data = new HashMap<>();
+                        data.put("status", "occupied");
+                        if (occupantUid != null) { data.put("occupiedByUid", occupantUid); }
+                        data.put("updatedAt", FieldValue.serverTimestamp());
+                        tx.update(db.collection("rooms").document(roomId), data);
+                        if (residents != null && !residents.contains(occupantUid)) {
+                            residents.add(occupantUid);
+                            tx.update(location, "residentUids", residents);
+                        }
+                        if (change.lastVacant && !"closed".equals(listing.getString("status"))) {
+                            tx.update(parent, "status", "closed", "updatedAt", FieldValue.serverTimestamp());
+                        } else {
+                            tx.update(parent, "updatedAt", FieldValue.serverTimestamp());
+                        }
+                        return null;
+                    }).addOnSuccessListener(ignored -> complete(callback))
+                            .addOnFailureListener(error -> fail(error, callback));
+                }).addOnFailureListener(error -> fail(error, callback)))
+                .addOnFailureListener(error -> fail(error, callback));
+    }
+
+    private static List<String> residents(DocumentSnapshot location) {
+        List<String> uids = new ArrayList<>();
+        Object stored = location.get("residentUids");
+        if (!(stored instanceof List)) { throw new IllegalArgumentException("Missing residents"); }
+        for (Object uid : (List<?>) stored) { uids.add((String) uid); }
+        return uids;
     }
 
     @Override public void decide(String id, String requesterUid, String decision, RoomRepository.Callback<Void> callback) {

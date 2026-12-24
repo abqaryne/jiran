@@ -22,11 +22,22 @@
         android:name="com.jiran.app.ui.home.HomeFragment"
         android:label="@string/home_title"
         tools:layout="@layout/fragment_placeholder" />
+    <fragment android:id="@+id/profileFragment"
+        android:name="com.jiran.app.ui.profile.ProfileFragment"
+        android:label="@string/own_profile_title" />
+    <fragment android:id="@+id/privacyFragment"
+        android:name="com.jiran.app.ui.profile.PrivacyFragment"
+        android:label="@string/privacy_title" />
     <fragment
         android:id="@+id/roomsFragment"
         android:name="com.jiran.app.ui.rooms.RoomsFragment"
         android:label="@string/rooms_title"
         tools:layout="@layout/fragment_rooms" />
+    <fragment
+        android:id="@+id/plainSearchFragment"
+        android:name="com.jiran.app.ui.rooms.PlainSearchFragment"
+        android:label="@string/search_read"
+        tools:layout="@layout/fragment_plain_search" />
     <fragment
         android:id="@+id/savedRoomsFragment"
         android:name="com.jiran.app.ui.rooms.SavedRoomsFragment"
@@ -56,6 +67,10 @@
         android:label="@string/chat_title_fallback">
         <argument android:name="chatId" app:argType="string" />
     </fragment>
+    <fragment android:id="@+id/moveInFragment"
+        android:name="com.jiran.app.ui.movein.MoveInFragment"
+        android:label="@string/move_in_confirm"
+        tools:layout="@layout/fragment_move_in" />
     <fragment android:id="@+id/matchQuestionsFragment"
         android:name="com.jiran.app.ui.match.MatchQuestionsFragment"
         android:label="@string/match_questions_title" />
@@ -69,4 +84,11 @@
         android:name="com.jiran.app.ui.unit.UnitFragment"
         android:label="@string/unit_title"
         tools:layout="@layout/fragment_placeholder" />
+    <!-- E8.3 private Contract check: opened only from a Connection chat or Profile (ContractCheckEntry), never a Listing. -->
+    <fragment android:id="@+id/contractUploadFragment"
+        android:name="com.jiran.app.ui.contract.ContractUploadFragment"
+        android:label="@string/contract_upload_title" />
+    <fragment android:id="@+id/contractResultFragment"
+        android:name="com.jiran.app.ui.contract.ContractResultFragment"
+        android:label="@string/contract_result_title" />
 </navigation>

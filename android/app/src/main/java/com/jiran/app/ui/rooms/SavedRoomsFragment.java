@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.jiran.app.R;
 import com.jiran.app.data.FirestoreRoomsRepository;
 import com.jiran.app.data.RoomsRepository;
+import com.jiran.app.data.WorkerCommuteLookup;
 import com.jiran.app.databinding.FragmentSavedRoomsBinding;
 import com.jiran.app.domain.rooms.VacantRoomCard;
 
@@ -46,7 +47,7 @@ public class SavedRoomsFragment extends Fragment {
             @Override
             @SuppressWarnings("unchecked")
             public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-                return (T) new RoomsViewModel(repository);
+                return (T) new RoomsViewModel(repository, new WorkerCommuteLookup());
             }
         }).get(RoomsViewModel.class);
     }

@@ -52,6 +52,7 @@ public class MyListingFragment extends Fragment {
         }
     };
     private final FirebaseAuth.IdTokenListener hostListener = auth -> checkHost();
+    MyListingViewModel model() { return model; }
     protected boolean allowsSampleData() { return false; }
     protected MyListingRepository createRepository() { return new FirestoreMyListingRepository(); }
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
@@ -181,6 +182,7 @@ public class MyListingFragment extends Fragment {
             dot.setColor(ContextCompat.getColor(requireContext(), "master".equals(room.type) ? R.color.color_brand_primary
                     : "medium".equals(room.type) ? R.color.brand_300 : R.color.brand_100));
             row.findViewById(R.id.my_listing_room_dot).setBackground(dot);
+            bindOccupancy(row, room, type);
             binding.myListingRooms.addView(row);
         }
         if (listing.rooms.isEmpty()) { textRow(binding.myListingRooms).setText(R.string.my_listing_no_rooms); }
@@ -203,6 +205,28 @@ public class MyListingFragment extends Fragment {
             binding.myListingRequests.addView(row);
         }
         if (listing.requests.isEmpty()) { textRow(binding.myListingRequests).setText(R.string.my_listing_no_requests); }
+    }
+    /** E5.3: a vacant Room opens the Mark occupied sheet; a named occupant shows whether they confirmed. */
+    private void bindOccupancy(View row, RoomAllocation room, int type) {
+        TextView note = row.findViewById(R.id.my_listing_room_note);
+        note.setVisibility(room.occupied && room.occupiedByUid != null && !room.occupiedByUid.equals(hostUid)
+                ? View.VISIBLE : View.GONE);
+        note.setText(room.movedIn ? R.string.my_listing_moved_in : R.string.my_listing_waiting);
+        row.findViewById(R.id.my_listing_room_more).setVisibility(room.occupied ? View.INVISIBLE : View.VISIBLE);
+        if (room.occupied) { return; }
+        TypedValue ripple = new TypedValue();
+        requireContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+        row.setForeground(ContextCompat.getDrawable(requireContext(), ripple.resourceId));
+        row.setEnabled(model.canMark(room.id));
+        row.setOnClickListener(view -> {
+            if (model.canMark(room.id) && getChildFragmentManager().findFragmentByTag(MarkOccupiedSheet.TAG) == null) {
+                model.loadOccupants();
+                MarkOccupiedSheet.of(room.id, type).show(getChildFragmentManager(), MarkOccupiedSheet.TAG);
+            }
+        });
+        androidx.core.view.ViewCompat.replaceAccessibilityAction(row,
+                androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                getString(R.string.my_listing_mark_occupied), null);
     }
     private TextView textRow(ViewGroup parent) {
         TextView row = new TextView(requireContext());

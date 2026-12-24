@@ -12,6 +12,7 @@ public final class MessagesPreviewActivity extends AppCompatActivity {
         if (state == null) {
             SampleRequestsRepository.INSTANCE.reset();
             SampleChatRepository.INSTANCE.reset();
+            SampleMoveInRepository.INSTANCE.reset();
             getSupportFragmentManager().beginTransaction()
                     .replace(android.R.id.content, new SampleMessagesFragment()).commit();
         }
