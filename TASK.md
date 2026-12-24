@@ -102,7 +102,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | inreview | notification | Gathan | 13 Dec | Notifications (Row 1 in open PR; merge pending) |
 | [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | qa | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
 | [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function and the server route that writes the Matches: built and deployed (23 Dec 2026), not merged; server key set (24 Dec 2026), not verified with a signed-in student; survey weights pending |
-| [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | inprogress | ai | Ilham | 10 Dec | Match reasons |
+| [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | inprogress | ai | Ilham | 10 Dec | Match reasons (Android display built, rule sentences for launch, ratings pending) |
 | [E6.4](TASKS/E6/E6.4.md) | E6 - Match flow | qa | ui | Ary | 11 Dec | Match list, match profile and connect |
 | [E7.1](TASKS/E7/E7.1.md) | E7 - Household flow (Unit tab) | inreview | logic | Dafi | start now, due 29 Nov | Balance and settle-up logic |
 | [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules; Row 1 merged with [PR #22](https://github.com/abqaryne/jiran/pull/22) (8 Dec 2026); Aaron's nightly cleanup built, not deployed; Dafi Row 2 pending |
@@ -110,10 +110,10 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E7.4](TASKS/E7/E7.4.md) | E7 - Household flow (Unit tab) | inreview | ui / logic | Dafi | 13 Dec | Move out |
 | [E7.5](TASKS/E7/E7.5.md) | E7 - Household flow (Unit tab) | inprogress | logic / ui | Aly | 13 Dec | Recurring chores |
 | [E7.6](TASKS/E7/E7.6.md) | E7 - Household flow (Unit tab) | inprogress | logic / ui | Aly | 13 Dec | House rules |
-| [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | inprogress | ai / process | Ilham | 8 Nov | Choose and set up the AI provider |
-| [E8.2](TASKS/E8/E8.2.md) | E8 - Private Contract Check flow | inprogress | ai | Ilham | 13 Dec | Sample agreements and the contract function; Worker route for PDF and photo connected to the app and deployed (24 Dec 2026), not merged, no live check yet |
-| [E8.3](TASKS/E8/E8.3.md) | E8 - Private Contract Check flow | inprogress | ui / rules | Ilham | 20 Dec | Upload and result screens |
-| [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | inprogress | ai / ui | Ilham | 20 Dec | AI labels and reporting a wrong result |
+| [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | inprogress | ai / process | Ilham | 8 Nov | Choose and set up the AI provider (18 references accepted by Ilham, two confirmed by Ary, Worker secret and review pending) |
+| [E8.2](TASKS/E8/E8.2.md) | E8 - Private Contract Check flow | inprogress | ai | Ilham | 13 Dec | Sample agreements and the contract function (10 samples scored); Worker route for PDF and photo connected to the app and deployed (24 Dec 2026), in main via #98, no live check yet |
+| [E8.3](TASKS/E8/E8.3.md) | E8 - Private Contract Check flow | inprogress | ui / rules | Ilham | 20 Dec | Upload and result screens (failure and privacy fixes on branch, rows 1 and 4 and live verification pending) |
+| [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | inprogress | ai / ui | Ilham | 20 Dec | AI labels, reporting and local note recovery (rule-only Match writer) |
 | [E8.5](TASKS/E8/E8.5.md) | E8 - Private Contract Check flow | inprogress | ai / research | Ilham | 20 Dec | AI evaluation for the report ([tables](docs/team/ilham/e8.5-report.md) ready, reference review and ratings pending) |
 | [E9.1](TASKS/E9/E9.1.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / logic | Gathan | 17 Dec | Evaluate any unit; Gathan Row 1 implementation recorded, Ary Row 2 remains pending |
 | [E9.2](TASKS/E9/E9.2.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / persistence | Ary | 19 Dec | Group screens built with sample data; saving waits for Gathan's `groups` fields and the code function |
@@ -123,7 +123,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E10.2](TASKS/E10/E10.2.md) | E10 - Profile, privacy and polish (P1) | inprogress | ui | Ary | 20 Dec | Polish: empty states, errors, accessibility |
 | [T1.1](TASKS/T1/T1.1.md) | T1 - Research and validation | inprogress | research | Aly | 8 Nov (launch 31 Oct) | Survey and interviews |
 | [T1.2](TASKS/T1/T1.2.md) | T1 - Research and validation | backlog | research | Aly | 15 Nov | Survey analysis |
-| [T1.3](TASKS/T1/T1.3.md) | T1 - Research and validation | inprogress | research | Dafi | 13 Nov | Verify the assumed numbers |
+| [T1.3](TASKS/T1/T1.3.md) | T1 - Research and validation | inprogress | research | Dafi | 13 Nov | Verify the assumed numbers (#10 cost recorded, quota estimated) |
 | [T1.4](TASKS/T1/T1.4.md) | T1 - Research and validation | backlog | research | Dafi | 8 Nov (timetable), 13 Nov (estimates) | UM shuttle timetable and per-trip commute evidence |
 | [T1.5](TASKS/T1/T1.5.md) | T1 - Research and validation | backlog | process | Dafi | 15 Nov | Requirements freeze |
 | [T2.1](TASKS/T2/T2.1.md) | T2 - Testing and quality | backlog | qa | Aly | 15 Nov (plan), 27 Dec (run) | Test plan and integration tests |
@@ -131,7 +131,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [T2.3](TASKS/T2/T2.3.md) | T2 - Testing and quality | inprogress | qa / rules | Gathan | 27 Dec | NFR2: 31×7 read matrix; local smoke passed (701 denied, 243 allowed); checklist screenshots pending |
 | [T2.4](TASKS/T2/T2.4.md) | T2 - Testing and quality | backlog | qa / research | Aly | 27 Dec | Usability test |
 | [T2.5](TASKS/T2/T2.5.md) | T2 - Testing and quality | backlog | qa | Aly | 27 Dec | Release check |
-| [T3.1](TASKS/T3/T3.1.md) | T3 - Video | inprogress | video | Ary | 20 Dec | Script and screen captures |
+| [T3.1](TASKS/T3/T3.1.md) | T3 - Video | inprogress | video | Ary | 20 Dec | Script and screen captures ([Ilham’s draft and captions](docs/team/ilham/t3.1.md)) |
 | [T3.2](TASKS/T3/T3.2.md) | T3 - Video | backlog | video | Aly | 2 Jan | Record, edit and final cut |
-| [T4.1](TASKS/T4/T4.1.md) | T4 - Report and AI Usage Log | inprogress | docs | Dafi | 9 Jan | Report sections |
+| [T4.1](TASKS/T4/T4.1.md) | T4 - Report and AI Usage Log | inprogress | docs | Dafi | 9 Jan | Report sections ([Ilham draft](docs/team/ilham/report-draft.md)) |
 | [T4.2](TASKS/T4/T4.2.md) | T4 - Report and AI Usage Log | inprogress | docs / process | Ilham | 9 Jan | AI Usage Log appendix (Appendix 2(b)) |

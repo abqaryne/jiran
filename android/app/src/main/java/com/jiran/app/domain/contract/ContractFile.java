@@ -49,6 +49,9 @@ public final class ContractFile {
 
     /** Null when the file may be sent; otherwise why not. Checked again on the server. */
     public ContractProblem problem() {
+        if (mimeType.isEmpty() && sizeBytes < 0) {
+            return ContractProblem.INVALID_INPUT;
+        }
         if (kind() == Kind.OTHER) {
             return ContractProblem.WRONG_TYPE;
         }

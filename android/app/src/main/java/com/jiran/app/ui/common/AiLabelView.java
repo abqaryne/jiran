@@ -76,7 +76,7 @@ public final class AiLabelView extends BadgeView {
         dialog.show();
     }
 
-    @StringRes private static int help(AiFeature feature) {
+    @StringRes static int help(AiFeature feature) {
         switch (feature) {
             case SEARCH_FILTERS: return R.string.ai_help_search;
             case MATCH_REASONS: return R.string.ai_help_match;

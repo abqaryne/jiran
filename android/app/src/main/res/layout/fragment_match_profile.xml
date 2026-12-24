@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   E6.4 Match profile (Figma "Match · Profile"): back, initials with faculty and year, the score, lifestyle tags,
-  Why you fit (rule reasons, labelled as from your answers), How the score adds up, then Pass and Connect.
+  Why you fit (AI-generated or from your answers), How the score adds up, then Pass and Connect.
   Match-stage fields only: no name, photo, phone, address or budget.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"

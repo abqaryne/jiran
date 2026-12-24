@@ -81,6 +81,12 @@ test('ratings: no mean until 5 students answered everything', () => {
   expect(() => scoreRatings(`${four}\n${row('R4')}`, [1])).toThrow('twice');
 });
 
+test.each(['', '   '])('ratings: missing rater code %p counts as incomplete', code => {
+  const row = code => `${code},5,3,1,1,1,1,1,1,1,1`;
+  const csv = [HEADER, row('R1'), row('R2'), row('R3'), row('R4'), row(code)].join('\n');
+  expect(scoreRatings(csv, [1, 2])).toEqual({raters: 4, incompleteRows: 1, ratings: 8, mean: null});
+});
+
 test('the 10 rating pairs are scored by match.js and cover every code', () => {
   expect(pairs.map(pair => pair.item)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   const codes = pairs.flatMap(pair => safeBreakdown(ratingMatch(pair)).map(item => item.code));
@@ -97,7 +103,7 @@ test('every evaluation has its jobs, and they fall back without a key', async ()
 
 test('the rating sheet shows both profiles and the reasons, marks rule-written items and asks for no name', () => {
   const {buildSheet} = require('../../scripts/rating-sheet.cjs');
-  const sheet = buildSheet(pairs, new Map(pairs.map(pair => [pair.item, 
+  const sheet = buildSheet(pairs, new Map(pairs.map(pair => [pair.item,
     {reasons: [`Reason for ${pair.item}.`], aiGenerated: pair.item !== 10}])));
   expect(sheet.match(/### Item /g)).toHaveLength(10);
   expect(sheet).toContain('| Usual sleep time | 23:00 | 22:30 |');
