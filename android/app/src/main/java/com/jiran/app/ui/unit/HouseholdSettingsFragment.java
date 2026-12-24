@@ -23,8 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * E7.3, Figma "Household · Settings": name, invite code and members, read-only for now. Shares the model of the Unit
- * tab. "Move out" is E7.4 (Dafi).
+ * E7.3, Figma "Household · Settings": name, invite code and members, read-only for now, and Move out (E7.4,
+ * {@link MoveOutSheet}). Shares the model of the Unit tab.
  */
 public class HouseholdSettingsFragment extends Fragment {
     private FragmentHouseholdSettingsBinding binding;
@@ -57,14 +57,26 @@ public class HouseholdSettingsFragment extends Fragment {
         });
         ViewCompat.requestApplyInsets(view);
         binding.settingsBack.setOnClickListener(button -> NavHostFragment.findNavController(this).popBackStack());
-        binding.settingsLeave.setOnClickListener(row ->
-                JiranSnackbar.make(view, getString(R.string.household_settings_leave_soon)).show());
+        binding.settingsLeave.setOnClickListener(row -> {
+            if (!getChildFragmentManager().isStateSaved()
+                    && getChildFragmentManager().findFragmentByTag(MoveOutSheet.TAG) == null) {
+                new MoveOutSheet().show(getChildFragmentManager(), MoveOutSheet.TAG);
+            }
+        });
         model.changes().observe(getViewLifecycleOwner(), ignored -> render());
     }
 
     private void render() {
+        if (model.state() != UnitViewModel.State.READY && model.state() != UnitViewModel.State.LOADING) {
+            // The Unit tab shows the problem, or that there is no Household any more.
+            NavHostFragment.findNavController(this).popBackStack(R.id.householdSettingsFragment, true);
+            return;
+        }
         Household household = model.household();
         if (household == null) { return; }
+        String message = model.consumeStatusMessage();
+        if (message != null) { JiranSnackbar.make(requireView(), message).show(); }
+        binding.settingsLeave.setEnabled(!model.isSaving());
         binding.settingsName.setSubtitle(TextUtils.isEmpty(household.name) ? getString(R.string.unit_title)
                 : household.name);
         boolean code = !TextUtils.isEmpty(household.inviteCode);

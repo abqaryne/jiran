@@ -1828,18 +1828,6 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** no Malay text; the states table was read from the code.
 
-## 2026-12-23 · T3.1 Video script for Ary's parts
-
-- **Human owner:** Ary
-- **AI tool and model:** Claude Code (Claude Opus 5.6)
-- **Task:** draft the words, screens and FR captions of Ary's three segments, and add up the times against the rubric.
-- **Prompts (exact):** the same as the T3.1 entry above; no separate prompt.
-- **Output used:** `docs/team/ary/video-script.md`; `docs/licenses/MapLibre-NOTICE.txt` (for E4.4).
-- **How it was tested or checked:** the facts come from the PRD and TEAM_PLAN; times were added up. Not verified: reading it aloud, the brief itself (only the team's summary of the rubric is in the repository).
-- **What the human changed or rejected:** TODO (Ary).
-- **What the human understands and can explain:** TODO (Ary).
-- **Limits:** a draft; Ary records with their own voice and words.
-
 ## 2026-12-23 · Review of the open team PRs and English-only decision
 
 - **Human owner:** Ary
@@ -1867,19 +1855,6 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** times, fares and CO₂ in the sample are fictional.
-
-## 2026-12-23 · T4.1 Report draft: Introduction and UI part
-
-- **Human owner:** Ary
-- **AI tool and model:** Claude Code (Claude Opus 5.6)
-- **Task:** first draft of section 1 (Introduction) and of the UI and colours part of section 3.
-- **Prompts (exact):**
-  > iya kerjain E7.3 dulu, trus lanjut draf laporannya
-- **Output used:** `docs/team/ary/report-drafts.md` (295 and 113 words, a colour table, three references).
-- **How it was tested or checked:** words counted with a script. Claude opened the Focus Malaysia and Malay Mail articles and the UN Goal 11 page. Three statements have no survey evidence yet and are marked in the draft.
-- **What the human changed or rejected:** TODO (Ary).
-- **What the human understands and can explain:** TODO (Ary).
-- **Limits:** AI-written text, not reviewed by a human yet; the housing figures are statements by UMSU in the press, not university data.
 
 ## 2026-12-23 · E10.2 Java-only build and smaller icons
 
@@ -1969,3 +1944,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the public transport route from a Unit still says it is not available, because the server has no route for it.
+
+## 2026-12-24 · T3.1 Sample data for the AI search
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** merge the finished PRs in order, and add the new AI search screen (E3.5) to the sample app.
+- **Prompts (exact):**
+  > oke merge sekarang, satu per satu
+- **Output used:** `SampleScreens` (AI search with a fixed answer, sample report sending). The sample test found the missing screen before PR #66 was merged.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed on Ilham's and Ary's work combined. The search was opened on the Pixel 9 emulator in the sample app. Not verified: a real AI answer, a physical phone.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the sample answer is always the same, whatever is typed.

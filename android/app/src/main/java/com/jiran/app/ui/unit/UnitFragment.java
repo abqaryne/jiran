@@ -150,8 +150,6 @@ public class UnitFragment extends Fragment {
                 new AddExpenseSheet().show(getChildFragmentManager(), AddExpenseSheet.TAG));
         binding.unitBalancesBtn.setOnClickListener(v ->
                 new BalancesSheet().show(getChildFragmentManager(), BalancesSheet.TAG));
-        binding.unitMoveOutBtn.setOnClickListener(v ->
-                new MoveOutSheet().show(getChildFragmentManager(), MoveOutSheet.TAG));
 
         binding.unitCommute.setOnClickListener(v -> openCommute());
         binding.unitCommuteRow.setCardIcon(R.drawable.ic_directions_bus);
@@ -238,13 +236,11 @@ public class UnitFragment extends Fragment {
                 binding.unitErrorState.setMessage(message);
             }
             binding.unitClosedBadge.setVisibility(View.GONE);
-            binding.unitMoveOutBtn.setVisibility(View.GONE);
             return;
         }
         if (state != UnitViewModel.State.READY) {
             binding.unitTitle.setText(R.string.unit_title);
             binding.unitClosedBadge.setVisibility(View.GONE);
-            binding.unitMoveOutBtn.setVisibility(View.GONE);
             return;
         }
 
@@ -260,8 +256,6 @@ public class UnitFragment extends Fragment {
         }
         renderOverview();
         binding.unitClosedBadge.setVisibility(closed ? View.VISIBLE : View.GONE);
-        binding.unitMoveOutBtn.setVisibility(closed ? View.GONE : View.VISIBLE);
-        binding.unitMoveOutBtn.setEnabled(!model.isSaving());
         binding.unitClosedBanner.setVisibility(closed ? View.VISIBLE : View.GONE);
         binding.unitCommute.setVisibility(closed ? View.GONE : View.VISIBLE);
         binding.unitAddExpenseBtn.setEnabled(!closed && !model.isSaving());

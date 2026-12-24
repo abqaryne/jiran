@@ -21,7 +21,6 @@
     <string name="unit_create_household">Create a Household</string>
     <string name="unit_create_household_desc">Already living together? Name your Unit and invite housemates.</string>
     <string name="unit_join_code">Join with a code</string>
-    <string name="unit_join_code_soon">Joining with a code is not available yet.</string>
 
     <!-- Create Household sheet -->
     <string name="unit_create_sheet_title">Create a Household</string>
@@ -58,7 +57,6 @@
     <string name="household_settings_members">Members</string>
     <string name="household_settings_leave">Move out</string>
     <string name="household_settings_leave_body">Leave this Household</string>
-    <string name="household_settings_leave_soon">Moving out is not available yet.</string>
     <string name="household_settings_note">Anyone with the code can join for 7 days. You can only be in one Household at a time.</string>
 
     <!-- Money dashboard -->
@@ -120,7 +118,6 @@
     <string name="balances_note">Fewest transfers calculated from unsettled expenses. Mark expenses settled once paid outside the app.</string>
 
     <!-- Move out sheet (E7.4) -->
-    <string name="move_out_action">Move out</string>
     <string name="move_out_title">Move out</string>
     <string name="move_out_confirm_copy">Leave this Household? Your share of expenses up to today stays in the record. Settle what you owe before you leave. You will lose access to the chat, chores and rules.</string>
     <string name="move_out_last_member_banner">You are the last member. Moving out will close this Household (kept read-only for 6 months).</string>
