@@ -37,7 +37,7 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
-/** Unit tab: Household Money (E7.3, FR5.1), plus P1 placeholders for Chores (E7.5) and House rules (E7.6). */
+/** Unit tab: Household Money (E7.3, FR5.1), Chores (E7.5) and House rules (E7.6). */
 public class UnitFragment extends Fragment {
     private static final String SUBTAB_KEY = "unit_subtab";
     private static final String SHOW_ALL_KEY = "unit_show_all";
@@ -143,8 +143,18 @@ public class UnitFragment extends Fragment {
                 new JoinHouseholdSheet().show(getChildFragmentManager(), JoinHouseholdSheet.TAG));
 
         binding.unitSubtabMoney.setOnClickListener(v -> selectSubTab(TAB_MONEY));
-        binding.unitSubtabChores.setOnClickListener(v -> selectSubTab(TAB_CHORES));
-        binding.unitSubtabRules.setOnClickListener(v -> selectSubTab(TAB_RULES));
+        binding.unitSubtabChores.setOnClickListener(v -> {
+            if (model.household() != null) {
+                startActivity(new Intent(requireContext(), ChoresActivity.class)
+                        .putExtra(ChoresActivity.HOME, model.household().householdId));
+            }
+        });
+        binding.unitSubtabRules.setOnClickListener(v -> {
+            if (model.household() != null) {
+                startActivity(new Intent(requireContext(), HouseRulesActivity.class)
+                        .putExtra(HouseRulesActivity.HOME, model.household().householdId));
+            }
+        });
 
         binding.unitAddExpenseBtn.setOnClickListener(v ->
                 new AddExpenseSheet().show(getChildFragmentManager(), AddExpenseSheet.TAG));
@@ -245,6 +255,11 @@ public class UnitFragment extends Fragment {
         }
 
         Household household = model.household();
+        if ((selectedSubTab == TAB_CHORES || selectedSubTab == TAB_RULES) && household != null) {
+            boolean chores = selectedSubTab == TAB_CHORES;
+            selectedSubTab = TAB_MONEY;
+            (chores ? binding.unitSubtabChores : binding.unitSubtabRules).performClick();
+        }
         boolean closed = household != null && "closed".equals(household.status);
         String name = household != null && household.name != null && !household.name.trim().isEmpty()
                 ? household.name : getString(R.string.unit_title);
@@ -300,12 +315,12 @@ public class UnitFragment extends Fragment {
         boolean chore = !extras.chore.isEmpty();
         binding.unitChoreRow.setCardIcon(R.drawable.ic_cleaning_services);
         binding.unitChoreRow.setTitle(chore ? extras.chore : getString(R.string.unit_tab_chores));
-        binding.unitChoreRow.setSubtitle(chore ? extras.choreDetail : getString(R.string.unit_not_yet));
+        binding.unitChoreRow.setSubtitle(chore ? extras.choreDetail : getString(R.string.unit_open_chores));
         binding.unitChoreRow.setTrailing(extras.choreDue);
         boolean rule = !extras.rule.isEmpty();
         binding.unitRuleRow.setCardIcon(R.drawable.ic_gavel);
         binding.unitRuleRow.setTitle(rule ? extras.rule : getString(R.string.unit_tab_rules));
-        binding.unitRuleRow.setSubtitle(rule ? extras.ruleDetail : getString(R.string.unit_not_yet));
+        binding.unitRuleRow.setSubtitle(rule ? extras.ruleDetail : getString(R.string.unit_open_rules));
 
         renderLatest(me);
     }
@@ -339,11 +354,9 @@ public class UnitFragment extends Fragment {
 
     private void renderSubTabs() {
         styleTab(binding.unitSubtabMoney, selectedSubTab == TAB_MONEY);
-        styleTab(binding.unitSubtabChores, selectedSubTab == TAB_CHORES);
-        styleTab(binding.unitSubtabRules, selectedSubTab == TAB_RULES);
+        styleTab(binding.unitSubtabChores, false);
+        styleTab(binding.unitSubtabRules, false);
         binding.unitSectionMoney.setVisibility(selectedSubTab == TAB_MONEY ? View.VISIBLE : View.GONE);
-        binding.unitSectionChores.setVisibility(selectedSubTab == TAB_CHORES ? View.VISIBLE : View.GONE);
-        binding.unitSectionRules.setVisibility(selectedSubTab == TAB_RULES ? View.VISIBLE : View.GONE);
     }
 
     private void styleTab(TextView tab, boolean active) {

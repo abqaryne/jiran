@@ -64,6 +64,8 @@ function buildSystemText(vocabulary) {
     '- maxTravelMinutes: one-way travel time to their faculty, only if the student states a time.',
     '- Never guess a number. "near UM", "cheap" or "quiet" are not numbers.',
     '- unmatched: short words or phrases from the request that fit none of these fields.',
+    '- Return each unsupported preference separately in the original language, even when no filter applies.',
+    '- Keep cheap, quiet and near UM (murah, tenang, dekat UM) unmatched. Do not infer rent or travel time.',
   ].join('\n');
 }
 

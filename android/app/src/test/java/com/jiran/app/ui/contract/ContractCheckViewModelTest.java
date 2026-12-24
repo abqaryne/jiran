@@ -145,6 +145,57 @@ public final class ContractCheckViewModelTest {
     }
 
     @Test
+    public void unreadableMetadataRefusesUploadUntilAnotherFileIsChosen() {
+        model.choose(new ContractFile("content://sample", "Sample", null, -1, 0));
+        assertEquals(ContractProblem.INVALID_INPUT, model.problem());
+        assertFalse(model.check());
+        assertEquals(0, repository.checks);
+        model.choose(PDF);
+        assertTrue(model.canCheck());
+    }
+
+    @Test
+    public void pendingDeleteCannotOverlapACheckOrClearTheNextVisit() {
+        model.choose(PDF);
+        model.check();
+        repository.check.success(RESULT);
+        model.delete();
+        assertFalse(model.check());
+        model.reset();
+        model.choose(PDF);
+        model.check();
+        repository.delete.success(null);
+        assertEquals(PDF, model.file());
+        assertEquals(ContractCheckViewModel.State.LOADING, model.state());
+    }
+
+    @Test
+    public void lateDeleteFailureCannotRestorePrivateState() {
+        model.choose(PDF);
+        model.check();
+        repository.check.success(RESULT);
+        model.delete();
+        model.reset();
+        repository.delete.failure(ContractProblem.UNAVAILABLE);
+        assertEquals(ContractCheckViewModel.State.IDLE, model.state());
+        assertNull(model.result());
+        assertNull(model.file());
+        assertEquals(ContractCheckViewModel.Notice.NONE, model.takeNotice());
+    }
+
+    @Test
+    public void losingTheSessionDuringDeleteClearsPrivateData() {
+        model.choose(PDF);
+        model.check();
+        repository.check.success(RESULT);
+        model.delete();
+        repository.delete.failure(ContractProblem.SIGN_IN_REQUIRED);
+        assertEquals(ContractCheckViewModel.State.AUTH, model.state());
+        assertNull(model.file());
+        assertNull(model.result());
+    }
+
+    @Test
     public void deleteDoesNothingWithoutAResult() {
         model.choose(PDF);
         model.delete();

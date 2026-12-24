@@ -1995,8 +1995,27 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **Task:** housemates see a phone number only while its owner shares it.
 - **Prompts (exact):**
   > oke setuju buat nomor hape sama tolong kirim semua komentar.
+
+  > Bereskan #106
 - **Output used:** the phone rule in `backend/firestore.rules`, `StageView`, two texts, the schema, the E10.1 access table and new test cases.
 - **How it was tested or checked:** see the pull request. Not verified: the live project (the Rules are not deployed).
 - **What the human changed or rejected:** the rule itself is Ary's decision; other changes TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** a number that someone already read or copied cannot be taken back.
+
+## 2026-12-24 · E6.3, E8.5 Match reasons stay rule sentences
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** record Ary's decision that the match reasons are not written by AI, and correct every document and app text that said so.
+- **Prompts (exact):**
+  > maksudnya alasan kecocokan tetap teks dari aturan maksudnya apa
+
+  > teks dari aturan aja, kirim komentarnya ke ilham
+
+  > Ya, kerjakan
+- **Output used:** `docs/product/PRD.md` (sections 2, 6 and testing), an update in ADR-0011, `AGENTS.md`, `TASKS/E8/E8.5.md`, and one sentence on the compatibility questions screen (`match_fact_formula_body`).
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (536 unit tests). The server code is unchanged. Not verified: the sentence on a phone screen.
+- **What the human changed or rejected:** Ary chose the rule sentences over AI text when a profile is opened. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the quota figures come from `docs/product/ASSUMPTIONS.md` (#10) and `TASKS/E6/E6.3.md`. `TASKS/E6/E6.3.md` is updated by Ilham in PR #107.
