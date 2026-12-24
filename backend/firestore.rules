@@ -837,6 +837,34 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
+    // --- 2.17 AI Reports ---
+    // E8.4 Report a wrong AI result. Prototype, needs human review (Gathan). Create only; Ilham reads in the console.
+    // No UID is stored. Only a contract check has an outputId: a match ID holds two UIDs, search filters have no ID.
+    function validAiReport(data) {
+      return data.keys().hasAll(['feature', 'reason', 'createdAt'])
+        && data.keys().hasOnly(['feature', 'outputId', 'reason', 'createdAt'])
+        && data.feature in ['search_filters', 'match_reasons', 'contract_check']
+        && data.reason is string
+        && data.reason.trim().size() > 0
+        && data.reason.size() <= 500
+        && data.createdAt == request.time
+        && (!('outputId' in data) || (data.feature == 'contract_check' && isOwnContractCheck(data.outputId)));
+    }
+
+    function isOwnContractCheck(checkId) {
+      return checkId is string
+        && checkId.matches('[A-Za-z0-9_-]{1,128}')
+        && exists(/databases/$(database)/documents/contractChecks/$(checkId))
+        && get(/databases/$(database)/documents/contractChecks/$(checkId)).data.uid == request.auth.uid;
+    }
+
+    match /aiReports/{reportId} {
+      allow create: if isVerifiedUmUser()
+        && reportId.matches('[A-Za-z0-9]{20}')
+        && validAiReport(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
     // --- 2.17 Notifications ---
     match /notifications/{notificationId} {
       // Notifications: recipient only; read and mark read; create by server

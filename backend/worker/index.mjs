@@ -6,6 +6,7 @@ import listings from './listings.js';
 import matches from './matches.js';
 import publish from './publish.js';
 import scheduled from './scheduled.js';
+import search from './search.js';
 import sample01 from '../functions/fixtures/contracts/agreement-01.txt';
 import sample02 from '../functions/fixtures/contracts/agreement-02.txt';
 import sample03 from '../functions/fixtures/contracts/agreement-03.txt';
@@ -26,10 +27,12 @@ const listingApi = listings.createListingWorker();
 const matchApi = matches.createMatchWorker();
 const publishApi = publish.createPublishWorker();
 const cleanup = scheduled.createScheduledCleanup();
+const searchApi = search.createSearchWorker();
 
 export default {
   fetch(request, env) {
     const {pathname} = new URL(request.url);
+    if (pathname === search.SEARCH_PATH) return searchApi.fetch(request, env);
     if (pathname === connections.CONNECTIONS_PATH) return connectionApi.fetch(request, env);
     if (pathname === contracts.CONTRACT_PATH) return contractApi.fetch(request, env);
     if (pathname === matches.MATCHES_PATH) return matchApi.fetch(request, env);

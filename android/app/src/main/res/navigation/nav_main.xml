@@ -34,6 +34,11 @@
         android:label="@string/rooms_title"
         tools:layout="@layout/fragment_rooms" />
     <fragment
+        android:id="@+id/plainSearchFragment"
+        android:name="com.jiran.app.ui.rooms.PlainSearchFragment"
+        android:label="@string/search_read"
+        tools:layout="@layout/fragment_plain_search" />
+    <fragment
         android:id="@+id/savedRoomsFragment"
         android:name="com.jiran.app.ui.rooms.SavedRoomsFragment"
         android:label="@string/saved_rooms_title"

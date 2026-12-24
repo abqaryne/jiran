@@ -334,6 +334,15 @@
                     android:layout_height="wrap_content"
                     android:text="@string/filters_travel_40"
                     app:ensureMinTouchTargetSize="true" />
+
+                <!-- Shown only when the filter has another travel time, which the AI search (E3.5) can set. -->
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/filter_travel_other"
+                    style="@style/Widget.Jiran.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:ensureMinTouchTargetSize="true" />
             </com.google.android.material.chip.ChipGroup>
         </LinearLayout>
     </ScrollView>
