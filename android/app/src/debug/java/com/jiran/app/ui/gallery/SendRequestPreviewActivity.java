@@ -11,7 +11,7 @@ public final class SendRequestPreviewActivity extends AppCompatActivity {
         super.onCreate(state);
         EdgeToEdge.enable(this);
         if (state == null) {
-            SampleSendRequestRepository.INSTANCE.status = null;
+            SampleSendRequestRepository.INSTANCE.reset();
             SampleSendRequestSheet sheet = new SampleSendRequestSheet();
             sheet.setArguments(SendRequestSheet.args("sample-e24-listing-04", "sample-host",
                     "Small room · Fictional Sample Home 04", "450", true));

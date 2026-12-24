@@ -1,7 +1,9 @@
 package com.jiran.app.ui.gallery;
 
 import com.jiran.app.data.RequestsRepository;
+import com.jiran.app.domain.match.MatchCandidate;
 import com.jiran.app.domain.request.ConnectionRequest;
+import com.jiran.app.domain.rooms.RoomDetails;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -19,10 +21,10 @@ final class SampleRequestsRepository implements RequestsRepository {
         long now = System.currentTimeMillis();
         received.clear();
         sent.clear();
-        received.add(new ConnectionRequest("sample-match-sa", ConnectionRequest.Source.MATCH,
-                ConnectionRequest.Direction.RECEIVED, "sample-sa", "SA", "FSKTM", 2,
-                Arrays.asList("Sleeps early", "Tidy", "Non-smoker"), 8600, null, null,
-                "Hi! We both sleep early and our budgets match.", ConnectionRequest.Status.PENDING, now - 3600_000L));
+        received.add(new ConnectionRequest("sample-match-hz", ConnectionRequest.Source.MATCH,
+                ConnectionRequest.Direction.RECEIVED, "sample-hz", "HZ", "Engineering", 1,
+                Arrays.asList("Night owl", "Quiet"), 7200, null, null,
+                "Hi! Our budgets are close. Want to chat?", ConnectionRequest.Status.PENDING, now - 3600_000L));
         received.add(new ConnectionRequest("sample-listing-ml", ConnectionRequest.Source.LISTING,
                 ConnectionRequest.Direction.RECEIVED, "sample-ml", "ML", "FSKTM", 2,
                 Arrays.asList("Sleeps early", "Tidy", "Cooks often", "Non-smoker", "No pets"), null, "small", null,
@@ -44,6 +46,24 @@ final class SampleRequestsRepository implements RequestsRepository {
                 ConnectionRequest.Direction.SENT, "sample-old", "FA", "", 0, null, null, "small",
                 "Fictional Sample Home 10", "Hello!", ConnectionRequest.Status.PENDING, now - 15 * DAY));
     }
+
+    /** The request sheet of a Room was sent: it also shows under Sent. */
+    void addSent(String listingId, String message) {
+        RoomDetails room = SampleRoomDetailsRepository.INSTANCE.firstOf(listingId);
+        removeSent(listingId);
+        sent.add(0, new ConnectionRequest("sample-sent-" + listingId, ConnectionRequest.Source.LISTING,
+                ConnectionRequest.Direction.SENT, "sample-host", "AR", "", 0, null, null, room.roomType,
+                room.buildingName, message, ConnectionRequest.Status.PENDING, System.currentTimeMillis()));
+    }
+
+    void addSent(MatchCandidate match, String message) {
+        sent.add(0, new ConnectionRequest("sample-sent-" + match.matchId, ConnectionRequest.Source.MATCH,
+                ConnectionRequest.Direction.SENT, match.otherUid, match.initials, match.faculty, match.year, null,
+                match.scoreBasisPoints, null, null, message == null ? "" : message, ConnectionRequest.Status.PENDING,
+                System.currentTimeMillis()));
+    }
+
+    void removeSent(String listingId) { sent.removeIf(request -> request.id.equals("sample-sent-" + listingId)); }
 
     @Override public void load(Callback<Inbox> callback) { callback.success(new Inbox(received, sent)); }
 

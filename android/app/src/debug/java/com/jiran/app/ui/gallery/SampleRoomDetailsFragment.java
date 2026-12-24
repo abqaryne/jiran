@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 public final class SampleRoomDetailsFragment extends RoomDetailsFragment {
     @Override protected RoomDetailsRepository createRepository() { return SampleRoomDetailsRepository.INSTANCE; }
 
-    @Override protected RoomCommuteGateway createCommuteGateway() { return new SampleRoomCommuteGateway(); }
+    @Override protected RoomCommuteGateway createCommuteGateway() { return new SampleRoomCommuteGateway(true); }
 
     @Override protected void closeScreen() {
         if (getParentFragmentManager().getBackStackEntryCount() > 0) {
@@ -29,7 +29,7 @@ public final class SampleRoomDetailsFragment extends RoomDetailsFragment {
     }
 
     @Override protected void openRequest(RoomDetails details) {
-        SampleSendRequestRepository.INSTANCE.status = null;
+        SampleSendRequestRepository.INSTANCE.reset();
         SampleSendRequestSheet sheet = new SampleSendRequestSheet();
         sheet.setArguments(requestArgs(details));
         sheet.show(getChildFragmentManager(), "send-request");

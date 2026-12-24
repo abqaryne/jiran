@@ -5,6 +5,7 @@ import android.os.Looper;
 import com.jiran.app.data.RoomDetailsRepository;
 import com.jiran.app.domain.rooms.ReportReason;
 import com.jiran.app.domain.rooms.RoomDetails;
+import com.jiran.app.domain.rooms.VacantRoomCard;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -12,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * E4.1 offline Room details: one fictional Unit with three Rooms. No Firebase calls; resets when the preview opens.
+ * E4.1 offline Room details: four fictional Units and one closed Listing. No Firebase calls; resets when the preview opens.
  * "sample-closed-small" belongs to a closed fictional Listing; "sample-missing" is not listed.
  */
 public final class SampleRoomDetailsRepository implements RoomDetailsRepository {
@@ -41,50 +42,138 @@ public final class SampleRoomDetailsRepository implements RoomDetailsRepository 
         }, 400);
     }
 
-    private RoomDetails build(String roomId) {
-        boolean closed = roomId.startsWith("sample-closed");
-        List<RoomDetails.UnitRoom> unit = closed
-                ? Arrays.asList(new RoomDetails.UnitRoom("sample-closed-small", "small", 42000, true))
-                : Arrays.asList(new RoomDetails.UnitRoom("sample-master", "master", 65000, false),
-                        new RoomDetails.UnitRoom("sample-medium", "medium", 40000, true),
-                        new RoomDetails.UnitRoom("sample-small", "small", 45000, true));
-        RoomDetails.UnitRoom room = null;
-        for (RoomDetails.UnitRoom candidate : unit) {
-            if (candidate.roomId.equals(roomId)) { room = candidate; }
+    /** One fictional Unit: its Listing, place and Rooms. */
+    private static final class Unit {
+        final String listingId;
+        final String building;
+        final String address;
+        final String areaId;
+        final String area;
+        final String gender;
+        final int daysAgo;
+        final int metres;
+        final List<RoomDetails.UnitRoom> rooms;
+
+        Unit(String listingId, String building, String address, String areaId, String area, String gender, int daysAgo,
+                int metres, RoomDetails.UnitRoom... rooms) {
+            this.listingId = listingId;
+            this.building = building;
+            this.address = address;
+            this.areaId = areaId;
+            this.area = area;
+            this.gender = gender;
+            this.daysAgo = daysAgo;
+            this.metres = metres;
+            this.rooms = Arrays.asList(rooms);
         }
-        if (room == null) { return null; }
+    }
+
+    private static RoomDetails.UnitRoom room(String id, String type, long priceSen, boolean vacant) {
+        return new RoomDetails.UnitRoom(id, type, priceSen, vacant);
+    }
+
+    private static final List<Unit> UNITS = Arrays.asList(
+            new Unit("sample-e41-listing", "Fictional Residensi Pantai", "8 Jalan Contoh Pantai, Kuala Lumpur",
+                    "pantai_dalam", "Pantai Dalam", "female_only", 2, 4000,
+                    room("sample-master", "master", 65000, false), room("sample-medium", "medium", 40000, true),
+                    room("sample-small", "small", 45000, true)),
+            new Unit("sample-kerinchi", "Fictional Kerinchi Heights", "3 Jalan Contoh Kerinchi, Kuala Lumpur",
+                    "kerinchi", "Kerinchi", "any", 1, 2100,
+                    room("sample-kerinchi-master", "master", 80000, true),
+                    room("sample-kerinchi-medium", "medium", 60000, true)),
+            new Unit("sample-bangsar", "Fictional Bangsar South Suites", "21 Jalan Contoh Selatan, Kuala Lumpur",
+                    "bangsar_south", "Bangsar South", "any", 4, 2900,
+                    room("sample-bangsar-master", "master", 95000, false),
+                    room("sample-bangsar-small", "small", 55000, true)),
+            new Unit("sample-s17", "Fictional Seksyen 17 House", "5 Jalan Contoh 17, Petaling Jaya",
+                    "section_17_pj", "Section 17, PJ", "male_only", 6, 3400,
+                    room("sample-s17-medium", "medium", 50000, true), room("sample-s17-small", "small", 38000, true)),
+            new Unit("sample-closed-listing", "Fictional Kerinchi Court", "1 Jalan Contoh Kerinchi, Kuala Lumpur",
+                    "kerinchi", "Kerinchi", "female_only", 2, 2100, room("sample-closed-small", "small", 42000, true)));
+
+    private static boolean closed(Unit unit) { return unit.listingId.startsWith("sample-closed"); }
+
+    /** Straight sample distance to the faculty, used for every sample commute number. */
+    static int metres(String listingId) {
+        for (Unit unit : UNITS) {
+            if (unit.listingId.equals(listingId)) { return unit.metres; }
+        }
+        return 4000;
+    }
+
+    /** The first Room of a Listing, for a sent request. */
+    RoomDetails firstOf(String listingId) {
+        for (Unit unit : UNITS) {
+            if (unit.listingId.equals(listingId)) { return build(unit.rooms.get(0).roomId); }
+        }
+        return build("sample-small");
+    }
+
+    /** The same vacant Rooms as cards for the Rooms tab and Home, newest Listing first. */
+    List<VacantRoomCard> vacantRooms() {
+        List<VacantRoomCard> cards = new ArrayList<>();
+        for (Unit unit : UNITS) {
+            if (closed(unit)) { continue; }
+            for (RoomDetails.UnitRoom room : unit.rooms) {
+                if (!room.vacant) { continue; }
+                cards.add(new VacantRoomCard(room.roomId, unit.listingId, room.type, room.priceSen, unit.building,
+                        unit.areaId, unit.area, null, true, System.currentTimeMillis() - unit.daysAgo * DAY,
+                        saved.contains(room.roomId), unit.gender, Arrays.asList("wifi", "aircon", "washing_machine"),
+                        "FSKTM", SampleRoomCommuteGateway.walkingSeconds(unit.metres) / 60, unit.metres));
+            }
+        }
+        cards.sort((a, b) -> Long.compare(b.listedAtMillis, a.listedAtMillis));
+        return cards;
+    }
+
+    void save(String roomId, boolean value) {
+        if (value) {
+            saved.add(roomId);
+        } else {
+            saved.remove(roomId);
+        }
+    }
+
+    private RoomDetails build(String roomId) {
+        for (Unit unit : UNITS) {
+            for (RoomDetails.UnitRoom room : unit.rooms) {
+                if (room.roomId.equals(roomId)) { return build(unit, room); }
+            }
+        }
+        return null;
+    }
+
+    private RoomDetails build(Unit unit, RoomDetails.UnitRoom room) {
+        long total = 0;
+        for (RoomDetails.UnitRoom each : unit.rooms) { total += each.priceSen; }
         RoomDetails.Builder b = new RoomDetails.Builder();
         b.roomId = room.roomId;
-        b.listingId = closed ? "sample-closed-listing" : "sample-e41-listing";
+        b.listingId = unit.listingId;
         b.hostUid = "sample-host";
         b.hostInitials = "A.R.";
         b.roomType = room.type;
         b.priceSen = room.priceSen;
         b.vacant = room.vacant;
-        b.buildingName = closed ? "Fictional Kerinchi Court" : "Fictional Residensi Pantai";
-        b.buildingAddress = closed ? "1 Jalan Contoh Kerinchi, Kuala Lumpur" : "8 Jalan Contoh Pantai, Kuala Lumpur";
-        b.areaName = closed ? "Kerinchi" : "Pantai Dalam";
+        b.buildingName = unit.building;
+        b.buildingAddress = unit.address;
+        b.areaName = unit.area;
         b.photoUrls = new ArrayList<>();
         b.amenities = Arrays.asList("wifi", "aircon", "washing_machine");
-        b.genderPref = "female_only";
+        b.genderPref = unit.gender;
         b.depositSen = 90000;
-        b.totalRentSen = closed ? 42000 : 150000;
+        b.totalRentSen = total;
         b.isSample = true;
-        b.listedAtMillis = System.currentTimeMillis() - 2 * DAY;
-        b.listingStatus = closed ? "closed" : "active";
-        b.saved = saved.contains(roomId);
+        b.listedAtMillis = System.currentTimeMillis() - unit.daysAgo * DAY;
+        b.listingStatus = closed(unit) ? "closed" : "active";
+        b.saved = saved.contains(room.roomId);
         b.faculty = "FSKTM";
-        b.unitRooms = unit;
+        b.unitRooms = unit.rooms;
         return b.build();
     }
 
     @Override public void setSaved(String roomId, String listingId, boolean value, Callback<Void> callback) {
         main.postDelayed(() -> {
-            if (value) {
-                saved.add(roomId);
-            } else {
-                saved.remove(roomId);
-            }
+            save(roomId, value);
             callback.success(null);
         }, 200);
     }

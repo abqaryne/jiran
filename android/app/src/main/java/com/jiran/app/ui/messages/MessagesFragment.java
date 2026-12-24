@@ -203,6 +203,14 @@ public class MessagesFragment extends Fragment {
             binding.messagesStatus.setText(getString(message));
         }
         binding.messagesRetry.setVisibility(state == MessagesViewModel.State.LOAD_ERROR ? View.VISIBLE : View.GONE);
+        String chatId = model.openChatId();
+        if (outcome == MessagesViewModel.Outcome.ACCEPTED_CHAT_OPEN && chatId != null) {
+            // Posted: this can run while the fragment manager is still coming back from the request detail.
+            binding.getRoot().post(() -> {
+                if (binding != null) { openChat(chatId); }
+            });
+            return;
+        }
         int toast = outcomeMessage(outcome);
         if (toast != 0) { JiranSnackbar.make(binding.getRoot(), getString(toast)).show(); }
     }
