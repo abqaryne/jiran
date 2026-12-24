@@ -179,6 +179,8 @@ public final class SampleScreens {
 
         @Override protected RoomsRepository createRoomsRepository() { return new SampleRoomsRepository(); }
 
+        @Override protected CommuteLookup createCommuteLookup() { return SampleScreens::travelTimes; }
+
         @Override protected AiReportRepository createReportRepository() { return SampleAiReportRepository.INSTANCE; }
     }
 

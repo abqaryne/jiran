@@ -48,7 +48,7 @@ public class RoomsFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        viewModel = viewModel(requireActivity(), createRepository());
+        viewModel = viewModel(requireActivity(), createRepository(), createCommuteLookup());
     }
 
     /** Opens the plain-language search (E3.5). */
@@ -57,13 +57,13 @@ public class RoomsFragment extends Fragment {
     }
 
     /** The one rooms view model of the activity, shared with the Filters sheet and the AI search. */
-    static RoomsViewModel viewModel(FragmentActivity activity, RoomsRepository repository) {
+    static RoomsViewModel viewModel(FragmentActivity activity, RoomsRepository repository, CommuteLookup lookup) {
         return new ViewModelProvider(activity, new ViewModelProvider.Factory() {
             @NonNull
             @Override
             @SuppressWarnings("unchecked")
             public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-                return (T) new RoomsViewModel(repository, createCommuteLookup());
+                return (T) new RoomsViewModel(repository, lookup);
             }
         }).get(RoomsViewModel.class);
     }
