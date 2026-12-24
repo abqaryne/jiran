@@ -33,6 +33,23 @@ Model `gemini-3.5-flash-lite`, free tier, called from one laptop with Node (not 
 | Contracts | 12:57:57 to 12:58:50 | 10 | 6 answers, 4 HTTP 503 |
 | Match reasons | 12:59:03 to 12:59:40 | 10 | 9 answers, 1 HTTP 503 |
 
+## Independent AI review of the search key (24 Dec 2026)
+
+GPT-6.3 Astra derived filters for all 50 [requests](../../backend/functions/fixtures/search-evaluation-requests.json) from the text and supported vocabulary before seeing the answer key or saved model outputs. All 50 draft entries were consistent with a closest-fit reading. The original score of 44/50 measures agreement with those filters. It does not measure whether every preference was satisfied. Human review remains pending.
+
+| Request IDs | Interpretation for Ilham and Aly to check |
+|---|---|
+| 2, 11, 15, 22, 31, 35, 43, 44, 50 | “Under”, “below” and “bawah” are strict. The app includes rent at the ceiling and the model schema takes whole ringgit. |
+| 3, 17, 23, 37, 41, 48 | A gender filter can include unrestricted listings. It cannot guarantee a single-gender household. In 48, “housemate semua perempuan” describes housemates. Consider leaving gender unrestricted and showing that preference as unmatched. |
+| 14, 34 | No filter checks whether the room accommodates two people. |
+| 42 | “Dekat” can mean in or near Bangsar South. The area filter selects the named area. |
+| 7, 13, 33, 49 | The key treats an explicit minimum as a lower bound and a single budget as a ceiling. |
+| 10, 18, 30, 38, 47 | No supported filter captures these requests. Empty filters can score correctly even if the search is unhelpful. |
+
+Requests 13 and 33 gained an extra minimum, 27 reversed the minimum and 46 lost an amenity. Requests 35 and 50 timed out. The revised E3.5 instructions came after this run. No new accuracy measurement is available.
+
+The [separate clause review](contract-reference-review.md) raises 11 differences. Neither review changes the frozen keys, replaces student requests or supplies ratings.
+
 ## Search (FR6.1)
 
 | Language | Requests | Correct filters | Percentage | Wrong filters | Failed calls |

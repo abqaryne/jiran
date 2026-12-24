@@ -633,3 +633,19 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** AI review only. No changes to original references or scores.
+
+## 2026-12-24 · E8.5 · Review 50 search references
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6), independent review by GPT-6.3 Astra (high)
+- **Task:** E8.5 · Review 50 search references
+- **Prompts (exact):**
+  > you review e8.2 and e8.5 for me also
+
+  > for review use smarter agent
+
+- **Output used:** Documented the limitations of the closest available filters in docs/research/ai-evaluation.md.
+- **How it was tested or checked:** Derived filters from the 50 requests before seeing the key. Compared the key and saved responses, then ran the offline report and ratings commands.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** 44/50 on the original run. Zero complete raters. No human approval or new provider run.
