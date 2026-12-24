@@ -62,5 +62,12 @@ public interface MyListingRepository {
     void renew(String id, RoomRepository.Callback<Void> callback);
     /** Rechecks current rooms, then closes only if none are vacant. Also reusable by E5.3. */
     void closeIfFull(String id, RoomRepository.Callback<Void> callback);
+    /** E5.3: people the Host may name for a Room, newest first; never someone who already has a Room here. */
+    void occupantOptions(String id, RoomRepository.Callback<List<OccupantOption>> callback);
+    /**
+     * E5.3: marks a vacant Room occupied and closes the listing when it was the last one, in one transaction.
+     * A null occupant is someone without a Jiran account.
+     */
+    void markOccupied(String id, String roomId, String occupantUid, RoomRepository.Callback<Void> callback);
     void decide(String id, String requesterUid, String decision, RoomRepository.Callback<Void> callback);
 }

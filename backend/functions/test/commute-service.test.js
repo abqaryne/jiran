@@ -39,14 +39,22 @@ test('positive pickup gets its own later traffic departure, not a falsely shared
   expect(road.every(i=>i.trafficAware===true)).toBe(true);
   expect(result.options[2].durationSeconds).toBe(1920);
 });
-test('vehicle unavailable is explicit and never selected; unconfigured road fares do not spend lookups',async()=>{
+test('no car is explicit and never selected; an unconfigured e-hailing fare keeps its road time',async()=>{
   const ctx=context();ctx.drivingAllowed=false;
   const s=setup({loadAuthorizedContext:jest.fn(async()=>ctx),loadAssumptions:jest.fn(async()=>({version:'unset'}))});
   const result=await s.service(request());
   expect(result.selectedMode).toBe('walking');
-  expect(result.options[2].reason).toBe('missing_fare_assumption');
+  expect(result.options[2]).toMatchObject({status:'available',durationSeconds:1800,perTripCostSen:null,fareStatus:'unavailable'});
+  expect(result.options[2].warnings).toContain('Waiting for pickup is not included.');
+  expect(result.comparisonLimited).toBe(true);
   expect(result.options[3].reason).toBe('vehicle_unavailable');
-  expect(s.routesClient.computeRoute).toHaveBeenCalledTimes(2);
+  expect(s.routesClient.computeRoute).toHaveBeenCalledTimes(3);
+});
+test('an owned car without cost data shares the road lookup and keeps its time',async()=>{
+  const s=setup({loadAssumptions:jest.fn(async()=>({version:'unset'}))});
+  const result=await s.service(request());
+  expect(result.options[3]).toMatchObject({status:'available',durationSeconds:1800,perTripCostSen:null});
+  expect(s.routesClient.computeRoute).toHaveBeenCalledTimes(3);
 });
 test.each([null,{auth:{uid:'user',token:{}}},{auth:{uid:true,token:{email_verified:true}}}])('auth fails before readers or quota %j',async req=>{
   const s=setup();

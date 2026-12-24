@@ -107,3 +107,62 @@ test('the rating sheet shows both profiles and the reasons, marks rule-written i
   expect(sheet.match(/\(AI-generated\)/g)).toHaveLength(9);
   expect(sheet.match(/written by fixed rules, not AI/g)).toHaveLength(1);
 });
+
+describe('Section 5 tables from the original 22 Dec 2026 run', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
+  const report = read('../../../docs/team/ilham/e8.5-report.md').split(/\r?\n/);
+  function saved(name, ids) {
+    const lines = read(`../../../docs/research/ai-evaluation/${name}.jsonl`).trim().split(/\r?\n/);
+    const answers = lines.map(line => JSON.parse(line));
+    expect(answers.map(answer => answer.id).sort()).toEqual([...ids].sort());
+    for (const answer of answers) {
+      expect(answer.model).toBe('gemini-3.5-flash-lite');
+      expect(answer.at).toMatch(/^2026-12-22T/);
+    }
+    return answers;
+  }
+
+  test('search includes timeouts and counts retried requests once', () => {
+    const answers = saved('search', requests.map(request => request.id));
+    const calls = answers.flatMap(answer => answer.calls);
+    expect(calls).toHaveLength(61);
+    expect(calls.filter(call => call.status === 503)).toHaveLength(11);
+    const {rows, totals} = scoreSearch(requests, answers);
+    expect(rows.filter(row => row.reason === 'timeout').map(row => row.id)).toEqual([35, 50]);
+    const labels = {en: 'English', ms: 'Malay', mixed: 'Mixed', all: 'All'};
+    for (const [group, label] of Object.entries(labels)) {
+      const {requests: count, correct, percent, wrong, failed, notRun} = totals[group];
+      expect(notRun).toBe(0);
+      expect(report).toContain(`| ${label} | ${count} | ${correct} | ${percent}% | ${wrong} | ${failed} |`);
+    }
+  });
+
+  test('each agreement and both denominators match the saved flags', () => {
+    const {agreements} = require('../fixtures/contracts/references.json');
+    const {splitClauses} = require('../src/contract-check');
+    const ids = Object.keys(agreements);
+    const answers = saved('contracts', ids);
+    const counts = Object.fromEntries(ids.map(id =>
+      [id, splitClauses(read(`../fixtures/contracts/${id}.txt`)).length]));
+    const {rows, all, answered} = scoreContracts(agreements, counts, answers);
+    for (const {id, found, risky, falseAlarms, clauses, levelMismatches, status} of rows) {
+      const response = status === 'answered' ? 'Answered' : 'HTTP 503';
+      if (status === 'failed') expect(answers.find(a => a.id === id).calls).toEqual([{status: 503}]);
+      expect(report).toContain(`| ${id.slice(-2)} | ${found}/${risky} | ${falseAlarms}/${clauses - risky} | ${levelMismatches} | ${response} |`);
+    }
+    for (const [label, total] of [['All', all], ['Answered only', answered]]) {
+      const found = `${total.found}/${total.risky} (${total.foundPercent}%)`;
+      const alarms = `${total.falseAlarms}/${total.safe} (${total.falseAlarmPercent}%)`;
+      expect(report).toContain(`| ${label} | ${found} | ${alarms} | ${total.levelMismatches} | ${answered.agreements}/${total.agreements} |`);
+    }
+  });
+
+  test('only item 9 used rule-written reasons', () => {
+    const answers = saved('reasons', pairs.map(pair => pair.item));
+    expect(answers.filter(a => !a.result.aiGenerated)).toMatchObject([
+      {id: 9, calls: [{status: 503}], result: {fallbackUsed: true}}
+    ]);
+  });
+});
