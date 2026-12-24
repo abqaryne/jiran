@@ -13,7 +13,7 @@ async function main() {
     assert.equal(response.status, 200);
     return response.json();
   }
-  const email = `rules-${Date.now()}@example.com`;
+  const email = `rules-${Date.now()}@siswa.um.edu.my`;
   const password = 'local-test-password-123';
   const created = await post('accounts:signUp', {email, password, returnSecureToken:true});
   await post('accounts:update', {localId:created.localId, emailVerified:true}, true);
