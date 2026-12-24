@@ -20,7 +20,7 @@ Three decisions shape this design. First, keys stay on the server. The app never
 
 Second, the server trusts the sign-in token, never a user ID in a request. For most requests the Worker passes the student's own token on to Firestore, so the same Security Rules protect data on both paths. Only four jobs use a server key: scoring Matches, creating a Connection, which opens contact details after both sides accept, publishing a Listing, and deleting expired data at night.
 
-Third, code computes and AI only explains. The commute estimate, the match score and the room price split are ordinary functions with tests, so the same input always gives the same result. AI turns a typed request into filters, reads agreements and words the match reasons, and its output is checked and labelled.
+Third, tested functions calculate commute estimates, Match scores and room price splits. The same inputs give the same results. Rules explain Matches at launch. AI interprets searches and reads agreements. Jiran checks and labels the AI output.
 
 The free plans also set limits. Commute results are shared between students in a cache that holds no user identity. Each student has a request limit, and the nightly cleanup works in small steps. Estimates that lack a source are shown as unavailable instead of zero. Public transport comes from published timetables rather than live arrivals, and road times are typical times without traffic. During development, everything runs on local emulators with fictional data, separate from the live project.
 <!-- architecture-end -->
@@ -64,7 +64,7 @@ The live version needs the deployed Worker; until then use the local previews an
 | 0:00–0:15 | Aaron | The architecture table | "Jiran is a Java Android app, Firebase, and a small server on Cloudflare. All keys stay on the server." |
 | 0:15–0:40 | Aaron | "Getting to [faculty]" on Room details (FR4.1, FR4.3) | "For each Room we compare four ways to reach your faculty, leaving now. These are estimates. If we do not know a fare, we say so; we never show zero." |
 | 0:40–0:55 | Aaron | Match list with its reasons (FR3.2) | "The match score is plain code. It compares seven answers, so the same answers always give the same score." |
-| 0:55–1:15 | Ilham | AI search or contract check (FR6.1, FR6.2) | **TODO (Ilham)**: what is sent, the label "AI-generated", and what happens when AI fails |
+| 0:55–1:15 | Ilham | AI search or contract check (FR6.1, FR6.2) | [Ilham’s search demonstration](../ilham/t3.1.md#segment-4--ai-data-flow) covers the typed request, AI-generated label, manual fallback and separate evaluation. |
 | 1:15–1:30 | Aaron | A passing pull request on GitHub, then a refused request in the smoke test | "Every change runs the tests. Strangers and unverified accounts are refused, and we test that too." |
 
 Before recording, rehearse with a timer and replace any sentence you cannot explain. This is a script, not proof that a video exists.

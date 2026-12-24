@@ -25,6 +25,10 @@ public final class SampleMatchFragment extends MatchFragment {
         sheet.show(getChildFragmentManager(), "connect");
     }
 
+    @Override protected void openGroupScreen(int destination) {
+        startActivity(GroupPreviewActivity.intent(requireContext(), destination));
+    }
+
     @Override protected void openRequests() { startActivity(new Intent(requireContext(), MessagesPreviewActivity.class)); }
 
     @Override protected void openQuestions() {

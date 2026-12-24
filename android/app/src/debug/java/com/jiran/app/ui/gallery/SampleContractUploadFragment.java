@@ -11,7 +11,11 @@ public final class SampleContractUploadFragment extends ContractUploadFragment {
 
     @Override protected ContractFile sharedFile() {
         if (!ContractCheckPreviewActivity.sharesFile(getArguments())) { return null; }
-        // File name, size and pages as drawn in Figma; a fictional sample, not a real agreement.
+        return sampleFile();
+    }
+
+    /** File name, size and pages as drawn in Figma; a fictional sample, not a real agreement. */
+    static ContractFile sampleFile() {
         return new ContractFile("sample://agreement", "Tenancy_Agreement_Pantai_Dalam.pdf", "application/pdf",
                 2_100_000L, 9);
     }

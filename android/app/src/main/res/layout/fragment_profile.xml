@@ -181,9 +181,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:rowIcon="@drawable/ic_description"
-                app:rowShowChevron="false"
+                app:rowShowChevron="true"
                 app:rowShowDivider="true"
-                app:rowSubtitle="@string/own_profile_not_yet"
+                app:rowSubtitle="@string/own_profile_contract_detail"
                 app:rowTitle="@string/own_profile_contract" />
 
             <com.jiran.app.ui.common.ListRowView
@@ -191,9 +191,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:rowIcon="@drawable/ic_notifications"
-                app:rowShowChevron="false"
+                app:rowShowChevron="true"
                 app:rowShowDivider="false"
-                app:rowSubtitle="@string/own_profile_not_yet"
+                app:rowSubtitle="@string/notifications_row_detail"
                 app:rowTitle="@string/own_profile_notifications" />
         </LinearLayout>
     </ScrollView>
