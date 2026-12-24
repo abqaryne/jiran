@@ -1988,6 +1988,21 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** Android Studio shows the "kotlin+java" folder label again; it is only a label, the app has no Kotlin code.
 
+## 2026-12-24 · E10.1 Phone number inside a Household
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** housemates see a phone number only while its owner shares it.
+- **Prompts (exact):**
+  > oke setuju buat nomor hape sama tolong kirim semua komentar.
+
+  > Bereskan #106
+- **Output used:** the phone rule in `backend/firestore.rules`, `StageView`, two texts, the schema, the E10.1 access table and new test cases.
+- **How it was tested or checked:** see the pull request. Not verified: the live project (the Rules are not deployed).
+- **What the human changed or rejected:** the rule itself is Ary's decision; other changes TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** a number that someone already read or copied cannot be taken back.
+
 ## 2026-12-24 · E6.3, E8.5 Match reasons stay rule sentences
 
 - **Human owner:** Ary

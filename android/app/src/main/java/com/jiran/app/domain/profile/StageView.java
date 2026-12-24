@@ -22,9 +22,7 @@ public final class StageView {
             case UNIT_ADDRESS:
                 return connected;
             case PHONE:
-                // The Rules let housemates read a saved number whatever the switch says.
-                return !profile.phone.isEmpty()
-                        && (stage == Stage.HOUSEHOLD || stage == Stage.CONNECTION && profile.phoneShared);
+                return connected && profile.phoneShared && !profile.phone.isEmpty();
             default:
                 // Nobody else can read the budget, and the app stores no profile photo yet.
                 return false;
