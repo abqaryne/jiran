@@ -8,8 +8,8 @@ const {getAuth} = fromFunctions('firebase-admin/auth');
 const {getFirestore, FieldValue} = fromFunctions('firebase-admin/firestore');
 
 async function main() {
-  const app = initializeApp({projectId: 'demo-jiran',
-    credential: {getAccessToken: async () => ({access_token: 'owner', expires_in: 3600})}});
+  // Both emulator hosts are asserted above. Firestore rejects a custom token-only credential.
+  const app = initializeApp({projectId: 'demo-jiran'});
   try {
     const auth = getAuth(app);
     const user = {uid: 'room-price-fixture-host', email: 'room-price-fixture@siswa.um.edu.my',

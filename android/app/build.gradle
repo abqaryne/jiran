@@ -85,6 +85,7 @@ tasks.register('checkstyleMain', Checkstyle) {
 tasks.named('check') { dependsOn 'checkstyleMain' }
 
 dependencies {
+    androidTestImplementation "androidx.test.espresso:espresso-core:3.7.0"
     // Product UI: Material Components, navigation, MVVM (the design system in docs/design/DESIGN.md is built on these)
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.appcompat:appcompat:1.8.0'
