@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import com.jiran.app.R;
 import com.jiran.app.data.TransitRouteGateway;
+import com.jiran.app.data.WorkerTransitRouteGateway;
 import com.jiran.app.databinding.FragmentTransitRouteBinding;
 import com.jiran.app.databinding.ItemRouteStepBinding;
 import com.jiran.app.domain.rooms.TransitRoute;
@@ -54,7 +55,7 @@ public class TransitRouteFragment extends Fragment {
         return args;
     }
 
-    protected TransitRouteGateway createGateway() { return new TransitRouteGateway.Unavailable(); }
+    protected TransitRouteGateway createGateway() { return new WorkerTransitRouteGateway(); }
 
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);

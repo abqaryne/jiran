@@ -4,8 +4,8 @@ import com.jiran.app.domain.rooms.TransitRoute;
 
 /**
  * E4.4: the step-by-step public transport trip of one Room, leaving now. The server ({@code POST /transit-route},
- * Aaron's part) finds the faculty itself, so the app sends no identity or location. The app uses {@link Unavailable}
- * until the Worker is deployed and connected.
+ * Aaron's part) finds the faculty itself, so the app sends no identity or location. The app uses
+ * {@link WorkerTransitRouteGateway}.
  */
 public interface TransitRouteGateway {
     interface Callback {
