@@ -120,8 +120,8 @@ public final class SampleGroupRepository implements GroupRepository {
     @Override public void units(Callback<List<TargetUnit>> callback) {
         callback.success(Arrays.asList(
                 new TargetUnit(TargetUnit.Source.LISTING, "sample-bangsar", "Pangsapuri Bangsar", 165000,
-                        Arrays.asList("master", "medium", "small"), 3),
+                        Arrays.asList("master", "medium", "small"), 3, 330000L),
                 new TargetUnit(TargetUnit.Source.LISTING, "sample-kerinchi", "Vista Kerinchi", 180000,
-                        Arrays.asList("master", "medium", "small"), 3)));
+                        Arrays.asList("master", "medium", "small"), 3, 360000L)));
     }
 }

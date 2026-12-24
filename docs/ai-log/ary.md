@@ -1753,3 +1753,15 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why the total must be exact and why one room holds one member.
 - **Limits:** travel times and people are fictional; nothing is saved on the server.
+
+## 2026-12-23 · E9.3 Compare Units with sample data
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** compare two or three Units side by side, add or remove Units, and use one as the Target Unit.
+- **Prompts (exact):** the same as the E9.2 entry above; no separate prompt.
+- **Output used:** `UnitComparison.java`, `CompareFragment.java`, `CompareAddFragment.java`, `ComparePickFragment.java`, changes in the Group and Evaluation screens and their sample data, `TASKS/E9/E9.3.md`.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (370 unit tests, 4 new). Walked in the real app on the Pixel 9 emulator with three Units: table, remove, and use a Unit; the numbers matched the Evaluation result. No backend file changed, so backend tests were not run. Not verified: TalkBack, large fonts, rotation.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the screen shows no best Unit.
+- **Limits:** travel times, deposits and people are fictional.

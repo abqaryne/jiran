@@ -2,7 +2,9 @@ package com.jiran.app.data;
 
 import com.jiran.app.domain.group.RentGroup;
 import com.jiran.app.domain.group.RentGroup.Person;
+import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.domain.unit.EvaluationRules;
+import com.jiran.app.domain.unit.UnitComparison;
 import com.jiran.app.domain.unit.UnitEvaluation;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -15,6 +17,8 @@ public final class SampleUnitEvaluationRepository implements UnitEvaluationRepos
     private static final int[] MINUTES = {34, 40, 22, 28, 31, 45, 24, 36};
     private final GroupRepository groups;
     private final List<UnitEvaluation> evaluations = new ArrayList<>();
+    private final List<String> comparison = new ArrayList<>();
+    private final List<TargetUnit> listings = new ArrayList<>();
     private int created;
 
     public SampleUnitEvaluationRepository(GroupRepository groups) { this.groups = groups; }
@@ -48,9 +52,13 @@ public final class SampleUnitEvaluationRepository implements UnitEvaluationRepos
     private Loaded loaded(List<Person> people) {
         Map<String, Map<String, CommuteSummary>> commutes = new HashMap<>();
         for (int unit = 0; unit < evaluations.size(); unit++) {
-            commutes.put(evaluations.get(unit).id, commutes(people, unit));
+            commutes.put(evaluations.get(unit).id, commutes(people, unit * 3));
         }
-        return new Loaded(people.get(0).uid, people, new ArrayList<>(evaluations), commutes);
+        for (TargetUnit listing : listings) {
+            commutes.put(listing.id, commutes(people, listing.id.endsWith("bangsar") ? 1 : 2));
+        }
+        return new Loaded(people.get(0).uid, people, new ArrayList<>(evaluations), commutes, new ArrayList<>(comparison),
+                new ArrayList<>(listings));
     }
 
     private static Map<String, CommuteSummary> commutes(List<Person> people, int unit) {
@@ -64,7 +72,20 @@ public final class SampleUnitEvaluationRepository implements UnitEvaluationRepos
     @Override public void create(UnitEvaluation unit, Callback<String> callback) {
         UnitEvaluation saved = unit.withId("sample-evaluation-" + ++created);
         evaluations.add(saved);
+        // A new Evaluation joins the comparison while there is room.
+        if (comparison.size() < UnitComparison.MAX_UNITS) { comparison.add(saved.id); }
         callback.success(saved.id);
+    }
+
+    @Override public void compare(String id, TargetUnit listing, boolean add, Callback<Loaded> callback) {
+        if (!add) {
+            comparison.remove(id);
+            listings.removeIf(unit -> unit.id.equals(id));
+        } else if (!comparison.contains(id) && comparison.size() < UnitComparison.MAX_UNITS) {
+            comparison.add(id);
+            if (listing != null) { listings.add(listing); }
+        }
+        load(callback);
     }
 
     @Override public void save(UnitEvaluation unit, Callback<Loaded> callback) {

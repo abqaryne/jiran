@@ -60,6 +60,13 @@ public class GroupFragment extends GroupScreenFragment {
             invite.rowEndIcon.setVisibility(View.VISIBLE);
             tap(invite, () -> open(R.id.groupInviteFragment));
         }
+        if (group.target != null) {
+            ItemGroupRowBinding ready = iconRow(content, R.drawable.ic_check, getString(R.string.group_before_sign),
+                    getString(R.string.group_before_sign_detail));
+            ready.getRoot().setBackground(null);
+            ready.rowEndIcon.setVisibility(View.VISIBLE);
+            tap(ready, () -> open(R.id.groupReadyFragment));
+        }
         int requests = group.joinRequests.size();
         if (requests > 0 && isCreator()) {
             ItemGroupRowBinding row = iconRow(card(content), R.drawable.ic_group_add,
@@ -73,9 +80,8 @@ public class GroupFragment extends GroupScreenFragment {
             primary(getString(R.string.group_pick_unit), true, () -> open(R.id.groupUnitFragment));
         } else {
             primary(getString(R.string.group_review_prices), true, () -> open(R.id.groupPricesFragment));
-            secondary(getString(R.string.group_before_sign), () -> open(R.id.groupReadyFragment));
         }
-        if (group.target == null) { screen.groupSecondary.setVisibility(View.GONE); }
+        secondary(getString(R.string.compare_title), () -> open(R.id.compareFragment));
     }
 
     private void header(LinearLayout content, RentGroup group) {
