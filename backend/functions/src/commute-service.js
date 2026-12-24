@@ -25,7 +25,7 @@ function body(data,clock) {
 }
 function providerFact(raw,mode) {
   if (!object(raw)) throw new TypeError('Invalid route facts');
-  const fields=['status','reason','durationSeconds','distanceMetres','transitFareSen','source','warnings','trafficFallback'];
+  const fields=['status','reason','durationSeconds','distanceMetres','transitFareSen','transitFareSource','steps','source','warnings','trafficFallback'];
   return {mode,...Object.fromEntries(fields.filter(key=>Object.hasOwn(raw,key)).map(key=>[key,raw[key]]))};
 }
 
@@ -38,7 +38,8 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
   return async function computeCommute(request) {
     const {uid}=session(request);
     if (typeof uid!=='string' || !uid || uid.length>128) fail('unauthenticated','Authentication required');
-    const input=body(request.data,now());
+    const clock=now(); // One clock per request: "now" must not become the past while it runs.
+    const input=body(request.data,clock);
     const controller=new AbortController();
     const signal=controller.signal;
     const expiresAt=performance.now()+timeoutMs;
@@ -64,7 +65,7 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
       const destination={latitude:context.destination?.latitude,longitude:context.destination?.longitude};
       try {
         if (typeof context.drivingAllowed!=='boolean') throw new Error();
-        validateRouteRequest({origin,destination,travelMode:'TRANSIT',departTime:input.departTime},now());
+        validateRouteRequest({origin,destination,travelMode:'TRANSIT',departTime:input.departTime},clock);
       } catch { fail('failed-precondition','Commute context unavailable'); }
       const drivingAllowed=context.drivingAllowed;
       let assumptions;
@@ -83,7 +84,7 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
         if (!Number.isSafeInteger(departure) || Math.abs(departure)>8640000000000000) throw new Error();
         const query={origin,destination,travelMode,departTime:new Date(departure).toISOString(),
           ...(travelMode==='DRIVE'?{trafficAware}:{})};
-        validateRouteRequest(query,now());
+        validateRouteRequest(query,clock);
         const key=JSON.stringify(query);
         if (!jobs.has(key)) jobs.set(key,{query,modes:[]});
         jobs.get(key).modes.push(mode);
@@ -91,10 +92,9 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
       try {
         add('walking','WALK',input.departure);
         add('transit','TRANSIT',input.departure);
-        if (drivingAllowed && assumptions.driving) add('driving','DRIVE',input.departure);
-        else routes.push(unavailable('driving',drivingAllowed?'missing_fare_assumption':'vehicle_unavailable'));
-        if (assumptions.e_hailing) add('e_hailing','DRIVE',input.departure+assumptions.e_hailing.pickupSeconds*1000);
-        else routes.push(unavailable('e_hailing','missing_fare_assumption'));
+        if (drivingAllowed) add('driving','DRIVE',input.departure);
+        else routes.push(unavailable('driving','vehicle_unavailable'));
+        add('e_hailing','DRIVE',input.departure+(assumptions.e_hailing?.pickupSeconds??0)*1000);
       } catch { fail('failed-precondition','Commute routing inputs unavailable'); }
       active();
       const admitted=await consumeQuota({uid,maxProviderCalls:jobs.size,signal});
@@ -109,6 +109,9 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
         return job.modes.map(mode=>{
           try {
             const route=providerFact(raw,mode);
+            if (mode==='e_hailing' && route.status==='available' && !assumptions.e_hailing) {
+              route.warnings=[...(route.warnings??[]),'Waiting for pickup is not included.'];
+            }
             priceRoutes({routes:[route],assumptions});
             return route;
           } catch { return unavailable(mode,'provider_unavailable'); }

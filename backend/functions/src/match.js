@@ -30,10 +30,6 @@ function validateProfile(profile) {
     else valid = object(value) && integer(value.minSen) && integer(value.maxSen) && value.minSen <= value.maxSen;
     if (!valid) invalid(`Invalid normalized ${factor} answer`);
   }
-  const days = profile.classDays;
-  if (days != null && (!Array.isArray(days) || days.length > 7
-      || days.some(day => !Number.isInteger(day) || day < 1 || day > 7)
-      || new Set(days).size !== days.length)) invalid('Invalid ISO class weekdays');
 }
 function similarity(factor, a, b) {
   if (a == null || b == null) return null;
@@ -82,8 +78,6 @@ function rankMatches(input) {
     return {candidateId:candidate.id, status:missingFactors.length ? 'insufficient_data' : 'scored',
       scoreBasisPoints, score:scoreBasisPoints === null ? null : scoreBasisPoints / 100,
       missingFactors, factors,
-      overlappingClassDays:subject.classDays == null || candidate.classDays == null ? null
-        : subject.classDays.filter(day => candidate.classDays.includes(day)).sort((a,b) => a-b),
       reasons:factors.filter(f => f.weightBasisPoints > 0 && f.similarityBasisPoints !== null).map(f => ({
         factor:f.factor, code:f.similarityBasisPoints >= 7500 ? 'similar'
           : f.similarityBasisPoints <= 2500 ? 'different' : 'partial_overlap',

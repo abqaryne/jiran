@@ -185,7 +185,7 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 **E2.1 implementation (9 Nov 2026):** new Listings are private drafts, readable
 only by their verified UM Host. Create the Listing and `private/location` in one
 atomic commit. Client creation of active Listings and draft publication remain denied
-until E2.2 implements the publication gate. Query own Listings by `ownerUid`;
+to clients; only the Worker publishes, after the checks of E2.2 (`publish.js`). Query own Listings by `ownerUid`;
 future public search must filter `status == active` and `expiresAt > now`. Drafts have no expiry timestamp.
 Listing writes validate allowed fields, integer sen, coordinates, immutable
 identity/creation time and server update time. Photo URLs must use the Listing's
@@ -293,7 +293,7 @@ Worker-owned Connection document.
 | `hostUid` | string | No | On create | Set when `source == "listingRequest"`; must equal `listings/{listingId}.ownerUid`. `FR3.3` |
 | `status` | string | Yes | On create / either person | `"active"` or `"ended"`. `FR3.3` |
 | `createdAt` | timestamp | Yes | On create | Creation timestamp. `[PROPOSED]` |
-| `endedAt` | timestamp | No | Either person | Set when `status` becomes `"ended"`; starts the chat retention period in section 3. `[PROPOSED]` |
+| `endedAt` | timestamp | No | Either person | Set once, with the server's time, when `status` becomes `"ended"`; starts the chat retention period in section 3. `[PROPOSED]` |
 
 > **Worker-Created (ADR-0007, Accepted 31 Oct 2026):** Only the Cloudflare Worker creates `connections` documents with admin access after verifying that the Host accepted the listing request or that both match statuses are accepted. Client-side `create` and `delete` are denied by Security Rules. Clients may only update `status` to `"ended"` and `endedAt` to close the connection.
 
@@ -343,7 +343,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 
 ### 2.8 Collection: `matches`
 - **Source:** PRD Section 8 (`matches` collection) and PRD Module 3 (FR3.2, FR3.3). Aligned with `backend/functions/src/match.js` and `docs/engineering/api-contracts.md`.
-- **Purpose:** Pairwise compatibility score, factor similarities, AI/rule match reasons, overlapping class days, and Connection request status. Proves Connection between roommate matches when `status == "connected"`.
+- **Purpose:** Pairwise compatibility score, factor similarities, AI/rule match reasons, and Connection request status. Proves Connection between roommate matches when `status == "connected"`.
 - **Document ID:** `{matchId}` (Alphabetically sorted `"{uidA}_{uidB}"`).
 
 > **Deterministic Document ID Note:** The document ID `{matchId}` is constructed by sorting the two participant Firebase Auth UIDs lexicographically/alphabetically (`uidA < uidB ? "${uidA}_${uidB}" : "${uidB}_${uidA}"`). This ensures a deterministic path for Security Rules lookups via `get()` without querying collections.
@@ -356,16 +356,15 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `uidA` | string | Yes | Server / User | First user Auth UID. `FR3.2`, `E6.2` |
 | `uidB` | string | Yes | Server / User | Second user Auth UID. `FR3.2`, `E6.2` |
 | `status` | string | Yes | Server | Combined state: `"match"`, `"requested"`, `"connected"`, `"rejected"`. `[PROPOSED]` |
-| `scoreBasisPoints` | number | Yes | Server | Deterministic weighted compatibility basis points (0–10000). Server-written. `FR3.2` |
+| `scoreBasisPoints` | number | Yes | Server | Deterministic weighted compatibility basis points (0–10000). Stored in whole percent (multiples of 100); absent when an answer is missing. Server-written. `FR3.2` |
 | `score` | number | Yes | Server | Compatibility score percentage (0.00–100.00, derived: `scoreBasisPoints / 100`). Server-written. `FR3.2` |
 | `formulaVersion` | string | Yes | Server | Formula version string (e.g. `"normalized-v1"`). `FR3.2` |
 | `weightVersion` | string | Yes | Server | Weight version string (e.g. `"synthetic-v1"` or `"draft-v1"`). `FR3.2` |
-| `factors` | array<map> | Yes | Server | `[{ factor: string, weightBasisPoints: number, similarityBasisPoints: number }]` for all 7 factors. `FR3.2` |
+| `factors` | array<map> | Yes | Server | `[{ factor: string, weightBasisPoints: number }]` for all 7 factors. The similarity of one answer is not stored: it would show how the other student answered (E6.2). `FR3.2` |
 | `reasons` | array<map> | Yes | Server | Deterministic rule reason codes: `[{ factor: string, code: string ("similar"/"different"/"partial_overlap") }]`. `FR3.2` |
 | `aiReasons` | array<string> | No | Server | AI-generated explanation strings (if AI call succeeded). `FR3.2` |
 | `aiGenerated` | boolean | Yes | Server | `true` if `aiReasons` are AI-generated; `false` if rule fallback was used. `FR3.2`, `FR6.3` |
 | `fallbackUsed` | boolean | Yes | Server | `true` if rule-generated fallback reasons were used. `FR3.2` |
-| `overlappingClassDays` | array<number> \| null | No | Server | Always `null` since 10 Nov 2026: there is no class timetable. Kept only because `match.js` still returns it. `FR3.2` |
 | `statusA` | string | Yes | User A | User A side: `"none"`, `"requested"`, `"accepted"`, `"rejected"`. Rules (E6.4): `"requested"` only from `"none"` while the other side is `"none"`; `"accepted"` only from `"none"` when the other side is `"requested"`; `"rejected"` (Pass, decline or withdraw) only from `"none"` or `"requested"` while the other side has not accepted. Nothing reopens. `FR3.3`, `E5.1`, `E6.4` |
 | `statusB` | string | Yes | User B | User B side, same rules as `statusA`. `FR3.3`, `E5.1`, `E6.4` |
 | `messageA` | string | No | User A | Request message, 1 to 300 characters, written only together with `statusA: "requested"`. `FR3.3`, `E6.4` |
@@ -384,11 +383,11 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
 | `groupId` | string | Yes | Member (on create) | Unique group ID. `PRD Section 8` |
-| `memberUids` | array<string> | Yes | Member | Array of member Auth UIDs. 1 member while forming (the creator), at most `maxMembers`; 2 or more to confirm. `FR3.3`, `E9.2` |
+| `memberUids` | array<string> | Yes | Creator | Starts as `[createdByUid]`; the creator accepts or declines join requests and is the only client allowed to change the roster. A student's first Group membership is not client-added at creation. At most `maxMembers`; 2 or more to confirm. `FR3.3`, `E9.2` |
 | `targetListingId` | string | No | Member | Foreign key to `listings/{listingId}` if targeting a Jiran listing. `FR3.3` |
-| `targetEvalId` | string | No | Member | Foreign key to `unitEvaluations/{evalId}` if targeting an evaluated unit. `[PROPOSED]` |
+| `targetEvalId` | string | No | Member | Foreign key to `unitEvaluations/{evalId}` if targeting an evaluated unit; the Rules require that it exists when it is set. `[PROPOSED]` |
 | `maxMembers` | number | Yes | Creator | Maximum group size, integer 2 to 8, never below the current number of members. Replaces `spots`. `FR3.3`, `E9.2` `[PROPOSED]` |
-| `createdByUid` | string | Yes | Creator (on create) | The creator, who accepts or declines join requests. `E9.2` `[PROPOSED]` |
+| `createdByUid` | string | Yes | Creator (on create) | Immutable client-side. The creator, who accepts or declines join requests and alone may change `memberUids`. `E9.2` `[PROPOSED]` |
 | `name` | string | No | Creator | Optional group name, up to 60 characters. `[PROPOSED]` |
 | `inviteCode` | string | Yes | Server | 6-character code that lets a student send a join request. Not readable by non-members; checked by the server. `[PROPOSED]` |
 | `inviteExpiresAt` | timestamp | Yes | Server | The code is valid for 7 days; the creator can make a new one. A Group of one is dissolved when the code expires unused. `[PROPOSED]` |
@@ -422,7 +421,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `referenceUrl` | string | No | Creator | Text note typed by user (e.g., PropertyGuru note; never fetched by server). `FR2.3` |
 | `totalRentSen` | number | Yes | Creator | Total monthly unit rent in integer sen (RM). `FR2.3`, `E9.1` |
 | `depositSen` | number | No | Creator | Deposit amount in integer sen (RM). `FR2.3`, `E9.1` |
-| `rooms` | array<map> | Yes | Creator | `[{ type: string ("master"/"medium"/"small"), priceSen: number, assignedUid: string }]`. Sum must equal `totalRentSen`. `FR2.3`, `E9.1` |
+| `rooms` | array<map> | Yes | Creator | `[{ type: string ("master"/"medium"/"small"), priceSen: number, assignedUid?: string }]`. `assignedUid` may be absent, null, or empty until assigned; each non-empty UID may occur once. Sum must equal `totalRentSen`. `FR2.3`, `E9.1` |
 | `createdAt` | timestamp | Yes | Creator (on create) | Creation timestamp. `PRD Section 8` |
 | `expiresAt` | timestamp | Yes | Creator / Server | Auto-deletion timestamp (90 days if not attached to a Group). `PRD Section 8` `[PROPOSED]` |
 
@@ -520,13 +519,13 @@ The server leave workflow must capture this snapshot atomically with roster remo
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |
 |---|---|---|---|---|
-| `checkId` | string | Yes | Owner (on create) | Unique contract check ID. `PRD Section 8` |
-| `uid` | string | Yes | Owner (on create) | Auth UID of uploader. Accessible strictly by owner (`uid == request.auth.uid`). `FR6.2`, `NFR2` |
+| `checkId` | string | Yes | Server | Unique contract check ID. `PRD Section 8` |
+| `uid` | string | Yes | Server | Auth UID of uploader. Accessible strictly by owner (`uid == request.auth.uid`). `FR6.2`, `NFR2` |
 | `summary` | string | Yes | Server | AI-generated plain-language summary. Server-written. `FR6.2`, `E8.3` |
 | `flags` | array<map> | Yes | Server | `[{ level: string ("red_flag"/"check"/"ok"), clause: string, text: string }]`. Server-written. `FR6.2` |
 | `aiGenerated` | boolean | Yes | Server | `true`. Always flagged as AI-generated per FR6.3. `FR6.3` |
-| `createdAt` | timestamp | Yes | Owner (on create) | Check submission timestamp. `PRD Section 8` |
-| `deleteAfter` | timestamp | Yes | Owner / Server | Scheduled auto-deletion timestamp (30 days from creation). `FR6.2`, `PRD Section 8` |
+| `createdAt` | timestamp | Yes | Server | Check submission timestamp. `PRD Section 8` |
+| `deleteAfter` | timestamp | Yes | Server | Auto-deletion timestamp: 30 days from creation; the nightly Worker run deletes it (`scheduled.js`). `FR6.2`, `PRD Section 8` |
 
 ---
 
@@ -612,11 +611,12 @@ In compliance with the **Retention Principle of PDPA 2010** (personal data must 
 
 | Collection / Data | PRD / ASSUMPTIONS Value | Schema Retention Policy Value | Deletion Mechanism `[OPEN QUESTION]` | PDPA 2010 Justification `[DRAFT]` |
 |---|---|---|---|---|
-| `contractChecks` | **30 days** (PRD FR6.2 / Section 8, ASSUMPTIONS #8) | **30 days** | `[OPEN QUESTION for Aaron]` | Analysis result is temporary. Tenancy agreements contain highly confidential terms; 30 days allows sufficient time for student review before permanent purge. |
-| Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | `[OPEN QUESTION for Aaron]` | Evaluations not linked to an active Group expire after 90 days as market prices change and search intent ends. |
+| `contractChecks` | **30 days** (PRD FR6.2 / Section 8, ASSUMPTIONS #8) | **30 days** | Aaron: nightly Worker run | Analysis result is temporary. Tenancy agreements contain highly confidential terms; 30 days allows sufficient time for student review before permanent purge. |
+| Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | Aaron: nightly Worker run (`backend/worker/scheduled.js`) | Evaluations not linked to a Group expire after 90 days as market prices change and search intent ends. |
 | Closed `listings` | **30 days** (PRD FR2.2 acceptance criteria: listing closes after 30 days if not renewed; ASSUMPTIONS #8) | **30 days** after closing/expiry | `[OPEN QUESTION for Aaron]` | Inactive/closed listings are purged 30 days after closing unless renewed by Host, preventing stale search results. |
+| Photos of a draft Listing | Decided by Ary on 23 Dec 2026 (PR #75) | **30 days** after the last change of a draft that was never published | Aaron: nightly Worker run (`backend/worker/draft-photo-cleanup.js`) | Photos of a home that nobody else will see are not kept. The draft itself stays, without photos. |
 | Closed `households` | **6 months** (PRD FR5.1 acceptance criteria, ASSUMPTIONS #8) | **6 calendar months** after closure | Gathan: query/service; Aaron: Cron/admin token | Retained read-only for 6 months after household dissolution so former housemates can verify and settle lingering debt balances before complete purge. |
-| `chats` & messages | *Not explicitly specified in PRD* | **Duration of Connection + 30 days** (counted from `connections.endedAt`) | `[OPEN QUESTION for Aaron]` | Chat channels and messages are retained for 30 days after a Connection is closed/terminated to allow users to resolve pending viewing arrangements, deposit queries, or safety concerns before permanent purge in compliance with the PDPA 2010 Retention Principle. |
+| `chats` & messages | *Not explicitly specified in PRD* | **Duration of Connection + 30 days** (counted from `connections.endedAt`) | Aaron: nightly Worker run (`backend/worker/chat-cleanup.js`), with the photos on Cloudinary; counted from the last change of the ended Connection | Chat channels and messages are retained for 30 days after a Connection is closed/terminated to allow users to resolve pending viewing arrangements, deposit queries, or safety concerns before permanent purge in compliance with the PDPA 2010 Retention Principle. |
 
 > **Retention Deletion Mechanism Open Question:** Scheduled Cloud Functions are unavailable on the free Firebase tier. Options for Aaron/Gathan to evaluate:
 > 1. Client-triggered cleanup on query/write.
@@ -656,9 +656,9 @@ Firestore Security Rules cannot execute multi-document aggregations, complex ari
    - *Why Rules fail:* Security Rules cannot aggregate prices across multiple `rooms` documents when individual room documents are created or updated.
    - *Server Task:* Cloudflare Worker validates or writes room collections atomically (`splitRoomPrices`). Until publication exists, the Android editor checks the sum in its save transaction and Rules cap each Room at the Unit rent; the server check must run before a Listing becomes `active` (E2.2 subtask 3).
 
-2. **Deterministic Match Score, AI Reasons & Class Overlap (`computeMatchScores`):**
-   - *Server Task:* Reads `matchProfiles`, calculates weighted score formula (no class timetable since 10 Nov 2026, so `overlappingClassDays` is null), calls Gemini/Claude API for reasons (or uses rule fallback), and writes or returns results for `matches`.
-   - *Open Question for Aaron:* Does the Cloudflare Worker write `scoreBasisPoints`, `reasons`, and `overlappingClassDays` directly to Firestore using Admin credentials, or return them to the Android app for the app to write?
+2. **Deterministic Match Score, AI Reasons (`computeMatchScores`):**
+   - *Server Task:* Reads `matchProfiles`, calculates weighted score formula, calls Gemini/Claude API for reasons (or uses rule fallback), and writes or returns results for `matches`.
+   - *Resolution (23 Dec 2026):* the Worker writes them with the server key (`POST /matches/refresh`, E6.2); the app only reads. A Match with a missing answer has no `score` and no `scoreBasisPoints`.
 
 3. **AI Contract Analysis (`checkContract`):**
    - *Server Task:* Accepts contract PDF/image upload, processes text via Gemini/Claude API, and writes or returns `summary` and `flags` for `contractChecks`.

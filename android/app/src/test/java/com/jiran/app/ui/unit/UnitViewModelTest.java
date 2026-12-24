@@ -99,6 +99,30 @@ public class UnitViewModelTest {
             expenses.removeIf(e -> e.expenseId.equals(expenseId));
             callback.onSuccess(null);
         }
+
+        @Override
+        public void closeHousehold(String id, Callback<Void> callback) {
+            if (household != null && household.householdId.equals(id)) {
+                household.status = "closed";
+            }
+            callback.onSuccess(null);
+        }
+
+        @Override
+        public void redeemInviteCode(String code, Callback<String> callback) {
+            if ("JOIN99".equals(code)) {
+                householdId = "h_joined";
+                household = new Household();
+                household.householdId = householdId;
+                household.hostUid = "u_host";
+                household.name = "Joined Unit";
+                household.memberUids = Arrays.asList("u_host", uid);
+                household.status = "active";
+                callback.onSuccess(householdId);
+                return;
+            }
+            callback.onError(new IllegalStateException("Code not found"));
+        }
     }
 
     @Test
@@ -198,6 +222,53 @@ public class UnitViewModelTest {
         model.load();
         assertNotNull(model.addExpense("Late bill", 1000L, "u1",
                 Arrays.asList("u1", "u2"), UnitViewModel.SplitMode.EQUAL, null, null));
+        assertNotNull(model.requestMoveOut(null));
+    }
+
+    @Test
+    public void lastMemberMoveOutClosesHousehold() {
+        FakeUnitDataSource source = activeHouseholdSource("u1");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertTrue(model.isLastMember());
+        assertNull(model.requestMoveOut(null));
+        assertEquals("closed", model.household().status);
+        assertNotNull(model.consumeStatusMessage());
+    }
+
+    @Test
+    public void hostHandoverAndNoSuccessorShowUnavailableMessageWithoutDismissing() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2", "u3");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertTrue(model.isHost());
+        model.addExpense("Wifi", 9000L, "u1",
+                Arrays.asList("u1", "u2", "u3"), UnitViewModel.SplitMode.EQUAL, null, null);
+
+        String handoverErr = model.requestMoveOut("u2");
+        assertNotNull(handoverErr);
+        assertTrue(handoverErr.contains("not available yet"));
+
+        String noSuccessorErr = model.requestMoveOut(null);
+        assertNotNull(noSuccessorErr);
+        assertTrue(noSuccessorErr.contains("not available yet"));
+
+        String invalidErr = model.requestMoveOut("stranger");
+        assertNotNull(invalidErr);
+        assertTrue(invalidErr.contains("Check your selection"));
+    }
+
+    @Test
+    public void redeemInviteCodeValidatesFormatAndJoinsHousehold() {
+        FakeUnitDataSource source = new FakeUnitDataSource();
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+
+        assertNotNull(model.redeemInviteCode("abc"));
+        assertNull(model.redeemInviteCode(" join99 "));
+        assertEquals(UnitViewModel.State.READY, model.state());
+        assertEquals("Joined Unit", model.household().name);
+        assertEquals(2, model.household().memberUids.size());
     }
 
     @Test

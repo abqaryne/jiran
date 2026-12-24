@@ -88,7 +88,8 @@ async function generateJson({apiKey, model, system, prompt, schema,
     method: 'POST',
     headers: {'content-type': 'application/json', 'x-goog-api-key': apiKey},
     body: JSON.stringify(buildBody({system, prompt, schema})),
-    redirect: 'error',
+    // Cloudflare refuses redirect: 'error'. With 'manual' a redirect is not followed; it fails the ok check below.
+    redirect: 'manual',
   };
   const attempts = 1 + (Number.isInteger(retries) ? Math.min(Math.max(retries, 0), MAX_RETRIES) : 0);
   let sent;

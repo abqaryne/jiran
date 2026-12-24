@@ -30,7 +30,7 @@ async function main() {
   const anonymous = await post(callable, {data: {userId: 'victim'}});
   assert.equal(anonymous.body.error.status, 'UNAUTHENTICATED');
 
-  const email = `smoke-${Date.now()}@example.com`;
+  const email = `smoke-${Date.now()}@siswa.um.edu.my`;
   const password = 'local-test-password-123';
   const signup = await post(`${authBase}/accounts:signUp?key=fake-key`, {
     email, password, returnSecureToken: true,

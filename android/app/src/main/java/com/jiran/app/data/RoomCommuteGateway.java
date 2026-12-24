@@ -2,8 +2,8 @@ package com.jiran.app.data;
 
 /**
  * E4.2: per-mode estimates from a Listing to the student's faculty. The server finds the faculty itself, so the app
- * sends no identity or location. The production endpoint is Aaron's part and does not exist yet, so the app uses
- * {@link Unavailable} until it lands; the emulator fixture is never shown as a real estimate.
+ * sends no identity or location. The app uses {@link WorkerRoomCommuteGateway}; the emulator fixture is never shown as
+ * a real estimate.
  */
 public interface RoomCommuteGateway {
     interface Callback {
