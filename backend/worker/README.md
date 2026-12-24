@@ -11,6 +11,7 @@ One Worker serves every route; `index.mjs` sends each path to its file.
 | `/chats/{pairId}/photos` | `chat-photos.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/listings/{id}/publish` | `publish.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/listings`, `/listings/{id}/photos` | `listings.js` | below |
+| Hourly chore reminders, no route | `chore-reminders.js` and `admin-token.js` | [E7.5](../../TASKS/E7/E7.5.md) |
 | Nightly Cron run, no route | `scheduled.js` (with `chat-cleanup.js`, `draft-photo-cleanup.js`, `household-cleanup.js`, `cloudinary-delete.js`, `admin-token.js`) | [E7.2](../../TASKS/E7/E7.2.md) |
 
 `http.js` holds what they share: sign-in header, reads with the caller's own token, errors.
@@ -27,7 +28,7 @@ npx wrangler@4.153.0 secret put FIREBASE_SERVICE_ACCOUNT --env production
 ```
 
 1. The first deploy creates the KV namespace and prints the URL `https://jiran-api.<account>.workers.dev`. Until the key is set, commute routes answer 503.
-   `FIREBASE_SERVICE_ACCOUNT` is the JSON key of a **new** service account in `jiran-mad` with only the role *Cloud Datastore User*. It bypasses the Security Rules, so keep the file outside the repository and delete it after `secret put`. Without it `/matches/refresh`, `/connections` and `/listings/{id}/publish` answer 503 and the nightly cleanup fails.
+   `FIREBASE_SERVICE_ACCOUNT` is the JSON key of a **new** service account in `jiran-mad` with *Cloud Datastore User* and, for reminder delivery, permission to send FCM messages. It bypasses the Security Rules, so keep the file outside the repository and delete it after `secret put`. Without it `/matches/refresh`, `/connections` and `/listings/{id}/publish` answer 503 and the nightly cleanup fails.
    The cleanup also needs its index: from `backend`, `firebase deploy --only firestore:indexes --project jiran-mad`.
 2. Listing and chat photos also need the four `CLOUDINARY_*` secrets below; the contract check needs `GEMINI_API_KEY` and the server key (`secret put`, as above).
 3. Check it: `curl -i -X POST <URL>/commute` must answer 401.
@@ -138,3 +139,31 @@ Contract: `docs/engineering/api-contracts.md`. Access table: `TASKS/E3/E3.5.md`.
 
 References: [Firestore REST authentication](https://firebase.google.com/docs/firestore/use-rest-api)
 and [Cloudinary signatures](https://cloudinary.com/documentation/authentication_signatures).
+
+## E7.5 scheduled chore reminders
+
+The production hourly trigger runs in `jiran-api`. The nightly cleanup remains paused.
+The scheduler uses `admin-token.js` and the shared FIREBASE_SERVICE_ACCOUNT secret. Only the
+reminder token requests the additional firebase.messaging scope. Aaron should review the
+FCM send permission and trigger before deploying. Local demo-jiran checks never send FCM.
+
+The date boundary is midnight in Kuala Lumpur. From 08:00, an inbox item keyed by chore,
+date and assignee prevents duplicate pushes. Each transaction rechecks the Household and
+chore. A closed Household keeps the original date in closedDueDate in place of dueDate,
+so those records leave the query while remaining readable until retention cleanup.
+
+Each run handles up to eight chores and looks ahead one record. The server-only
+`workerState/choreReminders` document stores the due date and document path of the last
+processed chore. The following run resumes after it, including when dates tie. At the end,
+the cursor clears. Failed entries count towards the page and retry on the next sweep.
+One token exchange, cursor read, query and cursor write plus eight sets of five requests
+(transaction read, commit or rollback, device lookup and up to two pushes) cost at most
+44 of 50 requests. Additional devices rely on the inbox. A backlog can delay reminders.
+
+Only type and targetId go into the [FCM HTTP v1](https://firebase.google.com/docs/cloud-messaging/send/v1-api)
+data payload. Android checks the signed-in user's membership and assignment again before
+displaying a generic notification. Permission and token registration happen on opening Chores
+in a live build. The debug build never requests an FCM token. The emulator cannot demonstrate
+device push delivery. Delivery is best effort after the inbox write. A transport failure after
+that write leaves the inbox item and is not automatically retried. Check free-tier limits
+before increasing the test population.

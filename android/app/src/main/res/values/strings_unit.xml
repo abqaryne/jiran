@@ -80,8 +80,7 @@
     <string name="unit_status_closed">Closed</string>
 
     <!-- Chores / House rules P1 placeholders -->
-    <string name="unit_chores_empty_title">Chores coming soon</string>
-    <string name="unit_chores_empty_body">Soon you can take turns with cleaning and other chores here.</string>
+    <string name="unit_open_chores">View chores and turns</string>
     <string name="unit_rules_empty_title">House rules coming soon</string>
     <string name="unit_rules_empty_body">Soon you can agree on house rules together here.</string>
 
