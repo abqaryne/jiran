@@ -749,24 +749,6 @@
                 </LinearLayout>
             </ScrollView>
 
-            <!-- House rules P1 placeholder -->
-            <LinearLayout
-                android:id="@+id/unit_section_rules"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_24"
-                android:visibility="gone">
-
-                <com.jiran.app.ui.common.EmptyStateView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:emptyIcon="@drawable/ic_gavel"
-                    app:emptyTitle="@string/unit_rules_empty_title"
-                    app:emptyMessage="@string/unit_rules_empty_body" />
-            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

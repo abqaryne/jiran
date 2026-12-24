@@ -1,3 +1,4 @@
+import houseRules from './house-rules.js';
 import chatPhotos from './chat-photos.js';
 import commute from './commute.js';
 import connections from './connections.js';
@@ -34,6 +35,7 @@ const searchApi = search.createSearchWorker();
 export default {
   fetch(request, env) {
     const {pathname} = new URL(request.url);
+    if (houseRules.RULES_PATH.test(pathname)) return houseRules.handle(request, env);
     if (pathname === search.SEARCH_PATH) return searchApi.fetch(request, env);
     if (pathname === connections.CONNECTIONS_PATH) return connectionApi.fetch(request, env);
     if (pathname === contracts.CONTRACT_PATH) return contractApi.fetch(request, env);

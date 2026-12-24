@@ -19,6 +19,7 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+        <activity android:name=".ui.unit.HouseRulesActivity" android:exported="false" android:theme="@style/Theme.Jiran" />
         <activity android:name=".ui.EmailPasswordActivity" android:exported="false" />
         <activity
             android:name=".ui.auth.AuthActivity"

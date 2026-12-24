@@ -63,3 +63,12 @@ namespace_id = "1004"
 [env.production.ratelimits.simple]
 limit = 5
 period = 60
+
+# E7.6: separate per-student buckets for rule changes and acceptance.
+[[env.production.ratelimits]]
+name = "HOUSE_RULES_LIMITER"
+namespace_id = "1005"
+
+[env.production.ratelimits.simple]
+limit = 5
+period = 60
