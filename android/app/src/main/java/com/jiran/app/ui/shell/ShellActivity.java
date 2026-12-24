@@ -28,7 +28,8 @@ public class ShellActivity extends AppCompatActivity {
     /** E9.2 screens cover the tab bar, like every screen opened from a tab. */
     private static final List<Integer> GROUP_SCREENS = Arrays.asList(R.id.groupCreateFragment, R.id.groupJoinFragment,
             R.id.groupFragment, R.id.groupInviteFragment, R.id.groupRequestsFragment, R.id.groupUnitFragment,
-            R.id.groupPricesFragment, R.id.groupReadyFragment, R.id.groupHostFragment);
+            R.id.groupPricesFragment, R.id.groupReadyFragment, R.id.groupHostFragment,
+            R.id.evaluateFormFragment, R.id.evaluationFragment, R.id.evaluationCommuteFragment);
 
     private ActivityShellBinding binding;
     private ProfileGate gate;

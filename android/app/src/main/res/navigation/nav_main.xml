@@ -98,6 +98,15 @@
     <fragment android:id="@+id/groupHostFragment"
         android:name="com.jiran.app.ui.group.GroupHostFragment"
         android:label="@string/group_host_title" />
+    <fragment android:id="@+id/evaluateFormFragment"
+        android:name="com.jiran.app.ui.evaluate.EvaluateFormFragment"
+        android:label="@string/evaluate_title" />
+    <fragment android:id="@+id/evaluationFragment"
+        android:name="com.jiran.app.ui.evaluate.EvaluationFragment"
+        android:label="@string/evaluate_prices" />
+    <fragment android:id="@+id/evaluationCommuteFragment"
+        android:name="com.jiran.app.ui.evaluate.EvaluationCommuteFragment"
+        android:label="@string/evaluate_commute_title" />
     <fragment android:id="@+id/matchQuestionsFragment"
         android:name="com.jiran.app.ui.match.MatchQuestionsFragment"
         android:label="@string/match_questions_title" />

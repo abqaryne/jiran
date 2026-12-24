@@ -65,6 +65,13 @@
         android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/row_price"
+        style="@style/Widget.Jiran.Button.Soft.Small"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/row_decline"
         style="@style/Widget.Jiran.IconButton.Soft"
         android:layout_width="@dimen/icon_button_size"

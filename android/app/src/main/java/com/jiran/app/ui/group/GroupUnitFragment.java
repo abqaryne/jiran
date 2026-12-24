@@ -46,7 +46,12 @@ public class GroupUnitFragment extends GroupScreenFragment {
             }
         }
         text(content, getString(R.string.group_unit_else), R.style.TextAppearance_Jiran_Label, R.dimen.spacing_24);
-        ItemGroupRowBinding guru = iconRow(card(content), R.drawable.ic_open_in_new,
+        LinearLayout outside = card(content);
+        ItemGroupRowBinding evaluate = iconRow(outside, R.drawable.ic_calculate, getString(R.string.evaluate_title),
+                getString(R.string.evaluate_entry));
+        evaluate.rowEndIcon.setVisibility(View.VISIBLE);
+        tap(evaluate, () -> open(R.id.evaluateFormFragment));
+        ItemGroupRowBinding guru = iconRow(outside, R.drawable.ic_open_in_new,
                 getString(R.string.group_unit_guru), getString(R.string.group_unit_guru_note));
         guru.getRoot().setBackground(null);
         tap(guru, this::openPropertyGuru);

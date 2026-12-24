@@ -1,22 +1,18 @@
 package com.jiran.app.ui.group;
 
-import android.text.InputType;
 import android.widget.LinearLayout;
-import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jiran.app.R;
 import com.jiran.app.data.GroupRepository;
 import com.jiran.app.databinding.ItemGroupChipBinding;
-import com.jiran.app.databinding.ItemGroupFieldBinding;
 import com.jiran.app.databinding.ItemGroupRowBinding;
 import com.jiran.app.domain.balance.MoneyFormat;
 import com.jiran.app.domain.group.GroupRules;
 import com.jiran.app.domain.group.RentGroup;
 import com.jiran.app.domain.group.RentGroup.Member;
 import com.jiran.app.domain.group.RentGroup.SplitOption;
-import com.jiran.app.domain.profile.Ringgit;
 import com.jiran.app.ui.common.InfoBannerView;
 import java.util.ArrayList;
 import java.util.List;
@@ -96,33 +92,9 @@ public class GroupPricesFragment extends GroupScreenFragment {
     private void askPrice(Member member) {
         RentGroup group = model.data().group;
         boolean mine = member.person.uid.equals(model.data().myUid);
-        ItemGroupFieldBinding field = ItemGroupFieldBinding.inflate(getLayoutInflater());
-        field.getRoot().setHint(getString(R.string.group_price_hint));
-        field.fieldInput.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        field.fieldInput.setText(Ringgit.toInput(member.priceSen));
-        LinearLayout frame = new LinearLayout(requireContext());
-        frame.setPadding(size(R.dimen.spacing_24), 0, size(R.dimen.spacing_24), 0);
-        frame.addView(field.getRoot(), below(R.dimen.spacing_8));
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(mine ? getString(R.string.group_price_mine)
-                        : getString(R.string.group_price_dialog, name(member)))
-                .setView(frame).setNegativeButton(R.string.group_cancel, null)
-                .setPositiveButton(R.string.group_save, null);
-        if (mine && group.members.size() > 1) {
-            builder.setNeutralButton(R.string.group_swap, (dialog, which) -> askSwap());
-        }
-        AlertDialog dialog = builder.create();
-        dialog.show();
-        // Set after show, so a wrong amount keeps the dialog open.
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
-            Long price = Ringgit.toSen(String.valueOf(field.fieldInput.getText()));
-            if (price == null || price > group.target.rentSen) {
-                field.getRoot().setError(getString(R.string.group_price_wrong, MoneyFormat.ringgit(group.target.rentSen)));
-                return;
-            }
-            dialog.dismiss();
-            model.save(GroupRules.customPrice(model.data().group, member.person.uid, price));
-        });
+        askAmount(mine ? getString(R.string.group_price_mine) : getString(R.string.group_price_dialog, name(member)),
+                member.priceSen, group.target.rentSen, mine && group.members.size() > 1 ? this::askSwap : null,
+                price -> model.save(GroupRules.customPrice(model.data().group, member.person.uid, price)));
     }
 
     private void askSwap() {
