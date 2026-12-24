@@ -1957,3 +1957,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the sample answer is always the same, whatever is typed.
+
+## 2026-12-24 · E10.2, E7.3 Three PRs without the video and the report
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** separate the video script and the report draft from the app work, and open one PR for each of the three remaining branches.
+- **Prompts (exact):**
+  > Buat video, dan laporan nanti dlu aja, maksud nya perjalanan dari unit itu apa ya?
+
+  > oke pisahkan, push tiga itu dan buka PR nya
+- **Output used:** the branches `feature/e10.2-accessibility`, `feature/e7.3-commute-from-unit` and `feature/e7.3-unit-tab`. The app code is the same as before the split.
+- **How it was tested or checked:** the new top branch was compared with the old one: only the video and report files differ. Unit tests and checkstyle passed on each branch; `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed on the last one. Not verified: a physical phone, TalkBack.
+- **What the human changed or rejected:** Ary decided that the video and the report come later. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the video script and the report draft are only on Ary's computer for now.
