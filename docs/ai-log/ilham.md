@@ -617,3 +617,19 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** No provider call. The historical accuracy does not measure this change.
+
+## 2026-12-24 · E8.2 · Independent clause review
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6), independent review by GPT-6.3 Astra (high)
+- **Task:** E8.2 · Independent clause review
+- **Prompts (exact):**
+  > you review e8.2 and e8.5 for me also
+
+  > for review use smarter agent
+
+- **Output used:** Added docs/research/contract-reference-review.md and linked the review from the task.
+- **How it was tested or checked:** Compared the independent classifications to the original 15 Red flag, 14 Check and 63 OK labels. Read the 11 disputed clauses against their original text.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** AI review only. No changes to original references or scores.
