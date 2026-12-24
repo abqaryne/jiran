@@ -93,6 +93,8 @@ dependencies {
     implementation 'androidx.navigation:navigation-ui:2.10.2'
     implementation 'androidx.lifecycle:lifecycle-viewmodel:2.11.0'
     implementation 'androidx.lifecycle:lifecycle-livedata:2.11.0'
+    // Map of the public transport route (PRD section 9). OpenGL: also runs on phones without Vulkan
+    implementation 'org.maplibre.gl:android-sdk-opengl:13.8.1'
 
     implementation platform('com.google.firebase:firebase-bom:35.1.0')
     implementation 'com.google.firebase:firebase-auth'

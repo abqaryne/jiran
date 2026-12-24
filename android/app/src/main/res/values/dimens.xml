@@ -39,6 +39,7 @@
     <dimen name="avatar_medium">40dp</dimen>
     <dimen name="avatar_large">56dp</dimen>
     <dimen name="list_row_min_height">64dp</dimen>
+    <dimen name="route_map_height">240dp</dimen>
     <dimen name="top_bar_height">60dp</dimen>
     <dimen name="tab_bar_height">60dp</dimen>
     <dimen name="post_button_size">60dp</dimen>

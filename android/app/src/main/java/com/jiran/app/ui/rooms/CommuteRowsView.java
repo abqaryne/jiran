@@ -6,6 +6,8 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat;
 import androidx.core.widget.TextViewCompat;
 import com.jiran.app.R;
 import com.jiran.app.data.CommuteSummary;
@@ -20,12 +22,17 @@ import java.util.Set;
  * sources. The Unit tab can show the same guide later.
  */
 public class CommuteRowsView extends LinearLayout {
+    /** Opens the step-by-step route of public transport (E4.4); null leaves the rows as plain text. */
+    private Runnable onTransit;
+
     public CommuteRowsView(Context context) { this(context, null); }
 
     public CommuteRowsView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         setOrientation(VERTICAL);
     }
+
+    public void setOnTransit(Runnable action) { onTransit = action; }
 
     public void show(CommuteSummary summary) {
         removeAllViews();
@@ -71,6 +78,15 @@ public class CommuteRowsView extends LinearLayout {
                             VacantRoomCard.formatRinggit(option.perTripCostSen)));
         }
         view.setSelected(row.highlighted);
+        if (onTransit != null && option.reason == null && "transit".equals(option.mode)) {
+            String note = note(row);
+            view.setNote((note.isEmpty() ? "" : note + "\n") + getContext().getString(R.string.route_see));
+            view.setClickable(true);
+            view.setFocusable(true);
+            view.setOnClickListener(ignored -> onTransit.run());
+            ViewCompat.replaceAccessibilityAction(view, AccessibilityActionCompat.ACTION_CLICK,
+                    getContext().getString(R.string.route_see), null);
+        }
         return view;
     }
 

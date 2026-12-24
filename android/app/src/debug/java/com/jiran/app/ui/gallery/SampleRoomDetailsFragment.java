@@ -1,6 +1,8 @@
 package com.jiran.app.ui.gallery;
 
 import android.graphics.Bitmap;
+import android.widget.Toast;
+import com.jiran.app.R;
 import com.jiran.app.data.RoomCommuteGateway;
 import com.jiran.app.data.RoomDetailsRepository;
 import com.jiran.app.domain.rooms.RoomDetails;
@@ -12,6 +14,11 @@ public final class SampleRoomDetailsFragment extends RoomDetailsFragment {
     @Override protected RoomDetailsRepository createRepository() { return SampleRoomDetailsRepository.INSTANCE; }
 
     @Override protected RoomCommuteGateway createCommuteGateway() { return new SampleRoomCommuteGateway(true); }
+
+    /** The gallery has no navigation; the route page opens in the "Jiran sample" app. */
+    @Override protected void openRoute(RoomDetails details) {
+        Toast.makeText(requireContext(), R.string.route_title, Toast.LENGTH_SHORT).show();
+    }
 
     @Override protected void closeScreen() {
         if (getParentFragmentManager().getBackStackEntryCount() > 0) {

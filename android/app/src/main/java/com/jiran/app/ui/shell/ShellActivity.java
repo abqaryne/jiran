@@ -136,7 +136,7 @@ public class ShellActivity extends AppCompatActivity {
                         || id == R.id.contractUploadFragment || id == R.id.contractResultFragment
                         || id == R.id.chatFragment || id == R.id.roomDetailsFragment
                         || id == R.id.notificationsFragment || id == R.id.profileFragment || id == R.id.privacyFragment
-                        || id == R.id.moveInFragment || GROUP_SCREENS.contains(id)
+                        || id == R.id.moveInFragment || id == R.id.transitRouteFragment || GROUP_SCREENS.contains(id)
                         ? View.GONE : View.VISIBLE);
             }
             if (id == R.id.homeFragment) {

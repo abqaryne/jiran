@@ -1803,6 +1803,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary). Be able to explain why each part loads on its own.
 - **Limits:** "Join a Household with a code" opens the Unit tab; joining itself is in PR #47.
 
+## 2026-12-23 · E4.4 Public transport route page (row 2)
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** the route page with map and steps, on sample data.
+- **Prompts (exact):** the same as the T3.1 entry above; no separate prompt.
+- **Output used:** `ui/route/*`, `TransitRoute`, `TransitRouteGateway`, sample trip, MapLibre dependency, `TASKS/E4/E4.4.md`. Claude chose OpenFreeMap as the free tile provider (the PRD names MapLibre and free OpenStreetMap tiles, not the provider).
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (391 unit tests, 8 new). Walked in the sample app on the Pixel 9 emulator, also with the network off. No backend file changed, so backend tests were not run. Not verified: a real Worker answer, a physical phone, TalkBack, large fonts, rotation.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary). Be able to explain why the lines are straight and why an unknown fare is not RM 0.
+- **Limits:** stops, lines, times and fares in the sample are fictional.
+
 ## 2026-12-24 · T3.1 Sample data for the AI search
 
 - **Human owner:** Ary
