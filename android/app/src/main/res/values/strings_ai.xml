@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E8.4 AI labels and reporting a wrong result (FR6.3). Shared by every AI output. -->
+<resources>
+    <string name="ai_label">AI-generated</string>
+    <string name="ai_label_action">see what this label means</string>
+    <string name="ai_label_close">Got it</string>
+    <string name="ai_help_search">An AI turned your words into these filters. It can be wrong, so check and change them before you search. If something is wrong, you can report it.</string>
+    <string name="ai_help_match">An AI wrote these reasons. It can be wrong. It did not choose the match score: the app calculates that from both sets of answers. If something is wrong, you can report it.</string>
+    <string name="ai_help_contract">An AI marked each clause and wrote this text. It can be wrong, and it is not legal advice. Read the agreement yourself before you sign. If something is wrong, you can report it.</string>
+
+    <string name="ai_report_title">Report a wrong result</string>
+    <string name="ai_report_feature">Which AI result is wrong?</string>
+    <string name="ai_report_search">Search filters</string>
+    <string name="ai_report_match">Match reasons</string>
+    <string name="ai_report_contract">Contract check</string>
+    <string name="ai_report_note_hint">What is wrong?</string>
+    <string name="ai_report_privacy">Do not type names, phone numbers or addresses. Your name is not sent with the report.</string>
+    <string name="ai_report_queued">Saved on this phone. It will be sent when you are online.</string>
+    <string name="ai_report_failed">Could not send the report. Your note is still here. Try again.</string>
+    <string name="ai_report_sign_in">You are signed out. Copy your note, log in with your UM student account and report again.</string>
+    <string name="ai_report_unconfirmed">Delivery is unconfirmed. Your note is saved on this phone. You can try sending it again.</string>
+    <string name="ai_report_discard">Discard saved note</string>
+    <string name="ai_report_discard_title">Discard this saved note?</string>
+    <string name="ai_report_discard_message">This removes the copy saved on this phone. It does not delete a report already sent.</string>
+    <string name="ai_report_discard_failed">Could not remove the saved note. It is still here. Try again.</string>
+</resources>

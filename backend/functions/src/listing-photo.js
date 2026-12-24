@@ -14,7 +14,7 @@ async function signUpload(parameters, secret, cryptoApi = globalThis.crypto) {
 }
 
 /** Upload only local image bytes; remote URLs and client-selected parameters are forbidden. */
-async function uploadListingPhoto({bytes, contentType, publicId, config,
+async function uploadListingPhoto({bytes, contentType, publicId, tag, config,
   fetchImpl = globalThis.fetch, cryptoApi = globalThis.crypto, now = Date.now}) {
   if (!config || !/^[a-z0-9_-]+$/.test(config.cloudName || '')
       || typeof config.apiKey !== 'string' || !config.apiKey
@@ -24,7 +24,7 @@ async function uploadListingPhoto({bytes, contentType, publicId, config,
     throw new PhotoError('photo-upload-unavailable');
   }
   if (!(bytes instanceof Uint8Array) || !bytes.length || bytes.length > config.maxBytes
-      || !/^listings\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+$/.test(publicId)) {
+      || !/^(listings\/[A-Za-z0-9_-]+|chats)\/[A-Za-z0-9_-]+$/.test(publicId)) {
     throw new PhotoError('invalid-photo');
   }
   const jpeg = contentType === 'image/jpeg' && bytes[0] === 0xff
@@ -34,7 +34,7 @@ async function uploadListingPhoto({bytes, contentType, publicId, config,
   if (!jpeg && !png) throw new PhotoError('invalid-photo');
 
   const parameters = {overwrite: 'false', public_id: publicId,
-    timestamp: String(Math.floor(now() / 1000)), upload_preset: config.uploadPreset};
+    timestamp: String(Math.floor(now() / 1000)), upload_preset: config.uploadPreset, ...(tag ? {tags: tag} : {})};
   const form = new FormData();
   for (const [key, value] of Object.entries(parameters)) form.set(key, value);
   form.set('signature', await signUpload(parameters, config.apiSecret, cryptoApi));
@@ -70,4 +70,18 @@ async function uploadListingPhoto({bytes, contentType, publicId, config,
   }
 }
 
-module.exports = {PhotoError, signUpload, uploadListingPhoto};
+/** Removes an uploaded photo that no document points to. Best effort: a failure only leaves an unused image. */
+async function removePhoto({publicId, config, fetchImpl = globalThis.fetch, cryptoApi = globalThis.crypto, now = Date.now}) {
+  try {
+    const parameters = {public_id: publicId, timestamp: String(Math.floor(now() / 1000))};
+    const form = new FormData();
+    for (const [key, value] of Object.entries(parameters)) form.set(key, value);
+    form.set('signature', await signUpload(parameters, config.apiSecret, cryptoApi));
+    form.set('api_key', config.apiKey);
+    const response = await fetchImpl(`https://api.cloudinary.com/v1_1/${config.cloudName}/image/destroy`,
+      {method: 'POST', body: form, redirect: 'manual', signal: AbortSignal.timeout(10000)});
+    void response.body?.cancel().catch(() => {});
+  } catch { /* The caller already reports its own error. */ }
+}
+
+module.exports = {PhotoError, signUpload, uploadListingPhoto, removePhoto};

@@ -24,12 +24,26 @@ test('integrates real cost layer into the per-trip calculator with a literal exp
 test('missing road assumptions and missing transit fare never become free',()=>{
   const result=run([route('walking'),route('transit'),route('e_hailing'),route('driving')],{version:'unset'});
   expect(result.modes[0].perTripCostSen).toBe(0);
-  for (const mode of result.modes.slice(1)) expect(mode).toMatchObject({status:'unavailable',reason:'missing_fare_assumption'});
+  // The known time stays; only the fare is unknown (PRD Module 4).
+  for (const mode of result.modes.slice(1)) {
+    expect(mode).toMatchObject({status:'available',durationSeconds:1800,perTripCostSen:null});
+    expect(mode).not.toHaveProperty('costSource');
+  }
 });
 test('known zero transit fare wins over fallback; missing fare can use sourced fallback',()=>{
   const config={version:'fallback',transit:{perTripCostSen:300,source:'Synthetic operator sample'}};
   expect(run([route('transit',{transitFareSen:0})],config).modes[1]).toMatchObject({perTripCostSen:0,costSource:'Google Maps transit fare'});
   expect(run([route('transit')],config).modes[1]).toMatchObject({perTripCostSen:300,costSource:'Synthetic operator sample'});
+});
+test('a transit fare names the source the route gives',()=>{
+  expect(run([route('transit',{transitFareSen:100,transitFareSource:'MyRapid FAQ'})]).modes[1]).toMatchObject({perTripCostSen:100,costSource:'MyRapid FAQ'});
+  expect(()=>run([route('transit',{transitFareSen:100,transitFareSource:''})])).toThrow();
+});
+test('travel steps pass through pricing and the calculator',()=>{
+  const steps=[{type:'walk',from:'Start',to:'Stop A',durationSeconds:60,distanceMetres:50}];
+  const priced=run([route('transit',{steps})]);
+  expect(calculatePerTripCommute({modes:priced.modes}).options[1].steps).toEqual(steps);
+  expect(()=>run([route('transit',{steps:'walk'})])).toThrow();
 });
 test('fractional fare rounds half-up after multiplier; fuel uses correct ml/metre units',()=>{
   const config=assumptions();
@@ -60,7 +74,7 @@ test('transit emission config does not force an invented fallback fare',()=>{
   const config={version:'factor-only',transit:{source:'Synthetic factor config',emissionFactor:{gramsPerKm:20,source:'Synthetic factor'}}};
   expect(run([route('transit',{transitFareSen:250})],config).modes[1])
     .toMatchObject({perTripCostSen:250,emissionFactor:config.transit.emissionFactor});
-  expect(run([route('transit')],config).modes[1]).toMatchObject({status:'unavailable',reason:'missing_fare_assumption'});
+  expect(run([route('transit')],config).modes[1]).toMatchObject({status:'available',perTripCostSen:null});
 });
 test('retains provider warnings/fallback for downstream display, copying warning array',()=>{
   const warnings=['Use footpaths'];
