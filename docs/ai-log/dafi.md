@@ -32,3 +32,35 @@
 - **What the human changed or rejected:** TODO (Dafi)
 - **What the human understands and can explain:** TODO (Dafi) — review how `UnitViewModel` delegates all arithmetic to E7.1 (`ExpenseSplitter` and `BalanceCalculator`), how `MoneyFormat.memberLabel` hides personal data for `occupant_*` entries, and how `UnitFragment` handles loading, empty, error, closed, and no-Household states.
 - **Limits:** Stacked on `feature/e7.1-balance-logic` (PR #31). Not verified: emulator/device walkthrough, Figma side-by-side screenshots, TalkBack/200% font scale, live Firestore integration, invite code redemption (E7.2 Row 2), edit-expense form, automatic Room price prefill (E5.3/E7.2 Row 2), Ary's Unit commute guide subtask, and Aly's QA acceptance checks. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).
+
+
+## 2026-12-22 · Move out flow and Host hand-over · FR5.1 (E7.4)
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Implement E7.4 move-out policy (`planMoveOut`, `validateRoomPriceUpdate`), `MoveOutSheet` UI, last-member `closeHousehold` wiring in `UnitViewModel`, and JUnit tests.
+- **Prompts (exact):**
+  > do my next task and pr
+  > continue and pr
+- **Output used:** `MoveOutPolicy.java`, `MoveOutPolicyTest.java`, `MoveOutSheet.java`, `sheet_move_out.xml`, updates to `UnitDataSource.java`, `FirestoreUnitDataSource.java`, `UnitViewModel.java`, `UnitFragment.java`, `fragment_unit.xml`, `strings_unit.xml`, `UnitViewModelTest.java`, `TASKS/E7/E7.4.md`, `TASK.md`.
+- **How it was tested or checked:** Ran `android/gradlew.bat -p android --no-daemon lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` with Studio JBR (`D:\Android Studio\jbr`, OpenJDK 25.0.3) and SDK (`C:\Users\dafia\AppData\Local\Android\Sdk`) after wiping stale `android/app/build`: `BUILD SUCCESSFUL in 1m 7s` (53 tasks executed; 268 total unit tests, 0 failures, 0 errors, 0 skipped; 7 new in `MoveOutPolicyTest`, 2 new in `UnitViewModelTest`). Earlier runs hit stale `mergeDebugResources` cache under OneDrive sync; fixed by removing `android/app/build`.
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review `MoveOutPolicy.planMoveOut` (4 actions: `MEMBER_LEAVES`, `HANDOVER_HOST`, `CLOSE_LISTING_AND_STAY`, `CLOSE_HOUSEHOLD`) and `validateRoomPriceUpdate` (vacant price limit within Unit rent and member acceptance check for other rooms).
+- **Limits:** Stacked on `feature/e7.3-expenses-ui`. Not verified: emulator/device walkthrough, Figma side-by-side screenshots, server-side roster removal / Room vacancy / Listing closure / `balanceHistory/{uid}` persistence (E7.2 Row 2), and Aly's QA acceptance checks. Local build ran on OpenJDK 25 (project targets Java 17). Actual hours not recorded here (log in ClickUp).
+
+- **Review fixes (2026-12-23):** Removed developer text and sheet auto-dismiss when multi-member move-out is unavailable, replaced raw exception messages in `UnitViewModel` with plain student-facing messages, and removed automatic Host successor pre-selection in `MoveOutSheet`. Re-ran Android checks (`BUILD SUCCESSFUL in 1m 19s`).
+
+## 2026-12-22 · Household Group conversion, invite code redemption, and leave snapshot · FR5.1 (E7.2 Row 2)
+
+- **Human owner:** Dafi
+- **AI tool and model:** Antigravity (Gemini)
+- **Task:** Implement Dafi's Row 2 of E7.2: `createHouseholdFromGroup`, `redeemInviteCode`, and `leaveHousehold` (with E7.1 `balanceHistory/{uid}` snapshot) in `backend/worker/household-lifecycle.js`, Jest tests, and Android `InviteCodePolicy` + `JoinHouseholdSheet`.
+- **Prompts (exact):**
+  > okay, do the next task and pr
+- **Output used:** `backend/worker/household-lifecycle.js`, `backend/functions/test/household-lifecycle.test.js`, `InviteCodePolicy.java`, `InviteCodePolicyTest.java`, `JoinHouseholdSheet.java`, `sheet_join_household.xml`, updates to `UnitDataSource.java`, `FirestoreUnitDataSource.java`, `UnitViewModel.java`, `UnitFragment.java`, `strings_unit.xml`, `UnitViewModelTest.java`, `TASKS/E7/E7.2.md`.
+- **How it was tested or checked:** Ran `android/gradlew.bat -p android --no-daemon lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain` with Studio JBR (`D:\Android Studio\jbr`, OpenJDK 25.0.3): `BUILD SUCCESSFUL in 1m 14s` (53 tasks executed; `InviteCodePolicyTest` 2/2 passed, `UnitViewModelTest` 11/11 passed). `npm test` in `backend/functions` could not run locally because Node.js/npm is not installed on this machine (runs in GitHub CI).
+- **What the human changed or rejected:** TODO (Dafi)
+- **What the human understands and can explain:** TODO (Dafi) — review `createHouseholdFromGroup` (atomic membership checks across all 2–8 members + dissolving Group), `redeemInviteCode` (7-day TTL, ambiguity check, max 8 members), and `leaveHousehold` (E7.1 balance snapshot + Host handover / Listing closure / last-member closure).
+- **Limits:** Stacked on `feature/e7.4-move-out`. Not verified locally: `npm test` (Node.js/npm absent locally), Worker HTTP route wiring, admin OAuth token injection (Aaron), live Firestore emulator / production deployment, and Aly's QA acceptance checks. Actual hours not recorded here (log in ClickUp).
+
+- **Review fixes (2026-12-23):** Removed developer text from `FirestoreUnitDataSource.redeemInviteCode`, cleared `hostUid` (`null`) in `leaveHousehold` when a Host leaves with no successor, passed `expectedUpdateTime` to `commitJoinHousehold` with a concurrent-join Jest test (`memberUids` <= 8, no overwrite), and documented invite-code regeneration after 7 days as unfinished in `TASKS/E7/E7.2.md`.

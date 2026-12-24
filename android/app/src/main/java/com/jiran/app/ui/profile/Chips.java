@@ -25,6 +25,13 @@ final class Chips {
         }
     }
 
+    static void check(ChipGroup group, List<String> keys) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            Chip chip = (Chip) group.getChildAt(i);
+            chip.setChecked(keys.contains(String.valueOf(chip.getTag())));
+        }
+    }
+
     /** The key of the one checked chip, or null when none is checked. */
     @Nullable
     static String single(ChipGroup group) {

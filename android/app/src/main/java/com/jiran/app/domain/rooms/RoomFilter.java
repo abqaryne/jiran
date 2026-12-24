@@ -10,7 +10,7 @@ import java.util.Set;
 
 /**
  * E3.2: Immutable filter model shared by the manual Filters sheet, client-side filtering,
- * and future plain-language AI search (E3.5).
+ * and the plain-language AI search (E3.5).
  *
  * <p>Budget filters monthly Room rent in integer sen only (never a combined housing/transport total).
  * All active criteria combine with AND logic.

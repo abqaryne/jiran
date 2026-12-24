@@ -61,7 +61,7 @@ public final class RoomPricesScreenTest {
                 TextView status = screen.findViewById(R.id.room_prices_status).findViewById(R.id.banner_text);
                 assertTrue(status.getText().toString().contains("Rooms saved"));
                 assertTrue(status.getText().toString().contains("Sample preview"));
-                assertEquals("Done", ((TextView) screen.findViewById(R.id.room_prices_save)).getText().toString());
+                assertEquals("Publish Listing", ((TextView) screen.findViewById(R.id.room_prices_save)).getText().toString());
             });
         }
     }
