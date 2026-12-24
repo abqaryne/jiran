@@ -305,6 +305,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && request.resource.data.isSample == resource.data.isSample
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['coordinateSource'])
+        && (resource.data.status == 'draft' || request.resource.data.totalRentSen >= resource.data.totalRentSen)
         && validListingLifecycle(resource.data, request.resource.data);
       // Publication (including the priced vacant Room gate) belongs to E2.2.
       allow delete: if false;
@@ -387,17 +388,19 @@ service cloud.firestore {
         request.auth.uid == resource.data.uidA
         || request.auth.uid == resource.data.uidB
       );
-      // Either user may end the connection
+      // Either user may end the connection, once: the nightly deletion of the chat counts 30 days from this change.
       allow update: if isVerifiedUmUser()
         && (request.auth.uid == resource.data.uidA || request.auth.uid == resource.data.uidB)
-        && request.resource.data.status == 'ended'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt']);
+        && resource.data.status == 'active' && request.resource.data.status == 'ended'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt'])
+        && request.resource.data.endedAt == request.time; // A missing time is refused.
     }
 
     // --- 2.5 Rooms ---
     // E2.2: one Room's rent. Rules cannot add up all Rooms of a Listing, so the total
     // (sum of priceSen <= totalRentSen) is checked by the app on save and again by the
-    // server at publication; here each price is capped at the Unit rent.
+    // server at publication; here each price is capped at the Unit rent. After publication no client write may
+    // raise that total: no new Room, no higher price and no lower Unit rent.
     function validRoom(data, roomId) {
       let required = ['roomId', 'listingId', 'type', 'priceSen', 'status', 'createdAt', 'updatedAt'];
       return data.keys().hasAll(required)
@@ -444,12 +447,15 @@ service cloud.firestore {
       allow create: if isVerifiedUmUser() && isListingHost(request.resource.data.listingId)
         && validRoom(request.resource.data, roomId)
         && validOccupancy({}, request.resource.data)
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data.status == 'draft'
         && request.resource.data.createdAt == request.time;
       allow update: if isVerifiedUmUser() && confirmsMoveIn(resource.data, request.resource.data);
       allow update: if isVerifiedUmUser() && isListingHost(resource.data.listingId)
         && validRoom(request.resource.data, roomId)
         && request.resource.data.listingId == resource.data.listingId
         && validOccupancy(resource.data, request.resource.data)
+        && (request.resource.data.priceSen <= resource.data.priceSen
+          || get(/databases/$(database)/documents/listings/$(resource.data.listingId)).data.status == 'draft')
         && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if isVerifiedUmUser() && isListingHost(resource.data.listingId);
     }
@@ -521,17 +527,26 @@ service cloud.firestore {
     }
 
     // --- 2.9 Groups ---
+    // E9.1: the nightly job deletes old Evaluations that no Group targets, so a Group may only pick one that still exists.
+    function groupTargetExists(before, after) {
+      let target = after.get('targetEvalId', null);
+      return target == null || target == before.get('targetEvalId', null)
+        || (target is string && exists(/databases/$(database)/documents/unitEvaluations/$(target)));
+    }
+
     match /groups/{groupId} {
       // Members can read and edit non-roster fields; only the creator controls membership.
       allow read: if isVerifiedUmUser() && request.auth.uid in resource.data.memberUids;
       allow create: if isVerifiedUmUser()
         && request.resource.data.createdByUid == request.auth.uid
-        && request.resource.data.memberUids == [request.auth.uid];
+        && request.resource.data.memberUids == [request.auth.uid]
+        && groupTargetExists({}, request.resource.data);
       allow update: if isVerifiedUmUser()
         && request.auth.uid in resource.data.memberUids
         && request.resource.data.createdByUid == resource.data.createdByUid
         && (request.resource.data.memberUids == resource.data.memberUids
-          || request.auth.uid == resource.data.createdByUid);
+          || request.auth.uid == resource.data.createdByUid)
+        && groupTargetExists(resource.data, request.resource.data);
       allow delete: if false;
     }
 
@@ -612,7 +627,8 @@ service cloud.firestore {
 
     match /households/{householdId} {
       allow read: if isVerifiedUmUser() && request.auth.uid in resource.data.memberUids;
-      allow create: if isVerifiedUmUser() && validHousehold(request.resource.data, householdId)
+      allow create: if isVerifiedUmUser() && householdId.matches('[A-Za-z0-9_-]{1,128}')
+        && validHousehold(request.resource.data, householdId)
         && request.resource.data.memberUids == [request.auth.uid]
         && request.resource.data.hostUid == request.auth.uid
         && request.resource.data.status == 'active' && request.resource.data.rules == []
@@ -666,7 +682,7 @@ service cloud.firestore {
     }
     match /expenses/{expenseId} {
       allow read: if isHouseholdMember(resource.data.householdId);
-      allow create: if writableHousehold(request.resource.data.householdId)
+      allow create: if writableHousehold(request.resource.data.householdId) && expenseId.matches('[A-Za-z0-9_-]{1,128}')
         && validExpense(request.resource.data, expenseId) && request.resource.data.createdAt == request.time;
       allow update: if writableHousehold(resource.data.householdId)
         && request.resource.data.householdId == resource.data.householdId
@@ -690,7 +706,7 @@ service cloud.firestore {
     }
     match /chores/{choreId} {
       allow read: if isHouseholdMember(resource.data.householdId);
-      allow create: if writableHousehold(request.resource.data.householdId)
+      allow create: if writableHousehold(request.resource.data.householdId) && choreId.matches('[A-Za-z0-9_-]{1,128}')
         && validChore(request.resource.data, choreId) && request.resource.data.createdAt == request.time;
       allow update: if writableHousehold(resource.data.householdId)
         && request.resource.data.householdId == resource.data.householdId
@@ -703,8 +719,8 @@ service cloud.firestore {
     match /contractChecks/{checkId} {
       // Strictly private to uploader
       allow read, delete: if isVerifiedUmUser() && resource.data.uid == request.auth.uid;
-      allow create: if isVerifiedUmUser() && request.resource.data.uid == request.auth.uid;
-      allow update: if false;
+      // E8.2: only the Worker writes a result, with the server key, after its own checks of the AI answer.
+      allow create, update: if false;
     }
 
     // --- 2.15 Chats and Messages ---

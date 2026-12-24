@@ -25,9 +25,6 @@ function fixture() {
   const removed = [];
   const store = {
     expired: jest.fn(async () => [...documents.values()].filter(d => d.name.split('/').length === 2 && d.name.startsWith('households/'))),
-    expiredUnitEvaluations: jest.fn(async () => []),
-    groupsTargetingEvaluation: jest.fn(async () => []),
-    documentRoot: 'projects/demo-jiran/databases/(default)/documents',
     getDocument: jest.fn(async name => documents.get(name)),
     linked: jest.fn(async collection => [...documents.values()].filter(d => d.name.startsWith(collection + '/')).slice(0, 1)),
     async *children(name) {
@@ -49,9 +46,7 @@ function fixture() {
 
 test('inclusive cutoff, top-level linked data, nested history and missing intermediate docs; parent last', async () => {
   const {store, documents, removed} = fixture();
-  expect(await cleanupClosedHouseholds(store, {now})).toEqual({
-    deletedDocuments: 5, deletedHouseholds: 1, deletedUnitEvaluations: 0, incomplete: false,
-  });
+  expect(await cleanupClosedHouseholds(store, {now})).toEqual({deletedDocuments: 5, deletedHouseholds: 1, incomplete: false});
   expect(removed.at(-1)).toBe('households/old');
   expect([...documents.keys()]).toEqual(['households/active', 'households/recent']);
   expect(store.expired).toHaveBeenCalledWith(new Date('2026-06-06T12:30:00Z'), 25);
@@ -60,9 +55,7 @@ test('inclusive cutoff, top-level linked data, nested history and missing interm
 
 test('bounded run resumes partial deletion without orphaning descendants', async () => {
   const {store, documents} = fixture();
-  expect(await cleanupClosedHouseholds(store, {now, maxDeletes: 2})).toEqual({
-    deletedDocuments: 2, deletedHouseholds: 0, deletedUnitEvaluations: 0, incomplete: true,
-  });
+  expect(await cleanupClosedHouseholds(store, {now, maxDeletes: 2})).toEqual({deletedDocuments: 2, deletedHouseholds: 0, incomplete: true});
   expect(documents.has('households/old')).toBe(true);
   expect((await cleanupClosedHouseholds(store, {now})).deletedHouseholds).toBe(1);
 });
@@ -118,136 +111,39 @@ test('membership moved to a new Household is not deleted', async () => {
   expect(fetchImpl).toHaveBeenCalledTimes(1);
 });
 
-test('expired unattached evaluations are deleted while Group-linked and unexpired evaluations remain', async () => {
-  const old = '2026-09-22T12:30:00Z';
-  const recent = '2026-12-07T12:30:00Z';
-  const documents = new Map([
-    ['unitEvaluations/expired', {name: 'unitEvaluations/expired', updateTime: 'v1',
-      fields: {expiresAt: {timestampValue: old}}}],
-    ['unitEvaluations/group-id', {name: 'unitEvaluations/group-id', updateTime: 'v2',
-      fields: {expiresAt: {timestampValue: old}, groupId: {stringValue: 'group-one'}}}],
-    ['unitEvaluations/target-id', {name: 'unitEvaluations/target-id', updateTime: 'v3',
-      fields: {expiresAt: {timestampValue: old}}}],
-    ['unitEvaluations/recent', {name: 'unitEvaluations/recent', updateTime: 'v4',
-      fields: {expiresAt: {timestampValue: recent}}}],
-    ['groups/group-one', {name: 'groups/group-one', updateTime: 'g1', fields: {memberUids: {arrayValue: {values: []}}}}],
-    ['groups/target-group', {name: 'groups/target-group', updateTime: 'g2',
-      fields: {targetEvalId: {stringValue: 'target-id'}}}],
-  ]);
-  const store = {
-    expired: jest.fn(async () => []),
-    expiredUnitEvaluations: jest.fn(async () => [...documents.values()]
-      .filter(document => document.name.startsWith('unitEvaluations/'))),
-    groupsTargetingEvaluation: jest.fn(async id => [...documents.values()]
-      .filter(document => document.name.startsWith('groups/')
-        && document.fields.targetEvalId?.stringValue === id)),
-    documentRoot: 'projects/demo-jiran/databases/(default)/documents',
-    getDocument: jest.fn(async name => documents.get(name.replace(
-      'projects/demo-jiran/databases/(default)/documents/', ''))),
-    deleteDocument: jest.fn(async document => documents.delete(document.name)),
-  };
+describe('document names chosen by a student', () => {
+  const root = 'projects/demo-jiran/databases/(default)/documents';
+  const store = fetchImpl => createHouseholdCleanupStore({projectId: 'demo-jiran', accessToken: 'fake', fetchImpl});
 
-  const result = await cleanupClosedHouseholds(store, {now});
-
-  expect(result).toEqual({deletedDocuments: 1, deletedHouseholds: 0, deletedUnitEvaluations: 1, incomplete: false});
-  expect([...documents.keys()]).toEqual([
-    'unitEvaluations/group-id', 'unitEvaluations/target-id', 'unitEvaluations/recent',
-    'groups/group-one', 'groups/target-group',
-  ]);
-  expect(store.getDocument).toHaveBeenCalledWith(
-    'projects/demo-jiran/databases/(default)/documents/groups/group-one');
-});
-
-test('evaluation cleanup pages past retained Group-linked documents and respects delete budget', async () => {
-  const old = '2026-09-22T12:30:00Z';
-  const retained = Array.from({length: 25}, (_, index) => ({
-    name: `unitEvaluations/retained-${String(index).padStart(2, '0')}`,
-    updateTime: `retained-v${index}`,
-    fields: {expiresAt: {timestampValue: old}, groupId: {stringValue: 'group-one'}},
-  }));
-  const later = ['later-expired', 'later-expired-2'].map((id, index) => ({
-    name: `unitEvaluations/${id}`, updateTime: `later-v${index}`,
-    fields: {expiresAt: {timestampValue: old}},
-  }));
-  const documents = new Map([
-    ...retained.map(document => [document.name, document]),
-    ...later.map(document => [document.name, document]),
-    ['groups/group-one', {name: 'groups/group-one', updateTime: 'g1'}],
-  ]);
-  const removed = [];
-  const store = {
-    expired: jest.fn(async () => []),
-    expiredUnitEvaluations: jest.fn(async (_cutoff, _limit, cursor) => cursor ? later : retained),
-    groupsTargetingEvaluation: jest.fn(async () => []),
-    documentRoot: 'projects/demo-jiran/databases/(default)/documents',
-    getDocument: jest.fn(async name => documents.get(name.replace(
-      'projects/demo-jiran/databases/(default)/documents/', ''))),
-    deleteDocument: jest.fn(async document => {
-      documents.delete(document.name);
-      removed.push(document.name);
-    }),
-  };
-
-  const result = await cleanupClosedHouseholds(store, {now, maxDeletes: 1});
-
-  expect(result).toEqual({deletedDocuments: 1, deletedHouseholds: 0, deletedUnitEvaluations: 1, incomplete: true});
-  expect(removed).toEqual(['unitEvaluations/later-expired']);
-  expect(documents.has('unitEvaluations/later-expired-2')).toBe(true);
-  expect(store.expiredUnitEvaluations).toHaveBeenNthCalledWith(1, now, 25, null);
-  expect(store.expiredUnitEvaluations).toHaveBeenNthCalledWith(2, now, 25, retained[24]);
-});
-
-test('Group targetEvalId protects an expired evaluation from cleanup', async () => {
-  const documents = new Map([
-    ['unitEvaluations/targeted', {name: 'unitEvaluations/targeted', updateTime: 'v1',
-      fields: {expiresAt: {timestampValue: '2026-09-22T12:30:00Z'}}}],
-    ['groups/target-group', {name: 'groups/target-group', updateTime: 'g1',
-      fields: {targetEvalId: {stringValue: 'targeted'}}}],
-  ]);
-  const store = {
-    expired: jest.fn(async () => []),
-    expiredUnitEvaluations: jest.fn(async () => [documents.get('unitEvaluations/targeted')]),
-    groupsTargetingEvaluation: jest.fn(async id => [...documents.values()]
-      .filter(document => document.name.startsWith('groups/')
-        && document.fields.targetEvalId?.stringValue === id)),
-    documentRoot: 'projects/demo-jiran/databases/(default)/documents',
-    getDocument: jest.fn(async name => documents.get(name.replace(
-      'projects/demo-jiran/databases/(default)/documents/', ''))),
-    deleteDocument: jest.fn(async document => documents.delete(document.name)),
-  };
-
-  const result = await cleanupClosedHouseholds(store, {now});
-
-  expect(result.deletedUnitEvaluations).toBe(0);
-  expect(documents.has('unitEvaluations/targeted')).toBe(true);
-});
-
-test('evaluation cleanup adapter queries expiresAt and Group targetEvalId', async () => {
-  const fetchImpl = jest.fn(async () => Response.json([]));
-  const store = createHouseholdCleanupStore({projectId: 'demo-jiran', accessToken: 'fake',
-    emulatorHost: '127.0.0.1:8080', fetchImpl});
-
-  await store.expiredUnitEvaluations(now, 25);
-  const cursorName = 'projects/demo-jiran/databases/(default)/documents/unitEvaluations/last';
-  await store.expiredUnitEvaluations(now, 25, {
-    name: cursorName, fields: {expiresAt: {timestampValue: now.toISOString()}},
+  test.each(['..\\users\\victim', '%2e%2e%5cusers', 'a?b', 'a#b', 'a:listCollectionIds', 'a b'])(
+    'ID %s never leaves its own collection', async id => {
+      const urls = [];
+      const name = `${root}/expenses/${id}`;
+      const db = store(async url => { urls.push(new URL(url)); return Response.json({collectionIds: ['sub']}); });
+      await db.getDocument(name);
+      for await (const child of db.children(name)) expect(child).toBeUndefined();
+      expect(urls).toHaveLength(3);
+      for (const url of urls) {
+        expect(url.search.replace('?pageSize=50&showMissing=true', '')).toBe('');
+        expect(url.hash).toBe('');
+        expect(url.pathname.startsWith(`/v1/${root}/expenses/${encodeURIComponent(id)}`)).toBe(true);
+      }
+    });
+  test('a child outside its parent stops the deletion', async () => {
+    const replies = [{collectionIds: ['private']}, {documents: [{name: `${root}/users/victim/private/profile`, updateTime: 'v'}]}];
+    const db = store(async () => Response.json(replies.shift()));
+    await expect(db.children(`${root}/expenses/e1`).next()).rejects.toThrow('Unscoped document');
   });
-  await store.groupsTargetingEvaluation('expired-id', 1);
+});
 
-  const expiryQuery = JSON.parse(fetchImpl.mock.calls[0][1].body).structuredQuery;
-  expect(expiryQuery.from).toEqual([{collectionId: 'unitEvaluations'}]);
-  expect(expiryQuery.where.fieldFilter).toEqual({field: {fieldPath: 'expiresAt'},
-    op: 'LESS_THAN_OR_EQUAL', value: {timestampValue: now.toISOString()}});
-  expect(expiryQuery.orderBy).toEqual([
-    {field: {fieldPath: 'expiresAt'}, direction: 'ASCENDING'},
-    {field: {fieldPath: '__name__'}, direction: 'ASCENDING'},
-  ]);
-  const cursorQuery = JSON.parse(fetchImpl.mock.calls[1][1].body).structuredQuery;
-  expect(cursorQuery.startAt).toEqual({values: [
-    {timestampValue: now.toISOString()}, {referenceValue: cursorName},
-  ], before: false});
-  const groupQuery = JSON.parse(fetchImpl.mock.calls[2][1].body).structuredQuery;
-  expect(groupQuery.from).toEqual([{collectionId: 'groups'}]);
-  expect(groupQuery.where.fieldFilter).toEqual({field: {fieldPath: 'targetEvalId'},
-    op: 'EQUAL', value: {stringValue: 'expired-id'}});
+test('one Household that fails does not block the others, and the run still reports it', async () => {
+  const {store, documents} = fixture();
+  documents.set('households/a-broken', doc('households/a-broken'));
+  const order = [doc('households/a-broken'), doc('households/old')];
+  store.expired.mockResolvedValue(order);
+  const read = store.getDocument.getMockImplementation();
+  store.getDocument.mockImplementation(async name => { if (name.endsWith('a-broken')) throw new Error('broken'); return read(name); });
+  await expect(cleanupClosedHouseholds(store, {now})).rejects.toThrow('broken');
+  expect(documents.has('households/old')).toBe(false);
+  expect(documents.has('households/a-broken')).toBe(true);
 });

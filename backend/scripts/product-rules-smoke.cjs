@@ -62,7 +62,7 @@ function makeClient(base, token, project) {
         fields: encodeFields(data),
       };
       const write = {update};
-      if (/^expenses\/[^/]+$/.test(path) && !data.createdAt && !maskFields) {
+      if (/^(expenses|contractChecks)\/[^/]+$/.test(path) && !data.createdAt && !maskFields) {
         write.updateTransforms = [{fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME'}];
       }
       if (/^listings\/[^/]+$/.test(path)) {
@@ -453,12 +453,17 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientB.get(`users/${studentA.uid}/private/photo`), 'Stranger reads Student A photo');
 
   console.log('3. Testing Contract Checks Privacy (ADR-0005)...');
-  await assertPermitted(
-    clientA.set(`contractChecks/cc_${nonce}`, {uid: studentA.uid, summary: 'OK'}),
-    'Student A creates contract check'
-  );
+  const contractCheck = {checkId: `cc_${nonce}`, uid: studentA.uid, summary: 'OK', aiGenerated: true,
+    flags: [{level: 'ok', clause: '1. Parties', text: 'A usual clause.'}], deleteAfter: new Date(Date.now() + 30 * 86400000)};
+  await assertDenied(clientA.set(`contractChecks/cc_${nonce}`, contractCheck), 'Student A writes a result of their own');
+  await assertPermitted(admin.set(`contractChecks/cc_${nonce}`, {...contractCheck, createdAt: new Date()}), 'The server saves a result for Student A');
+  await assertDenied(clientA.set(`contractChecks/cc_${nonce}`, {summary: 'Nothing to worry about.'}, ['summary']), 'Student A changes a saved result');
   await assertPermitted(clientA.get(`contractChecks/cc_${nonce}`), 'Student A reads own contract check');
-  await assertDenied(clientB.get(`contractChecks/cc_${nonce}`), 'Student B reads Student A contract check');
+  for (const [client, label] of [[clientB, 'Student B'], [clientUnverified, 'An unverified student']]) {
+    await assertDenied(client.get(`contractChecks/cc_${nonce}`), `${label} reads Student A contract check`);
+    await assertDenied(client.delete(`contractChecks/cc_${nonce}`), `${label} deletes Student A contract check`);
+  }
+  await assertPermitted(clientA.delete(`contractChecks/cc_${nonce}`), 'Student A deletes own contract check');
 
   console.log('3b. Testing Unit Evaluation privacy and ownership...');
   const evaluationId = `evaluation_${nonce}`;
@@ -521,7 +526,15 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientC.delete(`unitEvaluations/${evaluationId}`), 'Nonmember cannot delete Unit Evaluation');
   await assertPermitted(clientA.set(`unitEvaluations/${evaluationId}`,
     {buildingName: 'Fictional Building A, edited'}, ['buildingName']), 'Creator edits own Unit Evaluation');
+  const target = (client, id, evalId) => client.set(`groups/${id}`, {targetEvalId: evalId}, ['targetEvalId']);
+  const secondGroupId = `target_group_${nonce}`;
+  await assertPermitted(clientA.set(`groups/${secondGroupId}`, {createdByUid: studentA.uid, memberUids: [studentA.uid], targetEvalId: null}), 'Member creates a Group without a target');
+  await assertPermitted(target(clientA, secondGroupId, evaluationId), 'Member targets an existing Evaluation');
+  await assertDenied(target(clientA, secondGroupId, `gone_${nonce}`), 'Member targets an Evaluation that does not exist');
+  await assertDenied(clientA.set(`groups/new_${nonce}`, {createdByUid: studentA.uid, memberUids: [studentA.uid], targetEvalId: `gone_${nonce}`}), 'Member creates a Group for an Evaluation that does not exist');
   await assertPermitted(clientA.delete(`unitEvaluations/${evaluationId}`), 'Creator deletes own Unit Evaluation');
+  await assertPermitted(clientA.set(`groups/${secondGroupId}`, {name: 'Fictional group'}, ['name']), 'Member edits a Group whose Evaluation is gone');
+  await assertPermitted(target(clientA, secondGroupId, null), 'Member clears the target');
 
   console.log('4. Testing Connection Unlocking Privacy (ADR-0007) and Connected Chats...');
   const pairId = studentA.uid < studentB.uid ? `${studentA.uid}_${studentB.uid}` : `${studentB.uid}_${studentA.uid}`;
@@ -588,7 +601,15 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientC.get(`chats/${chatId}`), 'Stranger C reads chat');
 
   // Participant ends connection
-  await assertPermitted(clientA.set(`connections/${pairId}`, {status: 'ended'}, ['status']), 'Participant ends connection');
+  await assertDenied(clientA.set(`connections/${pairId}`, {status: 'ended'}, ['status']), 'Participant ends connection without an end time');
+  await assertDenied(clientA.set(`connections/${pairId}`, {status: 'ended', endedAt: new Date('2020-01-01T00:00:00Z')}, ['status', 'endedAt']), 'Participant ends connection with a time of their own');
+  await assertPermitted(clientA.commit([{update: {name: `${chatPrefix}/connections/${pairId}`, fields: encodeFields({status: 'ended'})},
+    updateMask: {fieldPaths: ['status']}, updateTransforms: stamp(['endedAt'])}]), 'Participant ends connection');
+  // A second end would restart the 30 days after which the chat is deleted.
+  for (const [client, who] of [[clientA, 'The same participant'], [clientB, 'The other participant']]) {
+    await assertDenied(client.commit([{update: {name: `${chatPrefix}/connections/${pairId}`, fields: encodeFields({status: 'ended'})},
+      updateMask: {fieldPaths: ['status']}, updateTransforms: stamp(['endedAt'])}]), `${who} ends an ended connection again`);
+  }
   await assertDenied(clientC.set(`connections/${pairId}`, {status: 'ended'}, ['status']), 'Stranger ends connection');
 
   console.log('5. Testing Listing Requests & Location Privacy...');
@@ -746,9 +767,8 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientA.commit([roomWrite(draftRoomId, {priceSen: 100001}, false)]), 'Room price above the Unit rent');
   await assertDenied(clientB.commit([roomWrite(draftRoomId, {priceSen: 1}, false)]), 'Stranger changes a Room price');
   const activeRoomId = `room_active_${nonce}`;
-  await assertPermitted(clientA.commit([roomWrite(activeRoomId,
-    {roomId: activeRoomId, listingId, type: 'small', priceSen: 30000, status: 'occupied', occupiedByUid: studentA.uid}, true)]),
-  'Host adds an occupied Room to a published Listing');
+  await assertPermitted(admin.set(`rooms/${activeRoomId}`, {roomId: activeRoomId, listingId, type: 'small', priceSen: 30000,
+    status: 'occupied', occupiedByUid: studentA.uid, createdAt: new Date(0), updatedAt: new Date(0)}), 'Seed an occupied Room of a published Listing');
   await assertPermitted(clientB.get(`rooms/${activeRoomId}`), 'Student reads a published Room price');
   await assertDenied(clientUnverified.get(`rooms/${activeRoomId}`), 'Unverified student reads a Room');
   const roomQuery = (token, id) => fetch(`${base}:runQuery`, {method: 'POST',
