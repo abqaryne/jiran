@@ -617,3 +617,63 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** No live provider call, new score or PR merge.
+
+## 2026-12-24 · E3.5 · English and Malay rent limits
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** E3.5 · English and Malay rent limits
+- **Prompts (exact):**
+  > do everything for me
+
+- **Output used:** Revised the search instructions based on four incorrect filter sets in the original E8.5 run. Added mocked request tests.
+- **How it was tested or checked:** Compared the recorded misses with the system text. Tests inspect the request and returned filter bounds.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** No provider call. The historical accuracy does not measure this change.
+
+## 2026-12-24 · E8.2 · Independent clause review
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6), independent review by GPT-6.3 Astra (high)
+- **Task:** E8.2 · Independent clause review
+- **Prompts (exact):**
+  > you review e8.2 and e8.5 for me also
+
+  > for review use smarter agent
+
+- **Output used:** Added docs/research/contract-reference-review.md and linked the review from the task.
+- **How it was tested or checked:** Compared the independent classifications to the original 15 Red flag, 14 Check and 63 OK labels. Read the 11 disputed clauses against their original text.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** AI review only. No changes to original references or scores.
+
+## 2026-12-24 · E8.5 · Review 50 search references
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6), independent review by GPT-6.3 Astra (high)
+- **Task:** E8.5 · Review 50 search references
+- **Prompts (exact):**
+  > you review e8.2 and e8.5 for me also
+
+  > for review use smarter agent
+
+- **Output used:** Documented the limitations of the closest available filters in docs/research/ai-evaluation.md.
+- **How it was tested or checked:** Derived filters from the 50 requests before seeing the key. Compared the key and saved responses, then ran the offline report and ratings commands.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** 44/50 on the original run. Zero complete raters. No human approval or new provider run.
+
+## 2026-12-24 · E8.5 · Align the two report evaluations with ADR-0011
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** E8.5 · Align the two report evaluations with ADR-0011
+- **Prompts (exact):**
+  > read pr #107 comment
+
+- **Output used:** Applied the subsequent #111 decision. Removed the Match rating request and updated the evaluation tables, launch checklist and report draft.
+- **How it was tested or checked:** Checked the new main branch, report word count and both offline evaluations.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** Archived experimental responses remain available. No new student data collected.

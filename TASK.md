@@ -91,7 +91,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E3.2](TASKS/E3/E3.2.md) | E3 - Find a Room flow | inprogress | ui / logic | Gathan | 3 Dec | Filters; Room rent budget and one-way travel time |
 | [E3.3](TASKS/E3/E3.3.md) | E3 - Find a Room flow | qa | api / logic | Aaron | start now, due 29 Nov | Per-trip commute modes and basic transit instructions; most fares wait for assumptions #3 to #5 |
 | [E3.4](TASKS/E3/E3.4.md) | E3 - Find a Room flow | inprogress | logic / ui | Aaron | 4 Dec | One-way estimate: server, cache and app data built; deployed (23 Dec 2026); Ary removed the travel time from the card, the line on the card still has to go (Ary); a live estimate is not verified |
-| [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search (E3.2 filters checked, survey requests pending) |
+| [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search (budget instructions revised, survey requests pending) |
 | [E4.1](TASKS/E4/E4.1.md) | E4 - Room Details flow | qa | ui | Ary | 4 Dec | Room details; rent separate from per-trip commute |
 | [E4.2](TASKS/E4/E4.2.md) | E4 - Room Details flow | inprogress | ui | Ary | 7 Dec | Card on Room details built with sample data; waits for Aaron's endpoint and instructions |
 | [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | qa | ui / rules | Ary | 7 Dec | Send a request to the Host; sheet built, opens from Room details (E4.1) |
@@ -102,7 +102,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | inreview | notification | Gathan | 13 Dec | Notifications (Row 1 in open PR; merge pending) |
 | [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | qa | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
 | [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function and the server route that writes the Matches: built and deployed (23 Dec 2026), not merged; server key set (24 Dec 2026), not verified with a signed-in student; survey weights pending |
-| [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | inprogress | ai | Ilham | 10 Dec | Match reasons (Android display built, rule sentences for launch, ratings pending) |
+| [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | inprogress | ai | Ilham | 10 Dec | Match reasons (Android display built, rule sentences for launch, ratings dropped) |
 | [E6.4](TASKS/E6/E6.4.md) | E6 - Match flow | qa | ui | Ary | 11 Dec | Match list, match profile and connect |
 | [E7.1](TASKS/E7/E7.1.md) | E7 - Household flow (Unit tab) | inreview | logic | Dafi | start now, due 29 Nov | Balance and settle-up logic |
 | [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules; Row 1 merged with [PR #22](https://github.com/abqaryne/jiran/pull/22) (8 Dec 2026); Aaron's nightly cleanup built, not deployed; Dafi Row 2 pending |
@@ -111,10 +111,10 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E7.5](TASKS/E7/E7.5.md) | E7 - Household flow (Unit tab) | inprogress | logic / ui | Aly | 13 Dec | Recurring chores |
 | [E7.6](TASKS/E7/E7.6.md) | E7 - Household flow (Unit tab) | inprogress | logic / ui | Aly | 13 Dec | House rules |
 | [E8.1](TASKS/E8/E8.1.md) | E8 - Private Contract Check flow | inprogress | ai / process | Ilham | 8 Nov | Choose and set up the AI provider (18 references accepted by Ilham, two confirmed by Ary, Worker secret and review pending) |
-| [E8.2](TASKS/E8/E8.2.md) | E8 - Private Contract Check flow | inprogress | ai | Ilham | 13 Dec | Sample agreements and the contract function (10 samples scored); Worker route for PDF and photo connected to the app and deployed (24 Dec 2026), in main via #98, no live check yet |
+| [E8.2](TASKS/E8/E8.2.md) | E8 - Private Contract Check flow | inprogress | ai | Ilham | 13 Dec | Sample agreements and the contract function (10 samples scored, 11 clause labels flagged for human review); Worker route for PDF and photo connected to the app and deployed (24 Dec 2026), in main via #98, no live check yet |
 | [E8.3](TASKS/E8/E8.3.md) | E8 - Private Contract Check flow | inprogress | ui / rules | Ilham | 20 Dec | Upload and result screens (failure and privacy fixes on branch, rows 1 and 4 and live verification pending) |
 | [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | inprogress | ai / ui | Ilham | 20 Dec | AI labels, reporting and local note recovery (rule-only Match writer) |
-| [E8.5](TASKS/E8/E8.5.md) | E8 - Private Contract Check flow | inprogress | ai / research | Ilham | 20 Dec | AI evaluation for the report ([tables](docs/team/ilham/e8.5-report.md) ready, reference review and ratings pending) |
+| [E8.5](TASKS/E8/E8.5.md) | E8 - Private Contract Check flow | inprogress | ai / research | Ilham | 20 Dec | AI evaluation for the report ([tables](docs/team/ilham/e8.5-report.md) ready, AI review recorded, human reference checks pending) |
 | [E9.1](TASKS/E9/E9.1.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / logic | Gathan | 17 Dec | Evaluate any unit; Gathan Row 1 implementation recorded, Ary Row 2 remains pending |
 | [E9.2](TASKS/E9/E9.2.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / persistence | Ary | 19 Dec | Group screens built with sample data; saving waits for Gathan's `groups` fields and the code function |
 | [E9.3](TASKS/E9/E9.3.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui | Ary | 20 Dec | Compare Units; Room prices and separate per-trip commute |

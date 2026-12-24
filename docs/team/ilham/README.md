@@ -37,14 +37,13 @@
 - The compatibility score and CO2 are computed by code, never by the AI
 - All AI calls run in Cloud Functions
 - AI gives advice; the user always confirms
-- If the AI is down, the app degrades gracefully (manual filters, rule-based reasons, a "try again")
+- If the AI is down, the app degrades gracefully (manual filters or a contract retry)
 
 ## Evaluation (for the report)
 | Feature | Test set | Target |
 |---|---|---|
 | Plain-language search | 50 requests | At least 90% converted to the correct filters |
 | Contract checker | 10 agreements with known problem clauses | Report flags found and false alarms |
-| Match reasons | User testing, 5-point scale | Report the mean |
 
 ## Your parts in the graded deliverables
 - **Video:** the AI features in the demo, 20 s on the AI data flow in segment 4
