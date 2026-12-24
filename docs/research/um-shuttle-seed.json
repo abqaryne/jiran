@@ -16,7 +16,8 @@
     "end": "14:30",
     "reason": "Lunch, Zohor and Friday Prayer"
   },
-  "fareVerified": false,
+  "fareSen": 0,
+  "fareSource": "https://ebook.um.edu.my/MRC/Brochures/YURAN_UG_INTERNATIONAL/files/basic-html/page19.html (campus shuttle); off-campus routes: Ary, UM student, 24 Dec 2026",
   "isLive": false,
   "routes": [
     {

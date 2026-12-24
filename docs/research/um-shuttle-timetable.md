@@ -15,7 +15,8 @@
   - Mid-Semester Break, Semester Break & Study Week
 - **Daily service break (Lunch, Zohor & Friday Prayer):** **12:30 – 14:30** (`12.30 pm - 2.30 pm`).
 - **Schedule precision:** All times are **scheduled** (`* Bus schedule depends on traffic situations`), never live tracking.
-- **Fare & parking gap:** The official schedule PDF and route diagram do **not** state whether the shuttle is free for all students or list UM student parking tariffs. Both remain **unverified** until confirmed by email to `eshuttlebus@um.edu.my` / UM Auxiliary Police (`smart.um.edu.my`).
+- **Fare (24 Dec 2026):** free. The schedule PDF prints no fare; the [UM student booklet, p. 19](https://ebook.um.edu.my/MRC/Brochures/YURAN_UG_INTERNATIONAL/files/basic-html/page19.html) says the University runs a free campus shuttle during the study semester. The booklet does not name the off-campus routes (C, C1, D, E); Ary (UM student) confirms they are free too.
+- **Parking (24 Dec 2026):** no per-visit fee for students (Ary). A student vehicle sticker costs RM3.00 and is valid for one year ([UM Registrar](https://registrar.um.edu.my/news/security-info); the page has no date, so the price may have changed).
 
 ---
 
@@ -61,11 +62,11 @@
 
 ## 4. Example One-Way Route Estimates (for Leaving Now / Scheduled Reference)
 
-All figures below are **estimates** derived from the scheduled loop/leg durations in the JPPHB PDF above (no live traffic, no pickup/transfer walking measured). Per PRD Module 4, fares are shown as **unavailable** until UM confirms shuttle fare/eligibility in writing.
+All figures below are **estimates** derived from the scheduled loop/leg durations in the JPPHB PDF above (no live traffic, no pickup/transfer walking measured). The fare is for the shuttle leg only; see section 1 for its source.
 
 | Example Route | Origin Area → Destination | Shuttle Leg(s) | Estimated One-Way In-Vehicle Time | Estimated One-Way Fare | Source & Notes |
 |---|---|---|---|---|---|
-| **E1** | Pantai Permai (PP) → Faculty of Engineering (F. Eng) | Route C (PP → Bangsar South → F. Eng) | **~15–25 min (estimate)** (full PP→PP loop is 25 min scheduled) | Unavailable (pending UM confirmation) | JPPHB Route C schedule & diagram; excludes Kondo Rakyat & Pantai Hill Park |
-| **E2** | Bangsar South → UM Central (UMS) | Route C (Bangsar South → F. Eng → UMS) | **~10–25 min (estimate)** (full UMS→UMS loop is 25 min scheduled) | Unavailable (pending UM confirmation) | JPPHB Route C schedule & diagram; Mon–Fri except 12:30–14:30 break |
-| **E3** | International House (IH) → UM Central (UMS) | Route D (IH → Rapid Stop 1–5 → 13 RC → UMS) | **~30 min (estimate)** (scheduled 30 min; 09:00/09:30 trips list 10:00 arrival) | Unavailable (pending UM confirmation) | JPPHB Route D schedule & diagram |
-| **E4** | KK9 (Tun Syed Zahiruddin RC) → UM Central (UMS) | Route E (KK9 → UMS) | **~20 min (estimate)** (scheduled 20 min) | Unavailable (pending UM confirmation) | JPPHB Route E schedule & diagram |
+| **E1** | Pantai Permai (PP) → Faculty of Engineering (F. Eng) | Route C (PP → Bangsar South → F. Eng) | **~15–25 min (estimate)** (full PP→PP loop is 25 min scheduled) | RM0 (free shuttle) | JPPHB Route C schedule & diagram; excludes Kondo Rakyat & Pantai Hill Park |
+| **E2** | Bangsar South → UM Central (UMS) | Route C (Bangsar South → F. Eng → UMS) | **~10–25 min (estimate)** (full UMS→UMS loop is 25 min scheduled) | RM0 (free shuttle) | JPPHB Route C schedule & diagram; Mon–Fri except 12:30–14:30 break |
+| **E3** | International House (IH) → UM Central (UMS) | Route D (IH → Rapid Stop 1–5 → 13 RC → UMS) | **~30 min (estimate)** (scheduled 30 min; 09:00/09:30 trips list 10:00 arrival) | RM0 (free shuttle) | JPPHB Route D schedule & diagram |
+| **E4** | KK9 (Tun Syed Zahiruddin RC) → UM Central (UMS) | Route E (KK9 → UMS) | **~20 min (estimate)** (scheduled 20 min) | RM0 (free shuttle) | JPPHB Route E schedule & diagram |
