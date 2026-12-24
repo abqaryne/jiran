@@ -987,6 +987,12 @@ async function checkProductRules({authBase, firestoreHost, project}) {
 
   await assertPermitted(clientB.get(`users/${studentA.uid}/private/timetable`), 'Co-household member B reads timetable');
   await assertPermitted(clientB.get(`users/${studentA.uid}/private/photo`), 'Co-household member B reads photo');
+  // Ary, 24 Dec 2026: the phone switch also applies inside the Household.
+  const sharePhone = on => clientA.set(`users/${studentA.uid}/private/profile`, {privacy: {showPhoneToConnections: on}}, ['privacy.showPhoneToConnections']);
+  await assertPermitted(sharePhone(false), 'Household member A turns the phone switch off');
+  await assertDenied(clientB.get(`users/${studentA.uid}/private/phone`), 'Co-household member B reads phone while it is hidden');
+  await assertPermitted(sharePhone(true), 'Household member A turns the phone switch on');
+  await assertPermitted(clientB.get(`users/${studentA.uid}/private/phone`), 'Co-household member B reads phone while it is shared');
   await assertDenied(clientC.get(`users/${studentA.uid}/private/timetable`), 'Non-household member C reads timetable');
 
   await checkT23AccessMatrix({

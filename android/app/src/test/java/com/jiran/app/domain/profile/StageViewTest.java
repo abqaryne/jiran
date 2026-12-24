@@ -44,8 +44,9 @@ public final class StageViewTest {
         assertTrue(shown(Stage.CONNECTION, profile("", false)).contains(Item.FIRST_NAME));
     }
 
-    @Test public void housematesSeeASavedNumberAndNobodySeesTheBudget() {
-        assertTrue(shown(Stage.HOUSEHOLD, profile("0123456789", false)).contains(Item.PHONE));
+    @Test public void housematesSeeTheNumberOnlyWhileItIsSharedAndNobodySeesTheBudget() {
+        assertFalse(shown(Stage.HOUSEHOLD, profile("0123456789", false)).contains(Item.PHONE));
+        assertTrue(shown(Stage.HOUSEHOLD, profile("0123456789", true)).contains(Item.PHONE));
         for (Stage stage : Stage.values()) {
             assertFalse(shown(stage, profile("0123456789", true)).contains(Item.BUDGET));
         }

@@ -124,10 +124,9 @@ service cloud.firestore {
       }
 
       match /private/phone {
-        // Phone: owner, co-household member, or active connection with opt-in toggle enabled
+        // Phone: owner, or an active connection or co-household member while the owner shares it
         allow read: if isOwner(uid)
-          || isCoHouseholdMember(uid)
-          || (hasActiveConnection(uid) && targetAllowsPhoneToConnections(uid));
+          || (targetAllowsPhoneToConnections(uid) && (hasActiveConnection(uid) || isCoHouseholdMember(uid)));
         allow create, update: if isOwner(uid);
         allow delete: if false;
       }
