@@ -2,7 +2,8 @@ const {webcrypto} = require('node:crypto');
 const {createListingWorker} = require('../../worker/listings');
 
 const env = {MODE: 'production', FIREBASE_PROJECT_ID: 'jiran-mad', CLOUDINARY_CLOUD_NAME: 'fixture-cloud',
-  CLOUDINARY_API_KEY: 'fake-key', CLOUDINARY_API_SECRET: 'fake-secret', CLOUDINARY_UPLOAD_PRESET: 'fixture'};
+  CLOUDINARY_API_KEY: 'fake-key', CLOUDINARY_API_SECRET: 'fake-secret', CLOUDINARY_UPLOAD_PRESET: 'fixture',
+  PHOTO_LIMITER: {limit: async () => ({success: true})}};
 const token = `fake.${Buffer.from(JSON.stringify({sub: 'host'})).toString('base64url')}.fake`;
 const headers = {authorization: `Bearer ${token}`, 'content-type': 'image/jpeg'};
 const photoRequest = () => new Request('https://worker.example/listings/listing-1/photos', {
@@ -106,4 +107,44 @@ test('local configuration refuses non-loopback requests', async () => {
   });
   expect(response.status).toBe(503);
   expect(fetchImpl).not.toHaveBeenCalled();
+});
+
+/** Cloudinary accepts everything; the database answers the save with `commit`. Returns the Cloudinary calls. */
+async function uploadWith(commit, destroy = async () => Response.json({result: 'ok'})) {
+  const provider = [];
+  const fetchImpl = async (url, options) => {
+    if (url.includes('cloudinary.com')) {
+      const id = options.body.get('public_id');
+      provider.push({action: url.split('/').pop(), id, fields: [...options.body.keys()].sort()});
+      if (url.endsWith('/destroy')) return destroy();
+      return Response.json({public_id: id, resource_type: 'image', format: 'jpg',
+        secure_url: `https://res.cloudinary.com/fixture-cloud/image/upload/v1/${id}.jpg`});
+    }
+    return url.endsWith(':commit') ? commit() : draftResponse();
+  };
+  const response = await createListingWorker({fetchImpl, cryptoApi: webcrypto}).fetch(photoRequest(), env);
+  return {status: response.status, provider};
+}
+test.each([400, 403, 409])('a photo is removed again when the database refuses it with %s', async status => {
+  const {provider} = await uploadWith(async () => new Response('', {status}));
+  expect(provider.map(call => call.action)).toEqual(['upload', 'destroy']);
+  expect(provider[1]).toEqual({action: 'destroy', id: provider[0].id, fields: ['api_key', 'public_id', 'signature', 'timestamp']});
+});
+test('a photo is kept when nobody knows whether it was saved', async () => {
+  for (const commit of [async () => new Response('', {status: 500}), async () => { throw new Error('timeout'); }]) {
+    const {status, provider} = await uploadWith(commit);
+    expect(status).toBe(503);
+    expect(provider.map(call => call.action)).toEqual(['upload']);
+  }
+});
+test('a failed removal does not change the answer', async () => {
+  expect((await uploadWith(async () => new Response('', {status: 409}), async () => { throw new Error('down'); })).status).toBe(503);
+});
+test('uploads are limited for each Host, and only after the draft was read', async () => {
+  const limit = jest.fn(async () => ({success: false}));
+  const fetchImpl = jest.fn(async () => draftResponse());
+  expect((await createListingWorker({fetchImpl}).fetch(photoRequest(), {...env, PHOTO_LIMITER: {limit}})).status).toBe(429);
+  expect(limit).toHaveBeenCalledWith({key: 'host'});
+  expect(fetchImpl).toHaveBeenCalledTimes(1);
+  expect((await createListingWorker({fetchImpl}).fetch(photoRequest(), {...env, PHOTO_LIMITER: undefined})).status).toBe(503);
 });

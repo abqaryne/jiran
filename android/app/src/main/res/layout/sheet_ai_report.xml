@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  E8.4 Report a wrong AI result (FR6.3), in the layout of "Report listing" (Figma 41:1191): title with close, which AI
+  result, the note, what not to type, and Send report. Writes one aiReports document. No hard length limit on the note,
+  so a long paste is never cut: the counter turns red and Send is disabled.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/spacing_16"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="@dimen/spacing_24">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="@string/ai_report_title"
+                android:textAppearance="@style/TextAppearance.Jiran.Section" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ai_report_close"
+                style="@style/Widget.Jiran.IconButton.Soft"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:contentDescription="@string/report_close"
+                app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_close" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8"
+            android:text="@string/ai_report_feature"
+            android:textAppearance="@style/TextAppearance.Jiran.Label" />
+
+        <RadioGroup
+            android:id="@+id/ai_report_features"
+                android:saveEnabled="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/ai_report_search"
+                android:saveEnabled="false"
+                style="@style/Widget.Jiran.ReportReason"
+                android:text="@string/ai_report_search" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/ai_report_match"
+                android:saveEnabled="false"
+                style="@style/Widget.Jiran.ReportReason"
+                android:text="@string/ai_report_match" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/ai_report_contract"
+                android:saveEnabled="false"
+                style="@style/Widget.Jiran.ReportReason"
+                android:text="@string/ai_report_contract" />
+        </RadioGroup>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/ai_report_note_layout"
+            style="@style/Widget.Jiran.TextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_16"
+            android:hint="@string/ai_report_note_hint"
+            app:counterEnabled="true"
+            app:counterMaxLength="500">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/ai_report_note"
+                style="@style/Widget.Jiran.TextInputEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:saveEnabled="false"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="5" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:text="@string/ai_report_privacy"
+            android:textAppearance="@style/TextAppearance.Jiran.Meta" />
+
+        <com.jiran.app.ui.common.InfoBannerView
+            android:id="@+id/ai_report_problem"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone"
+            app:bannerKind="danger" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ai_report_send"
+            style="@style/Widget.Jiran.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_20"
+            android:enabled="false"
+            android:text="@string/report_send" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ai_report_discard"
+            style="@style/Widget.Jiran.Button.Soft"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:text="@string/ai_report_discard"
+            android:visibility="gone" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

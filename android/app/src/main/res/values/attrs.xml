@@ -12,6 +12,14 @@
         <attr name="badgeIcon" format="reference" />
     </declare-styleable>
 
+    <declare-styleable name="AiLabelView">
+        <attr name="aiFeature" format="enum">
+            <enum name="search_filters" value="0" />
+            <enum name="match_reasons" value="1" />
+            <enum name="contract_check" value="2" />
+        </attr>
+    </declare-styleable>
+
     <declare-styleable name="AvatarView">
         <attr name="avatarSize" format="enum">
             <enum name="small" value="0" />

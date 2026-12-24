@@ -103,7 +103,7 @@ test('every evaluation has its jobs, and they fall back without a key', async ()
 
 test('the rating sheet shows both profiles and the reasons, marks rule-written items and asks for no name', () => {
   const {buildSheet} = require('../../scripts/rating-sheet.cjs');
-  const sheet = buildSheet(pairs, new Map(pairs.map(pair => [pair.item, 
+  const sheet = buildSheet(pairs, new Map(pairs.map(pair => [pair.item,
     {reasons: [`Reason for ${pair.item}.`], aiGenerated: pair.item !== 10}])));
   expect(sheet.match(/### Item /g)).toHaveLength(10);
   expect(sheet).toContain('| Usual sleep time | 23:00 | 22:30 |');

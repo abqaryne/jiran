@@ -50,6 +50,17 @@ public class SearchBarView extends MaterialCardView {
         return binding.searchInput;
     }
 
+    /** Turns the bar into a button that opens a search screen. The hint stays as its label. */
+    public void setOnOpen(OnClickListener listener) {
+        EditText input = binding.searchInput;
+        setContentDescription(input.getHint());
+        input.setFocusable(false);
+        input.setCursorVisible(false);
+        input.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        input.setOnClickListener(listener);
+        setOnClickListener(listener);
+    }
+
     public void setHint(CharSequence hint) {
         binding.searchInput.setHint(hint);
     }

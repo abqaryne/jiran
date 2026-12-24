@@ -103,7 +103,9 @@ async function checkListingLifecycleRules(ctx) {
   for (const [client, label] of [[requester, 'Requester'], [stranger, 'Stranger'], ...blocked]) {
     await assertDenied(update(client, roomPath, room(), {create: true}), `${label} creates Room in another Listing`);
   }
-  await assertPermitted(update(host, roomPath, room(), {create: true}), 'Host creates Room in published Listing');
+  // The Worker added up the prices when it published the Listing. No later write of a client may raise the total above the rent.
+  await assertDenied(update(host, roomPath, room(), {create: true}), 'Host adds a Room after publication');
+  await assertPermitted(admin.set(roomPath, {...room(), createdAt: new Date(1000), updatedAt: new Date(1000)}), 'Seed a Room published with the Listing');
   await assertPermitted(requester.get(roomPath), 'Student reads public Room');
   await assertPermitted(host.query('rooms', [['listingId', id]]), 'My listing Room query');
   for (const [client, label] of [[requester, 'Requester'], [stranger, 'Stranger'], ...blocked]) {
@@ -121,12 +123,20 @@ async function checkListingLifecycleRules(ctx) {
   await assertDenied(update(host, roomPath, {}, {mask: ['priceSen']}), 'Cannot delete Room price');
   await assertDenied(update(host, roomPath, {priceSen: 1, updatedAt: new Date(0)}, {timestamps: false}),
     'Room update needs server timestamp');
-  await assertPermitted(update(host, roomPath, {priceSen: 36000}), 'Host edits public Room price');
+  await assertDenied(update(host, roomPath, {priceSen: 35001}), 'Host raises a public Room price by one sen');
+  await assertDenied(update(host, path, {totalRentSen: 99999}), 'Host lowers the Unit rent under public Rooms');
+  await assertPermitted(update(host, roomPath, {priceSen: 34000}), 'Host lowers a public Room price');
+  await assertPermitted(update(host, roomPath, {type: 'medium'}), 'Host edits a public Room without a new price');
   const closeWrites = () => [write(roomPath, {status: 'occupied', occupiedByUid: requesterUid}),
     write(path, {status: 'closed'})];
   await assertDenied(stranger.commit(closeWrites()), 'Stranger cannot batch occupancy and closure');
+  await assertDenied(host.commit(closeWrites()), 'Host cannot name an occupant who has no accepted request');
+  await seedRequest('accepted');
+  // An earlier case ended this pair's Connection, which blocks a move-in (E5.3); start without one.
+  await assertPermitted(admin.delete(`connections/${[hostUid, requesterUid].sort().join('_')}`), 'Remove ended Connection');
   await assertPermitted(host.commit(closeWrites()), 'Host can atomically mark last Room occupied and close');
   await assertPermitted(update(host, path, {status: 'closed'}), 'Subtask 1 repeated close write allowed');
+  await assertPermitted(admin.delete(requestPath), 'Remove the accepted request fixture');
 
   console.log('5b-5. E2.3 request creation, transitions and privacy...');
   await seedListing();

@@ -22,6 +22,7 @@ import com.jiran.app.data.ConnectionGateway;
 import com.jiran.app.data.FirestoreChatRepository;
 import com.jiran.app.data.FirestoreRequestsRepository;
 import com.jiran.app.data.RequestsRepository;
+import com.jiran.app.data.WorkerConnectionGateway;
 import com.jiran.app.databinding.FragmentMessagesBinding;
 import com.jiran.app.databinding.ItemChatRowBinding;
 import com.jiran.app.databinding.ItemRequestReceivedBinding;
@@ -34,6 +35,7 @@ import com.jiran.app.ui.chat.ChatListViewModel;
 import com.jiran.app.ui.chat.ChatRows;
 import com.jiran.app.ui.common.InfoBannerView;
 import com.jiran.app.ui.common.JiranSnackbar;
+import com.jiran.app.ui.movein.MoveInCardFragment;
 import java.util.List;
 
 /**
@@ -49,11 +51,12 @@ public class MessagesFragment extends Fragment {
     private boolean leaving;
 
     protected RequestsRepository createRepository() { return new FirestoreRequestsRepository(); }
-    protected ConnectionGateway createGateway() { return new ConnectionGateway.Unavailable(); }
+    protected ConnectionGateway createGateway() { return new WorkerConnectionGateway(); }
     protected ChatRepository createChatRepository() { return new FirestoreChatRepository(); }
     protected void openChat(String chatId) {
         NavHostFragment.findNavController(this).navigate(R.id.chatFragment, ChatFragment.args(chatId));
     }
+    protected MoveInCardFragment createMoveInCard() { return new MoveInCardFragment(); }
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
     protected void openRequest(String id) {
         Bundle args = new Bundle();
@@ -89,6 +92,9 @@ public class MessagesFragment extends Fragment {
     }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        if (getChildFragmentManager().findFragmentById(R.id.messages_move_in) == null) {
+            getChildFragmentManager().beginTransaction().add(R.id.messages_move_in, createMoveInCard()).commit();
+        }
         binding.messagesBack.setOnClickListener(button -> closeScreen());
         binding.messagesTabChats.setOnClickListener(tab -> selectTab(false));
         binding.messagesTabRequests.setOnClickListener(tab -> selectTab(true));
