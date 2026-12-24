@@ -20,7 +20,20 @@ public final class FirestoreAiReportRepository implements AiReportRepository {
 
     private final Handler main = new Handler(Looper.getMainLooper());
 
+    @Override public String account() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        return user != null && user.isEmailVerified() ? user.getUid() : null;
+    }
+
+    @Override public String newId() {
+        return FirebaseFirestore.getInstance().collection("aiReports").document().getId();
+    }
+
     @Override public void send(AiReport report, Callback callback) {
+        submit(newId(), report, callback);
+    }
+
+    @Override public void submit(String id, AiReport report, Callback callback) {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null || !user.isEmailVerified()) {
             callback.failed(Problem.SIGN_IN);
@@ -33,7 +46,7 @@ public final class FirestoreAiReportRepository implements AiReportRepository {
         data.put("createdAt", FieldValue.serverTimestamp());
         Runnable queued = callback::queued;
         main.postDelayed(queued, QUEUED_AFTER_MS);
-        FirebaseFirestore.getInstance().collection("aiReports").document().set(data)
+        FirebaseFirestore.getInstance().collection("aiReports").document(id).set(data)
                 .addOnSuccessListener(ignored -> {
                     main.removeCallbacks(queued);
                     callback.sent();

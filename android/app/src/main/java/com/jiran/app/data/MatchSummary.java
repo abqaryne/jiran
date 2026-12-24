@@ -81,7 +81,6 @@ public final class MatchSummary {
         public final String status;
         public final Integer scoreBasisPoints;
         public final List<String> missingFactors;
-        public final List<Integer> overlappingClassDays;
         public final List<Factor> factors;
         public final List<Reason> reasons;
 
@@ -125,17 +124,6 @@ public final class MatchSummary {
                 require("insufficient_data".equals(status) && !missing.isEmpty()
                         && scoreBasisPoints == null && raw.get("score") == null);
             }
-            require(raw.containsKey("overlappingClassDays"));
-            List<Integer> days = null;
-            if (raw.get("overlappingClassDays") != null) {
-                days = new ArrayList<>();
-                for (Object value : list(raw.get("overlappingClassDays"), 7)) {
-                    int day = integer(value, 7);
-                    require(day >= 1 && !days.contains(day));
-                    days.add(day);
-                }
-            }
-            overlappingClassDays = days == null ? null : Collections.unmodifiableList(days);
             List<Reason> parsedReasons = new ArrayList<>();
             for (Object value : list(raw.get("reasons"), 7)) {
                 Reason reason = new Reason(map(value));

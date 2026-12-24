@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import com.jiran.app.data.ProfileRepository;
+import com.jiran.app.domain.profile.OwnProfile;
 import com.jiran.app.domain.profile.ProfileCheck;
 import com.jiran.app.domain.profile.ProfileCheck.Problem;
 import com.jiran.app.domain.profile.Ringgit;
@@ -50,6 +51,9 @@ public class ProfileSetupViewModel extends ViewModel {
     private final MutableLiveData<State> state = new MutableLiveData<>(State.LOADING);
     private final MutableLiveData<FieldProblems> fieldProblems = new MutableLiveData<>();
 
+    /** E10.1: set only when an existing profile is edited; the first two steps then start filled in. */
+    private final MutableLiveData<OwnProfile> saved = new MutableLiveData<>();
+
     public ProfileSetupViewModel(ProfileRepository repository) {
         this.repository = repository;
     }
@@ -66,8 +70,12 @@ public class ProfileSetupViewModel extends ViewModel {
         return fieldProblems;
     }
 
-    /** The name from sign-up; step 1 asks for it only when this is empty. */
+    /** The saved name while editing, else the name from sign-up; step 1 asks for it only when this is empty. */
     public String signUpName() {
+        OwnProfile profile = saved.getValue();
+        if (profile != null && !profile.fullName.isEmpty()) {
+            return profile.fullName;
+        }
         return repository.signUpName();
     }
 
@@ -92,6 +100,32 @@ public class ProfileSetupViewModel extends ViewModel {
         });
     }
 
+    /** The profile being edited, or null during first setup. */
+    public LiveData<OwnProfile> saved() {
+        return saved;
+    }
+
+    /** E10.1 Edit profile: the same steps 1 and 2, filled in. Privacy has its own screen. */
+    public void startEditing() {
+        state.setValue(State.LOADING);
+        repository.loadOwn(new ProfileRepository.OwnCallback() {
+            @Override
+            public void onLoaded(OwnProfile profile) {
+                saved.setValue(profile);
+                state.setValue(State.IDLE);
+            }
+
+            @Override
+            public void onError(ProfileRepository.Problem problem) {
+                state.setValue(stateFor(problem));
+            }
+        });
+    }
+
+    private int lastStep() {
+        return saved.getValue() == null ? SetupProgress.STEPS : 2;
+    }
+
     /** Step 1. {@code fullName} is the sign-up name, or what the student typed when that is missing. */
     public void submitBasics(String fullName, String gender, String faculty, Integer year) {
         if (busy()) {
@@ -102,6 +136,11 @@ public class ProfileSetupViewModel extends ViewModel {
                 ProfileCheck.year(year), Problem.NONE, Problem.NONE);
         fieldProblems.setValue(check);
         if (check.isValid()) {
+            OwnProfile before = saved.getValue();
+            if (before != null) {
+                // Keeps step 1 right when the student comes back to it from step 2.
+                saved.setValue(before.withBasics(fullName, gender, faculty, year));
+            }
             save(next -> repository.saveBasics(fullName, gender, faculty, year, next));
         }
     }
@@ -163,7 +202,7 @@ public class ProfileSetupViewModel extends ViewModel {
             @Override
             public void onSaved() {
                 int current = step.getValue() == null ? 1 : step.getValue();
-                if (current >= SetupProgress.STEPS) {
+                if (current >= lastStep()) {
                     state.setValue(State.DONE);
                 } else {
                     fieldProblems.setValue(null);

@@ -18,6 +18,7 @@ import com.jiran.app.data.FirestoreMatchListRepository;
 import com.jiran.app.data.FirestoreMatchProfileRepository;
 import com.jiran.app.data.MatchListRepository;
 import com.jiran.app.data.MatchProfileRepository;
+import com.jiran.app.data.MatchScores;
 import com.jiran.app.databinding.FragmentMatchBinding;
 import com.jiran.app.databinding.ItemMatchCardBinding;
 import com.jiran.app.domain.match.MatchAnswers;
@@ -134,7 +135,7 @@ public class MatchFragment extends Fragment {
         binding.matchQuestionsCard.setVisibility(complete ? View.GONE : View.VISIBLE);
         binding.matchFactFormula.setVisibility(complete ? View.GONE : View.VISIBLE);
         binding.matchFactInitials.setVisibility(complete ? View.GONE : View.VISIBLE);
-        if (first) { model.load(); }
+        if (MatchScores.takeChanged() || first) { model.load(); }
     }
 
     private void renderList() {
@@ -186,10 +187,7 @@ public class MatchFragment extends Fragment {
         card.matchCardScore.setTextAppearance(score == null ? R.style.TextAppearance_Jiran_Label
                 : R.style.TextAppearance_Jiran_Headline);
         card.matchCardScoreLabel.setVisibility(score == null ? View.GONE : View.VISIBLE);
-        for (MatchCandidate.Reason reason : MatchText.cardReasons(match)) {
-            MatchUi.addReason(card.matchCardReasons, reason);
-        }
-        card.matchCardReasons.setVisibility(match.reasons.isEmpty() ? View.GONE : View.VISIBLE);
+        MatchUi.bindReasons(this, card.matchCardReasons, match, true);
         card.matchCardOpen.setContentDescription((score == null ? getString(R.string.match_score_none_a11y, initials)
                 : getString(R.string.match_score_a11y, initials, score)) + ". " + getString(R.string.match_card_open));
         card.matchCardOpen.setOnClickListener(row -> openProfile(match.matchId));

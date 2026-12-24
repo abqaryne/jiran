@@ -22,6 +22,12 @@
         android:name="com.jiran.app.ui.home.HomeFragment"
         android:label="@string/home_title"
         tools:layout="@layout/fragment_placeholder" />
+    <fragment android:id="@+id/profileFragment"
+        android:name="com.jiran.app.ui.profile.ProfileFragment"
+        android:label="@string/own_profile_title" />
+    <fragment android:id="@+id/privacyFragment"
+        android:name="com.jiran.app.ui.profile.PrivacyFragment"
+        android:label="@string/privacy_title" />
     <fragment
         android:id="@+id/roomsFragment"
         android:name="com.jiran.app.ui.rooms.RoomsFragment"
@@ -61,6 +67,10 @@
         android:label="@string/chat_title_fallback">
         <argument android:name="chatId" app:argType="string" />
     </fragment>
+    <fragment android:id="@+id/moveInFragment"
+        android:name="com.jiran.app.ui.movein.MoveInFragment"
+        android:label="@string/move_in_confirm"
+        tools:layout="@layout/fragment_move_in" />
     <fragment android:id="@+id/matchQuestionsFragment"
         android:name="com.jiran.app.ui.match.MatchQuestionsFragment"
         android:label="@string/match_questions_title" />
