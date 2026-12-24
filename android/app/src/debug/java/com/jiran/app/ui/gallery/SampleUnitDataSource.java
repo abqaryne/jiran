@@ -91,4 +91,15 @@ final class SampleUnitDataSource implements UnitDataSource {
         expenses.removeIf(old -> old.expenseId.equals(expenseId));
         callback.onSuccess(null);
     }
+
+    @Override public void closeHousehold(String householdId, Callback<Void> callback) {
+        household.status = "closed";
+        callback.onSuccess(null);
+    }
+
+    /** Any code of the right shape opens the same fictional Household. */
+    @Override public void redeemInviteCode(String inviteCode, Callback<String> callback) {
+        moveIn("Fictional Sample Residence");
+        callback.onSuccess(household.householdId);
+    }
 }
