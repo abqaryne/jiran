@@ -4,7 +4,7 @@ Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single co
 
 | Path | Transport | State |
 |---|---|---|
-| Production: `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit`, `/commute/unit/transit-route`, `/connections`, `/notifications`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
+| Production: `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit`, `/commute/unit/transit-route`, `/connections`, `/notifications`, `/groups`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
 | `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
 | `parseSearchRequest` and `checkContract` | Worker routes `/search-request` and `/contract-checks` | Search awaits deployment review. Contract results are written only by the Worker. |
 | `explainMatch`, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
@@ -239,6 +239,33 @@ Response `{"pairId":"<uidA>_<uidB>","status":"active"}`; the chat has the same I
 
 Every fact is read with the caller's own token, so Rules prove who asks. Only the final create uses the server key (Worker secret
 `FIREBASE_SERVICE_ACCOUNT`), with a precondition that it cannot overwrite. The combined field `matches.status` is not changed.
+
+## `POST /groups` of the `jiran-api` Worker, FR3.3 (E9.2, built 25 Dec 2026, not deployed)
+
+The server alone decides who is in a Group. Code: `backend/worker/groups.js`. The app does not call it yet.
+
+| Body | Who | Response |
+|---|---|---|
+| `{"action":"create","name":"","maxMembers":4}` | a student in no Group | `{"groupId","inviteCode","inviteExpiresAt"}` |
+| `{"action":"newCode","groupId"}` | creator | the same; the old code stops working |
+| `{"action":"join","code":"ABC123"}` | a student in no Group | `{"groupId","createdByUid"}`; repeating it changes nothing |
+| `{"action":"answer","groupId","uid","accept":true}` | creator | `{"groupId"}` |
+| `{"action":"leave","groupId"}` | member | `{"groupId","dissolved"}` |
+
+| HTTP | `error` | When |
+|---|---|---|
+| 400 / 401 | `invalid-request` / `authentication-required` | Wrong body / no valid token |
+| 403 | `um-student-required`, `access-denied` | No verified UM student email / not a member, or not the creator |
+| 404 | `wrong-code` | No forming Group has this code |
+| 409 | `code-expired`, `group-full`, `already-in-group`, `group-confirmed`, `no-such-request`, `too-many-join-requests` | The rule in the name |
+| 409 | `try-again` | Five attempts met other changes at the same moment |
+| 429 | `too-many-requests` | More than 10 a minute (`GROUP_LIMITER`); code attempts are counted apart |
+| 503 | `database-unavailable` and others | Server key, limiter or database problem |
+
+- Accepting or leaving empties `roomSplit` and `acceptedBy` and sets `splitOption` to `room_type`; the app then offers the default split again. Leaving also returns a confirmed Group to `forming`, and fewer than two members make it `dissolved`.
+- When the creator leaves, the member who joined first becomes `createdByUid`.
+- The student's own Group of one with an expired, unused code dissolves when they create or join another one.
+- Each action is one Firestore transaction. The token is verified before the server key is used.
 
 ## `POST /notifications` of the `jiran-api` Worker (E5.4, built 25 Dec 2026, not deployed)
 
