@@ -508,7 +508,7 @@ public final class UnitViewModel extends ViewModel {
             public void onSuccess(Void unused) {
                 saving = false;
                 if (plan.action == MoveOutPolicy.Action.CLOSE_HOUSEHOLD) {
-                    statusMessage = "Household closed. Kept read-only for 6 months.";
+                    statusMessage = "Household closed. You have left this Unit.";
                 } else if (plan.action == MoveOutPolicy.Action.HANDOVER_HOST) {
                     statusMessage = "Host role handed over and you left the Household.";
                 } else if (plan.action == MoveOutPolicy.Action.CLOSE_LISTING_AND_STAY) {

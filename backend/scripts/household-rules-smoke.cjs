@@ -203,7 +203,7 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
   }, ['createdAt', 'updatedAt'])]), 'admin seed household with inviteCodeCreatedAt and null hostUid');
   await ok(A.commit([write(`households/${hhExtId}`, {name: 'Renamed Unit'}, ['updatedAt'], ['name', 'updatedAt'])]),
     'remaining member can rename household with inviteCodeCreatedAt and null hostUid');
-  await no(A.commit([write(`households/${hhExtId}`, {inviteCodeCreatedAt: sampleDate}, ['updatedAt'],
+  await no(A.commit([write(`households/${hhExtId}`, {inviteCodeCreatedAt: new Date()}, ['updatedAt'],
     ['inviteCodeCreatedAt', 'updatedAt'])]), 'member cannot modify inviteCodeCreatedAt');
   await ok(admin.commit([write(`expenses/exp_occ_${nonce}`, {
     expenseId: `exp_occ_${nonce}`,
@@ -252,6 +252,7 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     isSample: false,
     status: 'active',
     activeHouseholdId: hhExtId,
+    expiresAt: new Date(Date.now() + 86400000),
   }, ['createdAt', 'updatedAt'])]), 'admin seed listing with activeHouseholdId');
   await ok(A.commit([write(`listings/${lstExtId}`, {buildingName: 'Updated Building'}, ['updatedAt'],
     ['buildingName', 'updatedAt'])]), 'host can edit listing when activeHouseholdId is set');

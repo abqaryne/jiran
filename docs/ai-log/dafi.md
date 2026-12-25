@@ -150,3 +150,4 @@
   - Updated `createOrJoinHouseholdFromMoveIn` in `backend/worker/household-lifecycle.js` (and `mapHousehold` in `backend/worker/household-api.js`) so a closed Household is never recreated for the same move-in (`movedInAt <= closedAt`), with a new test in `backend/functions/test/household-lifecycle.test.js`.
   - Updated `UnitViewModel.requestMoveOut` (and `UnitViewModelTest`) so the last member uses `POST /households/{id}/leave` even when `hostUid` is `null`.
   - Handled Firestore's `400 FAILED_PRECONDITION`/`ABORTED` response in `backend/worker/household-api.js` so concurrent move-in retries trigger cleanly. Re-ran `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` (`BUILD SUCCESSFUL`).
+  - Updated `backend/scripts/household-rules-smoke.cjs` (`new Date()` for `inviteCodeCreatedAt` mutation test and `expiresAt` on the active sample Listing) and updated the last-member closure message in `UnitViewModel.java`.
