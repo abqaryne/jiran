@@ -27,6 +27,7 @@ public class UnitViewModelTest {
     private static final class FakeUnitDataSource implements UnitDataSource {
         String uid = "u1";
         String householdId;
+        String recoveredHouseholdId;
         Household household;
         List<RoomAllocation> listingRooms = new ArrayList<>();
         List<Expense> expenses = new ArrayList<>();
@@ -74,6 +75,11 @@ public class UnitViewModelTest {
         @Override
         public void renewInviteCode(String id, Callback<String> callback) {
             callback.onSuccess("NEW999");
+        }
+
+        @Override
+        public void recoverConfirmedMoveIn(Callback<String> callback) {
+            callback.onSuccess(recoveredHouseholdId);
         }
 
         @Override
@@ -328,6 +334,22 @@ public class UnitViewModelTest {
 
         model.renewInviteCode();
         assertEquals("NEW999", model.household().inviteCode);
+    }
+
+    @Test
+    public void unitLoadRecoversHouseholdFromConfirmedMoveIn() {
+        FakeUnitDataSource source = new FakeUnitDataSource();
+        source.recoveredHouseholdId = "hh_recovered";
+        source.household = new Household();
+        source.household.householdId = "hh_recovered";
+        source.household.hostUid = "u1";
+        source.household.memberUids = Arrays.asList("u1", "u2");
+        source.household.status = "active";
+
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertEquals(UnitViewModel.State.READY, model.state());
+        assertEquals("hh_recovered", model.household().householdId);
     }
 
     @Test

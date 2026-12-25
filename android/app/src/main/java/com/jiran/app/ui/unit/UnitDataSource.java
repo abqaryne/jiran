@@ -49,4 +49,9 @@ public interface UnitDataSource {
     default void loadListingRooms(String listingId, Callback<List<RoomAllocation>> callback) {
         callback.onSuccess(Collections.emptyList());
     }
+
+    /** Checks for a confirmed move-in Room without a Household yet and ensures its Household exists. */
+    default void recoverConfirmedMoveIn(Callback<String> callback) {
+        callback.onSuccess(null);
+    }
 }

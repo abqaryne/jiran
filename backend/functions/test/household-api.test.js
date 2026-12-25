@@ -8,9 +8,18 @@ const localEnv = {MODE: 'local', FIREBASE_PROJECT_ID: 'demo-jiran'};
 const prodEnv = {MODE: 'production', FIREBASE_PROJECT_ID: 'jiran-mad'};
 
 function emulatorToken(uid) {
+  const sec = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({alg: 'none'})).toString('base64url');
-  const payload = Buffer.from(JSON.stringify({sub: uid, email: `${uid}@siswa.um.edu.my`, email_verified: true}))
-    .toString('base64url');
+  const payload = Buffer.from(JSON.stringify({
+    sub: uid,
+    aud: 'demo-jiran',
+    iss: 'https://securetoken.google.com/demo-jiran',
+    iat: sec - 60,
+    auth_time: sec - 60,
+    exp: sec + 3600,
+    email: `${uid}@siswa.um.edu.my`,
+    email_verified: true,
+  })).toString('base64url');
   return `Bearer ${header}.${payload}.`;
 }
 

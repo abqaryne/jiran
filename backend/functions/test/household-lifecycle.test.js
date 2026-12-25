@@ -420,9 +420,12 @@ test('concurrent createOrJoinHouseholdFromMoveIn cannot create two Households fo
     createOrJoinHouseholdFromMoveIn(store, {roomId: 'r1', callerUid: 'tenant1', now}),
     createOrJoinHouseholdFromMoveIn(store, {roomId: 'r2', callerUid: 'tenant2', now}),
   ]);
-  expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
-  expect(results.filter(r => r.status === 'rejected')).toHaveLength(1);
+  expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(2);
+  expect(results.filter(r => r.value.created)).toHaveLength(1);
+  expect(results.filter(r => !r.value.created)).toHaveLength(1);
   expect(store.households.size).toBe(1);
+  const onlyHousehold = [...store.households.values()][0];
+  expect(onlyHousehold.memberUids).toEqual(['host1', 'tenant1', 'tenant2']);
 });
 
 test('renewInviteCode resets 7-day TTL and allows joining after expiry', async () => {

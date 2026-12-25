@@ -10,6 +10,7 @@ import com.jiran.app.data.FirestoreHouseholdRepository;
 import com.jiran.app.data.Household;
 import com.jiran.app.data.HouseholdRepository;
 import com.jiran.app.data.RoomAllocation;
+import com.jiran.app.data.RoomRepository;
 import com.jiran.app.data.WorkerHouseholdGateway;
 import java.util.ArrayList;
 import java.util.List;
@@ -139,5 +140,44 @@ public final class FirestoreUnitDataSource implements UnitDataSource {
                     callback.onSuccess(rooms);
                 })
                 .addOnFailureListener(error -> callback.onSuccess(java.util.Collections.emptyList()));
+    }
+
+    @Override
+    public void recoverConfirmedMoveIn(Callback<String> callback) {
+        String uid = currentUid();
+        if (uid.isEmpty()) {
+            callback.onSuccess(null);
+            return;
+        }
+        db.collection("rooms").whereEqualTo("occupiedByUid", uid).get(Source.SERVER)
+                .addOnSuccessListener(snapshot -> {
+                    if (snapshot == null) {
+                        callback.onSuccess(null);
+                        return;
+                    }
+                    String roomId = null;
+                    for (DocumentSnapshot doc : snapshot) {
+                        if (doc.get("movedInAt") != null && "occupied".equals(doc.getString("status"))) {
+                            roomId = doc.getId();
+                            break;
+                        }
+                    }
+                    if (roomId == null) {
+                        callback.onSuccess(null);
+                        return;
+                    }
+                    householdGateway.ensureHouseholdFromMoveIn(roomId, new RoomRepository.Callback<String>() {
+                        @Override
+                        public void success(String householdId) {
+                            callback.onSuccess(householdId);
+                        }
+
+                        @Override
+                        public void failure(RoomRepository.Problem problem) {
+                            callback.onSuccess(null);
+                        }
+                    });
+                })
+                .addOnFailureListener(error -> callback.onSuccess(null));
     }
 }

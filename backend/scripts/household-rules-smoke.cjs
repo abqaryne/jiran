@@ -187,6 +187,83 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
   assert.equal((await admin.get(`users/${c}/private/budget`)).status, 200, 'cleanup never reaches another student');
   await ok(A.get(`users/${a}/private/membership`), 'cleanup preserves new household membership');
   await ok(A.get(`households/${h}`), 'cleanup preserves recent closed Household');
+
+  // Verify inviteCodeCreatedAt, hostUid: null, occupant_* splitAmong, and listings.activeHouseholdId rules.
+  const hhExtId = `hh_ext_${nonce}`;
+  await ok(admin.set(`households/${hhExtId}`, {
+    householdId: hhExtId,
+    memberUids: [a, b],
+    hostUid: null,
+    name: 'Shared Unit',
+    inviteCode: 'EXT123',
+    inviteCodeCreatedAt: nowTs,
+    rules: [],
+    status: 'active',
+    createdAt: nowTs,
+    updatedAt: nowTs,
+  }), 'admin seed household with inviteCodeCreatedAt and null hostUid');
+  await ok(A.patch(`households/${hhExtId}`, {name: 'Renamed Unit', updatedAt: serverTime()}),
+    'remaining member can rename household with inviteCodeCreatedAt and null hostUid');
+  await deny(A.patch(`households/${hhExtId}`, {inviteCodeCreatedAt: serverTime(), updatedAt: serverTime()}),
+    'member cannot modify inviteCodeCreatedAt');
+  await ok(admin.set(`expenses/exp_occ_${nonce}`, {
+    expenseId: `exp_occ_${nonce}`,
+    householdId: hhExtId,
+    description: 'Rent',
+    amountSen: 10000,
+    paidByUid: a,
+    splitAmong: [{uid: a, shareSen: 6000}, {uid: 'occupant_small', shareSen: 4000}],
+    date: nowTs,
+    settled: false,
+    createdAt: nowTs,
+  }), 'admin seed baseline for occupant split');
+  await ok(B.set(`expenses/exp_occ_client_${nonce}`, {
+    expenseId: `exp_occ_client_${nonce}`,
+    householdId: hhExtId,
+    description: 'Water',
+    amountSen: 5000,
+    paidByUid: b,
+    splitAmong: [{uid: b, shareSen: 3000}, {uid: 'occupant_small', shareSen: 2000}],
+    date: nowTs,
+    settled: false,
+    createdAt: serverTime(),
+  }), 'member can create expense with occupant_* share');
+  await deny(B.set(`expenses/exp_nonmember_${nonce}`, {
+    expenseId: `exp_nonmember_${nonce}`,
+    householdId: hhExtId,
+    description: 'Invalid',
+    amountSen: 5000,
+    paidByUid: b,
+    splitAmong: [{uid: c, shareSen: 5000}],
+    date: nowTs,
+    settled: false,
+    createdAt: serverTime(),
+  }), 'member cannot split with non-member uid');
+
+  const lstExtId = `lst_ext_${nonce}`;
+  await ok(admin.set(`listings/${lstExtId}`, {
+    listingId: lstExtId,
+    ownerUid: a,
+    areaId: 'bangsar-south',
+    buildingName: 'Test Building',
+    lat: 3.11,
+    lng: 101.66,
+    totalRentSen: 150000,
+    depositSen: 300000,
+    genderPref: 'any',
+    amenities: ['wifi'],
+    photoUrls: [],
+    isSample: false,
+    status: 'active',
+    activeHouseholdId: hhExtId,
+    createdAt: nowTs,
+    updatedAt: nowTs,
+  }), 'admin seed listing with activeHouseholdId');
+  await ok(A.patch(`listings/${lstExtId}`, {buildingName: 'Updated Building', updatedAt: serverTime()}),
+    'host can edit listing when activeHouseholdId is set');
+  await deny(A.patch(`listings/${lstExtId}`, {activeHouseholdId: 'other_hh', updatedAt: serverTime()}),
+    'host cannot change activeHouseholdId');
+
   console.log(`PASS E7.2: ${allowed} allowed, ${denied} denied, concurrent claim checked`);
 }
 

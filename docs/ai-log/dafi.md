@@ -141,3 +141,7 @@
   - Updated `FirestoreMoveInRepository.confirm` so a Household-step failure does not surface a move-in error after `movedInAt` is committed.
   - Excluded non-Household account-holding occupants from `UnitViewModel.expenseParticipants()` and `roomPricesByUid()`.
   - Added expense editing (`AddExpenseSheet.forExpense`, `UnitViewModel.editExpense`) and expired invite-code renewal (`POST /households/{id}/invite-code`, `UnitViewModel.renewInviteCode`, `HouseholdSettingsFragment`), plus Jest tests in `backend/functions/test/household-api.test.js` and `household-lifecycle.test.js`. Re-ran `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` (`BUILD SUCCESSFUL`).
+- **Emulator & CI follow-up (2026-12-26):**
+  - Added `aud`, `iss`, `iat`, `auth_time`, and future `exp` claims to `emulatorToken` in `backend/functions/test/household-api.test.js` so `readEmulatorToken` passes in CI.
+  - Updated `backend/firestore.rules` and `docs/engineering/schema.md` for `inviteCodeCreatedAt`, `hostUid: null` (when Host leaves with no successor), and server-only `listings.activeHouseholdId`, with emulator checks added to `backend/scripts/household-rules-smoke.cjs`.
+  - Added server-side retry in `createOrJoinHouseholdFromMoveIn` on concurrent move-in conflict and Unit-tab recovery (`UnitDataSource.recoverConfirmedMoveIn`, `FirestoreUnitDataSource`, `UnitViewModel.load`, `UnitViewModelTest`). Re-ran `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` (`BUILD SUCCESSFUL`).

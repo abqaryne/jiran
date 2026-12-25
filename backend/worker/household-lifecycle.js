@@ -333,18 +333,51 @@ async function createOrJoinHouseholdFromMoveIn(
     updatedAt: now,
   };
 
-  await store.commitCreateHousehold({
-    household,
-    expectedListingUpdateTime: listing.updateTime ?? null,
-    now,
-  });
-  return {
-    householdId: household.householdId,
-    created: true,
-    memberUids,
-    hostUid: resolvedHostUid,
-    inviteCode,
-  };
+  try {
+    await store.commitCreateHousehold({
+      household,
+      expectedListingUpdateTime: listing.updateTime ?? null,
+      now,
+    });
+    return {
+      householdId: household.householdId,
+      created: true,
+      memberUids,
+      hostUid: resolvedHostUid,
+      inviteCode,
+    };
+  } catch (error) {
+    if (error instanceof LifecycleError && ['aborted', 'failed-precondition'].includes(error.code)) {
+      const winner = await store.findActiveHouseholdByListing(room.listingId);
+      if (winner) {
+        const members = Array.isArray(winner.memberUids) ? winner.memberUids : [];
+        if (members.includes(callerUid)) {
+          return {
+            householdId: winner.householdId,
+            created: false,
+            memberUids: members,
+            hostUid: winner.hostUid ?? null,
+          };
+        }
+        if (members.length >= MAX_MEMBERS) fail('failed-precondition', 'Household is full');
+        const nextMembers = [...members, callerUid];
+        await store.commitJoinHousehold({
+          householdId: winner.householdId,
+          callerUid,
+          memberUids: nextMembers,
+          expectedUpdateTime: winner.updateTime ?? null,
+          now,
+        });
+        return {
+          householdId: winner.householdId,
+          created: false,
+          memberUids: nextMembers,
+          hostUid: winner.hostUid ?? null,
+        };
+      }
+    }
+    throw error;
+  }
 }
 
 /**

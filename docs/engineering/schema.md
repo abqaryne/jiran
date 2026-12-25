@@ -226,6 +226,7 @@ zero-vacancy detection remains in the repository/E5.3. Changes are local, not de
 | `photoUrls` | array<string> | Yes | Host | Cloudinary image URLs `[DRAFT]`. `FR2.1`, `E2.1` |
 | `isSample` | boolean | Yes | Host / Seed | True for fictional seed listings; app labels them as sample data. `[PROPOSED]`, `E2.4` |
 | `status` | string | Yes | Host / Server | `"draft"` (Host-only; Gathan approved 9 Nov 2026), `"active"`, `"closed"`, `"expired"`. E2.2 owns publication, E2.3 later lifecycle. |
+| `activeHouseholdId` | string \| null | No | Server | Active Household ID linked to this Listing (set atomically on move-in Household creation). Immutable to clients. `FR5.1`, `E7.2` |
 | `createdAt` | timestamp | Yes | Host (on create) | Creation timestamp. `E2.1` |
 | `updatedAt` | timestamp | Yes | Host | Last update timestamp. `[PROPOSED]` |
 | `expiresAt` | timestamp | Published only | Host / Server | Absent for drafts; 30 days from publication/renewal. E2.2/E2.3. |
@@ -437,11 +438,12 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 |---|---|---|---|---|
 | `householdId` | string | Yes | Member (on create) | Unique household ID. `PRD Section 8` |
 | `memberUids` | array<string> | Yes | Solo creator / Server | 1-8 distinct student UIDs; solo create is exactly `[auth.uid]`. Later roster changes are server-only. Frozen on closure for retained reads. `FR5.1`, `E7.2` |
-| `hostUid` | string | Yes | Solo creator / Server | Designated Host; creator for standalone Household. Later client Host changes denied. |
+| `hostUid` | string \| null | Yes | Solo creator / Server | Designated Host; creator for standalone Household, or `null` after Host leaves with no successor. Later client Host changes denied. |
 | `name` | string | No | Member | Unit name typed by the creator when the Household is created directly (up to 100 characters). `FR5.1` `[PROPOSED]`, 11 Nov 2026 |
 | `areaId` | string | No | Member | Optional area, only for the commute to the faculty in the Unit tab. `FR5.1` `[PROPOSED]`, 11 Nov 2026 |
 | `listingId` | string | No | Member | Associated listing ID (if converted from a Jiran listing). `PRD Section 8` |
-| `inviteCode` | string | Yes | Solo creator / Server | Six uppercase letters/digits generated securely. Immutable to clients. Initial validity is 7 days from `createdAt` (PRD FR5.1); redemption/collision handling are Dafi E5.3 work. |
+| `inviteCode` | string | Yes | Solo creator / Server | Six uppercase letters/digits generated securely. Immutable to clients. Initial validity is 7 days from `inviteCodeCreatedAt` (or `createdAt`); redemption/renewal are server-only. |
+| `inviteCodeCreatedAt` | timestamp | No | Server | Server timestamp when the current `inviteCode` was generated or renewed (7-day TTL). Immutable to clients. `FR5.1`, `E7.2` |
 | `rules` | array<map> | Yes | Server until FR5.3 | `[{ text: string, acceptedBy: array<string> }]`. Solo create initializes `[]`. Future editing must reset acceptance; client mutation currently denied. `FR5.3`, `E7.2` |
 | `status` | string | Yes | Host / Server | Status: `"active"`, `"closed"`. Only the Host closes from the app (tenancy ends); the server closes when the last member leaves (Ary, 8 Dec 2026). `FR5.1` |
 | `closedAt` | timestamp | Closed only | Host / Server | Server timestamp on active-to-closed transition; absent while active, immutable once closed. Six UTC calendar months retention (month-end clamped). |

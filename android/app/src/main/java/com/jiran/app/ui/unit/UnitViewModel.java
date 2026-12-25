@@ -174,12 +174,27 @@ public final class UnitViewModel extends ViewModel {
             @Override
             public void onSuccess(String householdId) {
                 if (householdId == null || householdId.trim().isEmpty()) {
-                    household = null;
-                    expenses = Collections.emptyList();
-                    balances = Collections.emptyMap();
-                    transfers = Collections.emptyList();
-                    state = State.NO_HOUSEHOLD;
-                    bump();
+                    source.recoverConfirmedMoveIn(new UnitDataSource.Callback<String>() {
+                        @Override
+                        public void onSuccess(String recoveredId) {
+                            if (recoveredId != null && !recoveredId.trim().isEmpty()) {
+                                fetchHousehold(recoveredId);
+                                return;
+                            }
+                            household = null;
+                            listingRooms = Collections.emptyList();
+                            expenses = Collections.emptyList();
+                            balances = Collections.emptyMap();
+                            transfers = Collections.emptyList();
+                            state = State.NO_HOUSEHOLD;
+                            bump();
+                        }
+
+                        @Override
+                        public void onError(Exception error) {
+                            onSuccess(null);
+                        }
+                    });
                     return;
                 }
                 fetchHousehold(householdId);
