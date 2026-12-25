@@ -208,3 +208,82 @@ describe('transit route page',()=>{
     expect((await setup({ors:()=>new Response('{}',{status:500})}).call('/transit-route',one)).status).toBe(503);
   });
 });
+
+describe('commute from the student\'s own Unit (E7.3)',()=>{
+  const unit={householdId:'h1'};
+  const members=(...uids)=>({arrayValue:{values:uids.map(str)}});
+  const home=(extra={})=>({...docs(),
+    'households/h1':{status:str('active'),memberUids:members('roomie','viewer'),areaId:str('kerinchi'),...extra},
+    'areas/kerinchi':{lat:num(3.11297),lng:num(101.66673)},'areas/far':{lat:num(3.2),lng:num(101.7)}});
+  const both=['/commute/unit','/commute/unit/transit-route'];
+  test('a member gets the same options as for a Room at the same place',async()=>{
+    const s=setup({data:home()});
+    const {status,body,headers}=await s.call('/commute/unit',unit);
+    expect(status).toBe(200);
+    expect(headers.get('cache-control')).toBe('no-store');
+    expect(body).toEqual((await setup().call('/commute',one)).body);
+  });
+  test('a member gets the same public transport route as for a Room at the same place',async()=>{
+    const {status,body}=await setup({data:home()}).call('/commute/unit/transit-route',unit);
+    expect(status).toBe(200);
+    expect(body.steps.length).toBeGreaterThan(0);
+    expect(body).toEqual((await setup().call('/transit-route',one)).body);
+  });
+  test('reads only with the caller token; the answer names no member, Household or coordinates',async()=>{
+    const s=setup({data:home()});
+    const {body}=await s.call('/commute/unit',unit);
+    expect(s.calls.db.map(call=>call.auth)).toEqual([`Bearer ${token}`,`Bearer ${token}`]);
+    expect(s.calls.db.map(call=>call.body.documents)).toEqual([
+      ['users/viewer','users/viewer/private/profile','households/h1'].map(name),['areas/kerinchi'].map(name)]);
+    expect(JSON.stringify(body)).not.toMatch(/viewer|roomie|h1|3\.11297|latitude/);
+    for(const key of s.kv.store.keys()) expect(key).not.toMatch(/viewer|roomie|h1/);
+  });
+  test('a Household with a Listing starts from the building of the Listing, not from the area',async()=>{
+    const s=setup({data:home({areaId:str('far'),listingId:str('l2')})});
+    const {body}=await s.call('/commute/unit/transit-route',unit);
+    expect(body.origin).toEqual({latitude:3.11297,longitude:101.66673});
+    expect(body.originPrecision).toBe('unspecified');
+  });
+  test.each(both)('%s: someone outside the Household is refused even if the database would answer',async path=>{
+    const s=setup({data:home({memberUids:members('roomie','other')})});
+    expect(await s.call(path,unit)).toMatchObject({status:403,body:{error:'access-denied'}});
+    expect(s.calls.db).toHaveLength(1);
+    expect(s.calls.ors).toHaveLength(0);
+  });
+  test.each(both)('%s: a refusal by the Security Rules is 403 without a routing call',async path=>{
+    const s=setup({data:home(),status:403});
+    expect((await s.call(path,unit)).status).toBe(403);
+    expect(s.calls.ors).toHaveLength(0);
+  });
+  test.each([
+    ['a closed Household',{status:str('closed')},409,'household-closed'],
+    ['no area and no Listing',{areaId:undefined},409,'area-required'],
+    ['an area ID that is a path',{areaId:str('../users/roomie')},409,'area-required'],
+    ['an area that does not exist',{areaId:str('gone')},404,'not-found']])('%s: %s',async(label,extra,status,error)=>{
+    const s=setup({data:home(extra)});
+    expect(await s.call('/commute/unit',unit)).toMatchObject({status,body:{error}});
+    expect(s.calls.ors).toHaveLength(0);
+  });
+  test('an unknown Household is 404 and a missing faculty asks for the faculty',async()=>{
+    expect((await setup({data:home()}).call('/commute/unit',{householdId:'nope'})).status).toBe(404);
+    expect(await setup({data:{...home(),'users/viewer':{}}}).call('/commute/unit',unit)).toMatchObject({status:409,body:{error:'faculty-required'}});
+  });
+  test('the car in the own profile decides driving',async()=>{
+    const data=home();delete data['users/viewer/private/profile'];
+    expect((await setup({data}).call('/commute/unit',unit)).body.options[3]).toMatchObject({mode:'driving',reason:'vehicle_unavailable'});
+  });
+  test.each([{},{householdId:'../x'},{...unit,uid:'victim'},{...unit,areaId:'far'},{listingId:'l1',roomId:'r1'},[],null])('rejects body %j before reading',async body=>{
+    for(const path of both) {
+      const s=setup({data:home()});
+      expect((await s.call(path,body)).status).toBe(400);
+      expect(s.calls.db).toHaveLength(0);
+    }
+  });
+  test.each(both)('%s: the request limit of the caller holds',async path=>{
+    const limiter={limit:jest.fn(async()=>({success:false}))};
+    const s=setup({data:home(),env:{COMMUTE_LIMITER:limiter}});
+    expect((await s.call(path,unit)).status).toBe(429);
+    expect(limiter.limit).toHaveBeenCalledWith({key:'viewer'});
+    expect(s.calls.ors).toHaveLength(0);
+  });
+});

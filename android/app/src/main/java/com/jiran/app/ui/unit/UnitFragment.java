@@ -25,6 +25,7 @@ import com.jiran.app.data.FirestoreProfileRepository;
 import com.jiran.app.data.Household;
 import com.jiran.app.data.ProfileRepository;
 import com.jiran.app.data.UnitCommuteGateway;
+import com.jiran.app.data.WorkerUnitCommuteGateway;
 import com.jiran.app.databinding.FragmentUnitBinding;
 import com.jiran.app.databinding.ItemExpenseBinding;
 import com.jiran.app.domain.balance.MoneyFormat;
@@ -70,7 +71,7 @@ public class UnitFragment extends Fragment {
     }
 
     protected UnitCommuteGateway createCommuteGateway() {
-        return new UnitCommuteGateway.Unavailable();
+        return new WorkerUnitCommuteGateway();
     }
 
     /** E4.4: the step-by-step public transport route from this Unit. */

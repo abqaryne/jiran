@@ -7,7 +7,7 @@ import org.json.JSONArray;
 
 /**
  * The read-only commute routes of the Worker. The server takes the faculty from the caller's profile and the origin
- * from the Listing, so only IDs are sent.
+ * from the Listing or the Household, so only IDs are sent.
  */
 final class CommuteApi {
     /** E4.2: every commute mode for one Room, with its one-way time, distance, fare and CO₂. */
@@ -16,6 +16,17 @@ final class CommuteApi {
         body.put("listingId", listingId);
         body.put("roomId", roomId);
         WorkerApi.post("/commute", body, CommuteSummary::from, callback);
+    }
+
+    /** E7.3: the same options from the Unit of a Household; the server checks that the caller is a member. */
+    void unitOptions(String householdId, WorkerApi.Callback<CommuteSummary> callback) {
+        WorkerApi.post("/commute/unit", unitBody(householdId), CommuteSummary::from, callback);
+    }
+
+    static Map<String, Object> unitBody(String householdId) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("householdId", householdId);
+        return body;
     }
 
     /** E3.4: the selected mode for at most {@link CommuteCards#MAX_LISTINGS} Listings. */

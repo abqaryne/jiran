@@ -89,15 +89,39 @@ function createCommuteWorker({fetchImpl = (...args) => globalThis.fetch(...args)
     const [user, profile, listing, room] = await readDocuments(gateway,
       ['users/' + uid, `users/${uid}/private/profile`, 'listings/' + data.listingId, 'rooms/' + data.roomId], fetchImpl);
     if (!listing || !room) fail(404, 'not-found');
-    return {data, profile, listing, roomListingId: room.listingId?.stringValue, ...facultyOf(user)};
+    if (room.listingId?.stringValue !== data.listingId) fail(403, 'access-denied');
+    return {ids: data, profile, origin: originOf(listing), originPrecision: precisionOf(listing), ...facultyOf(user)};
   }
 
-  async function options(request, env, gateway, uid) {
-    const {data, profile, listing, roomListingId, faculty, destination} = await readRoom(request, gateway, uid);
+  /**
+   * E7.3: the caller's own Unit. Rules let only members read a Household; the check here repeats that. The start is the
+   * building of its Listing, or the centre of its area when it was made without a Listing. Never the exact Unit.
+   */
+  async function readUnit(request, gateway, uid) {
+    const data = await jsonBody(request, 1024);
+    if (!object(data) || Object.keys(data).length !== 1 || !isId(data.householdId)) fail(400, 'invalid-request');
+    const [user, profile, household] = await readDocuments(gateway,
+      ['users/' + uid, `users/${uid}/private/profile`, 'households/' + data.householdId], fetchImpl);
+    if (!household) fail(404, 'not-found');
+    if (!household.memberUids?.arrayValue?.values?.some(member => member.stringValue === uid)) fail(403, 'access-denied');
+    if (household.status?.stringValue !== 'active') fail(409, 'household-closed');
+    const target = facultyOf(user);
+    // Members type the area ID, so it is checked before it becomes part of a path.
+    const listingId = household.listingId?.stringValue, areaId = household.areaId?.stringValue;
+    if (!isId(listingId) && !isId(areaId)) fail(409, 'area-required');
+    const [start] = await readDocuments(gateway, [isId(listingId) ? 'listings/' + listingId : 'areas/' + areaId], fetchImpl);
+    if (!start) fail(404, 'not-found');
+    // The commute service only compares these two IDs with each other; a Unit has no Room to choose.
+    return {ids: {listingId: data.householdId, roomId: data.householdId}, profile, origin: originOf(start),
+      originPrecision: isId(listingId) ? precisionOf(start) : 'area_center', ...target};
+  }
+
+  /** Every mode from one start; `read` decides who may ask and where the trip starts. */
+  const options = read => async (request, env, gateway, uid) => {
+    const {ids, profile, origin: start, originPrecision, faculty, destination} = await read(request, gateway, uid);
     const {planner, direct} = routing(env);
     const compute = createCommuteService({now,
-      loadAuthorizedContext: async () => ({viewerUid: uid, listingId: data.listingId, roomId: data.roomId,
-        roomListingId, origin: originOf(listing), destination,
+      loadAuthorizedContext: async () => ({viewerUid: uid, ...ids, roomListingId: ids.listingId, origin: start, destination,
         drivingAllowed: profile?.hasCar?.booleanValue === true}),
       loadAssumptions: async () => ({version: costs.version, ...costs.pricing}),
       consumeQuota: () => admit(env, gateway.local, uid),
@@ -109,21 +133,20 @@ function createCommuteWorker({fetchImpl = (...args) => globalThis.fetch(...args)
           driving: {factorId: 'uk-average-petrol-car', occupants: 1},
           e_hailing: {factorId: 'uk-regular-taxi', occupants: 1}})[mode]}]}),
     });
-    const result = await compute({auth: {uid, token: {email_verified: true}}, data});
+    const result = await compute({auth: {uid, token: {email_verified: true}}, data: ids});
     // Stop coordinates belong to the route page, not to this list.
     for (const option of result.options) option.steps = option.steps?.map(({stops, ...step}) => step);
-    return json({...result, dataSource: 'estimate', faculty, originPrecision: precisionOf(listing)});
-  }
+    return json({...result, dataSource: 'estimate', faculty, originPrecision});
+  };
 
   /** E4.4: the legs of the public transport option, with stop points for the map. */
-  async function transitRoute(request, env, gateway, uid) {
-    const {data, listing, roomListingId, faculty, destination} = await readRoom(request, gateway, uid);
-    if (roomListingId !== data.listingId) fail(403, 'access-denied');
+  const transitRoute = read => async (request, env, gateway, uid) => {
+    const {origin, originPrecision, faculty, destination} = await read(request, gateway, uid);
     const {planner} = routing(env);
     if (!await admit(env, gateway.local, uid)) fail(429, 'limit-reached');
-    const origin = originOf(listing), departure = now();
+    const departure = now();
     const plan = await planner.plan({origin, destination, departure, signal: AbortSignal.timeout(2800)});
-    const shared = {dataSource: 'estimate', isEstimate: true, status: plan.status, faculty, originPrecision: precisionOf(listing),
+    const shared = {dataSource: 'estimate', isEstimate: true, status: plan.status, faculty, originPrecision,
       departTime: new Date(departure).toISOString(), origin, destination};
     if (plan.status !== 'available') return json({...shared, reason: plan.reason, steps: []});
     const fare = plan.transitFareSen ?? null;
@@ -132,7 +155,7 @@ function createCommuteWorker({fetchImpl = (...args) => globalThis.fetch(...args)
       perTripCostSen: fare, fareStatus: fare === null ? 'unavailable' : 'known', costSource: plan.transitFareSource,
       transferCount: Math.max(0, plan.steps.filter(step => step.type !== 'walk').length - 1),
       routeSource: plan.source, warnings: plan.warnings, steps: plan.steps});
-  }
+  };
 
   /**
    * One figure per Listing for the Room cards. The selected mode is the lowest known fare and walking costs RM 0,
@@ -171,7 +194,8 @@ function createCommuteWorker({fetchImpl = (...args) => globalThis.fetch(...args)
       })});
   }
 
-  const routes = {'/commute': options, '/commute/cards': cards, '/transit-route': transitRoute};
+  const routes = {'/commute': options(readRoom), '/commute/cards': cards, '/transit-route': transitRoute(readRoom),
+    '/commute/unit': options(readUnit), '/commute/unit/transit-route': transitRoute(readUnit)};
   return {async fetch(request, env) {
     try {
       const url = new URL(request.url);
