@@ -99,7 +99,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E5.1](TASKS/E5/E5.1.md) | E5 - Request and Chat flow | inprogress | ui / rules | Ary | 7 Dec | Requests inbox and Connection |
 | [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | qa | ui / persistence | Ary | 9 Dec | Chat and viewing; agreement card open (Ary); photo route deployed (24 Dec 2026), not merged, not verified with a real photo |
 | [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | inprogress | ui / logic | Ary | 9 Dec | Move-in confirmation; both steps built (Ary), Household creation is Dafi's row |
-| [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | inreview | notification | Gathan | 13 Dec | Notifications (Row 1 in open PR; merge pending) |
+| [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | inreview | notification | Gathan | 13 Dec | Notifications (Row 3, the server part for requests and chat, by Ary in an open PR; not deployed) |
 | [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | qa | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
 | [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function and the server route that writes the Matches: built and deployed (23 Dec 2026), not merged; server key set (24 Dec 2026), not verified with a signed-in student; survey weights pending |
 | [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | inprogress | ai | Ilham | 10 Dec | Match reasons (Android display built, rule sentences for launch, ratings dropped) |
