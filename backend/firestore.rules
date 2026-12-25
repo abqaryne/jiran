@@ -652,7 +652,8 @@ service cloud.firestore {
 
     function validSplit(s, members) {
       return s is map && s.keys().hasOnly(['uid', 'shareSen'])
-        && s.uid in members && s.shareSen is int && s.shareSen >= 0 && s.shareSen <= 9007199254740991;
+        && (s.uid in members || s.uid.matches('^occupant_[A-Za-z0-9_-]{1,32}$'))
+        && s.shareSen is int && s.shareSen >= 0 && s.shareSen <= 9007199254740991;
     }
     function shareAt(s, i) { return s.size() > i ? s[i].shareSen : 0; }
     function uidAt(s, i) { return s.size() > i ? s[i].uid : ''; }

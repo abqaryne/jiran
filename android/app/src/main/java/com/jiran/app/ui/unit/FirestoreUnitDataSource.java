@@ -2,12 +2,16 @@ package com.jiran.app.ui.unit;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Source;
 import com.jiran.app.data.Expense;
 import com.jiran.app.data.FirestoreHouseholdRepository;
 import com.jiran.app.data.Household;
 import com.jiran.app.data.HouseholdRepository;
+import com.jiran.app.data.RoomAllocation;
+import com.jiran.app.data.WorkerHouseholdGateway;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Firestore-backed {@link UnitDataSource} delegating Household/Expense operations to E7.2's repository. */
@@ -15,6 +19,7 @@ public final class FirestoreUnitDataSource implements UnitDataSource {
     private final FirebaseAuth auth;
     private final FirebaseFirestore db;
     private final HouseholdRepository repository;
+    private final WorkerHouseholdGateway householdGateway = new WorkerHouseholdGateway();
 
     public FirestoreUnitDataSource() {
         this(FirebaseFirestore.getInstance(), FirebaseAuth.getInstance());
@@ -100,7 +105,34 @@ public final class FirestoreUnitDataSource implements UnitDataSource {
 
     @Override
     public void redeemInviteCode(String inviteCode, Callback<String> callback) {
-        // Server-side Worker endpoint enforces atomic membership and 7-day expiry; client queries are denied by Rules.
-        callback.onError(new UnsupportedOperationException("Joining with an invite code is not available yet."));
+        householdGateway.joinByInviteCode(inviteCode, callback);
+    }
+
+    @Override
+    public void leaveHousehold(String householdId, String chosenHostUid, Callback<Void> callback) {
+        householdGateway.leaveHousehold(householdId, chosenHostUid, callback);
+    }
+
+    @Override
+    public void loadListingRooms(String listingId, Callback<List<RoomAllocation>> callback) {
+        if (listingId == null || listingId.trim().isEmpty()) {
+            callback.onSuccess(java.util.Collections.emptyList());
+            return;
+        }
+        db.collection("rooms").whereEqualTo("listingId", listingId).get(Source.SERVER)
+                .addOnSuccessListener(snapshot -> {
+                    List<RoomAllocation> rooms = new ArrayList<>();
+                    if (snapshot != null) {
+                        for (DocumentSnapshot doc : snapshot) {
+                            try {
+                                rooms.add(RoomAllocation.fromFields(doc.getId(), doc.getData()));
+                            } catch (IllegalArgumentException ignored) {
+                                // Skip malformed room documents.
+                            }
+                        }
+                    }
+                    callback.onSuccess(rooms);
+                })
+                .addOnFailureListener(error -> callback.onSuccess(java.util.Collections.emptyList()));
     }
 }

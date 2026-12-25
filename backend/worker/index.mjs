@@ -1,4 +1,5 @@
 import houseRules from './house-rules.js';
+import householdApiModule from './household-api.js';
 import chatPhotos from './chat-photos.js';
 import commute from './commute.js';
 import connections from './connections.js';
@@ -25,6 +26,7 @@ const commuteApi = commute.createCommuteWorker();
 const connectionApi = connections.createConnectionWorker();
 const contractApi = contracts.createContractWorker({sampleTexts: [sample01, sample02, sample03, sample04, sample05,
   sample06, sample07, sample08, sample09, sample10]});
+const householdApi = householdApiModule.createHouseholdApi();
 const listingApi = listings.createListingWorker();
 const matchApi = matches.createMatchWorker();
 const publishApi = publish.createPublishWorker();
@@ -36,6 +38,7 @@ export default {
   fetch(request, env) {
     const {pathname} = new URL(request.url);
     if (houseRules.RULES_PATH.test(pathname)) return houseRules.handle(request, env);
+    if (householdApiModule.matches(pathname)) return householdApi.fetch(request, env);
     if (pathname === search.SEARCH_PATH) return searchApi.fetch(request, env);
     if (pathname === connections.CONNECTIONS_PATH) return connectionApi.fetch(request, env);
     if (pathname === contracts.CONTRACT_PATH) return contractApi.fetch(request, env);

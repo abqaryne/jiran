@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
+import com.jiran.app.data.RoomAllocation;
 import com.jiran.app.domain.balance.BalanceCalculator;
 import com.jiran.app.domain.balance.ExpenseSplitter;
 import com.jiran.app.domain.balance.InviteCodePolicy;
@@ -35,7 +36,8 @@ public final class UnitViewModel extends ViewModel {
     public enum SplitMode {
         EQUAL,
         AMOUNT,
-        PERCENT
+        PERCENT,
+        ROOM_PRICE
     }
 
     private final UnitDataSource source;
@@ -43,6 +45,7 @@ public final class UnitViewModel extends ViewModel {
 
     private State state = State.LOADING;
     private Household household;
+    private List<RoomAllocation> listingRooms = Collections.emptyList();
     private List<Expense> expenses = Collections.emptyList();
     private Map<String, Long> balances = Collections.emptyMap();
     private List<Transfer> transfers = Collections.emptyList();
@@ -68,6 +71,57 @@ public final class UnitViewModel extends ViewModel {
 
     public Household household() {
         return household;
+    }
+
+    /** Returns account members plus any non-account occupants ({@code occupant_<room>}) in this Unit. */
+    public List<String> expenseParticipants() {
+        List<String> participants = new ArrayList<>();
+        if (household != null && household.memberUids != null) {
+            participants.addAll(household.memberUids);
+        }
+        Map<String, Integer> seenTypes = new LinkedHashMap<>();
+        for (RoomAllocation room : listingRooms) {
+            if (!room.occupied) {
+                continue;
+            }
+            if (room.occupiedByUid != null && !room.occupiedByUid.trim().isEmpty()) {
+                if (!participants.contains(room.occupiedByUid)) {
+                    participants.add(room.occupiedByUid);
+                }
+                continue;
+            }
+            String baseType = room.type == null || room.type.trim().isEmpty()
+                    ? "room" : room.type.trim().toLowerCase(java.util.Locale.US);
+            int count = seenTypes.getOrDefault(baseType, 0) + 1;
+            seenTypes.put(baseType, count);
+            String uid = count == 1 ? "occupant_" + baseType : "occupant_" + baseType + "_" + count;
+            if (!participants.contains(uid)) {
+                participants.add(uid);
+            }
+        }
+        return Collections.unmodifiableList(participants);
+    }
+
+    /** Maps participant UIDs (account holders and non-account occupants) to their Room price in sen. */
+    public Map<String, Long> roomPricesByUid() {
+        Map<String, Long> prices = new LinkedHashMap<>();
+        Map<String, Integer> seenTypes = new LinkedHashMap<>();
+        for (RoomAllocation room : listingRooms) {
+            if (!room.occupied || room.priceSen <= 0) {
+                continue;
+            }
+            if (room.occupiedByUid != null && !room.occupiedByUid.trim().isEmpty()) {
+                prices.put(room.occupiedByUid, room.priceSen);
+            } else {
+                String baseType = room.type == null || room.type.trim().isEmpty()
+                        ? "room" : room.type.trim().toLowerCase(java.util.Locale.US);
+                int count = seenTypes.getOrDefault(baseType, 0) + 1;
+                seenTypes.put(baseType, count);
+                String uid = count == 1 ? "occupant_" + baseType : "occupant_" + baseType + "_" + count;
+                prices.put(uid, room.priceSen);
+            }
+        }
+        return Collections.unmodifiableMap(prices);
     }
 
     public List<Expense> expenses() {
@@ -148,6 +202,21 @@ public final class UnitViewModel extends ViewModel {
                     return;
                 }
                 household = loaded;
+                listingRooms = Collections.emptyList();
+                if (loaded.listingId != null && !loaded.listingId.trim().isEmpty()) {
+                    source.loadListingRooms(loaded.listingId, new UnitDataSource.Callback<List<RoomAllocation>>() {
+                        @Override
+                        public void onSuccess(List<RoomAllocation> rooms) {
+                            listingRooms = rooms == null ? Collections.emptyList() : rooms;
+                            bump();
+                        }
+
+                        @Override
+                        public void onError(Exception ignored) {
+                            // Room prices are optional; keep default empty list.
+                        }
+                    });
+                }
                 fetchExpenses(householdId);
             }
 
@@ -263,6 +332,9 @@ public final class UnitViewModel extends ViewModel {
             if (mode == SplitMode.AMOUNT) {
                 shares = ExpenseSplitter.splitByAmount(amountSen,
                         customAmountsSen == null ? new LinkedHashMap<>() : customAmountsSen);
+            } else if (mode == SplitMode.ROOM_PRICE) {
+                shares = ExpenseSplitter.splitByRoomPrice(amountSen,
+                        customAmountsSen == null ? new LinkedHashMap<>() : customAmountsSen);
             } else if (mode == SplitMode.PERCENT) {
                 shares = ExpenseSplitter.splitByPercent(amountSen,
                         customBasisPoints == null ? new LinkedHashMap<>() : customBasisPoints);
@@ -372,7 +444,35 @@ public final class UnitViewModel extends ViewModel {
             });
             return null;
         }
-        return "Moving out with other housemates is not available yet.";
+        saving = true;
+        errorMessage = null;
+        bump();
+        source.leaveHousehold(household.householdId, chosenHostUid, new UnitDataSource.Callback<Void>() {
+            @Override
+            public void onSuccess(Void unused) {
+                saving = false;
+                if (plan.action == MoveOutPolicy.Action.HANDOVER_HOST) {
+                    statusMessage = "Host role handed over and you left the Household.";
+                } else if (plan.action == MoveOutPolicy.Action.CLOSE_LISTING_AND_STAY) {
+                    statusMessage = "You left the Household and the Listing was closed.";
+                } else {
+                    statusMessage = "You left the Household.";
+                }
+                load();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                saving = false;
+                if (error instanceof UnsupportedOperationException) {
+                    statusMessage = error.getMessage();
+                    bump();
+                    return;
+                }
+                handleError(error);
+            }
+        });
+        return null;
     }
 
     public void deleteExpense(Expense target) {

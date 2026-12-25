@@ -16,6 +16,7 @@ import com.google.firebase.firestore.Source;
 public final class FirestoreMoveInRepository implements MoveInRepository {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
+    private final WorkerHouseholdGateway householdGateway = new WorkerHouseholdGateway();
 
     @Override public void pending(RoomRepository.Callback<MoveIn> callback) {
         FirebaseUser user = auth.getCurrentUser();
@@ -90,7 +91,18 @@ public final class FirestoreMoveInRepository implements MoveInRepository {
                 tx.update(room, "movedInAt", FieldValue.serverTimestamp(), "updatedAt", FieldValue.serverTimestamp());
             }
             return null;
-        }).addOnSuccessListener(ignored -> callback.success(null))
+        }).addOnSuccessListener(ignored -> householdGateway.ensureHouseholdFromMoveIn(roomId,
+                        new RoomRepository.Callback<String>() {
+                            @Override
+                            public void success(String householdId) {
+                                callback.success(null);
+                            }
+
+                            @Override
+                            public void failure(RoomRepository.Problem problem) {
+                                callback.failure(problem);
+                            }
+                        }))
                 .addOnFailureListener(error -> callback.failure(problem(error)));
     }
 

@@ -2,6 +2,8 @@ package com.jiran.app.ui.unit;
 
 import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
+import com.jiran.app.data.RoomAllocation;
+import java.util.Collections;
 import java.util.List;
 
 /** Thin async abstraction for the Unit tab so {@link UnitViewModel} is unit-testable without Firebase. */
@@ -35,4 +37,12 @@ public interface UnitDataSource {
     void closeHousehold(String householdId, Callback<Void> callback);
 
     void redeemInviteCode(String inviteCode, Callback<String> callback);
+
+    default void leaveHousehold(String householdId, String chosenHostUid, Callback<Void> callback) {
+        callback.onError(new UnsupportedOperationException("Moving out with other housemates is not available yet."));
+    }
+
+    default void loadListingRooms(String listingId, Callback<List<RoomAllocation>> callback) {
+        callback.onSuccess(Collections.emptyList());
+    }
 }

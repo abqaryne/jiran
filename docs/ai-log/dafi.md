@@ -107,3 +107,30 @@
 - **Limits:** Ary's sign-off on `ADR-0013`, `T1.2` survey analysis, postgraduate email domain confirmation, and Aly's QA acceptance checks are not verified. Actual hours not recorded here (log in ClickUp).
 
 - **Review update (2026-12-24):** Merged `origin/main` through PR #48/#50 into `feature/t1.5-requirements-freeze`, updated `ADR-0013` (`Accepted`) per Ary's PR #51 review so all P1 work (including `E7.5` Chores and `E7.6` House rules) stays in scope and only P2 moves to future work.
+
+## 2026-12-25 - E7.2 / E7.3 / E7.4 / E5.3: Wire Household join, leave, move-in auto-creation, room-price split, and non-account occupants
+
+- **Human owner:** Dafi (Dafisya)
+- **Tool and model:** Antigravity (Gemini 3.1 Pro / Claude-assisted coding session)
+- **Task:** Complete the 5 remaining P0 `FR5.1` Household & expense gaps on `feature/e7-fr51-household-flows`:
+  1. Server + Android join by invite code (`POST /households/join`)
+  2. Server + Android move-out with remaining housemates and Host handover (`POST /households/{id}/leave`)
+  3. Automatic Household creation/join when a tenant confirms move-in (`POST /households/from-move-in` + `FirestoreMoveInRepository.confirm`)
+  4. Rent split by Room price in `AddExpenseSheet` (`SplitMode.ROOM_PRICE` via `ExpenseSplitter.splitByRoomPrice`)
+  5. Non-account occupants (`occupant_<room>`) in `AddExpenseSheet` splits and `firestore.rules` (`validSplit`)
+- **Prompts (concise summary):**
+  - "try to check this part and fix if there is problem" (with Ary's checklist of the 5 remaining P0 FR5.1 Household items)
+- **Output used:**
+  - `backend/worker/household-lifecycle.js`, `backend/worker/household-api.js`, `backend/worker/index.mjs`, `backend/functions/test/household-lifecycle.test.js`, `backend/firestore.rules`
+  - `android/app/src/main/java/com/jiran/app/data/WorkerHouseholdGateway.java`, `android/app/src/main/java/com/jiran/app/data/FirestoreMoveInRepository.java`
+  - `android/app/src/main/java/com/jiran/app/ui/unit/UnitDataSource.java`, `android/app/src/main/java/com/jiran/app/ui/unit/FirestoreUnitDataSource.java`, `android/app/src/main/java/com/jiran/app/ui/unit/UnitViewModel.java`, `android/app/src/main/java/com/jiran/app/ui/unit/AddExpenseSheet.java`
+  - `android/app/src/main/res/layout/sheet_add_expense.xml`, `android/app/src/main/res/values/strings_unit.xml`
+  - `android/app/src/test/java/com/jiran/app/ui/unit/UnitViewModelTest.java`
+  - `TASKS/E7/E7.2.md`, `TASKS/E7/E7.4.md`
+- **How it was tested / checked:**
+  - `android/gradlew.bat -p android --no-daemon --init-script ... lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain`: `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` passed; `lintAnalyzeDebugUnitTest` and `lintAnalyzeDebugAndroidTest` failed on pre-existing OneDrive cloud placeholder `ArchivedChoreTest.java` (`The cloud operation is invalid`).
+  - `git diff --check`: passed with no whitespace errors.
+  - `backend/functions` (`npm test`) and Firebase Emulator / live Worker routes: `not verified` locally (Node.js/npm not installed on this Windows machine; runs in GitHub Actions CI).
+- **What the human changed:** TODO (Dafi)
+- **What the human understands:** TODO (Dafi)
+- **Limits:** Worker HTTP routes and `firestore.rules` `occupant_*` split rule were not executed against a live Firebase Emulator or `npm test` locally; verify in CI / emulator before merge.

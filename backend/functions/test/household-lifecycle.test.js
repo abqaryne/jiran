@@ -7,6 +7,7 @@ const {
   createHouseholdFromGroup,
   redeemInviteCode,
   leaveHousehold,
+  createOrJoinHouseholdFromMoveIn,
 } = require('../../worker/household-lifecycle');
 
 const now = new Date('2026-12-22T12:00:00Z');
@@ -18,6 +19,7 @@ function memoryStore(seed = {}) {
   const expenses = new Map(Object.entries(seed.expenses || {}));
   const balanceHistory = new Map();
   const listings = new Map(Object.entries(seed.listings || {}));
+  const rooms = new Map(Object.entries(seed.rooms || {}));
   let seq = 1;
 
   return {
@@ -26,9 +28,20 @@ function memoryStore(seed = {}) {
     memberships,
     balanceHistory,
     listings,
+    rooms,
     newHouseholdId: () => `hh_${seq++}`,
     getGroup: async id => groups.get(id) || null,
     getHousehold: async id => households.get(id) || null,
+    getRoom: async id => rooms.get(id) || null,
+    getListing: async id => listings.get(id) || null,
+    findActiveHouseholdByListing: async listingId =>
+      [...households.values()].find(h => h.listingId === listingId && h.status === 'active') || null,
+    commitCreateHousehold: async ({household}) => {
+      households.set(household.householdId, {...household, updateTime: 1});
+      for (const uid of household.memberUids) {
+        memberships.set(uid, household.householdId);
+      }
+    },
     listExpenses: async householdId => expenses.get(householdId) || [],
     checkRateLimit: async () => true,
     isMembershipAvailable: async uid => {
@@ -328,4 +341,39 @@ test('redeemInviteCode requires checkRateLimit and enforces limit', async () => 
   blockedStore.checkRateLimit = async () => false;
   await expect(redeemInviteCode(blockedStore, {inviteCode: 'RATE11', callerUid: 'u2', now}))
     .rejects.toThrow('Too many invite code attempts');
+});
+
+test('createOrJoinHouseholdFromMoveIn creates Household on first tenant move-in and joins on second', async () => {
+  const store = memoryStore({
+    listings: {
+      lst1: {listingId: 'lst1', hostUid: 'host1', title: 'Pantai Hillpark', areaId: 'bangsar-south', status: 'active'},
+    },
+    rooms: {
+      r1: {roomId: 'r1', listingId: 'lst1', occupiedByUid: 'tenant1', status: 'occupied', movedInAt: now},
+      r2: {roomId: 'r2', listingId: 'lst1', occupiedByUid: 'tenant2', status: 'occupied', movedInAt: now},
+      r3: {roomId: 'r3', listingId: 'lst1', occupiedByUid: 'tenant3', status: 'occupied', movedInAt: null},
+    },
+  });
+
+  await expect(createOrJoinHouseholdFromMoveIn(store, {roomId: 'r3', callerUid: 'tenant3', now}))
+    .rejects.toThrow('Move-in must be confirmed first');
+
+  const first = await createOrJoinHouseholdFromMoveIn(store, {roomId: 'r1', callerUid: 'tenant1', now});
+  expect(first.created).toBe(true);
+  expect(first.memberUids).toEqual(['host1', 'tenant1']);
+  expect(first.hostUid).toBe('host1');
+  expect(store.memberships.get('host1')).toBe(first.householdId);
+  expect(store.memberships.get('tenant1')).toBe(first.householdId);
+
+  // Idempotent repeat call
+  const repeat = await createOrJoinHouseholdFromMoveIn(store, {roomId: 'r1', callerUid: 'tenant1', now});
+  expect(repeat.created).toBe(false);
+  expect(repeat.householdId).toBe(first.householdId);
+
+  // Second tenant joins the same Listing Household
+  const second = await createOrJoinHouseholdFromMoveIn(store, {roomId: 'r2', callerUid: 'tenant2', now});
+  expect(second.created).toBe(false);
+  expect(second.householdId).toBe(first.householdId);
+  expect(second.memberUids).toEqual(['host1', 'tenant1', 'tenant2']);
+  expect(store.memberships.get('tenant2')).toBe(first.householdId);
 });
