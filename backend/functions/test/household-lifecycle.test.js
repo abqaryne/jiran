@@ -8,6 +8,7 @@ const {
   redeemInviteCode,
   leaveHousehold,
   createOrJoinHouseholdFromMoveIn,
+  renewInviteCode,
 } = require('../../worker/household-lifecycle');
 
 const now = new Date('2026-12-22T12:00:00Z');
@@ -36,11 +37,37 @@ function memoryStore(seed = {}) {
     getListing: async id => listings.get(id) || null,
     findActiveHouseholdByListing: async listingId =>
       [...households.values()].find(h => h.listingId === listingId && h.status === 'active') || null,
-    commitCreateHousehold: async ({household}) => {
+    commitCreateHousehold: async ({household, expectedListingUpdateTime}) => {
+      if (household.listingId) {
+        const l = listings.get(household.listingId);
+        if (l && (l.updateTime ?? null) !== expectedListingUpdateTime) {
+          throw new LifecycleError('aborted', 'Concurrent Listing update detected');
+        }
+        if (l) {
+          listings.set(household.listingId, {
+            ...l,
+            activeHouseholdId: household.householdId,
+            updateTime: (l.updateTime || 0) + 1,
+          });
+        }
+      }
       households.set(household.householdId, {...household, updateTime: 1});
       for (const uid of household.memberUids) {
         memberships.set(uid, household.householdId);
       }
+    },
+    commitRenewInviteCode: async ({householdId, inviteCode, expectedUpdateTime, now: ts}) => {
+      const h = households.get(householdId);
+      if ((h.updateTime ?? null) !== expectedUpdateTime) {
+        throw new LifecycleError('aborted', 'Concurrent Household update detected');
+      }
+      households.set(householdId, {
+        ...h,
+        inviteCode,
+        inviteCodeCreatedAt: ts,
+        updatedAt: ts,
+        updateTime: (h.updateTime || 1) + 1,
+      });
     },
     listExpenses: async householdId => expenses.get(householdId) || [],
     checkRateLimit: async () => true,
@@ -376,4 +403,50 @@ test('createOrJoinHouseholdFromMoveIn creates Household on first tenant move-in 
   expect(second.householdId).toBe(first.householdId);
   expect(second.memberUids).toEqual(['host1', 'tenant1', 'tenant2']);
   expect(store.memberships.get('tenant2')).toBe(first.householdId);
+});
+
+test('concurrent createOrJoinHouseholdFromMoveIn cannot create two Households for one Listing', async () => {
+  const store = memoryStore({
+    listings: {
+      lst1: {listingId: 'lst1', hostUid: 'host1', title: 'Pantai Hillpark', status: 'active', updateTime: 1},
+    },
+    rooms: {
+      r1: {roomId: 'r1', listingId: 'lst1', occupiedByUid: 'tenant1', status: 'occupied', movedInAt: now},
+      r2: {roomId: 'r2', listingId: 'lst1', occupiedByUid: 'tenant2', status: 'occupied', movedInAt: now},
+    },
+  });
+
+  const results = await Promise.allSettled([
+    createOrJoinHouseholdFromMoveIn(store, {roomId: 'r1', callerUid: 'tenant1', now}),
+    createOrJoinHouseholdFromMoveIn(store, {roomId: 'r2', callerUid: 'tenant2', now}),
+  ]);
+  expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+  expect(results.filter(r => r.status === 'rejected')).toHaveLength(1);
+  expect(store.households.size).toBe(1);
+});
+
+test('renewInviteCode resets 7-day TTL and allows joining after expiry', async () => {
+  const oldTime = new Date(now.getTime() - INVITE_TTL_MS - 1000);
+  const store = memoryStore({
+    households: {
+      h1: {
+        householdId: 'h1',
+        status: 'active',
+        hostUid: 'u1',
+        memberUids: ['u1'],
+        inviteCode: 'OLD123',
+        createdAt: oldTime,
+        updateTime: 1,
+      },
+    },
+  });
+
+  await expect(redeemInviteCode(store, {inviteCode: 'OLD123', callerUid: 'u2', now}))
+    .rejects.toThrow('expired');
+
+  const renewed = await renewInviteCode(store, {householdId: 'h1', callerUid: 'u1', now});
+  expect(renewed.inviteCode).toMatch(/^[A-Z0-9]{6}$/);
+
+  const joined = await redeemInviteCode(store, {inviteCode: renewed.inviteCode, callerUid: 'u2', now});
+  expect(joined.memberUids).toEqual(['u1', 'u2']);
 });

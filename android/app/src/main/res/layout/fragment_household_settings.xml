@@ -73,6 +73,15 @@
                 app:rowTitle="@string/household_settings_code" />
 
             <com.jiran.app.ui.common.ListRowView
+                android:id="@+id/settings_renew_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_key"
+                app:rowShowChevron="true"
+                app:rowSubtitle="@string/household_settings_renew_code_body"
+                app:rowTitle="@string/household_settings_renew_code" />
+
+            <com.jiran.app.ui.common.ListRowView
                 android:id="@+id/settings_members"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

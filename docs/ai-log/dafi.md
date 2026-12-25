@@ -134,3 +134,10 @@
 - **What the human changed:** TODO (Dafi)
 - **What the human understands:** TODO (Dafi)
 - **Limits:** Worker HTTP routes and `firestore.rules` `occupant_*` split rule were not executed against a live Firebase Emulator or `npm test` locally; verify in CI / emulator before merge.
+- **Review update (2026-12-25):** Addressed Ary's review on PR #118:
+  - Fixed `backend/worker/household-api.js` helper calls (`firebaseGateway(request, env)`, `jsonBody(request, 16384)`, `json(value, status)`, `createAdminTokens({fetchImpl})`, `tokens.get(env)`) and verified ID tokens via `createTokenVerifier` / `readEmulatorToken` like `house-rules.js`.
+  - Fixed `commitLeaveHousehold` to use `expectedUpdateTime` from the initial `households` read and vacate the leaving member's Room (`status: 'vacant'`, clearing `occupiedByUid` and `movedInAt`).
+  - Added atomic `listings/{listingId}.activeHouseholdId` + `currentDocument.updateTime` guard in `commitCreateHousehold` so concurrent move-ins cannot create two Households for one Listing.
+  - Updated `FirestoreMoveInRepository.confirm` so a Household-step failure does not surface a move-in error after `movedInAt` is committed.
+  - Excluded non-Household account-holding occupants from `UnitViewModel.expenseParticipants()` and `roomPricesByUid()`.
+  - Added expense editing (`AddExpenseSheet.forExpense`, `UnitViewModel.editExpense`) and expired invite-code renewal (`POST /households/{id}/invite-code`, `UnitViewModel.renewInviteCode`, `HouseholdSettingsFragment`), plus Jest tests in `backend/functions/test/household-api.test.js` and `household-lifecycle.test.js`. Re-ran `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` (`BUILD SUCCESSFUL`).

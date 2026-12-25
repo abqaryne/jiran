@@ -29,6 +29,13 @@ public final class WorkerHouseholdGateway {
                 adapt(callback, "Could not leave this Household right now."));
     }
 
+    /** Generates a new 6-character invite code for an active Household, resetting its 7-day expiry. */
+    public void renewInviteCode(String householdId, UnitDataSource.Callback<String> callback) {
+        WorkerApi.post("/households/" + householdId + "/invite-code", new HashMap<>(),
+                WorkerHouseholdGateway::parseInviteCode,
+                adapt(callback, "Could not generate a new invite code right now."));
+    }
+
     /** Ensures a Household exists for the Listing after a tenant confirms move-in on {@code roomId}. */
     public void ensureHouseholdFromMoveIn(String roomId, RoomRepository.Callback<String> callback) {
         Map<String, Object> body = new HashMap<>();
@@ -55,6 +62,14 @@ public final class WorkerHouseholdGateway {
         if (payload instanceof JSONObject) {
             String id = ((JSONObject) payload).optString("householdId", "");
             return id.isEmpty() ? null : id;
+        }
+        return null;
+    }
+
+    private static String parseInviteCode(Object payload) {
+        if (payload instanceof JSONObject) {
+            String code = ((JSONObject) payload).optString("inviteCode", "");
+            return code.isEmpty() ? null : code;
         }
         return null;
     }

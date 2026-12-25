@@ -85,9 +85,7 @@ public final class UnitViewModel extends ViewModel {
                 continue;
             }
             if (room.occupiedByUid != null && !room.occupiedByUid.trim().isEmpty()) {
-                if (!participants.contains(room.occupiedByUid)) {
-                    participants.add(room.occupiedByUid);
-                }
+                // Account-holding occupants who have not joined the Household yet cannot be added (Rules check memberUids).
                 continue;
             }
             String baseType = room.type == null || room.type.trim().isEmpty()
@@ -111,7 +109,10 @@ public final class UnitViewModel extends ViewModel {
                 continue;
             }
             if (room.occupiedByUid != null && !room.occupiedByUid.trim().isEmpty()) {
-                prices.put(room.occupiedByUid, room.priceSen);
+                if (household != null && household.memberUids != null
+                        && household.memberUids.contains(room.occupiedByUid)) {
+                    prices.put(room.occupiedByUid, room.priceSen);
+                }
             } else {
                 String baseType = room.type == null || room.type.trim().isEmpty()
                         ? "room" : room.type.trim().toLowerCase(java.util.Locale.US);
@@ -310,11 +311,63 @@ public final class UnitViewModel extends ViewModel {
         });
     }
 
+    public void renewInviteCode() {
+        if (household == null || household.householdId == null || "closed".equals(household.status)) {
+            return;
+        }
+        saving = true;
+        errorMessage = null;
+        bump();
+        source.renewInviteCode(household.householdId, new UnitDataSource.Callback<String>() {
+            @Override
+            public void onSuccess(String code) {
+                saving = false;
+                if (code != null && !code.trim().isEmpty()) {
+                    household.inviteCode = code.trim();
+                }
+                statusMessage = "New invite code ready.";
+                bump();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                saving = false;
+                if (error instanceof UnsupportedOperationException) {
+                    statusMessage = error.getMessage();
+                    bump();
+                    return;
+                }
+                handleError(error);
+            }
+        });
+    }
+
     /**
      * Validates and saves a new expense using E7.1 split rules.
      * Returns {@code null} on success (async save started), or a user-facing validation error message.
      */
     public String addExpense(String description, long amountSen, String paidByUid,
+            List<String> participantUids, SplitMode mode,
+            Map<String, Long> customAmountsSen, Map<String, Integer> customBasisPoints) {
+        return saveExpense(null, description, amountSen, paidByUid, participantUids,
+                mode, customAmountsSen, customBasisPoints);
+    }
+
+    /**
+     * Validates and updates an existing unsettled expense using E7.1 split rules.
+     * Returns {@code null} on success (async save started), or a user-facing validation error message.
+     */
+    public String editExpense(Expense existing, String description, long amountSen, String paidByUid,
+            List<String> participantUids, SplitMode mode,
+            Map<String, Long> customAmountsSen, Map<String, Integer> customBasisPoints) {
+        if (existing == null || existing.expenseId == null || existing.settled) {
+            return "This expense cannot be edited.";
+        }
+        return saveExpense(existing, description, amountSen, paidByUid, participantUids,
+                mode, customAmountsSen, customBasisPoints);
+    }
+
+    private String saveExpense(Expense existing, String description, long amountSen, String paidByUid,
             List<String> participantUids, SplitMode mode,
             Map<String, Long> customAmountsSen, Map<String, Integer> customBasisPoints) {
         if (household == null || household.householdId == null) {
@@ -348,23 +401,26 @@ public final class UnitViewModel extends ViewModel {
             return "Choose who paid.";
         }
 
-        Expense expense = new Expense();
-        expense.expenseId = UUID.randomUUID().toString();
-        expense.householdId = household.householdId;
+        boolean isEdit = existing != null;
+        Expense expense = isEdit ? copy(existing) : new Expense();
+        if (!isEdit) {
+            expense.expenseId = UUID.randomUUID().toString();
+            expense.householdId = household.householdId;
+            expense.date = new Date();
+            expense.settled = false;
+        }
         expense.description = cleanDesc;
         expense.amountSen = amountSen;
         expense.paidByUid = paidByUid;
         expense.splitAmong = new ArrayList<>(shares);
-        expense.date = new Date();
-        expense.settled = false;
 
         saving = true;
         errorMessage = null;
         bump();
-        source.createExpense(expense, new UnitDataSource.Callback<Void>() {
+        UnitDataSource.Callback<Void> callback = new UnitDataSource.Callback<Void>() {
             @Override
             public void onSuccess(Void unused) {
-                statusMessage = "Expense added.";
+                statusMessage = isEdit ? "Expense updated." : "Expense added.";
                 fetchExpenses(household.householdId);
             }
 
@@ -373,7 +429,12 @@ public final class UnitViewModel extends ViewModel {
                 saving = false;
                 handleError(error);
             }
-        });
+        };
+        if (isEdit) {
+            source.updateExpense(expense, callback);
+        } else {
+            source.createExpense(expense, callback);
+        }
         return null;
     }
 

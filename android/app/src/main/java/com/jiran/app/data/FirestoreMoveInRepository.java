@@ -100,7 +100,8 @@ public final class FirestoreMoveInRepository implements MoveInRepository {
 
                             @Override
                             public void failure(RoomRepository.Problem problem) {
-                                callback.failure(problem);
+                                // Move-in is already committed on rooms/{roomId}; do not surface a move-in failure.
+                                callback.success(null);
                             }
                         }))
                 .addOnFailureListener(error -> callback.failure(problem(error)));

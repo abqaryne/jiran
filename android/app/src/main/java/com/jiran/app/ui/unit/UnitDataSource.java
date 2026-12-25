@@ -42,6 +42,10 @@ public interface UnitDataSource {
         callback.onError(new UnsupportedOperationException("Moving out with other housemates is not available yet."));
     }
 
+    default void renewInviteCode(String householdId, Callback<String> callback) {
+        callback.onError(new UnsupportedOperationException("Renewing invite codes is not available yet."));
+    }
+
     default void loadListingRooms(String listingId, Callback<List<RoomAllocation>> callback) {
         callback.onSuccess(Collections.emptyList());
     }

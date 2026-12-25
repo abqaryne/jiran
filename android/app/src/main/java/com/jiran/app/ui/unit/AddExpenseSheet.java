@@ -13,6 +13,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.jiran.app.R;
+import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
 import com.jiran.app.databinding.SheetAddExpenseBinding;
 import com.jiran.app.domain.balance.MoneyFormat;
@@ -28,9 +29,20 @@ import java.util.Map;
 /** Bottom sheet for adding an expense split equally, by amount, or by percent (E7.3, FR5.1). */
 public final class AddExpenseSheet extends BottomSheetDialogFragment {
     public static final String TAG = "AddExpenseSheet";
+    private static final String ARG_EXPENSE_ID = "expense_id";
+
+    /** Opens the sheet in edit mode for an existing unsettled expense. */
+    public static AddExpenseSheet forExpense(String expenseId) {
+        AddExpenseSheet sheet = new AddExpenseSheet();
+        Bundle args = new Bundle();
+        args.putString(ARG_EXPENSE_ID, expenseId);
+        sheet.setArguments(args);
+        return sheet;
+    }
 
     private SheetAddExpenseBinding binding;
     private UnitViewModel model;
+    private Expense editingExpense;
     private final Map<String, TextInputEditText> customFields = new LinkedHashMap<>();
     private final Map<Integer, String> payerChipToUid = new LinkedHashMap<>();
     private List<String> payers = new ArrayList<>();
@@ -57,7 +69,20 @@ public final class AddExpenseSheet extends BottomSheetDialogFragment {
         members = new ArrayList<>(model.expenseParticipants());
         roomPrices = model.roomPricesByUid();
         binding.modeRoomPrice.setVisibility(roomPrices.isEmpty() ? View.GONE : View.VISIBLE);
+
+        String editId = getArguments() == null ? null : getArguments().getString(ARG_EXPENSE_ID);
+        if (editId != null) {
+            for (Expense item : model.expenses()) {
+                if (editId.equals(item.expenseId)) {
+                    editingExpense = item;
+                    break;
+                }
+            }
+        }
         populatePayers();
+        if (editingExpense != null) {
+            prefillForEdit(editingExpense);
+        }
         binding.addExpenseClose.setOnClickListener(v -> dismiss());
         binding.addExpenseModeGroup.setOnCheckedStateChangeListener((group, checkedIds) -> rebuildCustomFields());
         binding.addExpenseSave.setOnClickListener(v -> save());
@@ -74,7 +99,9 @@ public final class AddExpenseSheet extends BottomSheetDialogFragment {
             chip.setCheckable(true);
             chip.setText(MoneyFormat.memberLabel(uid, me));
             chip.setEnsureMinTouchTargetSize(true);
-            if (uid.equals(me) || binding.addExpensePayerGroup.getCheckedChipId() == View.NO_ID) {
+            if ((editingExpense != null && uid.equals(editingExpense.paidByUid))
+                    || (editingExpense == null
+                            && (uid.equals(me) || binding.addExpensePayerGroup.getCheckedChipId() == View.NO_ID))) {
                 chip.setChecked(true);
             }
             payerChipToUid.put(id, uid);
@@ -184,12 +211,29 @@ public final class AddExpenseSheet extends BottomSheetDialogFragment {
             }
         }
 
-        String error = model.addExpense(title, amountSen, payerUid, members, mode, customAmounts, customBp);
+        String error = editingExpense != null
+                ? model.editExpense(editingExpense, title, amountSen, payerUid, members, mode, customAmounts, customBp)
+                : model.addExpense(title, amountSen, payerUid, members, mode, customAmounts, customBp);
         if (error != null) {
             showError(error);
             return;
         }
         dismiss();
+    }
+
+    private void prefillForEdit(Expense expense) {
+        binding.addExpenseName.setText(expense.description);
+        binding.addExpenseAmount.setText(formatSenDecimal(expense.amountSen));
+        if (expense.splitAmong != null && !expense.splitAmong.isEmpty()) {
+            binding.addExpenseModeGroup.check(R.id.mode_amount);
+            rebuildCustomFields();
+            for (Expense.Share share : expense.splitAmong) {
+                TextInputEditText field = customFields.get(share.uid);
+                if (field != null) {
+                    field.setText(formatSenDecimal(share.shareSen));
+                }
+            }
+        }
     }
 
     private void showError(String message) {

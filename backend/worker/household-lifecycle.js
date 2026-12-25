@@ -120,6 +120,7 @@ async function createHouseholdFromGroup(store, {groupId, callerUid, now = new Da
     areaId: group.areaId || null,
     listingId: group.targetListingId || null,
     inviteCode,
+    inviteCodeCreatedAt: now,
     rules: [],
     status: 'active',
     createdAt: now,
@@ -160,7 +161,8 @@ async function redeemInviteCode(store, {inviteCode, callerUid, now = new Date()}
 
   const household = matches[0];
   if (household.status !== 'active') fail('failed-precondition', 'Household is closed');
-  const createdAt = household.createdAt instanceof Date ? household.createdAt : new Date(household.createdAt);
+  const codeTimestamp = household.inviteCodeCreatedAt ?? household.createdAt;
+  const createdAt = codeTimestamp instanceof Date ? codeTimestamp : new Date(codeTimestamp);
   if (!Number.isFinite(createdAt.getTime())) fail('failed-precondition', 'Invalid Household createdAt');
   const ageMs = now.getTime() - createdAt.getTime();
   if (ageMs < 0 || ageMs >= INVITE_TTL_MS) fail('failed-precondition', 'Invite code has expired');
@@ -239,6 +241,8 @@ async function leaveHousehold(store, {householdId, leavingUid, chosenHostUid = n
     closeHousehold: isLastMember,
     nextHostUid,
     closeListingId,
+    listingId: household.listingId ?? null,
+    expectedUpdateTime: household.updateTime ?? null,
     now,
   });
 
@@ -322,13 +326,18 @@ async function createOrJoinHouseholdFromMoveIn(
     areaId: listing.areaId || null,
     listingId: room.listingId,
     inviteCode,
+    inviteCodeCreatedAt: now,
     rules: [],
     status: 'active',
     createdAt: now,
     updatedAt: now,
   };
 
-  await store.commitCreateHousehold({household, now});
+  await store.commitCreateHousehold({
+    household,
+    expectedListingUpdateTime: listing.updateTime ?? null,
+    now,
+  });
   return {
     householdId: household.householdId,
     created: true,
@@ -336,6 +345,30 @@ async function createOrJoinHouseholdFromMoveIn(
     hostUid: resolvedHostUid,
     inviteCode,
   };
+}
+
+/**
+ * Generates a fresh 6-character invite code for an active Household and resets its 7-day TTL.
+ */
+async function renewInviteCode(store, {householdId, callerUid, now = new Date(), cryptoApi = globalThis.crypto} = {}) {
+  assertUid(householdId);
+  assertUid(callerUid);
+  assertDate(now);
+
+  const household = await store.getHousehold(householdId);
+  if (!household) fail('not-found', 'Household not found');
+  if (household.status !== 'active') fail('failed-precondition', 'Household is closed');
+  const members = Array.isArray(household.memberUids) ? household.memberUids : [];
+  if (!members.includes(callerUid)) fail('permission-denied', 'Not a member of this Household');
+
+  const inviteCode = generateInviteCode(cryptoApi);
+  await store.commitRenewInviteCode({
+    householdId,
+    inviteCode,
+    expectedUpdateTime: household.updateTime ?? null,
+    now,
+  });
+  return {householdId, inviteCode};
 }
 
 module.exports = {
@@ -350,4 +383,5 @@ module.exports = {
   redeemInviteCode,
   leaveHousehold,
   createOrJoinHouseholdFromMoveIn,
+  renewInviteCode,
 };

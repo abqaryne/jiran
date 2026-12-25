@@ -72,6 +72,11 @@ public class UnitViewModelTest {
         }
 
         @Override
+        public void renewInviteCode(String id, Callback<String> callback) {
+            callback.onSuccess("NEW999");
+        }
+
+        @Override
         public void loadExpenses(String id, Callback<List<Expense>> callback) {
             if (failWith != null) {
                 callback.onError(failWith);
@@ -291,7 +296,8 @@ public class UnitViewModelTest {
         source.listingRooms = Arrays.asList(
                 new RoomAllocation("r1", "master", 80000L, true, "u1"),
                 new RoomAllocation("r2", "medium", 60000L, true, "u2"),
-                new RoomAllocation("r3", "small", 45000L, true, null)
+                new RoomAllocation("r3", "small", 45000L, true, null),
+                new RoomAllocation("r4", "medium", 50000L, true, "u3_not_in_household")
         );
         UnitViewModel model = new UnitViewModel(source);
         model.load();
@@ -303,6 +309,7 @@ public class UnitViewModelTest {
         assertEquals(Long.valueOf(80000L), prices.get("u1"));
         assertEquals(Long.valueOf(60000L), prices.get("u2"));
         assertEquals(Long.valueOf(45000L), prices.get("occupant_small"));
+        assertNull(prices.get("u3_not_in_household"));
 
         String err = model.addExpense("May rent", 185000L, "u1",
                 participants, UnitViewModel.SplitMode.ROOM_PRICE, prices, null);
@@ -312,6 +319,15 @@ public class UnitViewModelTest {
         assertEquals(Long.valueOf(105000L), model.balances().get("u1"));
         assertEquals(Long.valueOf(-60000L), model.balances().get("u2"));
         assertEquals(Long.valueOf(-45000L), model.balances().get("occupant_small"));
+
+        String editErr = model.editExpense(model.expenses().get(0), "May rent (edited)", 140000L, "u1",
+                Arrays.asList("u1", "u2"), UnitViewModel.SplitMode.EQUAL, null, null);
+        assertNull(editErr);
+        assertEquals("May rent (edited)", model.expenses().get(0).description);
+        assertEquals(140000L, model.expenses().get(0).amountSen);
+
+        model.renewInviteCode();
+        assertEquals("NEW999", model.household().inviteCode);
     }
 
     @Test

@@ -91,6 +91,8 @@
     <string name="add_expense_mode_amount">By amount</string>
     <string name="add_expense_mode_percent">By percent</string>
     <string name="add_expense_mode_room_price">By room price</string>
+    <string name="household_settings_renew_code">New invite code</string>
+    <string name="household_settings_renew_code_body">Replace an expired code with a new 7-day code</string>
     <string name="add_expense_custom_hint_amount">%1$s (RM)</string>
     <string name="add_expense_custom_hint_percent">%1$s (%%)</string>
     <string name="add_expense_save">Save expense</string>

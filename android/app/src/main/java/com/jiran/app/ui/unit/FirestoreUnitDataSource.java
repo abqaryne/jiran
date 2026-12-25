@@ -114,6 +114,11 @@ public final class FirestoreUnitDataSource implements UnitDataSource {
     }
 
     @Override
+    public void renewInviteCode(String householdId, Callback<String> callback) {
+        householdGateway.renewInviteCode(householdId, callback);
+    }
+
+    @Override
     public void loadListingRooms(String listingId, Callback<List<RoomAllocation>> callback) {
         if (listingId == null || listingId.trim().isEmpty()) {
             callback.onSuccess(java.util.Collections.emptyList());
