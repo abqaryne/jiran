@@ -102,6 +102,17 @@ async function check(runtime) {
     seed('rooms/w-room', {listingId: 'w-active'}), seed('rooms/w-draft-room', {listingId: 'w-draft'}),
   ]);
   const one = {listingId: 'w-active', roomId: 'w-room'};
+  const unitRoutes = ['/commute/unit', '/commute/unit/transit-route'];
+  const household = (extra, ...uids) => ({status: 'active', memberUids: {arrayValue: {values: uids.map(field)}}, ...extra});
+  await Promise.all([
+    seed('areas/w-area', {lat: 3.11297, lng: 101.66673}),
+    seed('households/w-area-home', household({areaId: 'w-area'}, viewer.uid, unverified.uid)),
+    seed('households/w-listing-home', household({listingId: 'w-active'}, viewer.uid)),
+    seed('households/w-no-place', household({}, viewer.uid)),
+    seed('households/w-closed-home', household({areaId: 'w-area', status: 'closed'}, viewer.uid)),
+    seed('households/w-other-home', household({areaId: 'w-area'}, other.uid)),
+    seed('households/w-draft-home', household({listingId: 'w-draft'}, viewer.uid)),
+  ]);
   // A token whose payload names another user: the emulator does not check signatures, so only the shape can be refused here.
   const denied = [
     ['no token', '/commute', one, null, 401],
@@ -117,6 +128,16 @@ async function check(runtime) {
     ['cards without a token', '/commute/cards', {listingIds: ['w-active']}, null, 401],
     ['cards with an unverified email', '/commute/cards', {listingIds: ['w-active']}, unverified.token, 403],
     ['cards with one draft', '/commute/cards', {listingIds: ['w-active', 'w-draft']}, viewer.token, 403],
+    ...unitRoutes.flatMap(route => [
+      ['Unit without a token', route, {householdId: 'w-area-home'}, null, 401],
+      ['Unit member with an unverified email', route, {householdId: 'w-area-home'}, unverified.token, 403],
+      ['Unit of another Household', route, {householdId: 'w-other-home'}, viewer.token, 403],
+      ['unknown Household', route, {householdId: 'w-none'}, viewer.token, 403],
+      ['closed Household', route, {householdId: 'w-closed-home'}, viewer.token, 409],
+      ['Household without a place', route, {householdId: 'w-no-place'}, viewer.token, 409],
+      ['Household with a draft Listing of someone else', route, {householdId: 'w-draft-home'}, viewer.token, 403],
+      ['member without a faculty', route, {householdId: 'w-other-home'}, other.token, 409],
+    ]),
   ];
   for (const [label, path, body, token, status] of denied) {
     const result = await call(path, body, token);
@@ -130,7 +151,8 @@ async function check(runtime) {
   assert.equal(providerCalls, 0, 'A refused request must not reach the routing provider');
 
   if (runtime) {
-    for (const [route, body] of [['/commute', one], ['/transit-route', one], ['/commute/cards', {listingIds: ['w-active']}]]) {
+    for (const [route, body] of [['/commute', one], ['/transit-route', one], ['/commute/cards', {listingIds: ['w-active']}],
+        ...unitRoutes.map(path => [path, {householdId: 'w-area-home'}])]) {
       const result = await call(route, body, viewer.token);
       assert.deepEqual(result, {status: 503, body: {error: 'routing-not-configured'}}, route);
     }
@@ -148,6 +170,15 @@ async function check(runtime) {
   const route = await call('/transit-route', one, viewer.token);
   assert.equal(route.status, 200, JSON.stringify(route.body)); // Available or not depends on the time of day.
   assert.ok(Array.isArray(route.body.steps));
+  for (const householdId of ['w-area-home', 'w-listing-home']) {
+    const unit = await call(unitRoutes[0], {householdId}, viewer.token);
+    assert.equal(unit.status, 200, JSON.stringify(unit.body));
+    assert.equal(unit.body.selectedMode, 'walking');
+    assert.equal(unit.body.originPrecision, 'area_center');
+    const trip = await call(unitRoutes[1], {householdId}, viewer.token);
+    assert.equal(trip.status, 200, JSON.stringify(trip.body));
+    assert.deepEqual(trip.body.origin, {latitude: 3.11297, longitude: 101.66673});
+  }
   console.log(`PASS: Worker refuses ${denied.length} kinds of request before routing and answers a verified student`);
 }
 /** E5.1: only an accepted request or Match connects two people, and only then the first name opens. */

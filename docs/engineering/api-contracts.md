@@ -4,7 +4,7 @@ Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single co
 
 | Path | Transport | State |
 |---|---|---|
-| Production: `/commute`, `/commute/cards`, `/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
+| Production: `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit`, `/commute/unit/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
 | `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
 | `parseSearchRequest` and `checkContract` | Worker routes `/search-request` and `/contract-checks` | Search awaits deployment review. Contract results are written only by the Worker. |
 | `explainMatch`, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
@@ -367,6 +367,20 @@ Response (example values, not a real trip):
 - `perTripCostSen` null with `fareStatus: "unavailable"` when any leg has no known fare.
 - `origin` is the Listing's own point (often the centre of its area), never the Unit.
 - There is no road shape: the map can only join the stops with straight lines and should say so. Times are scheduled, not live.
+
+### `POST /commute/unit` and `POST /commute/unit/transit-route` (E7.3, built 25 Dec 2026, not deployed)
+
+The guide from the student's own Unit. Request `{"householdId":"h1"}` and nothing else. The responses are those of `POST /commute` and
+`POST /transit-route`. The start is the building of the Household's Listing, or the centre of its `areaId` when it has no Listing; never
+the exact Unit. The errors are those of `POST /commute`, and:
+
+| HTTP | `error` | When |
+|---|---|---|
+| 403 | `access-denied` | Not a member of the Household, or it does not exist |
+| 409 | `household-closed` | The Household is closed |
+| 409 | `area-required` | The Household has neither a Listing nor an area |
+
+App: `WorkerUnitCommuteGateway` and `WorkerTransitRouteGateway.loadForUnit`. The access table is in [E7.3](../../TASKS/E7/E7.3.md).
 
 ## computeMatchScores — implemented local fixture interface, FR3.2
 

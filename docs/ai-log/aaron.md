@@ -922,3 +922,24 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** Aaron reported Gathan's approval. Other changes: TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Gathan's approval is not recorded on GitHub. For Groups the AI combined Gathan's rule that only the creator changes the members (`main`) with the Evaluation check of PR #96; Gathan has not seen that combination. No signed-in request was made to the live project. The nightly deletion is still off.
+
+## 2026-12-25 · Commute from the student's own Unit · E7.3 (subtask 3), FR4.3
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Build the server routes for "Getting to [faculty]" in the Unit tab, connect the app to them, and test both.
+- **Prompts (exact):** Aaron pasted an earlier AI answer that listed the open work, without words of their own. The part acted on:
+  > **To build: the commute guide in the Unit tab (E7.3)**
+  > Ary's "Getting to [faculty]" screen is finished, but the live app shows "not available yet". It's waiting on your server route, which has to:
+  > - check that the student belongs to the Household
+  > - find the area and faculty itself
+  > - return the commute options and the public transport route
+
+  > Want me to write the Unit tab commute route and its tests here, for you to review before anything goes to GitHub?
+
+  > continue and do the next pass make a PR
+- **Output used:** `backend/worker/commute.js`, `CommuteApi`, `WorkerUnitCommuteGateway`, `WorkerTransitRouteGateway`, `UnitFragment`, their tests, `worker-smoke.cjs`, the API contract and E7.3. Branch `feature/e7.3-unit-commute-route` and its pull request.
+- **How it was tested or checked:** The new unit tests were seen to fail first. Then passed: backend `npx jest` (1,009 tests), `worker-smoke.cjs` on the emulators in Node and in the Cloudflare runtime (29 kinds of refused request), and Android `lintDebug testDebugUnitTest checkstyleMain assembleDebug` (558 unit tests).
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. Not deployed, and not tried on a device or with a signed-in student. The routing provider is a fake in the tests. Real Households have no area or Listing yet, so the live screen cannot show an estimate until the app saves one.
