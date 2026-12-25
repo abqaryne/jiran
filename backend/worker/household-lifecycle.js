@@ -277,6 +277,17 @@ async function createOrJoinHouseholdFromMoveIn(
   const listing = await store.getListing(room.listingId);
   if (!listing) fail('not-found', 'Listing not found');
 
+  if (listing.activeHouseholdId) {
+    const linked = await store.getHousehold(listing.activeHouseholdId);
+    if (linked && linked.status === 'closed') {
+      const movedInAt = room.movedInAt instanceof Date ? room.movedInAt : new Date(room.movedInAt);
+      const closedAt = linked.closedAt ? (linked.closedAt instanceof Date ? linked.closedAt : new Date(linked.closedAt)) : null;
+      if (!closedAt || !Number.isFinite(closedAt.getTime()) || movedInAt.getTime() <= closedAt.getTime()) {
+        fail('failed-precondition', 'Household for this move-in was already closed');
+      }
+    }
+  }
+
   const activeForListing = await store.findActiveHouseholdByListing(room.listingId);
   if (activeForListing) {
     const members = Array.isArray(activeForListing.memberUids) ? activeForListing.memberUids : [];

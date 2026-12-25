@@ -190,58 +190,54 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
 
   // Verify inviteCodeCreatedAt, hostUid: null, occupant_* splitAmong, and listings.activeHouseholdId rules.
   const hhExtId = `hh_ext_${nonce}`;
-  await ok(admin.set(`households/${hhExtId}`, {
+  const sampleDate = new Date('2026-12-25T12:00:00Z');
+  await ok(admin.commit([write(`households/${hhExtId}`, {
     householdId: hhExtId,
     memberUids: [a, b],
     hostUid: null,
     name: 'Shared Unit',
     inviteCode: 'EXT123',
-    inviteCodeCreatedAt: nowTs,
+    inviteCodeCreatedAt: sampleDate,
     rules: [],
     status: 'active',
-    createdAt: nowTs,
-    updatedAt: nowTs,
-  }), 'admin seed household with inviteCodeCreatedAt and null hostUid');
-  await ok(A.patch(`households/${hhExtId}`, {name: 'Renamed Unit', updatedAt: serverTime()}),
+  }, ['createdAt', 'updatedAt'])]), 'admin seed household with inviteCodeCreatedAt and null hostUid');
+  await ok(A.commit([write(`households/${hhExtId}`, {name: 'Renamed Unit'}, ['updatedAt'], ['name', 'updatedAt'])]),
     'remaining member can rename household with inviteCodeCreatedAt and null hostUid');
-  await deny(A.patch(`households/${hhExtId}`, {inviteCodeCreatedAt: serverTime(), updatedAt: serverTime()}),
-    'member cannot modify inviteCodeCreatedAt');
-  await ok(admin.set(`expenses/exp_occ_${nonce}`, {
+  await no(A.commit([write(`households/${hhExtId}`, {inviteCodeCreatedAt: sampleDate}, ['updatedAt'],
+    ['inviteCodeCreatedAt', 'updatedAt'])]), 'member cannot modify inviteCodeCreatedAt');
+  await ok(admin.commit([write(`expenses/exp_occ_${nonce}`, {
     expenseId: `exp_occ_${nonce}`,
     householdId: hhExtId,
     description: 'Rent',
     amountSen: 10000,
     paidByUid: a,
     splitAmong: [{uid: a, shareSen: 6000}, {uid: 'occupant_small', shareSen: 4000}],
-    date: nowTs,
+    date: sampleDate,
     settled: false,
-    createdAt: nowTs,
-  }), 'admin seed baseline for occupant split');
-  await ok(B.set(`expenses/exp_occ_client_${nonce}`, {
+  }, ['createdAt'])]), 'admin seed baseline for occupant split');
+  await ok(B.commit([write(`expenses/exp_occ_client_${nonce}`, {
     expenseId: `exp_occ_client_${nonce}`,
     householdId: hhExtId,
     description: 'Water',
     amountSen: 5000,
     paidByUid: b,
     splitAmong: [{uid: b, shareSen: 3000}, {uid: 'occupant_small', shareSen: 2000}],
-    date: nowTs,
+    date: sampleDate,
     settled: false,
-    createdAt: serverTime(),
-  }), 'member can create expense with occupant_* share');
-  await deny(B.set(`expenses/exp_nonmember_${nonce}`, {
+  }, ['createdAt'])]), 'member can create expense with occupant_* share');
+  await no(B.commit([write(`expenses/exp_nonmember_${nonce}`, {
     expenseId: `exp_nonmember_${nonce}`,
     householdId: hhExtId,
     description: 'Invalid',
     amountSen: 5000,
     paidByUid: b,
     splitAmong: [{uid: c, shareSen: 5000}],
-    date: nowTs,
+    date: sampleDate,
     settled: false,
-    createdAt: serverTime(),
-  }), 'member cannot split with non-member uid');
+  }, ['createdAt'])]), 'member cannot split with non-member uid');
 
   const lstExtId = `lst_ext_${nonce}`;
-  await ok(admin.set(`listings/${lstExtId}`, {
+  await ok(admin.commit([write(`listings/${lstExtId}`, {
     listingId: lstExtId,
     ownerUid: a,
     areaId: 'bangsar-south',
@@ -256,13 +252,11 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     isSample: false,
     status: 'active',
     activeHouseholdId: hhExtId,
-    createdAt: nowTs,
-    updatedAt: nowTs,
-  }), 'admin seed listing with activeHouseholdId');
-  await ok(A.patch(`listings/${lstExtId}`, {buildingName: 'Updated Building', updatedAt: serverTime()}),
-    'host can edit listing when activeHouseholdId is set');
-  await deny(A.patch(`listings/${lstExtId}`, {activeHouseholdId: 'other_hh', updatedAt: serverTime()}),
-    'host cannot change activeHouseholdId');
+  }, ['createdAt', 'updatedAt'])]), 'admin seed listing with activeHouseholdId');
+  await ok(A.commit([write(`listings/${lstExtId}`, {buildingName: 'Updated Building'}, ['updatedAt'],
+    ['buildingName', 'updatedAt'])]), 'host can edit listing when activeHouseholdId is set');
+  await no(A.commit([write(`listings/${lstExtId}`, {activeHouseholdId: 'other_hh'}, ['updatedAt'],
+    ['activeHouseholdId', 'updatedAt'])]), 'host cannot change activeHouseholdId');
 
   console.log(`PASS E7.2: ${allowed} allowed, ${denied} denied, concurrent claim checked`);
 }

@@ -453,3 +453,23 @@ test('renewInviteCode resets 7-day TTL and allows joining after expiry', async (
   const joined = await redeemInviteCode(store, {inviteCode: renewed.inviteCode, callerUid: 'u2', now});
   expect(joined.memberUids).toEqual(['u1', 'u2']);
 });
+
+test('createOrJoinHouseholdFromMoveIn does not recreate a closed Household for the same move-in', async () => {
+  const closedAt = new Date('2026-12-23T12:00:00Z');
+  const movedInAt = new Date('2026-12-22T12:00:00Z');
+  const store = memoryStore({
+    listings: {
+      lst1: {listingId: 'lst1', hostUid: 'host1', title: 'Pantai Hillpark', activeHouseholdId: 'h_closed'},
+    },
+    households: {
+      h_closed: {householdId: 'h_closed', listingId: 'lst1', status: 'closed', closedAt, memberUids: ['host1', 'tenant1']},
+    },
+    rooms: {
+      r1: {roomId: 'r1', listingId: 'lst1', occupiedByUid: 'tenant1', status: 'occupied', movedInAt},
+    },
+  });
+
+  await expect(createOrJoinHouseholdFromMoveIn(store, {roomId: 'r1', callerUid: 'tenant1', now}))
+    .rejects.toThrow('already closed');
+  expect(store.households.size).toBe(1);
+});

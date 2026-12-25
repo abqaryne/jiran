@@ -72,6 +72,7 @@ function mapHousehold(doc) {
     inviteCode: str(f.inviteCode),
     inviteCodeCreatedAt: tsVal(f.inviteCodeCreatedAt),
     status: str(f.status),
+    closedAt: tsVal(f.closedAt),
     createdAt: tsVal(f.createdAt),
     updatedAt: tsVal(f.updatedAt),
     updateTime: doc.updateTime || null,
@@ -108,6 +109,13 @@ function createFirestoreStore({root, base, adminToken, env, fetchImpl = globalTh
     if (response.status === 404 && method === 'GET') return null;
     if (response.status === 409 || response.status === 412) {
       throw new LifecycleError('failed-precondition', 'Concurrent update conflict');
+    }
+    if (response.status === 400) {
+      const errBody = await response.json().catch(() => null);
+      const fsStatus = errBody?.error?.status;
+      if (fsStatus === 'FAILED_PRECONDITION' || fsStatus === 'ABORTED') {
+        throw new LifecycleError('failed-precondition', 'Concurrent update conflict');
+      }
     }
     if (!response.ok) throw new RequestError(503, 'firestore-unavailable');
     return response.status === 204 ? {} : response.json();

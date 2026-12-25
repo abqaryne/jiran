@@ -257,12 +257,14 @@ public class UnitViewModelTest {
     @Test
     public void lastMemberMoveOutClosesHousehold() {
         FakeUnitDataSource source = activeHouseholdSource("u1");
+        source.household.hostUid = null;
         UnitViewModel model = new UnitViewModel(source);
         model.load();
         assertTrue(model.isLastMember());
         assertNull(model.requestMoveOut(null));
-        assertEquals("closed", model.household().status);
-        assertNotNull(model.consumeStatusMessage());
+        assertEquals(1, source.leaveCalls);
+        assertEquals(UnitViewModel.State.NO_HOUSEHOLD, model.state());
+        assertTrue(model.consumeStatusMessage().contains("Household closed"));
     }
 
     @Test

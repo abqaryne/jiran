@@ -500,26 +500,6 @@ public final class UnitViewModel extends ViewModel {
         } catch (IllegalArgumentException invalid) {
             return "Could not prepare move out. Check your selection and try again.";
         }
-        if (plan.action == MoveOutPolicy.Action.CLOSE_HOUSEHOLD) {
-            saving = true;
-            errorMessage = null;
-            bump();
-            source.closeHousehold(household.householdId, new UnitDataSource.Callback<Void>() {
-                @Override
-                public void onSuccess(Void unused) {
-                    saving = false;
-                    statusMessage = "Household closed. Kept read-only for 6 months.";
-                    fetchHousehold(household.householdId);
-                }
-
-                @Override
-                public void onError(Exception error) {
-                    saving = false;
-                    handleError(error);
-                }
-            });
-            return null;
-        }
         saving = true;
         errorMessage = null;
         bump();
@@ -527,7 +507,9 @@ public final class UnitViewModel extends ViewModel {
             @Override
             public void onSuccess(Void unused) {
                 saving = false;
-                if (plan.action == MoveOutPolicy.Action.HANDOVER_HOST) {
+                if (plan.action == MoveOutPolicy.Action.CLOSE_HOUSEHOLD) {
+                    statusMessage = "Household closed. Kept read-only for 6 months.";
+                } else if (plan.action == MoveOutPolicy.Action.HANDOVER_HOST) {
                     statusMessage = "Host role handed over and you left the Household.";
                 } else if (plan.action == MoveOutPolicy.Action.CLOSE_LISTING_AND_STAY) {
                     statusMessage = "You left the Household and the Listing was closed.";

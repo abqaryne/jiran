@@ -145,3 +145,8 @@
   - Added `aud`, `iss`, `iat`, `auth_time`, and future `exp` claims to `emulatorToken` in `backend/functions/test/household-api.test.js` so `readEmulatorToken` passes in CI.
   - Updated `backend/firestore.rules` and `docs/engineering/schema.md` for `inviteCodeCreatedAt`, `hostUid: null` (when Host leaves with no successor), and server-only `listings.activeHouseholdId`, with emulator checks added to `backend/scripts/household-rules-smoke.cjs`.
   - Added server-side retry in `createOrJoinHouseholdFromMoveIn` on concurrent move-in conflict and Unit-tab recovery (`UnitDataSource.recoverConfirmedMoveIn`, `FirestoreUnitDataSource`, `UnitViewModel.load`, `UnitViewModelTest`). Re-ran `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` (`BUILD SUCCESSFUL`).
+- **Final emulator & CI fixes (2026-12-26):**
+  - Rewrote the added emulator test block in `backend/scripts/household-rules-smoke.cjs` to use the file's `ok`, `no`, `write`, and `Date` helpers instead of undefined `nowTs`/`serverTime`/`deny`.
+  - Updated `createOrJoinHouseholdFromMoveIn` in `backend/worker/household-lifecycle.js` (and `mapHousehold` in `backend/worker/household-api.js`) so a closed Household is never recreated for the same move-in (`movedInAt <= closedAt`), with a new test in `backend/functions/test/household-lifecycle.test.js`.
+  - Updated `UnitViewModel.requestMoveOut` (and `UnitViewModelTest`) so the last member uses `POST /households/{id}/leave` even when `hostUid` is `null`.
+  - Handled Firestore's `400 FAILED_PRECONDITION`/`ABORTED` response in `backend/worker/household-api.js` so concurrent move-in retries trigger cleanly. Re-ran `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` (`BUILD SUCCESSFUL`).
