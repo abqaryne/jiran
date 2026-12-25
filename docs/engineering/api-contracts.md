@@ -4,7 +4,7 @@ Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single co
 
 | Path | Transport | State |
 |---|---|---|
-| Production: `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit`, `/commute/unit/transit-route`, `/connections`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
+| Production: `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit`, `/commute/unit/transit-route`, `/connections`, `/notifications`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
 | `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
 | `parseSearchRequest` and `checkContract` | Worker routes `/search-request` and `/contract-checks` | Search awaits deployment review. Contract results are written only by the Worker. |
 | `explainMatch`, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
@@ -239,6 +239,30 @@ Response `{"pairId":"<uidA>_<uidB>","status":"active"}`; the chat has the same I
 
 Every fact is read with the caller's own token, so Rules prove who asks. Only the final create uses the server key (Worker secret
 `FIREBASE_SERVICE_ACCOUNT`), with a precondition that it cannot overwrite. The combined field `matches.status` is not changed.
+
+## `POST /notifications` of the `jiran-api` Worker (E5.4, built 25 Dec 2026, not deployed)
+
+Writes one `notifications` document for the other person after the app has saved a step. Code: `backend/worker/notify.js`; app: `WorkerNotifier`, which ignores a failure because the step itself is saved.
+
+| Body | Sent when | Recipient and type |
+|---|---|---|
+| `{"source":"listingRequest","id":"<requestId>"}` | requester, status `pending` | Host, `connection_request` |
+| the same | Host, status `accepted` or `rejected` | requester, `request_accepted` or `request_declined` |
+| `{"source":"match","id":"<uidA>_<uidB>"}` | own side `requested`, other side `none` | the other student, `connection_request` |
+| the same | own side `accepted` or `rejected`, other side `requested` | the other student, `request_accepted` or `request_declined` |
+| `{"source":"message","id":"<chatId>","messageId":"<id>"}` | own message, under 10 minutes old, Connection active | the other person, `chat_message` |
+
+Response `{"ok":true}`. A repeated request writes nothing new. A chat has one item per recipient, which moves up and becomes unread again.
+
+| HTTP | `error` | When |
+|---|---|---|
+| 400 / 401 | `invalid-request` / `authentication-required` | Wrong body / no valid token |
+| 403 | `access-denied` | Email not verified, not one of the two people, or an unknown document |
+| 409 | `nothing-to-send` | The stored state is none of the rows above, for example passing on a Match who never asked |
+| 429 | `too-many-requests` | More than 30 a minute for one student (`NOTIFY_LIMITER`) |
+| 503 | `database-unavailable` and others | Server key, limiter or database problem |
+
+The caller names a document, never a recipient or a text. Facts are read with the caller's own token, so Rules prove that they take part. No push is sent.
 
 ## `POST /listings/{id}/publish` of the `jiran-api` Worker, FR2.1 (E2.2, built 23 Dec 2026, not deployed)
 

@@ -2034,3 +2034,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary supplied the fact and chose one PR (#51) instead of two. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the UM booklet says "campus shuttle" and does not name the off-campus routes; those rest on Ary's word. The RM3.00 sticker page has no date. The live Worker shows RM0 only after the next deployment.
+
+## 2026-12-25 · E5.4 Notifications for requests, answers and chat messages
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** the server writes an inbox notification for a new request, an answer and a new chat message.
+- **Prompts (exact):**
+  > itu yang kode p1 saran aaron aku aja, kerjain sekarang bisa ga?
+- **Output used:** `backend/worker/notify.js`, its route and limit, `WorkerNotifier` and its calls in four repositories, 42 new tests, a new part in `worker-smoke.cjs`, the API contract and `TASKS/E5/E5.4.md`.
+- **How it was tested or checked:** `npm test` passed (1,050). `worker-smoke.cjs` passed on the Auth and Firestore emulators with the real Security Rules. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (559 unit tests). Not verified: the calls from the app on a device, the live Worker.
+- **What the human changed or rejected:** Ary took this part over instead of Aaron. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no push; it works only after a deployment. The 30 a minute limit and the 10 minute age limit are engineering choices, not measured values.
