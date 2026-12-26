@@ -52,7 +52,10 @@ public final class FirestoreSendRequestRepository implements SendRequestReposito
         data.put("status", "pending");
         data.put("createdAt", FieldValue.serverTimestamp());
         data.put("updatedAt", FieldValue.serverTimestamp());
-        ref(listingId, user).set(data).addOnSuccessListener(ignored -> callback.success(null))
+        ref(listingId, user).set(data).addOnSuccessListener(ignored -> {
+                    WorkerNotifier.listingRequest(listingId + "_" + user.getUid());
+                    callback.success(null);
+                })
                 .addOnFailureListener(error -> callback.failure(problem(error)));
     }
 

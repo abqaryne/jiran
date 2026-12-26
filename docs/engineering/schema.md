@@ -595,7 +595,7 @@ The server leave workflow must capture this snapshot atomically with roster remo
 #### `notifications` (E5.4)
 - **Source:** PRD Open Question 5, E5.4 (Notifications).
 - **Purpose:** Worker-created in-app notification inbox and FCM push log. Payloads carry only `type` and `targetId` so lock screens and notification logs never expose chat message bodies, phone numbers, or other private contact details.
-- **Document ID:** `{notificationId}` (auto-generated ID).
+- **Document ID:** `{notificationId}`: random, or fixed so that a repeat makes no second item (`{type}_{targetId}` for a request, `chat_{chatId}_{recipientUid}` for a chat).
 - **Access Rule:** Readable strictly by the recipient (`isVerifiedUmUser() && resource.data.recipientUid == request.auth.uid`). Recipient may update only the `read` boolean flag (`affectedKeys().hasOnly(['read'])` and `read is bool`). Client create and delete are denied (`false`); only the server-side Cloudflare Worker creates notification documents.
 
 | Field Name | Type | Required | Who May Write | Notes & FR / Story Reference |

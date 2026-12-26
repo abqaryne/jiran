@@ -5,6 +5,7 @@ import connections from './connections.js';
 import contracts from './contracts.js';
 import listings from './listings.js';
 import matches from './matches.js';
+import notify from './notify.js';
 import publish from './publish.js';
 import reminders from './chore-reminders.js';
 import scheduled from './scheduled.js';
@@ -27,6 +28,7 @@ const contractApi = contracts.createContractWorker({sampleTexts: [sample01, samp
   sample06, sample07, sample08, sample09, sample10]});
 const listingApi = listings.createListingWorker();
 const matchApi = matches.createMatchWorker();
+const notifyApi = notify.createNotifyWorker();
 const publishApi = publish.createPublishWorker();
 const runChores = reminders.createChoreSchedule();
 const cleanup = scheduled.createScheduledCleanup();
@@ -39,6 +41,7 @@ export default {
     if (pathname === search.SEARCH_PATH) return searchApi.fetch(request, env);
     if (pathname === connections.CONNECTIONS_PATH) return connectionApi.fetch(request, env);
     if (pathname === contracts.CONTRACT_PATH) return contractApi.fetch(request, env);
+    if (pathname === notify.NOTIFY_PATH) return notifyApi.fetch(request, env);
     if (pathname === matches.MATCHES_PATH) return matchApi.fetch(request, env);
     if (chatPhotos.CHAT_PHOTO_PATH.test(pathname)) return chatPhotoApi.fetch(request, env);
     if (publish.PUBLISH_PATH.test(pathname)) return publishApi.fetch(request, env);
