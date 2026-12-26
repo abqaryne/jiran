@@ -2034,3 +2034,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary supplied the fact and chose one PR (#51) instead of two. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the UM booklet says "campus shuttle" and does not name the off-campus routes; those rest on Ary's word. The RM3.00 sticker page has no date. The live Worker shows RM0 only after the next deployment.
+
+## 2026-12-25 · E7.3 Back from Chores and House rules returns to the Unit overview
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** Back from Chores or House rules, opened from the Unit overview, landed on the Money page.
+- **Prompts (exact):**
+  > kerjain kekurangan kecil aja sekarang sama fitur p1 yang belum jalan itu task siapa?
+- **Output used:** `UnitFragment.render()` closes the Money page before it opens Chores or House rules.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (558 unit tests). In "Jiran sample" on the Pixel 9 emulator: House rules and Back shows the overview; House rules from the Money page and Back still shows Money. Chores closes itself there without a sign-in and also shows the overview. No automated test covers this. Not verified: a signed-in account, a physical phone.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** none known.
