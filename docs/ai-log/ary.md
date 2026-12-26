@@ -2034,3 +2034,42 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary supplied the fact and chose one PR (#51) instead of two. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the UM booklet says "campus shuttle" and does not name the off-campus routes; those rest on Ary's word. The RM3.00 sticker page has no date. The live Worker shows RM0 only after the next deployment.
+
+## 2026-12-25 · E7.3 Back from Chores and House rules returns to the Unit overview
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** Back from Chores or House rules, opened from the Unit overview, landed on the Money page.
+- **Prompts (exact):**
+  > kerjain kekurangan kecil aja sekarang sama fitur p1 yang belum jalan itu task siapa?
+- **Output used:** `UnitFragment.render()` closes the Money page before it opens Chores or House rules.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (558 unit tests). In "Jiran sample" on the Pixel 9 emulator: House rules and Back shows the overview; House rules from the Money page and Back still shows Money. Chores closes itself there without a sign-in and also shows the overview. No automated test covers this. Not verified: a signed-in account, a physical phone.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** none known.
+
+## 2026-12-25 · E5.4 Notifications for requests, answers and chat messages
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** the server writes an inbox notification for a new request, an answer and a new chat message.
+- **Prompts (exact):**
+  > itu yang kode p1 saran aaron aku aja, kerjain sekarang bisa ga?
+- **Output used:** `backend/worker/notify.js`, its route and limit, `WorkerNotifier` and its calls in four repositories, 42 new tests, a new part in `worker-smoke.cjs`, the API contract and `TASKS/E5/E5.4.md`.
+- **How it was tested or checked:** `npm test` passed (1,050). `worker-smoke.cjs` passed on the Auth and Firestore emulators with the real Security Rules. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (559 unit tests). Not verified: the calls from the app on a device, the live Worker.
+- **What the human changed or rejected:** Ary took this part over instead of Aaron. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no push; it works only after a deployment. The 30 a minute limit and the 10 minute age limit are engineering choices, not measured values.
+
+## 2026-12-25 · E9.2 Server route for Groups
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** the server creates a Group, checks a join code, takes the creator's answer and handles leaving.
+- **Prompts (exact):**
+  > itu yang kode p1 saran aaron aku aja, kerjain sekarang bisa ga?
+- **Output used:** `backend/worker/groups.js`, its route and limit, 41 unit tests, `backend/scripts/group-smoke.cjs`, the API contract, the schema note and `TASKS/E9/E9.2.md`.
+- **How it was tested or checked:** `npm test` passed (1,091). `group-smoke.cjs` first failed: with three join requests at the same moment one was refused, because all retried together. After a random wait was added it passed 8 times in a row on the emulators. A dry-run bundle of the Worker worked. Not verified: the live Worker, any call from the app.
+- **What the human changed or rejected:** Ary took this part over instead of Aaron. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the app is not connected and the Rules still let a creator change the members directly. AI choices to confirm: the server also creates the Group and answers requests, the oldest member replaces a creator who leaves, and the limits of 10 calls a minute and 50 open requests.

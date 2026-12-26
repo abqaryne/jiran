@@ -6,6 +6,8 @@ One Worker serves every route; `index.mjs` sends each path to its file.
 |---|---|---|
 | `/commute`, `/commute/cards`, `/commute/unit`, `/commute/unit/transit-route`, `/transit-route` | `commute.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/connections` | `connections.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/groups` | `groups.js` (with `firebase-token.js`, `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
+| `/notifications` | `notify.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/matches/refresh` | `matches.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/contract-checks` | `contracts.js` (with `contract-pdf.js`, `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/chats/{pairId}/photos` | `chat-photos.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |

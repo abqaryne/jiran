@@ -230,6 +230,13 @@ public class UnitFragment extends Fragment {
         binding.unitNoHousehold.setVisibility(
                 state == UnitViewModel.State.NO_HOUSEHOLD ? View.VISIBLE : View.GONE);
         boolean ready = state == UnitViewModel.State.READY;
+        if (ready && model.household() != null && (selectedSubTab == TAB_CHORES || selectedSubTab == TAB_RULES)) {
+            // Chores and House rules are their own screens: Back must return to the overview, not to Money.
+            boolean chores = selectedSubTab == TAB_CHORES;
+            selectedSubTab = TAB_MONEY;
+            showAll = false;
+            (chores ? binding.unitSubtabChores : binding.unitSubtabRules).performClick();
+        }
         boolean all = ready && showAll;
         closeAll.setEnabled(all);
         binding.unitReady.setVisibility(all ? View.VISIBLE : View.GONE);
@@ -256,11 +263,6 @@ public class UnitFragment extends Fragment {
         }
 
         Household household = model.household();
-        if ((selectedSubTab == TAB_CHORES || selectedSubTab == TAB_RULES) && household != null) {
-            boolean chores = selectedSubTab == TAB_CHORES;
-            selectedSubTab = TAB_MONEY;
-            (chores ? binding.unitSubtabChores : binding.unitSubtabRules).performClick();
-        }
         boolean closed = household != null && "closed".equals(household.status);
         String name = household != null && household.name != null && !household.name.trim().isEmpty()
                 ? household.name : getString(R.string.unit_title);

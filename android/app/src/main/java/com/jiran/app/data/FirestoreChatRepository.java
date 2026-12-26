@@ -175,7 +175,10 @@ public final class FirestoreChatRepository implements ChatRepository {
         WriteBatch batch = db.batch();
         batch.set(doc, data);
         batch.update(db.collection("chats").document(chatId), "lastMessageAt", FieldValue.serverTimestamp());
-        batch.commit().addOnSuccessListener(ignored -> callback.success(null))
+        batch.commit().addOnSuccessListener(ignored -> {
+                    WorkerNotifier.message(chatId, doc.getId());
+                    callback.success(null);
+                })
                 .addOnFailureListener(error -> callback.failure(problem(error)));
     }
 

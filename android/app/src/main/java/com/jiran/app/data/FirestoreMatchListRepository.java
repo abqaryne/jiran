@@ -160,7 +160,15 @@ public final class FirestoreMatchListRepository implements MatchListRepository {
             callback.failure(Problem.SIGN_IN_REQUIRED);
             return;
         }
-        writeSide(db, user.getUid(), match.matchId, side, message, callback);
+        // Passing on somebody who never asked is private, so nobody is told.
+        boolean tell = side == MatchCandidate.Side.REQUESTED || match.theirs == MatchCandidate.Side.REQUESTED;
+        writeSide(db, user.getUid(), match.matchId, side, message, new Callback<Void>() {
+            @Override public void success(Void value) {
+                if (tell) { WorkerNotifier.match(match.matchId); }
+                callback.success(null);
+            }
+            @Override public void failure(Problem problem) { callback.failure(problem); }
+        });
     }
 
     private static DocumentSnapshot snapshot(Task<DocumentSnapshot> task) {
