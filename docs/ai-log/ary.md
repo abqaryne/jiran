@@ -2099,3 +2099,20 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the only entry to these screens is inside a Group, and Groups are not connected in the live build. AI choices to confirm: prices that do not add up stay on the phone until they do, and the comparison is remembered on the phone only.
+
+## 2026-12-26 · Review of #118 and merge of #115 and #118
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** read the Security Rules change of #118, resolve the conflicts of #115 and #118 with `main`, and test them together.
+- **Prompts (exact):**
+  > buat yang gathan aku yakin dia approve
+
+  > tunggu gathan dlu atau langsung merge aja nih?
+
+  > oke langsung merge aja, sekalian push Evaluate Unit
+- **Output used:** the merge commits in both branches (`backend/worker/index.mjs`, `docs/ai-log/ary.md`; both sides kept).
+- **How it was tested or checked:** on `main` with both branches: `npm test` passed (1,099), the emulator checks passed, the Household flow passed on the local database, and the Android checks passed (565 unit tests). Not verified: a phone, the live database, the live Worker.
+- **What the human changed or rejected:** Ary decided to merge before Gathan's review of the Rules. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no review by Gathan was recorded on GitHub before the merge; the Rules should be reviewed before they are deployed.
