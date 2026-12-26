@@ -37,6 +37,7 @@ import java.util.List;
  * Housemates tab (E6.1 start, Figma "Housemates · Start"; E6.4 list, Figma "Match · Results"). Until all seven
  * answers are saved it shows the questions card; then the ranked Match list. A student in a Group (E9.2) sees the
  * "Your group" card instead of Create and Join, and a full Group replaces the list.
+ * "Evaluate a Unit" (E9.1) is always there, because it needs no Group.
  */
 public class MatchFragment extends Fragment {
 
@@ -89,6 +90,7 @@ public class MatchFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         binding.matchCreateGroup.setOnClickListener(button -> openGroupScreen(R.id.groupCreateFragment));
         binding.matchJoinCode.setOnClickListener(button -> openGroupScreen(R.id.groupJoinFragment));
+        binding.matchEvaluate.setOnClickListener(button -> openGroupScreen(R.id.evaluateFormFragment));
         binding.matchGroupOpen.setOnClickListener(button -> openGroupScreen(R.id.groupFragment));
         binding.matchStartQuestions.setOnClickListener(button -> openQuestions());
         binding.matchListRetake.setOnClickListener(button -> openQuestions());
