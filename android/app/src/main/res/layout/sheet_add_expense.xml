@@ -123,6 +123,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/add_expense_mode_percent" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/mode_room_price"
+                style="@style/Widget.Jiran.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/add_expense_mode_room_price"
+                android:visibility="gone" />
         </com.google.android.material.chip.ChipGroup>
 
         <LinearLayout

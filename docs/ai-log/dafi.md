@@ -107,3 +107,47 @@
 - **Limits:** Ary's sign-off on `ADR-0013`, `T1.2` survey analysis, postgraduate email domain confirmation, and Aly's QA acceptance checks are not verified. Actual hours not recorded here (log in ClickUp).
 
 - **Review update (2026-12-24):** Merged `origin/main` through PR #48/#50 into `feature/t1.5-requirements-freeze`, updated `ADR-0013` (`Accepted`) per Ary's PR #51 review so all P1 work (including `E7.5` Chores and `E7.6` House rules) stays in scope and only P2 moves to future work.
+
+## 2026-12-25 - E7.2 / E7.3 / E7.4 / E5.3: Wire Household join, leave, move-in auto-creation, room-price split, and non-account occupants
+
+- **Human owner:** Dafi (Dafisya)
+- **Tool and model:** Antigravity (Gemini 3.1 Pro / Claude-assisted coding session)
+- **Task:** Complete the 5 remaining P0 `FR5.1` Household & expense gaps on `feature/e7-fr51-household-flows`:
+  1. Server + Android join by invite code (`POST /households/join`)
+  2. Server + Android move-out with remaining housemates and Host handover (`POST /households/{id}/leave`)
+  3. Automatic Household creation/join when a tenant confirms move-in (`POST /households/from-move-in` + `FirestoreMoveInRepository.confirm`)
+  4. Rent split by Room price in `AddExpenseSheet` (`SplitMode.ROOM_PRICE` via `ExpenseSplitter.splitByRoomPrice`)
+  5. Non-account occupants (`occupant_<room>`) in `AddExpenseSheet` splits and `firestore.rules` (`validSplit`)
+- **Prompts (concise summary):**
+  - "try to check this part and fix if there is problem" (with Ary's checklist of the 5 remaining P0 FR5.1 Household items)
+- **Output used:**
+  - `backend/worker/household-lifecycle.js`, `backend/worker/household-api.js`, `backend/worker/index.mjs`, `backend/functions/test/household-lifecycle.test.js`, `backend/firestore.rules`
+  - `android/app/src/main/java/com/jiran/app/data/WorkerHouseholdGateway.java`, `android/app/src/main/java/com/jiran/app/data/FirestoreMoveInRepository.java`
+  - `android/app/src/main/java/com/jiran/app/ui/unit/UnitDataSource.java`, `android/app/src/main/java/com/jiran/app/ui/unit/FirestoreUnitDataSource.java`, `android/app/src/main/java/com/jiran/app/ui/unit/UnitViewModel.java`, `android/app/src/main/java/com/jiran/app/ui/unit/AddExpenseSheet.java`
+  - `android/app/src/main/res/layout/sheet_add_expense.xml`, `android/app/src/main/res/values/strings_unit.xml`
+  - `android/app/src/test/java/com/jiran/app/ui/unit/UnitViewModelTest.java`
+  - `TASKS/E7/E7.2.md`, `TASKS/E7/E7.4.md`
+- **How it was tested / checked:**
+  - `android/gradlew.bat -p android --no-daemon --init-script ... lintDebug testDebugUnitTest checkstyleMain assembleDebug --console=plain`: `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` passed; `lintAnalyzeDebugUnitTest` and `lintAnalyzeDebugAndroidTest` failed on pre-existing OneDrive cloud placeholder `ArchivedChoreTest.java` (`The cloud operation is invalid`).
+  - `git diff --check`: passed with no whitespace errors.
+  - `backend/functions` (`npm test`) and Firebase Emulator / live Worker routes: `not verified` locally (Node.js/npm not installed on this Windows machine; runs in GitHub Actions CI).
+- **What the human changed:** TODO (Dafi)
+- **What the human understands:** TODO (Dafi)
+- **Limits:** Worker HTTP routes and `firestore.rules` `occupant_*` split rule were not executed against a live Firebase Emulator or `npm test` locally; verify in CI / emulator before merge.
+- **Review update (2026-12-25):** Addressed Ary's review on PR #118:
+  - Fixed `backend/worker/household-api.js` helper calls (`firebaseGateway(request, env)`, `jsonBody(request, 16384)`, `json(value, status)`, `createAdminTokens({fetchImpl})`, `tokens.get(env)`) and verified ID tokens via `createTokenVerifier` / `readEmulatorToken` like `house-rules.js`.
+  - Fixed `commitLeaveHousehold` to use `expectedUpdateTime` from the initial `households` read and vacate the leaving member's Room (`status: 'vacant'`, clearing `occupiedByUid` and `movedInAt`).
+  - Added atomic `listings/{listingId}.activeHouseholdId` + `currentDocument.updateTime` guard in `commitCreateHousehold` so concurrent move-ins cannot create two Households for one Listing.
+  - Updated `FirestoreMoveInRepository.confirm` so a Household-step failure does not surface a move-in error after `movedInAt` is committed.
+  - Excluded non-Household account-holding occupants from `UnitViewModel.expenseParticipants()` and `roomPricesByUid()`.
+  - Added expense editing (`AddExpenseSheet.forExpense`, `UnitViewModel.editExpense`) and expired invite-code renewal (`POST /households/{id}/invite-code`, `UnitViewModel.renewInviteCode`, `HouseholdSettingsFragment`), plus Jest tests in `backend/functions/test/household-api.test.js` and `household-lifecycle.test.js`. Re-ran `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` (`BUILD SUCCESSFUL`).
+- **Emulator & CI follow-up (2026-12-26):**
+  - Added `aud`, `iss`, `iat`, `auth_time`, and future `exp` claims to `emulatorToken` in `backend/functions/test/household-api.test.js` so `readEmulatorToken` passes in CI.
+  - Updated `backend/firestore.rules` and `docs/engineering/schema.md` for `inviteCodeCreatedAt`, `hostUid: null` (when Host leaves with no successor), and server-only `listings.activeHouseholdId`, with emulator checks added to `backend/scripts/household-rules-smoke.cjs`.
+  - Added server-side retry in `createOrJoinHouseholdFromMoveIn` on concurrent move-in conflict and Unit-tab recovery (`UnitDataSource.recoverConfirmedMoveIn`, `FirestoreUnitDataSource`, `UnitViewModel.load`, `UnitViewModelTest`). Re-ran `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` (`BUILD SUCCESSFUL`).
+- **Final emulator & CI fixes (2026-12-26):**
+  - Rewrote the added emulator test block in `backend/scripts/household-rules-smoke.cjs` to use the file's `ok`, `no`, `write`, and `Date` helpers instead of undefined `nowTs`/`serverTime`/`deny`.
+  - Updated `createOrJoinHouseholdFromMoveIn` in `backend/worker/household-lifecycle.js` (and `mapHousehold` in `backend/worker/household-api.js`) so a closed Household is never recreated for the same move-in (`movedInAt <= closedAt`), with a new test in `backend/functions/test/household-lifecycle.test.js`.
+  - Updated `UnitViewModel.requestMoveOut` (and `UnitViewModelTest`) so the last member uses `POST /households/{id}/leave` even when `hostUid` is `null`.
+  - Handled Firestore's `400 FAILED_PRECONDITION`/`ABORTED` response in `backend/worker/household-api.js` so concurrent move-in retries trigger cleanly. Re-ran `checkstyleMain`, `testDebugUnitTest`, `assembleDebug`, and `lintAnalyzeDebug` (`BUILD SUCCESSFUL`).
+  - Updated `backend/scripts/household-rules-smoke.cjs` (`new Date()` for `inviteCodeCreatedAt` mutation test and `expiresAt` on the active sample Listing) and updated the last-member closure message in `UnitViewModel.java`.

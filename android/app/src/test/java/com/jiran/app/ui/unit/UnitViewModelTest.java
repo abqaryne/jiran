@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
+import com.jiran.app.data.RoomAllocation;
 import com.jiran.app.domain.balance.Transfer;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,8 +27,12 @@ public class UnitViewModelTest {
     private static final class FakeUnitDataSource implements UnitDataSource {
         String uid = "u1";
         String householdId;
+        String recoveredHouseholdId;
         Household household;
+        List<RoomAllocation> listingRooms = new ArrayList<>();
         List<Expense> expenses = new ArrayList<>();
+        String lastChosenHostUid;
+        int leaveCalls;
         Exception failWith;
 
         @Override
@@ -51,6 +56,30 @@ public class UnitViewModelTest {
                 return;
             }
             callback.onSuccess(household);
+        }
+
+        @Override
+        public void loadListingRooms(String listingId, Callback<List<RoomAllocation>> callback) {
+            callback.onSuccess(listingRooms);
+        }
+
+        @Override
+        public void leaveHousehold(String id, String chosenHostUid, Callback<Void> callback) {
+            leaveCalls++;
+            lastChosenHostUid = chosenHostUid;
+            householdId = null;
+            household = null;
+            callback.onSuccess(null);
+        }
+
+        @Override
+        public void renewInviteCode(String id, Callback<String> callback) {
+            callback.onSuccess("NEW999");
+        }
+
+        @Override
+        public void recoverConfirmedMoveIn(Callback<String> callback) {
+            callback.onSuccess(recoveredHouseholdId);
         }
 
         @Override
@@ -228,16 +257,18 @@ public class UnitViewModelTest {
     @Test
     public void lastMemberMoveOutClosesHousehold() {
         FakeUnitDataSource source = activeHouseholdSource("u1");
+        source.household.hostUid = null;
         UnitViewModel model = new UnitViewModel(source);
         model.load();
         assertTrue(model.isLastMember());
         assertNull(model.requestMoveOut(null));
-        assertEquals("closed", model.household().status);
-        assertNotNull(model.consumeStatusMessage());
+        assertEquals(1, source.leaveCalls);
+        assertEquals(UnitViewModel.State.NO_HOUSEHOLD, model.state());
+        assertTrue(model.consumeStatusMessage().contains("Household closed"));
     }
 
     @Test
-    public void hostHandoverAndNoSuccessorShowUnavailableMessageWithoutDismissing() {
+    public void hostHandoverAndNoSuccessorLeaveHouseholdAndRejectInvalidTarget() {
         FakeUnitDataSource source = activeHouseholdSource("u1", "u2", "u3");
         UnitViewModel model = new UnitViewModel(source);
         model.load();
@@ -245,17 +276,82 @@ public class UnitViewModelTest {
         model.addExpense("Wifi", 9000L, "u1",
                 Arrays.asList("u1", "u2", "u3"), UnitViewModel.SplitMode.EQUAL, null, null);
 
-        String handoverErr = model.requestMoveOut("u2");
-        assertNotNull(handoverErr);
-        assertTrue(handoverErr.contains("not available yet"));
-
-        String noSuccessorErr = model.requestMoveOut(null);
-        assertNotNull(noSuccessorErr);
-        assertTrue(noSuccessorErr.contains("not available yet"));
-
         String invalidErr = model.requestMoveOut("stranger");
         assertNotNull(invalidErr);
         assertTrue(invalidErr.contains("Check your selection"));
+        assertEquals(0, source.leaveCalls);
+
+        assertNull(model.requestMoveOut("u2"));
+        assertEquals(1, source.leaveCalls);
+        assertEquals("u2", source.lastChosenHostUid);
+        assertEquals(UnitViewModel.State.NO_HOUSEHOLD, model.state());
+        assertTrue(model.consumeStatusMessage().contains("Host role handed over"));
+
+        FakeUnitDataSource noSuccessorSource = activeHouseholdSource("u1", "u2");
+        UnitViewModel noSuccessorModel = new UnitViewModel(noSuccessorSource);
+        noSuccessorModel.load();
+        assertNull(noSuccessorModel.requestMoveOut(null));
+        assertEquals(1, noSuccessorSource.leaveCalls);
+        assertNull(noSuccessorSource.lastChosenHostUid);
+        assertEquals(UnitViewModel.State.NO_HOUSEHOLD, noSuccessorModel.state());
+        assertTrue(noSuccessorModel.consumeStatusMessage().contains("Listing was closed"));
+    }
+
+    @Test
+    public void roomPriceSplitAndNonAccountOccupantsWork() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2");
+        source.household.listingId = "lst1";
+        source.listingRooms = Arrays.asList(
+                new RoomAllocation("r1", "master", 80000L, true, "u1"),
+                new RoomAllocation("r2", "medium", 60000L, true, "u2"),
+                new RoomAllocation("r3", "small", 45000L, true, null),
+                new RoomAllocation("r4", "medium", 50000L, true, "u3_not_in_household")
+        );
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+
+        List<String> participants = model.expenseParticipants();
+        assertEquals(Arrays.asList("u1", "u2", "occupant_small"), participants);
+
+        Map<String, Long> prices = model.roomPricesByUid();
+        assertEquals(Long.valueOf(80000L), prices.get("u1"));
+        assertEquals(Long.valueOf(60000L), prices.get("u2"));
+        assertEquals(Long.valueOf(45000L), prices.get("occupant_small"));
+        assertNull(prices.get("u3_not_in_household"));
+
+        String err = model.addExpense("May rent", 185000L, "u1",
+                participants, UnitViewModel.SplitMode.ROOM_PRICE, prices, null);
+        assertNull(err);
+        assertEquals(1, model.expenses().size());
+        assertEquals(3, model.expenses().get(0).splitAmong.size());
+        assertEquals(Long.valueOf(105000L), model.balances().get("u1"));
+        assertEquals(Long.valueOf(-60000L), model.balances().get("u2"));
+        assertEquals(Long.valueOf(-45000L), model.balances().get("occupant_small"));
+
+        String editErr = model.editExpense(model.expenses().get(0), "May rent (edited)", 140000L, "u1",
+                Arrays.asList("u1", "u2"), UnitViewModel.SplitMode.EQUAL, null, null);
+        assertNull(editErr);
+        assertEquals("May rent (edited)", model.expenses().get(0).description);
+        assertEquals(140000L, model.expenses().get(0).amountSen);
+
+        model.renewInviteCode();
+        assertEquals("NEW999", model.household().inviteCode);
+    }
+
+    @Test
+    public void unitLoadRecoversHouseholdFromConfirmedMoveIn() {
+        FakeUnitDataSource source = new FakeUnitDataSource();
+        source.recoveredHouseholdId = "hh_recovered";
+        source.household = new Household();
+        source.household.householdId = "hh_recovered";
+        source.household.hostUid = "u1";
+        source.household.memberUids = Arrays.asList("u1", "u2");
+        source.household.status = "active";
+
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertEquals(UnitViewModel.State.READY, model.state());
+        assertEquals("hh_recovered", model.household().householdId);
     }
 
     @Test

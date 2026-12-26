@@ -431,6 +431,11 @@ public class UnitFragment extends Fragment {
             row.expenseDeleteBtn.setVisibility(closed ? View.GONE : View.VISIBLE);
             row.expenseDeleteBtn.setEnabled(!model.isSaving());
             row.expenseDeleteBtn.setOnClickListener(v -> model.deleteExpense(expense));
+            if (!closed && !expense.settled) {
+                row.getRoot().setOnClickListener(v ->
+                        AddExpenseSheet.forExpense(expense.expenseId)
+                                .show(getChildFragmentManager(), AddExpenseSheet.TAG));
+            }
             binding.unitExpensesList.addView(row.getRoot());
         }
     }

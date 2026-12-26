@@ -57,6 +57,7 @@ public class HouseholdSettingsFragment extends Fragment {
         });
         ViewCompat.requestApplyInsets(view);
         binding.settingsBack.setOnClickListener(button -> NavHostFragment.findNavController(this).popBackStack());
+        binding.settingsRenewCode.setOnClickListener(row -> model.renewInviteCode());
         binding.settingsLeave.setOnClickListener(row -> {
             if (!getChildFragmentManager().isStateSaved()
                     && getChildFragmentManager().findFragmentByTag(MoveOutSheet.TAG) == null) {
@@ -77,6 +78,7 @@ public class HouseholdSettingsFragment extends Fragment {
         String message = model.consumeStatusMessage();
         if (message != null) { JiranSnackbar.make(requireView(), message).show(); }
         binding.settingsLeave.setEnabled(!model.isSaving());
+        binding.settingsRenewCode.setEnabled(!model.isSaving());
         binding.settingsName.setSubtitle(TextUtils.isEmpty(household.name) ? getString(R.string.unit_title)
                 : household.name);
         boolean code = !TextUtils.isEmpty(household.inviteCode);
@@ -85,7 +87,9 @@ public class HouseholdSettingsFragment extends Fragment {
         List<String> names = new ArrayList<>();
         for (String uid : household.memberUids) { names.add(MoneyFormat.memberLabel(uid, model.currentUid())); }
         binding.settingsMembers.setSubtitle(TextUtils.join(", ", names));
-        binding.settingsLeave.setVisibility("closed".equals(household.status) ? View.GONE : View.VISIBLE);
+        boolean active = !"closed".equals(household.status);
+        binding.settingsRenewCode.setVisibility(active ? View.VISIBLE : View.GONE);
+        binding.settingsLeave.setVisibility(active ? View.VISIBLE : View.GONE);
     }
 
     @Override public void onDestroyView() {
