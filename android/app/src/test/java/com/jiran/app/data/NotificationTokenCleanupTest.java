@@ -5,7 +5,9 @@ import static org.junit.Assert.assertTrue;
 
 import com.jiran.app.domain.notification.AppNotification;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import org.junit.Test;
 
 public class NotificationTokenCleanupTest {
@@ -16,7 +18,7 @@ public class NotificationTokenCleanupTest {
         RecordingNotificationsRepository repo = new RecordingNotificationsRepository(events, false);
         AccountService accounts = new RecordingAccountService(events);
 
-        NotificationTokenCleanup cleanup = new NotificationTokenCleanup(repo, accounts);
+        NotificationTokenCleanup cleanup = new NotificationTokenCleanup(repo, accounts, limit -> { });
         cleanup.signOut("device-token-1", () -> events.add("onComplete"));
 
         assertEquals(3, events.size());
@@ -31,7 +33,7 @@ public class NotificationTokenCleanupTest {
         RecordingNotificationsRepository repo = new RecordingNotificationsRepository(events, false);
         AccountService accounts = new RecordingAccountService(events);
 
-        NotificationTokenCleanup cleanup = new NotificationTokenCleanup(repo, accounts);
+        NotificationTokenCleanup cleanup = new NotificationTokenCleanup(repo, accounts, limit -> { });
         cleanup.signOut(null, () -> events.add("onComplete"));
 
         assertEquals(3, events.size());
@@ -46,12 +48,54 @@ public class NotificationTokenCleanupTest {
         RecordingNotificationsRepository repo = new RecordingNotificationsRepository(events, true);
         AccountService accounts = new RecordingAccountService(events);
 
-        NotificationTokenCleanup cleanup = new NotificationTokenCleanup(repo, accounts);
+        NotificationTokenCleanup cleanup = new NotificationTokenCleanup(repo, accounts, limit -> { });
         cleanup.signOut("device-token-2", () -> events.add("onComplete"));
 
         assertTrue(events.contains("removeToken:device-token-2"));
         assertTrue(events.contains("accountSignOut"));
         assertTrue(events.contains("onComplete"));
+    }
+
+    @Test
+    public void thisDeviceRemovesOnlyItsOwnToken() {
+        List<String> events = new ArrayList<>();
+        thisDevice(events, limit -> { }).signOutThisDevice(found -> found.accept("device-token-3"),
+                () -> events.add("onComplete"));
+        assertEquals(Arrays.asList("removeToken:device-token-3", "accountSignOut", "onComplete"), events);
+    }
+
+    @Test
+    public void deviceThatNeverRegisteredKeepsTokensOfOtherDevices() {
+        List<String> events = new ArrayList<>();
+        thisDevice(events, limit -> { }).signOutThisDevice(found -> found.accept(null), () -> events.add("onComplete"));
+        assertEquals(Arrays.asList("accountSignOut", "onComplete"), events);
+    }
+
+    @Test
+    public void timeLimitSignsOutOnceAndALateTokenDoesNothing() {
+        List<String> events = new ArrayList<>();
+        List<Runnable> limits = new ArrayList<>();
+        List<Consumer<String>> waiting = new ArrayList<>();
+        thisDevice(events, limits::add).signOutThisDevice(waiting::add, () -> events.add("onComplete"));
+        assertTrue(events.isEmpty());
+        limits.get(0).run();
+        waiting.get(0).accept("late-token");
+        assertEquals(Arrays.asList("accountSignOut", "onComplete"), events);
+    }
+
+    @Test
+    public void limitAfterTheAnswerDoesNotSignOutAgain() {
+        List<String> events = new ArrayList<>();
+        List<Runnable> limits = new ArrayList<>();
+        thisDevice(events, limits::add).signOutThisDevice(found -> found.accept("device-token-4"),
+                () -> events.add("onComplete"));
+        limits.get(0).run();
+        assertEquals(Arrays.asList("removeToken:device-token-4", "accountSignOut", "onComplete"), events);
+    }
+
+    private static NotificationTokenCleanup thisDevice(List<String> events, NotificationTokenCleanup.Timer timer) {
+        return new NotificationTokenCleanup(new RecordingNotificationsRepository(events, false),
+                new RecordingAccountService(events), timer);
     }
 
     private static final class RecordingAccountService implements AccountService {

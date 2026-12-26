@@ -28,6 +28,7 @@ import com.jiran.app.data.NotificationsRepository;
 import com.jiran.app.domain.notification.NotificationType;
 import java.time.LocalDate;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 /** Data-only push. Recheck on the device so a stale token never exposes a previous user's chore. */
 public final class ChoreMessagingService extends FirebaseMessagingService {
@@ -47,6 +48,16 @@ public final class ChoreMessagingService extends FirebaseMessagingService {
         FirebaseMessaging messaging = FirebaseMessaging.getInstance();
         messaging.setAutoInitEnabled(true);
         messaging.getToken().addOnSuccessListener(ChoreMessagingService::save);
+    }
+
+    /** This device's token for log out; null when it never registered for reminders. Answers on the main thread. */
+    public static void currentToken(Consumer<String> found) {
+        if (BuildConfig.USE_FIREBASE_EMULATORS || !FirebaseMessaging.getInstance().isAutoInitEnabled()) {
+            found.accept(null);
+            return;
+        }
+        FirebaseMessaging.getInstance().getToken()
+                .addOnCompleteListener(task -> found.accept(task.isSuccessful() ? task.getResult() : null));
     }
 
     @Override public void onNewToken(String token) {
