@@ -134,6 +134,37 @@ async function createAuthUser(authBase, email, password, emailVerified = true) {
   }
 }
 
+function groupFixture(groupId, createdByUid, memberUids, overrides = {}) {
+  const now = new Date();
+  return {
+    groupId,
+    createdByUid,
+    memberUids,
+    maxMembers: Math.max(2, memberUids.length),
+    inviteCode: 'GROUP1',
+    inviteExpiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
+    joinRequests: [],
+    roomSplit: [],
+    splitOption: 'room_type',
+    memberStatus: memberUids.map(uid => ({uid, status: 'not_sure', note: ''})),
+    checklist: {contractChecked: false, depositDiscussed: false},
+    acceptedBy: [],
+    status: 'forming',
+    createdAt: now,
+    updatedAt: now,
+    ...overrides,
+  };
+}
+
+function updateGroup(client, project, groupId, data) {
+  const root = `projects/${project}/databases/(default)/documents`;
+  return client.commit([{
+    update: {name: `${root}/groups/${groupId}`, fields: encodeFields(data)},
+    updateMask: {fieldPaths: [...Object.keys(data), 'updatedAt']},
+    updateTransforms: [{fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME'}],
+  }]);
+}
+
 async function checkT23AccessMatrix({authBase, base, prefix, project, admin, owner, ownerUid,
   matchUser, matchUid, stranger, strangerUid, unverified, unverifiedUid, nonUm, nonUmUid,
   assertDenied, assertPermitted, nonce}) {
@@ -151,7 +182,6 @@ async function checkT23AccessMatrix({authBase, base, prefix, project, admin, own
   const groupId = `matrix_group_${nonce}`;
   const listingId = `matrix_listing_${nonce}`;
   const locationListingId = `matrix_location_listing_${nonce}`;
-  const rosterGroupId = `matrix_roster_group_${nonce}`;
   const requestId = `${listingId}_${uidB}`;
   const chatId = connectionId;
   const setFixture = async (path, data) => {
@@ -181,45 +211,6 @@ async function checkT23AccessMatrix({authBase, base, prefix, project, admin, own
   await setFixture(`listingRequests/${locationRequestId}`, {requestId: locationRequestId,
     listingId: locationListingId, hostUid: uidA, requesterUid: uidD,
     message: 'Fictional accepted request', status: 'accepted', createdAt: stamp, updatedAt: stamp});
-
-  console.log('7a. Testing T2.3 Group roster ownership...');
-  const rosterPath = `groups/${rosterGroupId}`;
-  const creatorGroup = {groupId: rosterGroupId, createdByUid: uidA, memberUids: [uidA], status: 'forming'};
-  await assertPermitted(owner.set(rosterPath, creatorGroup),
-    'T2.3-GROUP-CREATOR-SELF-CREATE: creator starts as the only member');
-  await assertDenied(owner.set(`groups/forged_${nonce}`, {
-    groupId: `forged_${nonce}`, createdByUid: uidA, memberUids: [uidA, uidB],
-  }), 'T2.3-GROUP-CREATE-NONSELF: creator cannot create a pre-populated roster');
-  await assertDenied(owner.set(`groups/forged_creator_${nonce}`, {
-    groupId: `forged_creator_${nonce}`, createdByUid: uidB, memberUids: [uidA],
-  }), 'T2.3-GROUP-CREATE-FORGED-CREATOR: creator cannot claim another UID as creator');
-  await assertDenied(unverified.set(`groups/unverified_${nonce}`, {
-    groupId: `unverified_${nonce}`, createdByUid: unverifiedUid, memberUids: [unverifiedUid],
-  }), 'T2.3-GROUP-CREATE-UNVERIFIED: unverified user cannot create a Group');
-  await assertDenied(nonUm.set(`groups/nonum_${nonce}`, {
-    groupId: `nonum_${nonce}`, createdByUid: nonUmUid, memberUids: [nonUmUid],
-  }), 'T2.3-GROUP-CREATE-NONUM: non-UM user cannot create a Group');
-  await setFixture(rosterPath, {...creatorGroup, joinRequests: [{uid: uidB, requestedAt: stamp}]});
-  await assertPermitted(owner.set(rosterPath, {memberUids: [uidA, uidB]}, ['memberUids']),
-    'T2.3-GROUP-CREATOR-ACCEPTS: creator adds a join requester');
-  await assertPermitted(matchUser.get(rosterPath),
-    'T2.3-GROUP-ACCEPTED-MEMBER-READ: added member reads the Group');
-  await assertPermitted(matchUser.set(rosterPath, {name: 'Fictional group'}, ['name']),
-    'T2.3-GROUP-MEMBER-UPDATE: member updates a non-roster field');
-  await assertDenied(matchUser.set(rosterPath, {memberUids: [uidA, uidB, strangerUid]}, ['memberUids']),
-    'T2.3-GROUP-MEMBER-ADD: non-creator cannot add a UID');
-  await assertDenied(matchUser.set(rosterPath, {memberUids: [uidB]}, ['memberUids']),
-    'T2.3-GROUP-MEMBER-REMOVE-OTHER: non-creator cannot remove another member');
-  await assertDenied(matchUser.set(rosterPath, {memberUids: [uidA]}, ['memberUids']),
-    'T2.3-GROUP-MEMBER-REMOVE-SELF: non-creator cannot change the roster to leave');
-  await assertDenied(matchUser.set(rosterPath, {createdByUid: uidB}, ['createdByUid']),
-    'T2.3-GROUP-CREATOR-IMMUTABLE: member cannot transfer creator role');
-  await assertPermitted(owner.set(rosterPath, {memberUids: [uidA]}, ['memberUids']),
-    'T2.3-GROUP-CREATOR-REMOVE: creator changes the roster');
-  await assertDenied(matchUser.get(rosterPath),
-    'T2.3-GROUP-REMOVED-MEMBER-READ: removed member cannot read Group');
-  await assertDenied(owner.delete(rosterPath),
-    'T2.3-GROUP-CREATOR-DELETE: creator cannot delete Group');
 
   const rows = [
     {id: 'M01', path: '_connectionChecks/{uid}', actualPath: `_connectionChecks/${uidA}`,
@@ -358,6 +349,195 @@ async function checkT23AccessMatrix({authBase, base, prefix, project, admin, own
   }
 }
 
+async function checkGroupRules({project, admin, owner, ownerUid, matchUser, matchUid, stranger, strangerUid,
+  unverified, nonUm, anon, assertDenied, assertPermitted, nonce}) {
+  console.log('7b. Testing E9.2 Group rules...');
+  const groupId = `rules_group_forming_${nonce}`;
+  const groupPath = `groups/${groupId}`;
+  const members = [ownerUid, matchUid];
+  const group = groupFixture(groupId, ownerUid, members, {
+    maxMembers: 4,
+    roomSplit: [{memberUid: ownerUid, roomType: 'medium', priceSen: 100000}],
+  });
+  const setFixture = async (path, data, maskFields = null) => {
+    const response = await admin.set(path, data, maskFields);
+    assert.equal(response.status, 200, `Admin Group fixture failed: ${path}: ${await response.text()}`);
+  };
+  const setGroup = (client, data) => updateGroup(client, project, groupId, data);
+  const stateGroups = ['forming', 'confirmed', 'dissolved'];
+
+  await setFixture(groupPath, group);
+  for (const status of stateGroups.slice(1)) {
+    const stateId = `rules_group_${status}_${nonce}`;
+    const stateGroup = groupFixture(stateId, ownerUid, members, {
+      status,
+      memberStatus: members.map(uid => ({uid, status: 'in', note: ''})),
+    });
+    await setFixture(`groups/${stateId}`, stateGroup);
+  }
+
+  for (const status of stateGroups) {
+    const path = `groups/rules_group_${status}_${nonce}`;
+    await assertPermitted(owner.get(path), `Group creator reads ${status} Group`);
+    await assertPermitted(matchUser.get(path), `Group member reads ${status} Group`);
+    for (const [client, label] of [[stranger, 'nonmember'], [unverified, 'unverified student'],
+      [nonUm, 'non-UM user'], [anon, 'anonymous user']]) {
+      await assertDenied(client.get(path), `${label} cannot read ${status} Group`);
+    }
+  }
+
+  const clientCreation = groupFixture(`client_create_${nonce}`, ownerUid, [ownerUid, matchUid], {maxMembers: 4});
+  for (const [client, label] of [[owner, 'creator'], [matchUser, 'member'], [stranger, 'nonmember'],
+    [unverified, 'unverified student'], [nonUm, 'non-UM user'], [anon, 'anonymous user']]) {
+    await assertDenied(client.set(`groups/client_create_${nonce}_${label.replaceAll(' ', '_')}`, clientCreation),
+      `${label} cannot create a Group directly`);
+  }
+
+  for (const [client, label] of [[owner, 'creator'], [matchUser, 'member']]) {
+    for (const [field, value] of [
+      ['memberUids', [ownerUid]],
+      ['createdByUid', matchUid],
+      ['inviteCode', 'OTHER1'],
+      ['inviteExpiresAt', new Date()],
+      ['joinRequests', [{uid: strangerUid, requestedAt: new Date()}]],
+      ['createdAt', new Date()],
+      ['groupId', 'another_group'],
+    ]) {
+      await assertDenied(setGroup(client, {[field]: value}), `${label} cannot change server-owned ${field}`);
+    }
+  }
+  await assertDenied(owner.set(groupPath, {updatedAt: new Date()}, ['updatedAt']),
+    'client cannot choose Group updatedAt');
+  await assertDenied(owner.delete(groupPath), 'client cannot delete a Group');
+  await assertDenied(stranger.set(groupPath, {status: 'forming'}, ['status']),
+    'nonmember cannot update a Group');
+  await assertDenied(unverified.set(groupPath, {status: 'forming'}, ['status']),
+    'unverified student cannot update a Group');
+  await assertDenied(nonUm.set(groupPath, {status: 'forming'}, ['status']),
+    'non-UM user cannot update a Group');
+  await assertDenied(anon.set(groupPath, {status: 'forming'}, ['status']),
+    'anonymous user cannot update a Group');
+
+  await assertPermitted(setGroup(owner, {name: 'Updated fictional group'}),
+    'creator can update the Group name');
+  await assertDenied(setGroup(matchUser, {name: 'Forged group name'}),
+    'non-creator cannot update the Group name');
+  await assertPermitted(setGroup(owner, {maxMembers: 5}),
+    'creator can change maxMembers within bounds');
+  await assertPermitted(setGroup(owner, {maxMembers: 2}),
+    'creator can set maxMembers to the current roster size');
+  await assertDenied(setGroup(matchUser, {maxMembers: 6}),
+    'non-creator cannot change maxMembers');
+  for (const maxMembers of [1, 9, 2.5]) {
+    await assertDenied(setGroup(owner, {maxMembers}), `creator cannot set invalid maxMembers ${maxMembers}`);
+  }
+  const threeMemberId = `rules_group_three_${nonce}`;
+  await setFixture(`groups/${threeMemberId}`, groupFixture(threeMemberId, ownerUid,
+    [ownerUid, matchUid, strangerUid], {maxMembers: 4}));
+  await assertDenied(updateGroup(owner, project, threeMemberId, {maxMembers: 2}),
+    'creator cannot reduce maxMembers below the current roster');
+
+  await assertDenied(setGroup(owner, {status: 'confirmed'}),
+    'Group cannot be confirmed while a member is not In');
+  await assertPermitted(setGroup(matchUser, {
+    memberStatus: [{uid: ownerUid, status: 'not_sure', note: ''}, {uid: matchUid, status: 'in', note: ''}],
+  }), 'member can update their own status');
+  await assertDenied(setGroup(matchUser, {
+    memberStatus: [{uid: ownerUid, status: 'in', note: ''}, {uid: matchUid, status: 'in', note: ''}],
+  }), 'member cannot change another member status');
+  const allIn = members.map(uid => ({uid, status: 'in', note: ''}));
+  await assertPermitted(setGroup(owner, {memberStatus: allIn}),
+    'creator can update their own status');
+  await assertDenied(setGroup(owner, {status: 'confirmed'}),
+    'Group cannot be confirmed until every member accepts the split');
+  await assertDenied(setGroup(matchUser, {status: 'dissolved'}),
+    'client cannot dissolve a Group; the server handles dissolution');
+  await assertPermitted(setGroup(matchUser, {
+    checklist: {contractChecked: true, depositDiscussed: true, signerUid: matchUid},
+  }), 'member can update the non-gating checklist and choose a member as signer');
+
+  await assertDenied(setGroup(matchUser, {acceptedBy: [ownerUid]}),
+    'member cannot record another member acceptance');
+  await assertPermitted(setGroup(matchUser, {acceptedBy: [matchUid]}),
+    'member can record their own acceptance');
+  await assertPermitted(setGroup(owner, {acceptedBy: [ownerUid, matchUid]}),
+    'creator can add their own acceptance without changing another');
+  await assertDenied(setGroup(matchUser, {acceptedBy: [matchUid]}),
+    'member cannot remove another member acceptance');
+  await assertPermitted(setGroup(owner, {acceptedBy: [matchUid]}),
+    'member can remove their own acceptance');
+  await assertPermitted(setGroup(matchUser, {acceptedBy: []}),
+    'member can clear their own acceptance');
+  await assertPermitted(setGroup(matchUser, {acceptedBy: [matchUid]}),
+    'member can accept again before a price change');
+  await assertPermitted(setGroup(owner, {acceptedBy: [ownerUid, matchUid]}),
+    'creator can add their own acceptance before a price change');
+  await assertPermitted(setGroup(owner, {status: 'confirmed'}),
+    'Group can be confirmed when every member is In and has accepted the split');
+  await assertPermitted(setGroup(matchUser, {
+    memberStatus: [{uid: ownerUid, status: 'in', note: ''}, {uid: matchUid, status: 'not_sure', note: ''}],
+    status: 'forming',
+  }), 'member can return a confirmed Group to forming by changing their own status');
+  await assertDenied(setGroup(matchUser, {roomSplit: [{memberUid: ownerUid, roomType: 'master', priceSen: 120000}]}),
+    'changing a price without resetting acceptances is denied');
+  await assertPermitted(setGroup(matchUser, {
+    roomSplit: [{memberUid: ownerUid, roomType: 'master', priceSen: 120000}],
+    acceptedBy: [],
+  }), 'member can change prices when every acceptance is reset');
+  await assertDenied(setGroup(matchUser, {roomSplit: [{memberUid: strangerUid, roomType: 'small', priceSen: 1}]}),
+    'room split cannot assign a nonmember');
+  await assertDenied(setGroup(matchUser, {roomSplit: [{memberUid: ownerUid, roomType: 'small', priceSen: -1}]}),
+    'room split cannot contain a negative price');
+  await assertDenied(setGroup(matchUser, {splitOption: 'invented'}),
+    'Group split option must be one of the supported values');
+  await assertDenied(setGroup(matchUser, {
+    memberStatus: [{uid: ownerUid, status: 'maybe', note: ''}, {uid: matchUid, status: 'in', note: ''}],
+  }), 'Group member status must use a supported value');
+  await assertDenied(setGroup(matchUser, {
+    memberStatus: [{uid: ownerUid, status: 'in', note: 'x'.repeat(101)}, {uid: matchUid, status: 'in', note: ''}],
+  }), 'Group member note must not exceed the app limit');
+  await assertDenied(setGroup(matchUser, {checklist: {contractChecked: 'yes', depositDiscussed: false}}),
+    'checklist values must be booleans');
+  await assertDenied(setGroup(matchUser, {checklist: {contractChecked: false, depositDiscussed: false, signerUid: strangerUid}}),
+    'signer must be a Group member');
+  await assertDenied(setGroup(matchUser, {acceptedBy: [strangerUid]}),
+    'acceptance list cannot contain a nonmember');
+  await assertDenied(setGroup(matchUser, {unexpected: true}),
+    'Group updates cannot add fields outside the schema');
+
+  const listingId = `matrix_listing_${nonce}`;
+  const evaluationId = `group_target_${nonce}`;
+  await setFixture(`unitEvaluations/${evaluationId}`, {createdByUid: ownerUid, buildingName: 'Fictional target'});
+  await assertPermitted(setGroup(matchUser, {targetListingId: listingId}),
+    'member can select an existing Listing as the Target Unit');
+  await assertDenied(setGroup(matchUser, {targetListingId: `missing_${nonce}`}),
+    'member cannot select a missing Listing');
+  await assertPermitted(setGroup(matchUser, {targetEvalId: evaluationId}),
+    'member can select an existing Evaluation as the Target Unit');
+  await assertDenied(setGroup(matchUser, {targetEvalId: `missing_${nonce}`}),
+    'member cannot select a missing Evaluation');
+  await assertPermitted(setGroup(matchUser, {targetListingId: null, targetEvalId: null}),
+    'member can clear the Target Unit');
+
+  await assertDenied(matchUser.get(`users/${ownerUid}/private/contact`),
+    'Group membership alone does not unlock another member contact');
+  await assertDenied(matchUser.get(`users/${ownerUid}/private/phone`),
+    'Group membership alone does not unlock another member phone');
+  await assertDenied(matchUser.get(`listings/matrix_location_listing_${nonce}/private/location`),
+    'Group membership alone does not unlock an exact Unit address');
+
+  const removedId = `rules_group_removed_${nonce}`;
+  await setFixture(`groups/${removedId}`, groupFixture(removedId, ownerUid, members, {maxMembers: 4}));
+  await setFixture(`groups/${removedId}`, {
+    memberUids: [ownerUid],
+    memberStatus: [{uid: ownerUid, status: 'not_sure', note: ''}],
+    acceptedBy: [],
+    status: 'dissolved',
+  }, ['memberUids', 'memberStatus', 'acceptedBy', 'status']);
+  await assertPermitted(owner.get(`groups/${removedId}`), 'remaining Group member can read after server removal');
+  await assertDenied(matchUser.get(`groups/${removedId}`), 'server-removed member can no longer read the Group');
+}
+
 async function checkProductRules({authBase, firestoreHost, project}) {
   assert.equal(project, 'demo-jiran', 'Rules tests must never target a live project');
   assert.equal(firestoreHost, '127.0.0.1:8080', 'Rules tests require local Firestore');
@@ -393,7 +573,9 @@ async function checkProductRules({authBase, firestoreHost, project}) {
 
   async function assertPermitted(promise, label) {
     const res = await promise;
-    assert.ok(res.status >= 200 && res.status < 300, `Expected PERMITTED (2xx) for: ${label}, got ${res.status}`);
+    const details = res.status >= 200 && res.status < 300 ? '' : `: ${await res.text()}`;
+    assert.ok(res.status >= 200 && res.status < 300,
+      `Expected PERMITTED (2xx) for: ${label}, got ${res.status}${details}`);
     passedCount++;
   }
 
@@ -526,15 +708,24 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertDenied(clientC.delete(`unitEvaluations/${evaluationId}`), 'Nonmember cannot delete Unit Evaluation');
   await assertPermitted(clientA.set(`unitEvaluations/${evaluationId}`,
     {buildingName: 'Fictional Building A, edited'}, ['buildingName']), 'Creator edits own Unit Evaluation');
-  const target = (client, id, evalId) => client.set(`groups/${id}`, {targetEvalId: evalId}, ['targetEvalId']);
   const secondGroupId = `target_group_${nonce}`;
-  await assertPermitted(clientA.set(`groups/${secondGroupId}`, {createdByUid: studentA.uid, memberUids: [studentA.uid], targetEvalId: null}), 'Member creates a Group without a target');
-  await assertPermitted(target(clientA, secondGroupId, evaluationId), 'Member targets an existing Evaluation');
-  await assertDenied(target(clientA, secondGroupId, `gone_${nonce}`), 'Member targets an Evaluation that does not exist');
-  await assertDenied(clientA.set(`groups/new_${nonce}`, {createdByUid: studentA.uid, memberUids: [studentA.uid], targetEvalId: `gone_${nonce}`}), 'Member creates a Group for an Evaluation that does not exist');
+  const targetGroup = groupFixture(secondGroupId, studentA.uid, [studentA.uid], {
+    targetEvalId: null,
+    maxMembers: 2,
+  });
+  const targetGroupRes = await admin.set(`groups/${secondGroupId}`, targetGroup);
+  assert.equal(targetGroupRes.status, 200, 'Server setup target Group must succeed');
+  await assertPermitted(updateGroup(clientA, project, secondGroupId, {targetEvalId: evaluationId}),
+    'Member targets an existing Evaluation');
+  await assertDenied(updateGroup(clientA, project, secondGroupId, {targetEvalId: `gone_${nonce}`}),
+    'Member cannot target an Evaluation that does not exist');
+  await assertDenied(clientA.set(`groups/new_${nonce}`, groupFixture(`new_${nonce}`, studentA.uid, [studentA.uid])),
+    'Member cannot create a Group for an Evaluation that does not exist');
   await assertPermitted(clientA.delete(`unitEvaluations/${evaluationId}`), 'Creator deletes own Unit Evaluation');
-  await assertPermitted(clientA.set(`groups/${secondGroupId}`, {name: 'Fictional group'}, ['name']), 'Member edits a Group whose Evaluation is gone');
-  await assertPermitted(target(clientA, secondGroupId, null), 'Member clears the target');
+  await assertPermitted(updateGroup(clientA, project, secondGroupId, {name: 'Fictional group'}),
+    'Creator edits a Group whose Evaluation is gone');
+  await assertPermitted(updateGroup(clientA, project, secondGroupId, {targetEvalId: null}),
+    'Member clears the target');
 
   console.log('4. Testing Connection Unlocking Privacy (ADR-0007) and Connected Chats...');
   const pairId = studentA.uid < studentB.uid ? `${studentA.uid}_${studentB.uid}` : `${studentB.uid}_${studentA.uid}`;
@@ -1000,6 +1191,11 @@ async function checkProductRules({authBase, firestoreHost, project}) {
     owner: clientA, ownerUid: studentA.uid, matchUser: clientB, matchUid: studentB.uid,
     stranger: clientC, strangerUid: studentC.uid, unverified: clientUnverified, unverifiedUid: unverified.uid,
     nonUm: clientOutsider, nonUmUid: outsider.uid, assertDenied, assertPermitted, nonce,
+  });
+  await checkGroupRules({
+    project, admin, owner: clientA, ownerUid: studentA.uid, matchUser: clientB, matchUid: studentB.uid,
+    stranger: clientC, strangerUid: studentC.uid, unverified: clientUnverified, nonUm: clientOutsider,
+    anon, assertDenied, assertPermitted, nonce,
   });
 
   console.log(`\n========================================================`);

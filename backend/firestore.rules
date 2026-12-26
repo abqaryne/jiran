@@ -531,26 +531,152 @@ service cloud.firestore {
     }
 
     // --- 2.9 Groups ---
-    // E9.1: the nightly job deletes old Evaluations that no Group targets, so a Group may only pick one that still exists.
+    function validGroupRoomSplitEntry(entry, members) {
+      return entry is map && entry.keys().hasAll(['memberUid', 'roomType', 'priceSen'])
+        && entry.keys().hasOnly(['memberUid', 'roomType', 'priceSen'])
+        && entry.memberUid is string && entry.memberUid in members
+        && entry.roomType is string && entry.roomType.size() <= 40
+        && entry.priceSen is int && entry.priceSen >= 0 && entry.priceSen <= 9007199254740991;
+    }
+
+    function validGroupStatusEntry(entry, memberUid) {
+      return entry is map && entry.keys().hasAll(['uid', 'status', 'note'])
+        && entry.keys().hasOnly(['uid', 'status', 'note'])
+        && entry.uid == memberUid
+        && entry.status in ['in', 'not_sure', 'needs_changes']
+        && entry.note is string && entry.note.size() <= 100;
+    }
+
+    function validGroupStatusUpdateEntry(before, after, index, uid, members) {
+      return before.size() <= index || (before[index].uid == uid
+        ? validGroupStatusEntry(after[index], members[index]) : before[index] == after[index]);
+    }
+
+    function groupStatusChangeIsOwn() {
+      let before = resource.data.memberStatus;
+      let after = request.resource.data.memberStatus;
+      let members = resource.data.memberUids;
+      return before.size() == after.size()
+        && validGroupStatusUpdateEntry(before, after, 0, request.auth.uid, members)
+        && validGroupStatusUpdateEntry(before, after, 1, request.auth.uid, members)
+        && validGroupStatusUpdateEntry(before, after, 2, request.auth.uid, members)
+        && validGroupStatusUpdateEntry(before, after, 3, request.auth.uid, members)
+        && validGroupStatusUpdateEntry(before, after, 4, request.auth.uid, members)
+        && validGroupStatusUpdateEntry(before, after, 5, request.auth.uid, members)
+        && validGroupStatusUpdateEntry(before, after, 6, request.auth.uid, members)
+        && validGroupStatusUpdateEntry(before, after, 7, request.auth.uid, members);
+    }
+
+    function allGroupMembersIn(statuses) {
+      return statuses.size() > 0 && statuses[0].status == 'in'
+        && (statuses.size() <= 1 || statuses[1].status == 'in')
+        && (statuses.size() <= 2 || statuses[2].status == 'in')
+        && (statuses.size() <= 3 || statuses[3].status == 'in')
+        && (statuses.size() <= 4 || statuses[4].status == 'in')
+        && (statuses.size() <= 5 || statuses[5].status == 'in')
+        && (statuses.size() <= 6 || statuses[6].status == 'in')
+        && (statuses.size() <= 7 || statuses[7].status == 'in');
+    }
+
+    function validGroup(data, groupId) {
+      let members = data.memberUids;
+      let split = data.roomSplit;
+      let statuses = data.memberStatus;
+      let checklist = data.checklist;
+      return data.keys().hasAll(['groupId', 'createdByUid', 'memberUids', 'maxMembers', 'inviteCode',
+          'inviteExpiresAt', 'joinRequests', 'roomSplit', 'splitOption', 'memberStatus', 'acceptedBy',
+          'checklist', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['groupId', 'createdByUid', 'memberUids', 'maxMembers', 'name',
+          'inviteCode', 'inviteExpiresAt', 'joinRequests', 'targetListingId', 'targetEvalId',
+          'roomSplit', 'splitOption', 'memberStatus', 'checklist', 'acceptedBy', 'status',
+          'createdAt', 'updatedAt'])
+        && data.groupId == groupId
+        && members is list && members.size() >= 1 && members.size() <= 8
+        && data.maxMembers is int && data.maxMembers >= 2 && data.maxMembers <= 8
+        && data.maxMembers >= members.size()
+        && (!('name' in data) || (data.name is string && data.name.size() >= 1 && data.name.size() <= 60))
+        && (!('targetListingId' in data) || data.targetListingId == null
+          || (data.targetListingId is string && data.targetListingId.size() > 0 && data.targetListingId.size() <= 128))
+        && (!('targetEvalId' in data) || data.targetEvalId == null
+          || (data.targetEvalId is string && data.targetEvalId.size() > 0 && data.targetEvalId.size() <= 128))
+        && split is list && split.size() <= 8
+        && (split.size() <= 0 || validGroupRoomSplitEntry(split[0], members))
+        && (split.size() <= 1 || validGroupRoomSplitEntry(split[1], members))
+        && (split.size() <= 2 || validGroupRoomSplitEntry(split[2], members))
+        && (split.size() <= 3 || validGroupRoomSplitEntry(split[3], members))
+        && (split.size() <= 4 || validGroupRoomSplitEntry(split[4], members))
+        && (split.size() <= 5 || validGroupRoomSplitEntry(split[5], members))
+        && (split.size() <= 6 || validGroupRoomSplitEntry(split[6], members))
+        && (split.size() <= 7 || validGroupRoomSplitEntry(split[7], members))
+        && data.splitOption in ['equal', 'room_type', 'custom']
+        && statuses is list && statuses.size() == members.size()
+        && data.acceptedBy is list && data.acceptedBy.size() <= members.size()
+        && checklist is map && checklist.keys().hasAll(['contractChecked', 'depositDiscussed'])
+        && checklist.keys().hasOnly(['contractChecked', 'depositDiscussed', 'signerUid'])
+        && checklist.contractChecked is bool && checklist.depositDiscussed is bool
+        && (!('signerUid' in checklist) || checklist.signerUid in members)
+        && data.status in ['forming', 'confirmed', 'dissolved']
+        && (data.status != 'confirmed' || (members.size() >= 2 && allGroupMembersIn(statuses)
+          && data.acceptedBy.hasAll(members)));
+    }
+
     function groupTargetExists(before, after) {
       let target = after.get('targetEvalId', null);
       return target == null || target == before.get('targetEvalId', null)
-        || (target is string && exists(/databases/$(database)/documents/unitEvaluations/$(target)));
+        || (target is string && target.matches('^[A-Za-z0-9_-]{1,128}$')
+          && exists(/databases/$(database)/documents/unitEvaluations/$(target)));
+    }
+
+    function groupListingExists(before, after) {
+      let target = after.get('targetListingId', null);
+      return target == null || target == before.get('targetListingId', null)
+        || (target is string && target.matches('^[A-Za-z0-9_-]{1,128}$')
+          && exists(/databases/$(database)/documents/listings/$(target)));
+    }
+
+    function groupAcceptanceChangeIsOwn(resetRequired) {
+      let before = resource.data.acceptedBy;
+      let after = request.resource.data.acceptedBy;
+      return (resetRequired && after == [])
+        || after == before
+        || (request.auth.uid in after && !(request.auth.uid in before)
+          && after.size() == before.size() + 1 && after.hasAll(before))
+        || (request.auth.uid in before && !(request.auth.uid in after)
+          && before.size() == after.size() + 1 && before.hasAll(after));
+    }
+
+    function validGroupUpdate(groupId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let resetRequired = after.roomSplit != before.roomSplit || after.splitOption != before.splitOption
+        || after.get('targetListingId', null) != before.get('targetListingId', null)
+        || after.get('targetEvalId', null) != before.get('targetEvalId', null);
+      return before.status != 'dissolved'
+        && after.status != 'dissolved'
+        && validGroup(after, groupId)
+        && after.createdByUid == before.createdByUid
+        && after.memberUids == before.memberUids
+        && after.inviteCode == before.inviteCode
+        && after.inviteExpiresAt == before.inviteExpiresAt
+        && after.joinRequests == before.joinRequests
+        && after.createdAt == before.createdAt
+        && after.updatedAt == request.time
+        && (after.get('name', null) == before.get('name', null) || request.auth.uid == before.createdByUid)
+        && (after.maxMembers == before.maxMembers || request.auth.uid == before.createdByUid)
+        && groupStatusChangeIsOwn()
+        && groupAcceptanceChangeIsOwn(resetRequired)
+        && (!resetRequired || after.acceptedBy == [])
+        && groupTargetExists(before, after)
+        && groupListingExists(before, after);
     }
 
     match /groups/{groupId} {
-      // Members can read and edit non-roster fields; only the creator controls membership.
+      // Membership, invite codes and join requests are server-owned. Group fields are readable by members only.
       allow read: if isVerifiedUmUser() && request.auth.uid in resource.data.memberUids;
-      allow create: if isVerifiedUmUser()
-        && request.resource.data.createdByUid == request.auth.uid
-        && request.resource.data.memberUids == [request.auth.uid]
-        && groupTargetExists({}, request.resource.data);
+      allow create: if false;
       allow update: if isVerifiedUmUser()
         && request.auth.uid in resource.data.memberUids
-        && request.resource.data.createdByUid == resource.data.createdByUid
-        && (request.resource.data.memberUids == resource.data.memberUids
-          || request.auth.uid == resource.data.createdByUid)
-        && groupTargetExists(resource.data, request.resource.data);
+        && validGroupUpdate(groupId);
       allow delete: if false;
     }
 
