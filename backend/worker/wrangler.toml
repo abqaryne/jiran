@@ -72,3 +72,21 @@ namespace_id = "1005"
 [env.production.ratelimits.simple]
 limit = 5
 period = 60
+
+# E5.4: notifications per student per minute (engineering bound; every chat message sends one).
+[[env.production.ratelimits]]
+name = "NOTIFY_LIMITER"
+namespace_id = "1006"
+
+[env.production.ratelimits.simple]
+limit = 30
+period = 60
+
+# E9.2: Group changes and code attempts per student per minute (engineering bound, separate buckets).
+[[env.production.ratelimits]]
+name = "GROUP_LIMITER"
+namespace_id = "1007"
+
+[env.production.ratelimits.simple]
+limit = 10
+period = 60

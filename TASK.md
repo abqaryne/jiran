@@ -99,7 +99,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E5.1](TASKS/E5/E5.1.md) | E5 - Request and Chat flow | inprogress | ui / rules | Ary | 7 Dec | Requests inbox and Connection |
 | [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | qa | ui / persistence | Ary | 9 Dec | Chat and viewing; agreement card open (Ary); photo route deployed (24 Dec 2026), not merged, not verified with a real photo |
 | [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | inprogress | ui / logic | Ary | 9 Dec | Move-in confirmation; both steps built (Ary), Household creation is Dafi's row |
-| [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | inreview | notification | Gathan | 13 Dec | Notifications (Row 1 in open PR; merge pending) |
+| [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | inreview | notification | Gathan | 13 Dec | Notifications (Row 3, the server part for requests and chat, by Ary in an open PR; not deployed) |
 | [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | qa | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
 | [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function and the server route that writes the Matches: built and deployed (23 Dec 2026), not merged; server key set (24 Dec 2026), not verified with a signed-in student; survey weights pending |
 | [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | inprogress | ai | Ilham | 10 Dec | Match reasons (Android display built, rule sentences for launch, ratings dropped) |
@@ -116,7 +116,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | inprogress | ai / ui | Ilham | 20 Dec | AI labels, reporting and local note recovery (rule-only Match writer) |
 | [E8.5](TASKS/E8/E8.5.md) | E8 - Private Contract Check flow | inprogress | ai / research | Ilham | 20 Dec | AI evaluation for the report ([tables](docs/team/ilham/e8.5-report.md) ready, AI review recorded, human reference checks pending) |
 | [E9.1](TASKS/E9/E9.1.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / logic | Gathan | 17 Dec | Evaluate any unit; Gathan Row 1 implementation recorded, Ary Row 2 remains pending |
-| [E9.2](TASKS/E9/E9.2.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / persistence | Ary | 19 Dec | Group screens built with sample data; saving waits for Gathan's `groups` fields and the code function |
+| [E9.2](TASKS/E9/E9.2.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / persistence | Ary | 19 Dec | Group screens built with sample data; server route `POST /groups` built, not deployed; saving waits for Gathan's `groups` Rules and the app connection |
 | [E9.3](TASKS/E9/E9.3.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui | Ary | 20 Dec | Compare Units; Room prices and separate per-trip commute |
 | [E9.4](TASKS/E9/E9.4.md) | E9 - Evaluate Unit and Group flows (P1) | dropped | ui / persistence | Gathan | 20 Dec | Area page and building reviews: dropped on 11 Nov 2026 (no data before there are residents) |
 | [E10.1](TASKS/E10/E10.1.md) | E10 - Profile, privacy and polish (P1) | qa | ui | Ary | 18 Dec | Profile and privacy settings; no campus-day field |
@@ -134,4 +134,4 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [T3.1](TASKS/T3/T3.1.md) | T3 - Video | inprogress | video | Ary | 20 Dec | Script and screen captures ([Ilham’s draft and captions](docs/team/ilham/t3.1.md)) |
 | [T3.2](TASKS/T3/T3.2.md) | T3 - Video | backlog | video | Aly | 2 Jan | Record, edit and final cut |
 | [T4.1](TASKS/T4/T4.1.md) | T4 - Report and AI Usage Log | inprogress | docs | Dafi | 9 Jan | Report sections ([Ilham draft](docs/team/ilham/report-draft.md)) |
-| [T4.2](TASKS/T4/T4.2.md) | T4 - Report and AI Usage Log | inprogress | docs / process | Ilham | 9 Jan | AI Usage Log appendix (Appendix 2(b)) |
+| [T4.2](TASKS/T4/T4.2.md) | T4 - Report and AI Usage Log | inprogress | docs / process | Ilham | 9 Jan | AI Usage Log appendix (Appendix 2(b)) · [source index](docs/team/ilham/t4.2-review.md) ready, owner fields pending |

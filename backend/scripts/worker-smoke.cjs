@@ -15,6 +15,7 @@ const {createScheduledCleanup} = require('../worker/scheduled');
 const {createMatchWorker, MATCHES_PATH} = require('../worker/matches');
 const fs = require('node:fs');
 const {createContractWorker} = require('../worker/contracts');
+const {createNotifyWorker, NOTIFY_PATH} = require('../worker/notify');
 const {createPublishWorker, PUBLISH_PATH} = require('../worker/publish');
 
 const project = process.env.GCLOUD_PROJECT || 'demo-jiran';
@@ -84,13 +85,14 @@ async function check(runtime) {
     return Response.json({durations: grid(300), distances: grid(400)});
   }});
   const connectionWorker = createConnectionWorker(), publishWorker = createPublishWorker(),
-    chatPhotoWorker = createChatPhotoWorker(), matchWorker = createMatchWorker();
+    chatPhotoWorker = createChatPhotoWorker(), matchWorker = createMatchWorker(),
+    notifyWorker = createNotifyWorker();
   const env = {MODE: 'local', FIREBASE_PROJECT_ID: project, ORS_API_KEY: 'not-a-real-key'};
   const call = async (route, body, token) => {
     const request = new Request(`http://127.0.0.1:8787${route}`, {method: 'POST',
       headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})}, body: JSON.stringify(body)});
     const response = runtime ? await fetch(request)
-      : await (CHAT_PHOTO_PATH.test(route) ? chatPhotoWorker : PUBLISH_PATH.test(route) ? publishWorker : route === '/connections' ? connectionWorker : route === MATCHES_PATH ? matchWorker : worker).fetch(request, env);
+      : await (CHAT_PHOTO_PATH.test(route) ? chatPhotoWorker : PUBLISH_PATH.test(route) ? publishWorker : route === '/connections' ? connectionWorker : route === NOTIFY_PATH ? notifyWorker : route === MATCHES_PATH ? matchWorker : worker).fetch(request, env);
     return {status: response.status, body: await response.json()};
   };
   const viewer = await account(true), other = await account(true), unverified = await account(false);
@@ -143,6 +145,7 @@ async function check(runtime) {
     const result = await call(path, body, token);
     assert.equal(result.status, status, `${label}: ${JSON.stringify(result)}`);
   }
+  await checkNotifications({call, host: other, student: viewer, unverified});
   await checkConnections({call, host: other, student: viewer, unverified});
   await checkMatches({call, unverified});
   await checkPublication({call, host: other, student: viewer, unverified});
@@ -182,6 +185,52 @@ async function check(runtime) {
   console.log(`PASS: Worker refuses ${denied.length} kinds of request before routing and answers a verified student`);
 }
 /** E5.1: only an accepted request or Match connects two people, and only then the first name opens. */
+/** E5.4: the other person, and nobody else, can read what the Worker wrote; Rules decide who may ask for it. */
+async function checkNotifications({call, host, student, unverified}) {
+  const stranger = await account(true);
+  const pair = [host.uid, student.uid].sort().join('_');
+  const id = `w-active_${student.uid}`, listing = {source: 'listingRequest', id};
+  const request = status => ({listingId: 'w-active', hostUid: host.uid, requesterUid: student.uid, status});
+  const chat = {source: 'message', id: pair, messageId: 'm1'};
+  const read = async (path, reader) => {
+    const response = await fetch(`${base}/notifications/${path}`, {headers: {Authorization: `Bearer ${reader.token}`}, signal: AbortSignal.timeout(10000)});
+    return {status: response.status, fields: (await response.json()).fields};
+  };
+  const expectStatus = async (label, body, who, status) => {
+    const result = await call('/notifications', body, who?.token);
+    assert.equal(result.status, status, `notification: ${label}: ${JSON.stringify(result)}`);
+  };
+  await seed(`listingRequests/${id}`, request('pending'));
+  await expectStatus('no token', listing, null, 401);
+  await expectStatus('unverified email', listing, unverified, 403);
+  await expectStatus('stranger', listing, stranger, 403);
+  await expectStatus('Host of a pending request', listing, host, 409);
+  await expectStatus('new request', listing, student, 200);
+  await expectStatus('new request again', listing, student, 200);
+  const item = await read(`connection_request_${id}`, host);
+  assert.equal(item.status, 200);
+  assert.deepEqual(Object.keys(item.fields).sort(), ['body', 'createdAt', 'data', 'notificationId', 'read', 'recipientUid', 'title', 'type']);
+  assert.equal((await read(`connection_request_${id}`, student)).status, 403, 'only the recipient reads it');
+  await seed(`listingRequests/${id}`, request('accepted'));
+  await expectStatus('accepted request', listing, host, 200);
+  assert.equal((await read(`request_accepted_${id}`, student)).status, 200);
+
+  const [uidA, uidB] = pair.split('_');
+  await seed(`connections/${pair}`, {pairId: pair, uidA, uidB, status: 'active'});
+  await seed(`chats/${pair}`, {chatId: pair, participantUids: {arrayValue: {values: [uidA, uidB].map(field)}}});
+  await seed(`chats/${pair}/messages/m1`, {senderUid: student.uid, text: 'private words', sentAt: {timestampValue: new Date().toISOString()}});
+  await expectStatus('message of somebody else', chat, host, 403);
+  await expectStatus('chat of others', chat, stranger, 403);
+  await expectStatus('new message', chat, student, 200);
+  const note = await read(`chat_${pair}_${host.uid}`, host);
+  assert.equal(note.status, 200);
+  assert.ok(!JSON.stringify(note.fields).includes('private words'), 'No message text in a notification');
+  await seed(`connections/${pair}`, {pairId: pair, uidA, uidB, status: 'ended'});
+  await expectStatus('ended Connection', chat, student, 409);
+  // The next check creates this Connection itself.
+  await fetch(`${base}/connections/${pair}`, {method: 'DELETE', headers: {Authorization: 'Bearer owner'}, signal: AbortSignal.timeout(10000)});
+  console.log('PASS: requests, answers and messages notify only the other person, without private words');
+}
 async function checkConnections({call, host, student, unverified}) {
   const stranger = await account(true);
   const pair = (one, two) => [one.uid, two.uid].sort().join('_');

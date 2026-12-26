@@ -135,7 +135,10 @@ public final class FirestoreRequestsRepository implements RequestsRepository {
             FirestoreMatchListRepository.writeSide(db, auth.getCurrentUser().getUid(), request.id,
                     accept ? MatchCandidate.Side.ACCEPTED : MatchCandidate.Side.REJECTED, null,
                     new MatchListRepository.Callback<Void>() {
-                        @Override public void success(Void value) { callback.success(null); }
+                        @Override public void success(Void value) {
+                            WorkerNotifier.match(request.id);
+                            callback.success(null);
+                        }
                         @Override public void failure(MatchListRepository.Problem problem) {
                             callback.failure(convert(problem));
                         }
@@ -146,7 +149,10 @@ public final class FirestoreRequestsRepository implements RequestsRepository {
         change.put("status", accept ? "accepted" : "rejected");
         change.put("updatedAt", FieldValue.serverTimestamp());
         db.collection("listingRequests").document(request.id).update(change)
-                .addOnSuccessListener(ignored -> callback.success(null))
+                .addOnSuccessListener(ignored -> {
+                    WorkerNotifier.listingRequest(request.id);
+                    callback.success(null);
+                })
                 .addOnFailureListener(error -> callback.failure(problem(error)));
     }
 
