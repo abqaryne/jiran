@@ -2074,6 +2074,19 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the app is not connected and the Rules still let a creator change the members directly. AI choices to confirm: the server also creates the Group and answers requests, the oldest member replaces a creator who leaves, and the limits of 10 calls a minute and 50 open requests.
 
+## 2026-12-25 · E5.4 Log out removes the device token
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** log out removes this device's reminder token, and still finishes without internet.
+- **Prompts (exact):**
+  > kerjain kekurangan kecil aja sekarang sama fitur p1 yang belum jalan itu task siapa?
+- **Output used:** `ProfileFragment.logOut()`, `ChoreMessagingService.currentToken()`, `NotificationTokenCleanup` (Gathan's class, extended with a time limit) and four new unit tests.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (562 unit tests). `StudentAccountFlowTest` passed on the Pixel 9 emulator with local Firebase (6 tests, including log out). Not verified: a real token and push, because emulator builds register none; log out without internet on a device.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** after 3 seconds without an answer the student is signed out anyway. The token can then stay stored; `ChoreMessagingService` still checks the signed-in student before it shows a reminder.
+
 ## 2026-12-26 · E9.1 and E9.3 Save Evaluations and the comparison
 
 - **Human owner:** Ary

@@ -1,7 +1,10 @@
 package com.jiran.app.ui.profile;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,15 +20,19 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.chip.Chip;
 import com.jiran.app.R;
 import com.jiran.app.data.FirebaseAccountService;
+import com.jiran.app.data.FirestoreNotificationsRepository;
 import com.jiran.app.data.FirestoreProfileRepository;
+import com.jiran.app.data.NotificationTokenCleanup;
 import com.jiran.app.data.ProfileRepository;
 import com.jiran.app.databinding.FragmentProfileBinding;
 import com.jiran.app.domain.profile.OwnProfile;
 import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.contract.ContractCheckEntry;
+import com.jiran.app.ui.unit.ChoreMessagingService;
 
 /** E10.1 Profile (FR1.3, Figma "Profile" 41:882): the student's own details, the settings rows and Log out. */
 public class ProfileFragment extends Fragment {
+    private static final long LOG_OUT_LIMIT_MS = 3000;
     private FragmentProfileBinding binding;
     private ProfileViewModel model;
 
@@ -41,11 +48,18 @@ public class ProfileFragment extends Fragment {
     }
 
     protected void logOut() {
-        new FirebaseAccountService().signOut();
-        // Start again from the front door and drop every screen of the signed-in session.
-        Intent restart = new Intent(requireContext(), LauncherActivity.class);
-        restart.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(restart);
+        binding.ownLogOut.setEnabled(false);
+        // The student may leave this screen while the token is removed, so do not depend on the fragment.
+        Context app = requireContext().getApplicationContext();
+        Handler main = new Handler(Looper.getMainLooper());
+        new NotificationTokenCleanup(new FirestoreNotificationsRepository(), new FirebaseAccountService(),
+                signOut -> main.postDelayed(signOut, LOG_OUT_LIMIT_MS))
+                .signOutThisDevice(ChoreMessagingService::currentToken, () -> {
+                    // Start again from the front door and drop every screen of the signed-in session.
+                    Intent restart = new Intent(app, LauncherActivity.class);
+                    restart.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    app.startActivity(restart);
+                });
     }
 
     @Override public void onCreate(@Nullable Bundle state) {
