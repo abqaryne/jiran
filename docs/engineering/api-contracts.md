@@ -4,7 +4,7 @@ Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single co
 
 | Path | Transport | State |
 |---|---|---|
-| Production: `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit`, `/commute/unit/transit-route`, `/connections`, `/notifications`, `/groups`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
+| Production: `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit`, `/commute/unit/transit-route`, `/commute/evaluation`, `/connections`, `/notifications`, `/groups`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
 | `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
 | `parseSearchRequest` and `checkContract` | Worker routes `/search-request` and `/contract-checks` | Search awaits deployment review. Contract results are written only by the Worker. |
 | `explainMatch`, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
@@ -432,6 +432,13 @@ the exact Unit. The errors are those of `POST /commute`, and:
 | 409 | `area-required` | The Household has neither a Listing nor an area |
 
 App: `WorkerUnitCommuteGateway` and `WorkerTransitRouteGateway.loadForUnit`. The access table is in [E7.3](../../TASKS/E7/E7.3.md).
+
+### `POST /commute/evaluation` (E9.1, built 26 Dec 2026, not deployed)
+
+The student's own trip from an Evaluation. Request `{"evaluationId":"e1"}` and nothing else; the response and errors are those of
+`POST /commute`. The start is the `lat` and `lng` of the Evaluation, which the app fills with the centre of its area. Only the creator and
+the members of its Group (`groupId`) may ask; anyone else, or an unknown Evaluation, gets 403 `access-denied`. 409 `area-required` means the
+saved place cannot exist. App: `FirestoreUnitEvaluationRepository.commute`. There is no route map for an Evaluation.
 
 ## computeMatchScores — implemented local fixture interface, FR3.2
 

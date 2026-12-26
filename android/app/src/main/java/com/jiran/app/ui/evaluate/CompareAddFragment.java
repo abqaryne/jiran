@@ -36,8 +36,10 @@ public class CompareAddFragment extends UnitScreenFragment {
         }
         entry(more, R.drawable.ic_calculate, R.string.evaluate_title, R.string.evaluate_entry, R.id.evaluateFormFragment,
                 full);
-        entry(more, R.drawable.ic_apartment, R.string.compare_pick, R.string.compare_pick_body,
-                R.id.comparePickFragment, full);
+        if (!groupsUnavailable()) {
+            entry(more, R.drawable.ic_apartment, R.string.compare_pick, R.string.compare_pick_body,
+                    R.id.comparePickFragment, full);
+        }
         primary(count < UnitComparison.MIN_UNITS ? getString(R.string.compare_need_two)
                 : getString(R.string.compare_submit, count), count >= UnitComparison.MIN_UNITS, this::openCompare);
     }

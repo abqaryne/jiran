@@ -287,3 +287,47 @@ describe('commute from the student\'s own Unit (E7.3)',()=>{
     expect(s.calls.ors).toHaveLength(0);
   });
 });
+
+describe('commute from an Evaluation (E9.1)',()=>{
+  const path='/commute/evaluation',ask={evaluationId:'e1'};
+  const members=(...uids)=>({arrayValue:{values:uids.map(str)}});
+  const data=(extra={})=>({...docs(),'unitEvaluations/e1':{createdByUid:str('viewer'),lat:num(3.11297),lng:num(101.66673),...extra},
+    'groups/g1':{memberUids:members('friend','viewer')},'groups/g2':{memberUids:members('friend')}});
+  test('the creator gets the same options as for a Room at the same place, without coordinates or IDs',async()=>{
+    const s=setup({data:data()});
+    const {status,body}=await s.call(path,ask);
+    expect(status).toBe(200);
+    expect(body).toEqual((await setup().call('/commute',one)).body);
+    expect(s.calls.db.map(call=>call.auth)).toEqual([`Bearer ${token}`]);
+    expect(JSON.stringify(body)).not.toMatch(/viewer|e1"|3\.11297|latitude/);
+  });
+  test('a member of its Group gets the trip to their own faculty',async()=>{
+    const {status,body}=await setup({data:data({createdByUid:str('friend'),groupId:str('g1')})}).call(path,ask);
+    expect(status).toBe(200);
+    expect(body.faculty).toBe('law');
+  });
+  test.each([
+    ['of someone else',{createdByUid:str('friend')}],
+    ['of a Group the caller is not in',{createdByUid:str('friend'),groupId:str('g2')}],
+    ['of a Group that is gone',{createdByUid:str('friend'),groupId:str('gone')}],
+    ['with a Group ID that is a path',{createdByUid:str('friend'),groupId:str('../users/viewer')}]])('an Evaluation %s is refused without a routing call',async(label,extra)=>{
+    const s=setup({data:data(extra)});
+    expect(await s.call(path,ask)).toMatchObject({status:403,body:{error:'access-denied'}});
+    expect(s.calls.ors).toHaveLength(0);
+  });
+  test('a refusal by the Security Rules is 403, an unknown Evaluation 404, a missing faculty 409',async()=>{
+    expect((await setup({data:data(),status:403}).call(path,ask)).status).toBe(403);
+    expect((await setup({data:data()}).call(path,{evaluationId:'nope'})).status).toBe(404);
+    expect(await setup({data:{...data(),'users/viewer':{}}}).call(path,ask)).toMatchObject({status:409,body:{error:'faculty-required'}});
+  });
+  test('a place that cannot exist never reaches the routing service',async()=>{
+    const s=setup({data:data({lat:num(123)})});
+    expect(await s.call(path,ask)).toMatchObject({status:409,body:{error:'area-required'}});
+    expect(s.calls.ors).toHaveLength(0);
+  });
+  test.each([{},{evaluationId:'../x'},{...ask,lat:3.1},{householdId:'h1'},null])('rejects body %j before reading',async body=>{
+    const s=setup({data:data()});
+    expect((await s.call(path,body)).status).toBe(400);
+    expect(s.calls.db).toHaveLength(0);
+  });
+});

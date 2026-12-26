@@ -14,9 +14,11 @@ public class EvaluationCommuteFragment extends UnitScreenFragment {
 
     @Override protected void render(GroupRepository.Loaded group, UnitEvaluationRepository.Loaded data) {
         UnitEvaluation unit = data.evaluation(evaluationId());
+        if (unit != null) { units.loadCommute(unit.id); }
         CommuteSummary summary = data.commute(evaluationId(), data.myUid);
         if (unit == null || summary == null) {
-            showOnly(unit == null ? R.string.evaluate_missing : R.string.evaluate_commute_none, InfoBannerView.Kind.INFO);
+            showOnly(unit == null ? R.string.evaluate_missing : units.commuteLoading(unit.id)
+                    ? R.string.evaluate_trip_loading : R.string.evaluate_commute_none, InfoBannerView.Kind.INFO);
             return;
         }
         screen.groupContent.removeAllViews();

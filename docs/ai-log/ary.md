@@ -2086,3 +2086,33 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** after 3 seconds without an answer the student is signed out anyway. The token can then stay stored; `ChoreMessagingService` still checks the signed-in student before it shows a reminder.
+
+## 2026-12-26 · E9.1 and E9.3 Save Evaluations and the comparison
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** connect Evaluate a Unit and Compare Units to Firestore, and show the student's commute from an evaluated Unit.
+- **Prompts (exact):**
+  > Lanjut kerjakan
+- **Output used:** `FirestoreUnitEvaluationRepository`, `UnitEvaluationData`, `ComparisonStore`, changes in `ui/evaluate`, `GroupScreenFragment` and the release `UnitEvaluationSource`, the Worker route `/commute/evaluation`, tests, `evaluation-fixture.cjs`, the API contract and the E9.1 and E9.3 task files.
+- **How it was tested or checked:** `npm test` passed (1,104). `worker-smoke.cjs` passed on the Auth and Firestore emulators with the real Security Rules. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (565 unit tests) and the release code compiled. `UnitEvaluationPersistenceTest` passed on the Pixel 9 emulator with the local database. The form, a room pick, a price that does not add up, the comparison and the commute page were tried there with a temporary build without sample data; the routing service was replaced by fixed answers. That try showed an empty screen while loading, which was fixed. Not verified: a physical phone, the live database, the live Worker.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the only entry to these screens is inside a Group, and Groups are not connected in the live build. AI choices to confirm: prices that do not add up stay on the phone until they do, and the comparison is remembered on the phone only.
+
+## 2026-12-26 · Review of #118 and merge of #115 and #118
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** read the Security Rules change of #118, resolve the conflicts of #115 and #118 with `main`, and test them together.
+- **Prompts (exact):**
+  > buat yang gathan aku yakin dia approve
+
+  > tunggu gathan dlu atau langsung merge aja nih?
+
+  > oke langsung merge aja, sekalian push Evaluate Unit
+- **Output used:** the merge commits in both branches (`backend/worker/index.mjs`, `docs/ai-log/ary.md`; both sides kept).
+- **How it was tested or checked:** on `main` with both branches: `npm test` passed (1,099), the emulator checks passed, the Household flow passed on the local database, and the Android checks passed (565 unit tests). Not verified: a phone, the live database, the live Worker.
+- **What the human changed or rejected:** Ary decided to merge before Gathan's review of the Rules. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** no review by Gathan was recorded on GitHub before the merge; the Rules should be reviewed before they are deployed.

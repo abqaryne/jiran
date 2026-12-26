@@ -5,10 +5,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Fictional one-way estimates. They are never real travel times and the commute card names the source as sample. */
-final class SampleCommutes {
+public final class SampleCommutes {
     private SampleCommutes() { }
 
-    static CommuteSummary summary(int transitMinutes) {
+    public static CommuteSummary summary(int transitMinutes) {
         Map<String, Object> raw = new HashMap<>();
         raw.put("dataSource", "fixture");
         raw.put("scenarioId", "per-trip");

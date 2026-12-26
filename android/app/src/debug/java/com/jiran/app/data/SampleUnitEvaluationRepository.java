@@ -69,6 +69,11 @@ public final class SampleUnitEvaluationRepository implements UnitEvaluationRepos
         return commutes;
     }
 
+    /** The sample estimates come with {@link #load}. */
+    @Override public void commute(String evaluationId, Callback<CommuteSummary> callback) {
+        callback.failure(Problem.UNAVAILABLE);
+    }
+
     @Override public void create(UnitEvaluation unit, Callback<String> callback) {
         UnitEvaluation saved = unit.withId("sample-evaluation-" + ++created);
         evaluations.add(saved);

@@ -23,6 +23,13 @@ final class CommuteApi {
         WorkerApi.post("/commute/unit", unitBody(householdId), CommuteSummary::from, callback);
     }
 
+    /** E9.1: the same options from an Evaluation; the server checks that the caller may read it. */
+    void evaluationOptions(String evaluationId, WorkerApi.Callback<CommuteSummary> callback) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("evaluationId", evaluationId);
+        WorkerApi.post("/commute/evaluation", body, CommuteSummary::from, callback);
+    }
+
     static Map<String, Object> unitBody(String householdId) {
         Map<String, Object> body = new HashMap<>();
         body.put("householdId", householdId);

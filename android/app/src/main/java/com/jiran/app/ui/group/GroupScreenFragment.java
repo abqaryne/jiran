@@ -35,6 +35,7 @@ import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.InfoBannerView;
 import com.jiran.app.ui.common.JiranSnackbar;
 import java.util.function.Consumer;
+import java.util.Collections;
 
 /**
  * E9.2: what every Group screen shares, so each screen only writes its own content: the top bar, the sample note, the
@@ -53,6 +54,17 @@ public abstract class GroupScreenFragment extends Fragment {
     protected abstract void render(GroupRepository.Loaded data);
     /** False on screens that work before the student has a Group. */
     protected boolean needsGroup() { return true; }
+
+    /** False on screens that still help a student while Groups are not available in this build. */
+    protected boolean needsGroups() { return true; }
+
+    protected boolean groupsUnavailable() { return model.state() == GroupViewModel.State.UNAVAILABLE; }
+
+    /** The loaded data; without Groups, the same as a student who has none. Null before the first load. */
+    protected GroupRepository.Loaded groupData() {
+        return !needsGroups() && groupsUnavailable() ? new GroupRepository.Loaded("", null, null,
+                Collections.emptyList(), Collections.emptyList()) : model.data();
+    }
 
     protected GroupRepository createRepository() { return GroupSource.repository(); }
 
@@ -116,7 +128,7 @@ public abstract class GroupScreenFragment extends Fragment {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             return;
         }
-        boolean ready = state == GroupViewModel.State.READY;
+        boolean ready = state == GroupViewModel.State.READY || (!needsGroups() && groupsUnavailable());
         boolean missing = ready && needsGroup() && model.data().group == null;
         boolean content = ready && !missing;
         screen.groupProgress.setVisibility(state == GroupViewModel.State.LOADING ? View.VISIBLE : View.GONE);
@@ -133,7 +145,7 @@ public abstract class GroupScreenFragment extends Fragment {
         }
         GroupRepository.Problem problem = model.takeProblem();
         if (problem != null) { showProblem(problem); }
-        render(model.data());
+        render(groupData());
     }
 
     /** One message for a refused change; screens with a text field show it at the field instead. */
