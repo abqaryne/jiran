@@ -825,3 +825,16 @@ Guardrails:\
 - **What the human changed or rejected:** TODO (Gathan)
 - **What the human understands and can explain:** TODO (Gathan)
 - **Limits:** This documents the server leave transition and follow-ups; it does not implement the Worker/Cloud Function, Group UI, creator handoff, acceptance Rules, or emulator tests.
+
+## 2026-12-26 · Household leave access and occupant validation · E7.2 / FR5.1
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Fix four PR #118 review findings: revoke exact-address residency on leave, transfer Listing ownership on Host handover, close the Listing when the sole Household member leaves, and validate anonymous occupant expense shares against actual Rooms.
+- **Prompts (exact):**
+  > On a new branch from latest `main`, fix the 4 findings from your PR #118 review (`residentUids` removal on leave, Listing ownership transfer on Host handover, sole-member Host leave closing the Listing, and `occupant_*` validation in `backend/firestore.rules:659`). Add tests covering sole-Household leave and fabricated occupant IDs. Show me the diff before committing.
+- **Output used:** Updated `backend/worker/household-lifecycle.js` and `backend/worker/household-api.js` for atomic leave behavior; added Worker and Rules regression cases; bound non-account expense splits to occupied Rooms in `backend/firestore.rules` and Android data; updated E7.2/schema documentation. No commit or push.
+- **How it was tested or checked:** `npm.cmd test -- --runTestsByPath test\household-lifecycle.test.js test\household-api.test.js` from `backend\functions`: 2 suites, 20 tests passed. Android `.\gradlew.bat testDebugUnitTest --tests com.jiran.app.ui.unit.UnitViewModelTest --tests com.jiran.app.data.HouseholdDataTest --tests com.jiran.app.domain.balance.MoneyFormatTest` from `android` with Android Studio JBR and SDK: passed. `npx.cmd --yes firebase-tools@16.0.1 emulators:exec --project demo-jiran --only auth,firestore,functions,storage "node scripts/emulator-smoke.cjs"` from `backend`: passed; full NFR2 smoke reported 790 denied / 305 allowed, and E7.2 reported 131 denied / 52 allowed. `node --check` passed for changed Worker/test/smoke JavaScript; `git diff --check` passed. An initial full emulator run exposed that a broad closed-Listing Host check blocked E5.3 move-in; narrowed the closed-status check to exact-address reads, then the full suite passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** Emulator validation used `demo-jiran` only; no live Firebase, Android device walkthrough, human review or Aly acceptance was performed. Local Node was 26.13.0 while Functions target Node 22, so Node 22 parity is not verified.

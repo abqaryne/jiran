@@ -311,12 +311,13 @@ public class UnitViewModelTest {
         model.load();
 
         List<String> participants = model.expenseParticipants();
-        assertEquals(Arrays.asList("u1", "u2", "occupant_small"), participants);
+        assertEquals(Arrays.asList("u1", "u2", "occupant_small__r3"), participants);
 
         Map<String, Long> prices = model.roomPricesByUid();
         assertEquals(Long.valueOf(80000L), prices.get("u1"));
         assertEquals(Long.valueOf(60000L), prices.get("u2"));
-        assertEquals(Long.valueOf(45000L), prices.get("occupant_small"));
+        assertEquals(Long.valueOf(45000L), prices.get("occupant_small__r3"));
+        assertEquals("r3", model.roomIdsByUid().get("occupant_small__r3"));
         assertNull(prices.get("u3_not_in_household"));
 
         String err = model.addExpense("May rent", 185000L, "u1",
@@ -324,9 +325,10 @@ public class UnitViewModelTest {
         assertNull(err);
         assertEquals(1, model.expenses().size());
         assertEquals(3, model.expenses().get(0).splitAmong.size());
+        assertEquals("r3", model.expenses().get(0).splitAmong.get(2).roomId);
         assertEquals(Long.valueOf(105000L), model.balances().get("u1"));
         assertEquals(Long.valueOf(-60000L), model.balances().get("u2"));
-        assertEquals(Long.valueOf(-45000L), model.balances().get("occupant_small"));
+        assertEquals(Long.valueOf(-45000L), model.balances().get("occupant_small__r3"));
 
         String editErr = model.editExpense(model.expenses().get(0), "May rent (edited)", 140000L, "u1",
                 Arrays.asList("u1", "u2"), UnitViewModel.SplitMode.EQUAL, null, null);

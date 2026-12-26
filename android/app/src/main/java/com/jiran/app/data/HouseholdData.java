@@ -66,7 +66,16 @@ public final class HouseholdData {
         long total = 0;
         Set<String> uids = new HashSet<>();
         for (Expense.Share share : value.splitAmong) {
-            id(share.uid);
+            if (share.uid != null && share.uid.startsWith("occupant_")) {
+                if (share.uid.length() > 256) {
+                    throw new IllegalArgumentException("Invalid anonymous occupant ID");
+                }
+                id(share.roomId);
+            } else if (share.roomId != null) {
+                throw new IllegalArgumentException("Member expense shares cannot reference a Room");
+            } else {
+                id(share.uid);
+            }
             if (!uids.add(share.uid) || share.shareSen < 0 || share.shareSen > value.amountSen - total) {
                 throw new IllegalArgumentException("Invalid expense split");
             }

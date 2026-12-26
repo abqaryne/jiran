@@ -190,6 +190,8 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
 
   // Verify inviteCodeCreatedAt, hostUid: null, occupant_* splitAmong, and listings.activeHouseholdId rules.
   const hhExtId = `hh_ext_${nonce}`;
+  const lstExtId = `lst_ext_${nonce}`;
+  const roomExtId = `room_ext_${nonce}`;
   const sampleDate = new Date('2026-12-25T12:00:00Z');
   await ok(admin.commit([write(`households/${hhExtId}`, {
     householdId: hhExtId,
@@ -200,18 +202,26 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     inviteCodeCreatedAt: sampleDate,
     rules: [],
     status: 'active',
+    listingId: lstExtId,
   }, ['createdAt', 'updatedAt'])]), 'admin seed household with inviteCodeCreatedAt and null hostUid');
   await ok(A.commit([write(`households/${hhExtId}`, {name: 'Renamed Unit'}, ['updatedAt'], ['name', 'updatedAt'])]),
     'remaining member can rename household with inviteCodeCreatedAt and null hostUid');
   await no(A.commit([write(`households/${hhExtId}`, {inviteCodeCreatedAt: new Date()}, ['updatedAt'],
     ['inviteCodeCreatedAt', 'updatedAt'])]), 'member cannot modify inviteCodeCreatedAt');
+  await ok(admin.set(`rooms/${roomExtId}`, {
+    roomId: roomExtId,
+    listingId: lstExtId,
+    type: 'small',
+    status: 'occupied',
+    priceSen: 4000,
+  }), 'admin seed occupied Room without an account occupant');
   await ok(admin.commit([write(`expenses/exp_occ_${nonce}`, {
     expenseId: `exp_occ_${nonce}`,
     householdId: hhExtId,
     description: 'Rent',
     amountSen: 10000,
     paidByUid: a,
-    splitAmong: [{uid: a, shareSen: 6000}, {uid: 'occupant_small', shareSen: 4000}],
+    splitAmong: [{uid: a, shareSen: 6000}, {uid: `occupant_small__${roomExtId}`, roomId: roomExtId, shareSen: 4000}],
     date: sampleDate,
     settled: false,
   }, ['createdAt'])]), 'admin seed baseline for occupant split');
@@ -221,10 +231,30 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     description: 'Water',
     amountSen: 5000,
     paidByUid: b,
-    splitAmong: [{uid: b, shareSen: 3000}, {uid: 'occupant_small', shareSen: 2000}],
+    splitAmong: [{uid: b, shareSen: 3000}, {uid: `occupant_small__${roomExtId}`, roomId: roomExtId, shareSen: 2000}],
     date: sampleDate,
     settled: false,
-  }, ['createdAt'])]), 'member can create expense with occupant_* share');
+  }, ['createdAt'])]), 'member can create expense for an actual anonymous Room occupant');
+  await no(B.commit([write(`expenses/exp_fake_occupant_${nonce}`, {
+    expenseId: `exp_fake_occupant_${nonce}`,
+    householdId: hhExtId,
+    description: 'Fabricated occupant',
+    amountSen: 5000,
+    paidByUid: b,
+    splitAmong: [{uid: `occupant_small__fake_${nonce}`, shareSen: 5000}],
+    date: sampleDate,
+    settled: false,
+  }, ['createdAt'])]), 'member cannot use fabricated occupant ID without a Room reference');
+  await no(B.commit([write(`expenses/exp_wrong_occupant_${nonce}`, {
+    expenseId: `exp_wrong_occupant_${nonce}`,
+    householdId: hhExtId,
+    description: 'Mismatched room type',
+    amountSen: 5000,
+    paidByUid: b,
+    splitAmong: [{uid: `occupant_master__${roomExtId}`, roomId: roomExtId, shareSen: 5000}],
+    date: sampleDate,
+    settled: false,
+  }, ['createdAt'])]), 'member cannot assign an actual Room to a fabricated occupant type');
   await no(B.commit([write(`expenses/exp_nonmember_${nonce}`, {
     expenseId: `exp_nonmember_${nonce}`,
     householdId: hhExtId,
@@ -236,7 +266,6 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     settled: false,
   }, ['createdAt'])]), 'member cannot split with non-member uid');
 
-  const lstExtId = `lst_ext_${nonce}`;
   await ok(admin.commit([write(`listings/${lstExtId}`, {
     listingId: lstExtId,
     ownerUid: a,
@@ -253,11 +282,20 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     status: 'active',
     activeHouseholdId: hhExtId,
     expiresAt: new Date(Date.now() + 86400000),
-  }, ['createdAt', 'updatedAt'])]), 'admin seed listing with activeHouseholdId');
+  }, ['createdAt', 'updatedAt']), write(`listings/${lstExtId}/private/location`, {
+    exactAddress: 'Fictional Unit 1',
+    residentUids: [a],
+  })]), 'admin seed listing with activeHouseholdId and private location');
   await ok(A.commit([write(`listings/${lstExtId}`, {buildingName: 'Updated Building'}, ['updatedAt'],
     ['buildingName', 'updatedAt'])]), 'host can edit listing when activeHouseholdId is set');
   await no(A.commit([write(`listings/${lstExtId}`, {activeHouseholdId: 'other_hh'}, ['updatedAt'],
     ['activeHouseholdId', 'updatedAt'])]), 'host cannot change activeHouseholdId');
+  await ok(A.get(`listings/${lstExtId}/private/location`), 'current Listing owner reads exact address');
+  await ok(admin.commit([
+    write(`listings/${lstExtId}`, {status: 'closed'}, ['updatedAt'], ['status']),
+    write(`listings/${lstExtId}/private/location`, {residentUids: []}, [], ['residentUids']),
+  ]), 'server closes Listing and removes former Host from residents');
+  await no(A.get(`listings/${lstExtId}/private/location`), 'former Listing owner cannot read closed Listing address');
 
   console.log(`PASS E7.2: ${allowed} allowed, ${denied} denied, concurrent claim checked`);
 }

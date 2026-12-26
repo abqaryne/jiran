@@ -20,6 +20,7 @@ public class MoneyFormatTest {
         assertEquals("You", MoneyFormat.memberLabel("u1", "u1"));
         assertEquals("Occupant of the Master room", MoneyFormat.memberLabel("occupant_master", "u1"));
         assertEquals("Occupant of the Medium room", MoneyFormat.memberLabel("occupant_medium", "u1"));
+        assertEquals("Occupant of the Small room", MoneyFormat.memberLabel("occupant_small__r3", "u1"));
         assertEquals("Housemate u234", MoneyFormat.memberLabel("u23456", "u1"));
     }
 }

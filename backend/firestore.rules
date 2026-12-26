@@ -317,7 +317,8 @@ service cloud.firestore {
       match /private/location {
         // Exact unit address: host, listed co-residents, or accepted requester for this listing
         allow read: if isVerifiedUmUser() && exists(/databases/$(database)/documents/listings/$(listingId)) && (
-          isListingHost(listingId)
+          (isListingHost(listingId)
+            && get(/databases/$(database)/documents/listings/$(listingId)).data.status != 'closed')
           || (get(/databases/$(database)/documents/listings/$(listingId)).data.status != 'draft'
             && (request.auth.uid in resource.data.residentUids || isAcceptedListingRequester(listingId)))
         );
@@ -656,15 +657,27 @@ service cloud.firestore {
       }
     }
 
-    function validSplit(s, members) {
-      return s is map && s.keys().hasOnly(['uid', 'shareSen'])
-        && (s.uid in members || s.uid.matches('^occupant_[A-Za-z0-9_-]{1,32}$'))
+    function validAnonymousOccupantSplit(s, listingId) {
+      let roomPath = /databases/$(database)/documents/rooms/$(s.roomId);
+      let room = get(roomPath);
+      return s.uid is string && s.uid.size() <= 256
+        && s.roomId is string && s.roomId.matches('[A-Za-z0-9_-]{1,128}')
+        && listingId is string && exists(roomPath)
+        && room.data.listingId == listingId && room.data.status == 'occupied'
+        && !('occupiedByUid' in room.data)
+        && room.data.type in ['master', 'medium', 'small']
+        && s.uid == 'occupant_' + room.data.type + '__' + s.roomId;
+    }
+    function validSplit(s, members, listingId) {
+      return s is map && s.keys().hasOnly(['uid', 'shareSen', 'roomId'])
+        && (s.uid in members || ('roomId' in s && validAnonymousOccupantSplit(s, listingId)))
         && s.shareSen is int && s.shareSen >= 0 && s.shareSen <= 9007199254740991;
     }
     function shareAt(s, i) { return s.size() > i ? s[i].shareSen : 0; }
     function uidAt(s, i) { return s.size() > i ? s[i].uid : ''; }
     function validExpense(d, id) {
-      let m = get(householdPath(d.householdId)).data.memberUids;
+      let household = get(householdPath(d.householdId)).data;
+      let m = household.memberUids;
       let s = d.splitAmong;
       return d.keys().hasAll(['expenseId', 'householdId', 'description', 'amountSen', 'paidByUid',
           'splitAmong', 'date', 'settled', 'createdAt'])
@@ -675,14 +688,14 @@ service cloud.firestore {
         && d.amountSen <= 9007199254740991 && d.paidByUid in m
         && d.date is timestamp && d.createdAt is timestamp && d.settled is bool
         && s is list && s.size() >= 1 && s.size() <= 8
-        && (s.size() <= 0 || (validSplit(s[0], m)))
-        && (s.size() <= 1 || (validSplit(s[1], m)))
-        && (s.size() <= 2 || (validSplit(s[2], m)))
-        && (s.size() <= 3 || (validSplit(s[3], m)))
-        && (s.size() <= 4 || (validSplit(s[4], m)))
-        && (s.size() <= 5 || (validSplit(s[5], m)))
-        && (s.size() <= 6 || (validSplit(s[6], m)))
-        && (s.size() <= 7 || (validSplit(s[7], m)))
+        && (s.size() <= 0 || (validSplit(s[0], m, household.listingId)))
+        && (s.size() <= 1 || (validSplit(s[1], m, household.listingId)))
+        && (s.size() <= 2 || (validSplit(s[2], m, household.listingId)))
+        && (s.size() <= 3 || (validSplit(s[3], m, household.listingId)))
+        && (s.size() <= 4 || (validSplit(s[4], m, household.listingId)))
+        && (s.size() <= 5 || (validSplit(s[5], m, household.listingId)))
+        && (s.size() <= 6 || (validSplit(s[6], m, household.listingId)))
+        && (s.size() <= 7 || (validSplit(s[7], m, household.listingId)))
         && [uidAt(s, 0), uidAt(s, 1), uidAt(s, 2), uidAt(s, 3), uidAt(s, 4), uidAt(s, 5), uidAt(s, 6), uidAt(s, 7)].toSet().size() == s.size() + (s.size() < 8 ? 1 : 0)
         && d.amountSen == shareAt(s, 0) + shareAt(s, 1) + shareAt(s, 2) + shareAt(s, 3) + shareAt(s, 4) + shareAt(s, 5) + shareAt(s, 6) + shareAt(s, 7);
     }
