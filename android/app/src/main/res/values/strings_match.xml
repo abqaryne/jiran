@@ -5,6 +5,7 @@
     <string name="match_create_group_body">Up to 8 people</string>
     <string name="match_join_code">Join with a code</string>
     <string name="match_join_code_body">Use a code or link</string>
+    <string name="match_evaluate_body">Room prices and your commute for a Unit you found anywhere</string>
     <string name="match_questions_title">Find housemates who fit how you live</string>
     <string name="match_questions_body">Answer 7 quick questions about sleep, cleanliness, noise, cooking, smoking, pets and budget. It takes 2 minutes.</string>
     <string name="match_questions_draft">You answered %1$d of 7 questions. Continue where you left off.</string>

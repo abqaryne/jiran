@@ -2116,3 +2116,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary decided to merge before Gathan's review of the Rules. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** no review by Gathan was recorded on GitHub before the merge; the Rules should be reviewed before they are deployed.
+
+## 2026-12-26 · E9.1 Open Evaluate a Unit from the Housemates tab
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** give Evaluate a Unit an entry outside Groups, so students can open it in the live build.
+- **Prompts (exact):**
+  > Putuskan tombol masuk ke Evaluate Unit. Di aplikasi live, layar itu belum bisa dibuka. Saranku taruh di tab Housemates.
+  >
+  > ini yaudh ikutin saranmu aja
+- **Output used:** the "Evaluate a Unit" card in `fragment_match.xml` and `MatchFragment`, the "Your Evaluations" list in `EvaluateFormFragment`, strings, `DESIGN.md` and the E9.1 task file.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed and the release code compiled. On the Pixel 9 emulator with sample data: opened the form from the tab, saved an Evaluation, went back, and opened it again from the list. Not verified: a physical phone, the live database, large text.
+- **What the human changed or rejected:** Ary accepted the suggested place, the Housemates tab. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the card and the list are not in Figma. The list is an AI choice to confirm.

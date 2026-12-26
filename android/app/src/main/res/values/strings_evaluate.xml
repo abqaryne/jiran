@@ -3,6 +3,9 @@
 <resources>
     <string name="evaluate_title">Evaluate a Unit</string>
     <string name="evaluate_entry">Building, rent, rooms and deposit</string>
+    <string name="evaluate_saved">Your Evaluations</string>
+    <string name="evaluate_new">New Evaluation</string>
+    <string name="evaluate_saved_rent">Unit rent %1$s</string>
     <string name="evaluate_building">Building</string>
     <string name="evaluate_building_error">Choose the building</string>
     <string name="evaluate_rent">Unit rent (RM per month)</string>
