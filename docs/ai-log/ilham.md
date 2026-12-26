@@ -677,3 +677,27 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 - **What the human changed or rejected:** TODO (Ilham)
 - **What the human understands and can explain:** TODO (Ilham)
 - **Limits:** Archived experimental responses remain available. No new student data collected.
+
+## 2026-12-25 · T4.2 · Evidence and appendix preparation
+
+- **Human owner:** Ilham
+- **AI tool and model:** Codex (GPT-6)
+- **Task:** Prepare Appendix 2(b) by tracing each AI-assisted contribution to its source and identifying evidence that still needs owner confirmation.
+- **Prompt (exact):**
+  > my lead told me to do the log (t4.2). do it for me
+
+- **Output used:** [Review index](../team/ilham/t4.2-review.md) for the six original logs. It distinguishes instructions, AI-generated material, automated checks and decisions recorded by the team.
+- **How it was tested or checked:** Compared the index with the dated headings and owner fields in each source. Checked the October record, follow-up headings and prompt omissions separately.
+- **What the human changed or rejected:** TODO (Ilham)
+- **What the human understands and can explain:** TODO (Ilham)
+- **Limits:** A heading or test result alone cannot demonstrate personal review. Earlier prompts remain in their original form. The final appendix awaits owner completion.
+
+### Decisions and evidence for Ilham’s entries
+
+| Work | Recorded direction or decision | Evidence and limits |
+|---|---|---|
+| E8.1 · Provider selection | Ilham selected Gemini’s free tier and referred its usage restrictions to Ary. | [Provider comparison](../research/ai-provider.md) records the original measurements. Of 20 proposed references, Ilham accepted 18. [Ary confirmed the remaining two](https://github.com/abqaryne/jiran/pull/107#issuecomment-8030461324). Neither request gave a rent limit or travel time. |
+| E0.6 · API contract | Ilham requested a decision on the difference between the original requirement and the tested response formats. | [Ary retained the tested fields](https://github.com/abqaryne/jiran/pull/62#issuecomment-7993085244). Search and contract responses expose their fields directly. Match reasons use the generation and fallback flags. |
+| E3.5 and E8.5 · Search quality | Ilham requested a separate review of the search samples. | The [original evaluation](../research/ai-evaluation.md) counted four incorrect answers and two timeouts. The result remains 44/50. [Revised instructions](https://github.com/abqaryne/jiran/pull/108) distinguish lower bounds from spending limits. Tests with simulated responses do not establish a new accuracy score. |
+| E8.2 · Contract evaluation | Ilham requested an independent AI review of the fictional agreements. | [The comparison](../research/contract-reference-review.md) covers all 92 clauses. Seven differences concern severity and four concern utility allocation. The original key remains unchanged for reproducibility. Human verification remains open. |
+| E6.3 · Match explanations | Ilham retained rule sentences while the team considered the quota. | [Ary confirmed rule sentences for launch](https://github.com/abqaryne/jiran/pull/111). Earlier entries about generated reasons describe experiments. Search and contract checking are the two AI features in the report. |
