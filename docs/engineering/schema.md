@@ -43,7 +43,7 @@ Firestore Security Rules cannot execute queries across collections; they can onl
 | **Photo** | `users/{targetUid}/private/photo` | `users/{targetUid}/private/membership`, `users/{request.auth.uid}/private/membership` | `request.auth.uid == targetUid` OR (`targetMembership.householdId != null` AND `targetMembership.householdId == requestMembership.householdId`) |
 | **Contact (`firstName`)** | `users/{targetUid}/private/contact` | `connections/{pairId}` (`pairId` = the two UIDs sorted), `users/{targetUid}/private/membership`, `users/{request.auth.uid}/private/membership` | `request.auth.uid == targetUid` OR `connection.status == "active"` OR (`targetMembership.householdId != null` AND `targetMembership.householdId == requestMembership.householdId`) |
 | **Phone (`phoneNumber`)** | `users/{targetUid}/private/phone` | `users/{targetUid}/private/profile`, `connections/{pairId}`, `users/{targetUid}/private/membership`, `users/{request.auth.uid}/private/membership` | `request.auth.uid == targetUid` OR (`targetProfile.privacy.showPhoneToConnections == true` AND (`connection.status == "active"` OR (`targetMembership.householdId != null` AND `targetMembership.householdId == requestMembership.householdId`))) |
-| **Exact Address** | `listings/{listingId}/private/location` | `listings/{listingId}` (field `ownerUid`), `listings/{listingId}/private/location` (field `residentUids`), `listingRequests/{listingId}_{request.auth.uid}` | `request.auth.uid == listing.ownerUid` OR `request.auth.uid in location.residentUids` OR `listingRequest.status == "accepted"` |
+| **Exact Address** | `listings/{listingId}/private/location` | `listings/{listingId}` (fields `ownerUid`, `status`), `listings/{listingId}/private/location` (field `residentUids`), `listingRequests/{listingId}_{request.auth.uid}` | (`request.auth.uid == listing.ownerUid` AND `listing.status != "closed"`) OR `request.auth.uid in location.residentUids` OR `listingRequest.status == "accepted"` |
 | **Chat Channel & Messages** | `chats/{chatId}`, `chats/{chatId}/messages/{messageId}` | `chats/{chatId}` (field `participantUids`) | `request.auth.uid in chat.participantUids` |
 | **Household Data** (Expenses, Chores, Rules) | `households/{householdId}`, `expenses/{expenseId}`, `chores/{choreId}` | `households/{householdId}` (field `memberUids`) | `request.auth.uid in household.memberUids` |
 
@@ -235,12 +235,12 @@ zero-vacancy detection remains in the repository/E5.3. Changes are local, not de
 - **Source:** PRD Section 5 (NFR2 Privacy) and PRD Section 5 Stage Table (Connection stage).
 - **Purpose:** Stores exact street address, unit number, and active resident UIDs. Isolated so public search cannot expose exact locations prior to an accepted connection.
 - **Document ID:** `location` (single document).
-- **Access Rule:** Readable strictly by the Host (`ownerUid`), by residents in `residentUids`, or by users whose request for THAT listing the host has accepted (`listingRequests/{listingId}_{requesterUid}` status == `"accepted"`). Everyone else sees only building name and area.
+- **Access Rule:** Readable by the Listing Host (`ownerUid`) unless the Listing is closed, by residents in `residentUids`, or by users whose request for THAT listing the Host has accepted (`listingRequests/{listingId}_{requesterUid}` status == `"accepted"`). Everyone else sees only building name and area.
 
 | Field Name | Type | Required | Who May Write | Notes |
 |---|---|---|---|---|
 | `exactAddress` | string | Yes | Host | The exact Unit: block, floor and door number (e.g. "A-12-03"). Since 11 Nov 2026 the Building's street address is the public `buildingAddress`. `NFR2`, `E2.1` |
-| `residentUids` | array<string> | Yes | Host / Server | Array of Auth UIDs of residents of this listing unit (including the Host), at most 10. The Host may append one eligible person at a time when marking a Room occupied (same condition as `rooms.occupiedByUid`); removing someone is server-only (E7.4). `NFR2` |
+| `residentUids` | array<string> | Yes | Host / Server | Array of Auth UIDs of residents of this listing unit (including the Host), at most 10. The Host may append one eligible person at a time when marking a Room occupied (same condition as `rooms.occupiedByUid`); Household leave removes the leaver atomically on the server (E7.4). `NFR2` |
 
 ---
 
@@ -458,7 +458,8 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 - Roster/Host, identity, invite code and `createdAt` are immutable to clients. Members can update name/area; only the Host can close (Ary, 8 Dec 2026). Rule editing/acceptance stays locked until FR5.3 has its validated protocol; no trusted client `acceptedBy` writes.
 - Closure preserves the roster for retained reads. All client writes to the parent, linked expenses/chores and nested documents are denied. Private co-resident sharing requires an active Household and both UIDs in its roster, not just matching pointers.
 - `expenses` and `chores` remain **top-level collections**, queried by `householdId == id`. Immutable IDs, `householdId` and `createdAt`; member CRUD while active; no reparenting. Unknown fields denied.
-- Expense descriptions/chore tasks: 1-200 characters. Amount: positive safe integer sen; 1-8 distinct splits, nonnegative integer shares, exact sum. Payer/splits reference current members on financial edits. Settled-only edits preserve historical splits after someone leaves. Rotations: 1-8 distinct current members, `currentUid` in rotation; `daily`/`weekly`/`biweekly`; server `updatedAt`.
+- Expense descriptions/chore tasks: 1-200 characters. Amount: positive safe integer sen; 1-8 distinct splits, nonnegative integer shares, exact sum. Payer/splits reference current members on financial edits. A non-account occupant split includes its actual `roomId`; Rules require that Room to be occupied, belong to the Household's Listing, and have no `occupiedByUid`. Each Room can appear only once in an expense. Settled-only edits preserve historical splits after someone leaves. Rotations: 1-8 distinct current members, `currentUid` in rotation; `daily`/`weekly`/`biweekly`; server `updatedAt`.
+- On Household leave, the server atomically removes the leaver from `listings/{listingId}/private/location.residentUids` and vacates their Room. A Host handover also transfers `listings.ownerUid`; when the Household becomes empty, the Listing closes. Removing a UID from `residentUids` does not revoke separate access granted to an active Listing owner or an accepted Listing requester.
 - Dafi's admin flow must transactionally enforce one active Household for **every** joining/Group member, maintain pointers, and never mutate closed records. Admin bypasses Rules. Code redemption requires an unambiguous active code, age <7 days, and rate limiting; client code queries are denied.
 
 #### Subcollection: `households/{householdId}/balanceHistory/{uid}`
@@ -470,7 +471,7 @@ Approved by Gathan in this chat on 6 December 2026. Server-written snapshot, rea
 | `balanceSen` | safe signed integer | Server | Student's deterministic E7.1 net balance at departure; positive = owed to student, negative = student owes. |
 | `capturedAt` | timestamp | Server | Snapshot time. |
 
-The server leave workflow must capture this snapshot atomically with roster removal using E7.1's verified calculation. That workflow is not implemented here; tests use admin fixtures, not an E5.3 completion claim. Cleanup deletes the nested tree, including snapshots, after retention.
+The Worker leave workflow captures this snapshot atomically with roster removal using E7.1's balance calculation. It also vacates the leaving member's Room, removes their UID from private Listing residents, transfers Listing ownership on Host handover, and closes a linked Listing when the last member leaves. Firestore update-time preconditions make the Household, Listing, address-resident list, Room and balance snapshot writes atomic. Cleanup deletes the nested tree, including snapshots, after retention.
 
 ### 2.12 Collection: `expenses`
 - **Source:** PRD Section 8 (`expenses` collection) and PRD Module 5 (FR5.1).
@@ -485,7 +486,7 @@ The server leave workflow must capture this snapshot atomically with roster remo
 | `description` | string | Yes | Member | Expense title (e.g., "Electricity Bill"). `FR5.1`, `E7.1` |
 | `amountSen` | number | Yes | Member | Total expense amount in integer MYR sen (RM). `FR5.1`, `E7.1` |
 | `paidByUid` | string | Yes | Member | Auth UID of member who paid. `FR5.1`, `E7.1` |
-| `splitAmong` | array<map> | Yes | Member | `[{ uid: string, shareSen: number }]`. Sum of `shareSen` must equal `amountSen`. `FR5.1`, `E7.1` |
+| `splitAmong` | array<map> | Yes | Member | `[{ uid: string, shareSen: number, roomId?: string \| null }]`. A non-account UID is `occupant_<roomType>__<roomId>` and carries the matching `roomId`; Rules require that Room to be occupied, belong to the Household's Listing, and have no `occupiedByUid`. Member entries omit `roomId` or store `null`. Sum of `shareSen` must equal `amountSen`. `FR5.1`, `E7.1` |
 | `date` | timestamp | Yes | Member | Expense date. `FR5.1`, `E7.1` |
 | `settled` | boolean | Yes | Member | True when marked settled across all members. `FR5.1`, `E7.1` |
 | `createdAt` | timestamp | Yes | Member (on create) | Creation timestamp. `[PROPOSED]` |

@@ -21,12 +21,19 @@ public final class Expense {
     /** Exact integer-sen share; the sum must equal amountSen. */
     public static final class Share {
         public String uid;
+        public String roomId;
         public long shareSen;
 
         public Share() { }
 
         public Share(String uid, long shareSen) {
             this.uid = uid;
+            this.shareSen = shareSen;
+        }
+
+        public Share(String uid, String roomId, long shareSen) {
+            this.uid = uid;
+            this.roomId = roomId;
             this.shareSen = shareSen;
         }
     }

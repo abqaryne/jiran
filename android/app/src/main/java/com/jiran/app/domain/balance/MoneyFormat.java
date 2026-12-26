@@ -34,6 +34,10 @@ public final class MoneyFormat {
         }
         if (uid.startsWith("occupant_")) {
             String room = uid.substring("occupant_".length()).replace('_', ' ').trim();
+            int roomIdSeparator = room.indexOf("  ");
+            if (roomIdSeparator >= 0) {
+                room = room.substring(0, roomIdSeparator).trim();
+            }
             if (room.isEmpty()) {
                 return "Occupant of the Master room";
             }

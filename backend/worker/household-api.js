@@ -301,6 +301,7 @@ function createFirestoreStore({root, base, adminToken, env, fetchImpl = globalTh
       closeHousehold,
       nextHostUid,
       closeListingId,
+      transferListingOwnerUid,
       listingId,
       expectedUpdateTime,
       now,
@@ -363,20 +364,39 @@ function createFirestoreStore({root, base, adminToken, env, fetchImpl = globalTh
             currentDocument: roomDoc.updateTime ? {updateTime: roomDoc.updateTime} : {exists: true},
           });
         }
-      }
 
-      if (closeListingId) {
-        const listing = await request(docUrl('listings', closeListingId));
-        if (listing) {
-          writes.push({
-            update: {
-              name: docName('listings', closeListingId),
-              fields: {status: toFsValue('closed'), updatedAt: toFsValue(now)},
-            },
-            updateMask: {fieldPaths: ['status', 'updatedAt']},
-            currentDocument: {exists: true},
-          });
+        const [listing, location] = await Promise.all([
+          request(docUrl('listings', listingId)),
+          request(docUrl('listings', listingId, 'private', 'location')),
+        ]);
+        if (!listing?.fields || !location?.fields) {
+          throw new LifecycleError('failed-precondition', 'Linked Listing location is unavailable');
         }
+
+        const residents = arrStr(location.fields.residentUids).filter(uid => uid !== leavingUid);
+        const listingWrite = {
+          update: {
+            name: docName('listings', listingId),
+            fields: {updatedAt: toFsValue(now)},
+          },
+          updateMask: {fieldPaths: ['updatedAt']},
+          currentDocument: listing.updateTime ? {updateTime: listing.updateTime} : {exists: true},
+        };
+        if (transferListingOwnerUid) {
+          listingWrite.update.fields.ownerUid = toFsValue(transferListingOwnerUid);
+          listingWrite.updateMask.fieldPaths.push('ownerUid');
+        } else if (closeListingId === listingId) {
+          listingWrite.update.fields.status = toFsValue('closed');
+          listingWrite.updateMask.fieldPaths.push('status');
+        }
+        writes.push(listingWrite, {
+          update: {
+            name: docName('listings', listingId, 'private', 'location'),
+            fields: {residentUids: toFsValue(residents)},
+          },
+          updateMask: {fieldPaths: ['residentUids']},
+          currentDocument: location.updateTime ? {updateTime: location.updateTime} : {exists: true},
+        });
       }
 
       await request(`${base}:commit`, {writes});
