@@ -134,4 +134,4 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [T3.1](TASKS/T3/T3.1.md) | T3 - Video | inprogress | video | Ary | 20 Dec | Script and screen captures ([Ilham’s draft and captions](docs/team/ilham/t3.1.md)) |
 | [T3.2](TASKS/T3/T3.2.md) | T3 - Video | backlog | video | Aly | 2 Jan | Record, edit and final cut |
 | [T4.1](TASKS/T4/T4.1.md) | T4 - Report and AI Usage Log | inprogress | docs | Dafi | 9 Jan | Report sections ([Ilham draft](docs/team/ilham/report-draft.md)) |
-| [T4.2](TASKS/T4/T4.2.md) | T4 - Report and AI Usage Log | inprogress | docs / process | Ilham | 9 Jan | AI Usage Log appendix (Appendix 2(b)) |
+| [T4.2](TASKS/T4/T4.2.md) | T4 - Report and AI Usage Log | inprogress | docs / process | Ilham | 9 Jan | AI Usage Log appendix (Appendix 2(b)) · [source index](docs/team/ilham/t4.2-review.md) ready, owner fields pending |
