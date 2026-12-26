@@ -225,8 +225,12 @@ service cloud.firestore {
         'totalRentSen', 'depositSen', 'genderPref', 'amenities', 'photoUrls',
         'isSample', 'status', 'createdAt', 'updatedAt'];
       return data.keys().hasAll(required)
-        && data.keys().hasOnly(required.concat(['placeId', 'expiresAt', 'coordinateSource', 'buildingAddress']))
+        && data.keys().hasOnly(required.concat(['placeId', 'expiresAt', 'coordinateSource', 'buildingAddress',
+          'activeHouseholdId']))
         && (!('coordinateSource' in data) || data.coordinateSource == 'area_center_estimate')
+        && (!('activeHouseholdId' in data) || data.activeHouseholdId == null
+          || (data.activeHouseholdId is string && data.activeHouseholdId.size() > 0
+            && data.activeHouseholdId.size() <= 128))
         && data.listingId == listingId && listingId.matches('[A-Za-z0-9_-]{1,128}')
         && listingText(data.ownerUid, 128)
         && listingText(data.areaId, 128) && data.areaId.matches('[A-Za-z0-9_-]+')
@@ -290,6 +294,7 @@ service cloud.firestore {
           || resource.data.ownerUid == request.auth.uid);
       allow create: if isVerifiedUmUser() && request.resource.data.ownerUid == request.auth.uid
         && validListing(request.resource.data, listingId)
+        && !('activeHouseholdId' in request.resource.data)
         && request.resource.data.status == 'draft' && request.resource.data.isSample == false
         && request.resource.data.photoUrls.size() == 0
         && request.resource.data.createdAt == request.time
@@ -303,7 +308,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.updatedAt == request.time
         && request.resource.data.isSample == resource.data.isSample
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['coordinateSource'])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['coordinateSource', 'activeHouseholdId'])
         && (resource.data.status == 'draft' || request.resource.data.totalRentSen >= resource.data.totalRentSen)
         && validListingLifecycle(resource.data, request.resource.data);
       // Publication (including the priced vacant Room gate) belongs to E2.2.
@@ -611,8 +616,9 @@ service cloud.firestore {
       return d.keys().hasAll(['householdId', 'memberUids', 'hostUid', 'inviteCode', 'rules',
           'status', 'createdAt', 'updatedAt'])
         && d.keys().hasOnly(['householdId', 'memberUids', 'hostUid', 'name', 'areaId', 'listingId',
-          'inviteCode', 'rules', 'status', 'closedAt', 'createdAt', 'updatedAt'])
-        && d.householdId == id && d.hostUid in d.memberUids
+          'inviteCode', 'inviteCodeCreatedAt', 'rules', 'status', 'closedAt', 'createdAt', 'updatedAt'])
+        && d.householdId == id && (d.hostUid == null || d.hostUid in d.memberUids)
+        && (!('inviteCodeCreatedAt' in d) || d.inviteCodeCreatedAt is timestamp)
         && d.memberUids is list && d.memberUids.size() >= 1 && d.memberUids.size() <= 8
         && d.inviteCode is string && d.inviteCode.matches('^[A-Z0-9]{6}$')
         && (!('name' in d) || (d.name is string && d.name.size() > 0 && d.name.size() <= 100))
@@ -652,7 +658,8 @@ service cloud.firestore {
 
     function validSplit(s, members) {
       return s is map && s.keys().hasOnly(['uid', 'shareSen'])
-        && s.uid in members && s.shareSen is int && s.shareSen >= 0 && s.shareSen <= 9007199254740991;
+        && (s.uid in members || s.uid.matches('^occupant_[A-Za-z0-9_-]{1,32}$'))
+        && s.shareSen is int && s.shareSen >= 0 && s.shareSen <= 9007199254740991;
     }
     function shareAt(s, i) { return s.size() > i ? s[i].shareSen : 0; }
     function uidAt(s, i) { return s.size() > i ? s[i].uid : ''; }

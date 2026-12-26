@@ -120,6 +120,7 @@ async function createHouseholdFromGroup(store, {groupId, callerUid, now = new Da
     areaId: group.areaId || null,
     listingId: group.targetListingId || null,
     inviteCode,
+    inviteCodeCreatedAt: now,
     rules: [],
     status: 'active',
     createdAt: now,
@@ -160,7 +161,8 @@ async function redeemInviteCode(store, {inviteCode, callerUid, now = new Date()}
 
   const household = matches[0];
   if (household.status !== 'active') fail('failed-precondition', 'Household is closed');
-  const createdAt = household.createdAt instanceof Date ? household.createdAt : new Date(household.createdAt);
+  const codeTimestamp = household.inviteCodeCreatedAt ?? household.createdAt;
+  const createdAt = codeTimestamp instanceof Date ? codeTimestamp : new Date(codeTimestamp);
   if (!Number.isFinite(createdAt.getTime())) fail('failed-precondition', 'Invalid Household createdAt');
   const ageMs = now.getTime() - createdAt.getTime();
   if (ageMs < 0 || ageMs >= INVITE_TTL_MS) fail('failed-precondition', 'Invite code has expired');
@@ -239,6 +241,8 @@ async function leaveHousehold(store, {householdId, leavingUid, chosenHostUid = n
     closeHousehold: isLastMember,
     nextHostUid,
     closeListingId,
+    listingId: household.listingId ?? null,
+    expectedUpdateTime: household.updateTime ?? null,
     now,
   });
 
@@ -252,6 +256,165 @@ async function leaveHousehold(store, {householdId, leavingUid, chosenHostUid = n
   };
 }
 
+/**
+ * Automatically creates or joins an active Household for a Listing when a tenant confirms move-in
+ * on an occupied Room (E5.3, FR5.1). Idempotent if the caller is already in that Listing's Household.
+ */
+async function createOrJoinHouseholdFromMoveIn(
+  store,
+  {roomId, callerUid, now = new Date(), cryptoApi = globalThis.crypto} = {},
+) {
+  assertUid(roomId);
+  assertUid(callerUid);
+  assertDate(now);
+
+  const room = await store.getRoom(roomId);
+  if (!room) fail('not-found', 'Room not found');
+  if (room.occupiedByUid !== callerUid) fail('permission-denied', 'Caller does not occupy this Room');
+  if (!room.movedInAt) fail('failed-precondition', 'Move-in must be confirmed first');
+  assertUid(room.listingId);
+
+  const listing = await store.getListing(room.listingId);
+  if (!listing) fail('not-found', 'Listing not found');
+
+  if (listing.activeHouseholdId) {
+    const linked = await store.getHousehold(listing.activeHouseholdId);
+    if (linked && linked.status === 'closed') {
+      const movedInAt = room.movedInAt instanceof Date ? room.movedInAt : new Date(room.movedInAt);
+      const closedAt = linked.closedAt ? (linked.closedAt instanceof Date ? linked.closedAt : new Date(linked.closedAt)) : null;
+      if (!closedAt || !Number.isFinite(closedAt.getTime()) || movedInAt.getTime() <= closedAt.getTime()) {
+        fail('failed-precondition', 'Household for this move-in was already closed');
+      }
+    }
+  }
+
+  const activeForListing = await store.findActiveHouseholdByListing(room.listingId);
+  if (activeForListing) {
+    const members = Array.isArray(activeForListing.memberUids) ? activeForListing.memberUids : [];
+    if (members.includes(callerUid)) {
+      return {
+        householdId: activeForListing.householdId,
+        created: false,
+        memberUids: members,
+        hostUid: activeForListing.hostUid ?? null,
+      };
+    }
+    const available = await store.isMembershipAvailable(callerUid);
+    if (!available) fail('failed-precondition', 'You are already in an active Household');
+    if (members.length >= MAX_MEMBERS) fail('failed-precondition', 'Household is full');
+    const nextMembers = [...members, callerUid];
+    await store.commitJoinHousehold({
+      householdId: activeForListing.householdId,
+      callerUid,
+      memberUids: nextMembers,
+      expectedUpdateTime: activeForListing.updateTime ?? null,
+      now,
+    });
+    return {
+      householdId: activeForListing.householdId,
+      created: false,
+      memberUids: nextMembers,
+      hostUid: activeForListing.hostUid ?? null,
+    };
+  }
+
+  const callerAvailable = await store.isMembershipAvailable(callerUid);
+  if (!callerAvailable) fail('failed-precondition', 'You are already in an active Household');
+
+  const hostUid = listing.hostUid;
+  const includeHost = typeof hostUid === 'string' && hostUid !== callerUid
+    && /^[A-Za-z0-9_-]{1,128}$/.test(hostUid)
+    && await store.isMembershipAvailable(hostUid);
+  const memberUids = includeHost ? [hostUid, callerUid] : [callerUid];
+  const resolvedHostUid = includeHost ? hostUid : callerUid;
+  const inviteCode = generateInviteCode(cryptoApi);
+
+  const household = {
+    householdId: store.newHouseholdId(),
+    memberUids,
+    hostUid: resolvedHostUid,
+    name: listing.title || 'My Unit',
+    areaId: listing.areaId || null,
+    listingId: room.listingId,
+    inviteCode,
+    inviteCodeCreatedAt: now,
+    rules: [],
+    status: 'active',
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  try {
+    await store.commitCreateHousehold({
+      household,
+      expectedListingUpdateTime: listing.updateTime ?? null,
+      now,
+    });
+    return {
+      householdId: household.householdId,
+      created: true,
+      memberUids,
+      hostUid: resolvedHostUid,
+      inviteCode,
+    };
+  } catch (error) {
+    if (error instanceof LifecycleError && ['aborted', 'failed-precondition'].includes(error.code)) {
+      const winner = await store.findActiveHouseholdByListing(room.listingId);
+      if (winner) {
+        const members = Array.isArray(winner.memberUids) ? winner.memberUids : [];
+        if (members.includes(callerUid)) {
+          return {
+            householdId: winner.householdId,
+            created: false,
+            memberUids: members,
+            hostUid: winner.hostUid ?? null,
+          };
+        }
+        if (members.length >= MAX_MEMBERS) fail('failed-precondition', 'Household is full');
+        const nextMembers = [...members, callerUid];
+        await store.commitJoinHousehold({
+          householdId: winner.householdId,
+          callerUid,
+          memberUids: nextMembers,
+          expectedUpdateTime: winner.updateTime ?? null,
+          now,
+        });
+        return {
+          householdId: winner.householdId,
+          created: false,
+          memberUids: nextMembers,
+          hostUid: winner.hostUid ?? null,
+        };
+      }
+    }
+    throw error;
+  }
+}
+
+/**
+ * Generates a fresh 6-character invite code for an active Household and resets its 7-day TTL.
+ */
+async function renewInviteCode(store, {householdId, callerUid, now = new Date(), cryptoApi = globalThis.crypto} = {}) {
+  assertUid(householdId);
+  assertUid(callerUid);
+  assertDate(now);
+
+  const household = await store.getHousehold(householdId);
+  if (!household) fail('not-found', 'Household not found');
+  if (household.status !== 'active') fail('failed-precondition', 'Household is closed');
+  const members = Array.isArray(household.memberUids) ? household.memberUids : [];
+  if (!members.includes(callerUid)) fail('permission-denied', 'Not a member of this Household');
+
+  const inviteCode = generateInviteCode(cryptoApi);
+  await store.commitRenewInviteCode({
+    householdId,
+    inviteCode,
+    expectedUpdateTime: household.updateTime ?? null,
+    now,
+  });
+  return {householdId, inviteCode};
+}
+
 module.exports = {
   INVITE_TTL_MS,
   MAX_MEMBERS,
@@ -263,4 +426,6 @@ module.exports = {
   createHouseholdFromGroup,
   redeemInviteCode,
   leaveHousehold,
+  createOrJoinHouseholdFromMoveIn,
+  renewInviteCode,
 };
