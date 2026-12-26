@@ -3,13 +3,13 @@ package com.jiran.app.data;
 import com.jiran.app.domain.group.RentGroup.Person;
 import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.domain.unit.UnitEvaluation;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * E9.1: the student's Evaluations, private to them and their Group. The Firestore side (Gathan) and the commute
- * endpoint (Aaron) are not ready, so {@link UnitEvaluationSource} gives debug builds sample data and release builds
- * {@link Unavailable}. Every callback returns on the main thread.
+ * E9.1: the student's Evaluations, private to them and their Group. {@link UnitEvaluationSource} gives debug builds
+ * sample data and the other builds {@link FirestoreUnitEvaluationRepository}. Every callback returns on the main thread.
  */
 public interface UnitEvaluationRepository {
     enum Problem { NETWORK, UNAVAILABLE }
@@ -35,6 +35,17 @@ public interface UnitEvaluationRepository {
             this.commutes = commutes;
             this.comparison = comparison;
             this.listings = listings;
+        }
+
+        /** The same data with the student's own estimates, by Unit ID, added to {@link #commutes}. */
+        public Loaded withMine(Map<String, CommuteSummary> mine) {
+            Map<String, Map<String, CommuteSummary>> all = new HashMap<>(commutes);
+            for (Map.Entry<String, CommuteSummary> entry : mine.entrySet()) {
+                Map<String, CommuteSummary> unit = new HashMap<>(all.getOrDefault(entry.getKey(), new HashMap<>()));
+                unit.put(myUid, entry.getValue());
+                all.put(entry.getKey(), unit);
+            }
+            return new Loaded(myUid, people, evaluations, all, comparison, listings);
         }
 
         public TargetUnit listing(String id) {
@@ -65,21 +76,12 @@ public interface UnitEvaluationRepository {
     /** Areas for the building picker. */
     AreaSource areas();
     void load(Callback<Loaded> callback);
+    /** The student's own commute from an Evaluation. It is slow, so a screen asks only for the Units it shows. */
+    void commute(String evaluationId, Callback<CommuteSummary> callback);
     /** Saves a new Evaluation and returns its ID. */
     void create(UnitEvaluation unit, Callback<String> callback);
+    /** Saves changed prices or picks. Prices that do not add up yet may stay on this phone until they do. */
     void save(UnitEvaluation unit, Callback<Loaded> callback);
     /** Adds a Unit to the comparison or takes it out. {@code listing} is null for an Evaluation. Deletes nothing. */
     void compare(String id, TargetUnit listing, boolean add, Callback<Loaded> callback);
-
-    final class Unavailable implements UnitEvaluationRepository {
-        @Override public AreaSource areas() { return new FirestoreAreaSource(); }
-        @Override public void load(Callback<Loaded> callback) { callback.failure(Problem.UNAVAILABLE); }
-        @Override public void create(UnitEvaluation unit, Callback<String> callback) {
-            callback.failure(Problem.UNAVAILABLE);
-        }
-        @Override public void save(UnitEvaluation unit, Callback<Loaded> callback) { load(callback); }
-        @Override public void compare(String id, TargetUnit listing, boolean add, Callback<Loaded> callback) {
-            load(callback);
-        }
-    }
 }

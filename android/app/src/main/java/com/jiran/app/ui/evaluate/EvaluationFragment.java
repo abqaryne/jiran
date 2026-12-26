@@ -25,6 +25,7 @@ public class EvaluationFragment extends UnitScreenFragment {
             showOnly(R.string.evaluate_missing, InfoBannerView.Kind.INFO);
             return;
         }
+        units.loadCommute(unit.id);
         LinearLayout content = screen.groupContent;
         content.removeAllViews();
         text(content, unit.buildingName, R.style.TextAppearance_Jiran_Section, R.dimen.spacing_4);
@@ -32,6 +33,9 @@ public class EvaluationFragment extends UnitScreenFragment {
         for (int i = 0; i < unit.rooms.size(); i++) { addRoom(content, data, unit, i); }
         text(content, getString(R.string.evaluate_note, MoneyFormat.ringgit(unit.rentSen)),
                 R.style.TextAppearance_Jiran_Meta, R.dimen.spacing_12);
+        if (!EvaluationRules.addsUp(unit)) {
+            banner(content, getString(R.string.evaluate_not_saved), InfoBannerView.Kind.WARNING);
+        }
         addMine(content, data, unit);
         addCompare(content, data, unit);
         addFooter(group, unit);
@@ -107,7 +111,8 @@ public class EvaluationFragment extends UnitScreenFragment {
             rent.rowAmount.setText(getString(R.string.evaluate_month, MoneyFormat.ringgit(room.priceSen)));
         }
         ItemGroupRowBinding trip = row(card, getString(R.string.evaluate_transit),
-                tripText(data.commute(unit.id, data.myUid)));
+                units.commuteLoading(unit.id) ? getString(R.string.evaluate_trip_loading)
+                        : tripText(data.commute(unit.id, data.myUid)));
         trip.getRoot().setBackground(null);
         trip.rowTexts.setPadding(0, 0, 0, 0);
     }
@@ -122,7 +127,10 @@ public class EvaluationFragment extends UnitScreenFragment {
     private void addFooter(GroupRepository.Loaded data, UnitEvaluation unit) {
         RentGroup group = data.group;
         boolean attached = group != null && group.target != null && group.target.id.equals(unit.id);
-        if (group == null) {
+        screen.groupPrimary.setVisibility(groupsUnavailable() ? View.GONE : View.VISIBLE);
+        if (groupsUnavailable()) {
+            screen.groupFooter.setVisibility(View.VISIBLE);
+        } else if (group == null) {
             primary(getString(R.string.evaluate_need_group), true, () -> open(R.id.groupCreateFragment));
         } else {
             primary(getString(attached ? R.string.evaluate_attached : R.string.evaluate_attach),

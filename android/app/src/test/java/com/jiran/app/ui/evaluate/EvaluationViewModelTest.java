@@ -2,11 +2,14 @@ package com.jiran.app.ui.evaluate;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.jiran.app.data.AreaSource;
+import com.jiran.app.data.CommuteSummary;
+import com.jiran.app.data.SampleCommutes;
 import com.jiran.app.data.UnitEvaluationRepository;
 import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.domain.unit.EvaluationRules;
@@ -54,6 +57,34 @@ public class EvaluationViewModelTest {
         assertEquals("new", opened.toString());
     }
 
+    @Test public void theOwnCommuteIsAskedOnceAndSurvivesALaterSave() {
+        model.loadCommute("e");
+        assertEquals(0, repository.commutes);
+        model.load();
+        repository.loaded.success(loaded(unit));
+        model.loadCommute("e");
+        model.loadCommute("e");
+        assertEquals(1, repository.commutes);
+        assertTrue(model.commuteLoading("e"));
+        CommuteSummary summary = SampleCommutes.summary(34);
+        repository.commute.success(summary);
+        assertFalse(model.commuteLoading("e"));
+        assertSame(summary, model.data().commute("e", "me"));
+        model.save(unit);
+        repository.loaded.success(loaded(unit));
+        assertSame(summary, model.data().commute("e", "me"));
+    }
+
+    @Test public void aFailedCommuteLeavesTheEvaluationWithoutAnEstimate() {
+        model.load();
+        repository.loaded.success(loaded(unit));
+        model.loadCommute("e");
+        repository.commute.failure(UnitEvaluationRepository.Problem.UNAVAILABLE);
+        assertFalse(model.commuteLoading("e"));
+        assertNull(model.data().commute("e", "me"));
+        assertFalse(model.takeSaveFailed());
+    }
+
     private static UnitEvaluationRepository.Loaded loaded(UnitEvaluation unit) {
         return new UnitEvaluationRepository.Loaded("me", Collections.emptyList(), Collections.singletonList(unit),
                 Collections.emptyMap(), Collections.emptyList(), Collections.emptyList());
@@ -64,7 +95,14 @@ public class EvaluationViewModelTest {
         Callback<String> created;
         int creates;
 
+        Callback<CommuteSummary> commute;
+        int commutes;
+
         @Override public AreaSource areas() { return null; }
+        @Override public void commute(String id, Callback<CommuteSummary> callback) {
+            commutes++;
+            commute = callback;
+        }
         @Override public void load(Callback<Loaded> callback) { loaded = callback; }
         @Override public void create(UnitEvaluation unit, Callback<String> callback) {
             creates++;

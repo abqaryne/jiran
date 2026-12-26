@@ -32,6 +32,8 @@
     <string name="evaluate_transit">Est. commute · Public transport</string>
     <string name="evaluate_trip">%1$d min · %2$s / trip</string>
     <string name="evaluate_trip_no_fare">%1$d min · no fare estimate</string>
+    <string name="evaluate_trip_loading">Loading…</string>
+    <string name="evaluate_not_saved">Not saved yet. Your changes are saved when the prices add up to the rent.</string>
     <string name="evaluate_no_trip">Not available</string>
     <string name="evaluate_attach">Attach to group</string>
     <string name="evaluate_attached">In your group</string>

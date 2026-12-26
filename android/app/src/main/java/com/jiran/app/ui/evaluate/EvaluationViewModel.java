@@ -3,12 +3,17 @@ package com.jiran.app.ui.evaluate;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+import com.jiran.app.data.CommuteSummary;
 import com.jiran.app.data.UnitEvaluationRepository;
 import com.jiran.app.data.UnitEvaluationRepository.Callback;
 import com.jiran.app.data.UnitEvaluationRepository.Loaded;
 import com.jiran.app.data.UnitEvaluationRepository.Problem;
 import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.domain.unit.UnitEvaluation;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** E9.1: Evaluations next to the Group data. A refused save keeps the confirmed Evaluation on screen. */
@@ -16,6 +21,10 @@ public final class EvaluationViewModel extends ViewModel {
     private final UnitEvaluationRepository repository;
     private final MutableLiveData<Integer> changes = new MutableLiveData<>(0);
     private Loaded data;
+    /** The student's own estimates by Unit ID. An estimate that is loading or failed is missing. */
+    private final Map<String, CommuteSummary> commutes = new HashMap<>();
+    private final Set<String> asked = new HashSet<>();
+    private final Set<String> waiting = new HashSet<>();
     private boolean failed;
     private boolean saveFailed;
     private boolean busy;
@@ -55,7 +64,7 @@ public final class EvaluationViewModel extends ViewModel {
             @Override public void success(Loaded value) {
                 if (token != generation) { return; }
                 busy = false;
-                data = value;
+                data = value.withMine(commutes);
                 changed();
                 if (done != null) { done.run(); }
             }
@@ -68,6 +77,26 @@ public final class EvaluationViewModel extends ViewModel {
             }
         });
     }
+
+    /** Asks once per screen for the student's commute from an Evaluation that is shown. */
+    public void loadCommute(String id) {
+        if (data == null || data.commute(id, data.myUid) != null || !asked.add(id)) { return; }
+        waiting.add(id);
+        repository.commute(id, new Callback<CommuteSummary>() {
+            @Override public void success(CommuteSummary value) {
+                commutes.put(id, value);
+                data = data.withMine(commutes);
+                finished();
+            }
+            @Override public void failure(Problem problem) { finished(); }
+            private void finished() {
+                waiting.remove(id);
+                changed();
+            }
+        });
+    }
+
+    public boolean commuteLoading(String id) { return waiting.contains(id); }
 
     public void create(UnitEvaluation unit, Consumer<String> done) {
         if (busy) { return; }

@@ -2073,3 +2073,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary took this part over instead of Aaron. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the app is not connected and the Rules still let a creator change the members directly. AI choices to confirm: the server also creates the Group and answers requests, the oldest member replaces a creator who leaves, and the limits of 10 calls a minute and 50 open requests.
+
+## 2026-12-26 · E9.1 and E9.3 Save Evaluations and the comparison
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** connect Evaluate a Unit and Compare Units to Firestore, and show the student's commute from an evaluated Unit.
+- **Prompts (exact):**
+  > Lanjut kerjakan
+- **Output used:** `FirestoreUnitEvaluationRepository`, `UnitEvaluationData`, `ComparisonStore`, changes in `ui/evaluate`, `GroupScreenFragment` and the release `UnitEvaluationSource`, the Worker route `/commute/evaluation`, tests, `evaluation-fixture.cjs`, the API contract and the E9.1 and E9.3 task files.
+- **How it was tested or checked:** `npm test` passed (1,104). `worker-smoke.cjs` passed on the Auth and Firestore emulators with the real Security Rules. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed (565 unit tests) and the release code compiled. `UnitEvaluationPersistenceTest` passed on the Pixel 9 emulator with the local database. The form, a room pick, a price that does not add up, the comparison and the commute page were tried there with a temporary build without sample data; the routing service was replaced by fixed answers. That try showed an empty screen while loading, which was fixed. Not verified: a physical phone, the live database, the live Worker.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the only entry to these screens is inside a Group, and Groups are not connected in the live build. AI choices to confirm: prices that do not add up stay on the phone until they do, and the comparison is remembered on the phone only.

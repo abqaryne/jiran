@@ -116,6 +116,29 @@ function createCommuteWorker({fetchImpl = (...args) => globalThis.fetch(...args)
       originPrecision: isId(listingId) ? precisionOf(start) : 'area_center', ...target};
   }
 
+  /**
+   * E9.1: an Evaluation of the caller or of a Group they are in. Rules let nobody else read it; the check here repeats
+   * that. The start is the area centre that the app saved with it.
+   */
+  async function readEvaluation(request, gateway, uid) {
+    const data = await jsonBody(request, 1024);
+    if (!object(data) || Object.keys(data).length !== 1 || !isId(data.evaluationId)) fail(400, 'invalid-request');
+    const [user, profile, unit] = await readDocuments(gateway,
+      ['users/' + uid, `users/${uid}/private/profile`, 'unitEvaluations/' + data.evaluationId], fetchImpl);
+    if (!unit) fail(404, 'not-found');
+    if (unit.createdByUid?.stringValue !== uid) {
+      const groupId = unit.groupId?.stringValue;
+      if (!isId(groupId)) fail(403, 'access-denied');
+      const [group] = await readDocuments(gateway, ['groups/' + groupId], fetchImpl);
+      if (!group?.memberUids?.arrayValue?.values?.some(member => member.stringValue === uid)) fail(403, 'access-denied');
+    }
+    const target = facultyOf(user), start = originOf(unit);
+    // The creator writes these numbers, so a place that cannot exist never reaches the routing service.
+    if (Math.abs(start.latitude) > 90 || Math.abs(start.longitude) > 180) fail(409, 'area-required');
+    return {ids: {listingId: data.evaluationId, roomId: data.evaluationId}, profile, origin: start,
+      originPrecision: 'area_center', ...target};
+  }
+
   /** Every mode from one start; `read` decides who may ask and where the trip starts. */
   const options = read => async (request, env, gateway, uid) => {
     const {ids, profile, origin: start, originPrecision, faculty, destination} = await read(request, gateway, uid);
@@ -195,7 +218,8 @@ function createCommuteWorker({fetchImpl = (...args) => globalThis.fetch(...args)
   }
 
   const routes = {'/commute': options(readRoom), '/commute/cards': cards, '/transit-route': transitRoute(readRoom),
-    '/commute/unit': options(readUnit), '/commute/unit/transit-route': transitRoute(readUnit)};
+    '/commute/unit': options(readUnit), '/commute/unit/transit-route': transitRoute(readUnit),
+    '/commute/evaluation': options(readEvaluation)};
   return {async fetch(request, env) {
     try {
       const url = new URL(request.url);

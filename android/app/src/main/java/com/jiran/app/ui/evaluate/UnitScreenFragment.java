@@ -24,6 +24,7 @@ public abstract class UnitScreenFragment extends GroupScreenFragment {
     protected abstract void render(GroupRepository.Loaded group, UnitEvaluationRepository.Loaded data);
 
     @Override protected boolean needsGroup() { return false; }
+    @Override protected boolean needsGroups() { return false; }
 
     static Bundle args(String evaluationId) {
         Bundle args = new Bundle();
@@ -57,7 +58,7 @@ public abstract class UnitScreenFragment extends GroupScreenFragment {
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
         units.changes().observe(getViewLifecycleOwner(), ignored -> {
-            if (screen != null && model.data() != null) { render(model.data()); }
+            if (screen != null && groupData() != null) { render(groupData()); }
         });
     }
 
@@ -68,6 +69,7 @@ public abstract class UnitScreenFragment extends GroupScreenFragment {
 
     @Override protected final void render(GroupRepository.Loaded group) {
         if (units.takeSaveFailed()) { toast(getString(R.string.group_save_failed)); }
+        screen.groupProgress.setVisibility(units.data() == null && !units.failed() ? View.VISIBLE : View.GONE);
         if (units.data() != null) {
             render(group, units.data());
         } else if (units.failed()) {
