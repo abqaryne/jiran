@@ -153,6 +153,12 @@ test('POST /households/{id}/leave uses initial updateTime and vacates leaving me
         fields: {ownerUid: {stringValue: 'u1'}, status: {stringValue: 'active'}},
       });
     }
+    if (url.endsWith('/listingRequests/lst1_u2')) {
+      return jsonResponse({
+        updateTime: '2026-12-25T06:00:00Z',
+        fields: {status: {stringValue: 'accepted'}},
+      });
+    }
     if (url.endsWith(':commit')) {
       return jsonResponse({writeResults: []});
     }
@@ -182,6 +188,13 @@ test('POST /households/{id}/leave uses initial updateTime and vacates leaving me
   const locationWrite = commitCall.body.writes.find(w => w.update.name.endsWith('/listings/lst1/private/location'));
   expect(locationWrite.update.fields.residentUids.arrayValue.values).toEqual([{stringValue: 'u1'}]);
   expect(locationWrite.currentDocument).toEqual({updateTime: '2026-12-25T08:00:00Z'});
+  const listingWrite = commitCall.body.writes.find(w => w.update.name.endsWith('/listings/lst1'));
+  expect(listingWrite.update.fields.ownerUid).toBeUndefined();
+  expect(listingWrite.updateMask.fieldPaths).toEqual(['updatedAt']);
+  const requestWrite = commitCall.body.writes.find(w => w.update.name.endsWith('/listingRequests/lst1_u2'));
+  expect(requestWrite.update.fields.status.stringValue).toBe('cancelled');
+  expect(requestWrite.update.fields.updatedAt.timestampValue).toBe(now.toISOString());
+  expect(requestWrite.currentDocument).toEqual({updateTime: '2026-12-25T06:00:00Z'});
 });
 
 test('Host leave atomically transfers Listing ownership to the successor', async () => {
@@ -216,6 +229,7 @@ test('Host leave atomically transfers Listing ownership to the successor', async
         fields: {ownerUid: {stringValue: 'u1'}, status: {stringValue: 'active'}},
       });
     }
+    if (url.includes('/listingRequests/')) return new Response('', {status: 404});
     if (url.endsWith(':commit')) return jsonResponse({writeResults: []});
     throw new Error(`Unexpected URL: ${url}`);
   });
@@ -239,6 +253,7 @@ test('Host leave atomically transfers Listing ownership to the successor', async
   const locationWrite = commitCall.body.writes.find(w => w.update.name.endsWith('/listings/lst1/private/location'));
   expect(locationWrite.update.fields.residentUids.arrayValue.values).toEqual([{stringValue: 'u2'}]);
   expect(locationWrite.currentDocument).toEqual({updateTime: '2026-12-25T08:00:00Z'});
+  expect(commitCall.body.writes.some(w => w.update.name.includes('/listingRequests/'))).toBe(false);
 });
 
 test('POST /households/{id}/invite-code renews invite code', async () => {

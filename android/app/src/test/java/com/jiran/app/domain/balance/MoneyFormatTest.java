@@ -2,6 +2,7 @@ package com.jiran.app.domain.balance;
 
 import static org.junit.Assert.assertEquals;
 
+import java.util.Collections;
 import org.junit.Test;
 
 public class MoneyFormatTest {
@@ -21,6 +22,8 @@ public class MoneyFormatTest {
         assertEquals("Occupant of the Master room", MoneyFormat.memberLabel("occupant_master", "u1"));
         assertEquals("Occupant of the Medium room", MoneyFormat.memberLabel("occupant_medium", "u1"));
         assertEquals("Occupant of the Small room", MoneyFormat.memberLabel("occupant_small__r3", "u1"));
+        assertEquals("Occupant of the Small 2 room", MoneyFormat.memberLabel(
+                "occupant_small__r5", "u1", Collections.singletonMap("occupant_small__r5", "Small 2")));
         assertEquals("Housemate u234", MoneyFormat.memberLabel("u23456", "u1"));
     }
 }

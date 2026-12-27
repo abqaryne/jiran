@@ -341,6 +341,24 @@ public class UnitViewModelTest {
     }
 
     @Test
+    public void repeatedAnonymousRoomTypesGetStableOrdinalUidsAndLabels() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2");
+        source.household.listingId = "lst1";
+        source.listingRooms = Arrays.asList(
+                new RoomAllocation("r5", "small", 45000L, true, null),
+                new RoomAllocation("r3", "small", 45000L, true, null));
+
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+
+        assertEquals(Arrays.asList("u1", "u2", "occupant_small__r3", "occupant_small__r5"),
+                model.expenseParticipants());
+        assertEquals("r3", model.roomIdsByUid().get("occupant_small__r3"));
+        assertEquals("r5", model.roomIdsByUid().get("occupant_small__r5"));
+        assertEquals("Occupant of the Small 2 room", model.memberLabel("occupant_small__r5"));
+    }
+
+    @Test
     public void unitLoadRecoversHouseholdFromConfirmedMoveIn() {
         FakeUnitDataSource source = new FakeUnitDataSource();
         source.recoveredHouseholdId = "hh_recovered";

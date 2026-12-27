@@ -2,6 +2,7 @@ package com.jiran.app.domain.balance;
 
 import java.text.NumberFormat;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Formats integer sen into Ringgit display strings following {@code DESIGN.md} conventions
@@ -26,6 +27,10 @@ public final class MoneyFormat {
 
     /** Formats a member label so non-account occupants never expose personal data (FR5.1). */
     public static String memberLabel(String uid, String currentUid) {
+        return memberLabel(uid, currentUid, null);
+    }
+
+    public static String memberLabel(String uid, String currentUid, Map<String, String> anonymousLabels) {
         if (uid == null || uid.trim().isEmpty()) {
             return "Occupant";
         }
@@ -33,10 +38,14 @@ public final class MoneyFormat {
             return "You";
         }
         if (uid.startsWith("occupant_")) {
-            String room = uid.substring("occupant_".length()).replace('_', ' ').trim();
-            int roomIdSeparator = room.indexOf("  ");
-            if (roomIdSeparator >= 0) {
-                room = room.substring(0, roomIdSeparator).trim();
+            String room = anonymousLabels == null ? null : anonymousLabels.get(uid);
+            if (room == null) {
+                room = uid.substring("occupant_".length());
+                int roomIdSeparator = room.indexOf("__");
+                if (roomIdSeparator >= 0) {
+                    room = room.substring(0, roomIdSeparator);
+                }
+                room = room.replace('_', ' ').trim();
             }
             if (room.isEmpty()) {
                 return "Occupant of the Master room";

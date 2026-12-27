@@ -266,6 +266,85 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     settled: false,
   }, ['createdAt'])]), 'member cannot split with non-member uid');
 
+  const splitHouseholdId = `hh_many_splits_${nonce}`;
+  await ok(admin.set(`households/${splitHouseholdId}`, {
+    householdId: splitHouseholdId,
+    memberUids: [a],
+    hostUid: a,
+    name: 'Fictional Split Test Unit',
+    inviteCode: `S${String(nonce).slice(-5)}`,
+    inviteCodeCreatedAt: sampleDate,
+    rules: [],
+    status: 'active',
+    listingId: lstExtId,
+  }), 'admin seed one-member split Household');
+  const anonymousRooms = Array.from({length: 7}, (_, i) => {
+    const roomId = `room_many_${nonce}_${i + 1}`;
+    const type = i < 3 ? 'small' : i < 5 ? 'medium' : 'master';
+    return {roomId, type};
+  });
+  for (const room of anonymousRooms) {
+    await ok(admin.set(`rooms/${room.roomId}`, {
+      roomId: room.roomId,
+      listingId: lstExtId,
+      type: room.type,
+      status: 'occupied',
+      priceSen: 1000,
+    }), 'admin seed occupied anonymous Room for split limit test');
+  }
+  const anonymousUid = room => `occupant_${room.type}__${room.roomId}`;
+  const splitExpense = (expenseId, description, shareAmong, householdId = splitHouseholdId) => ({
+    expenseId,
+    householdId,
+    description,
+    amountSen: shareAmong.length * 2500,
+    paidByUid: a,
+    splitAmong: shareAmong,
+    date: sampleDate,
+    settled: false,
+  });
+  const threeAnonShares = [
+    {uid: a, shareSen: 2500},
+    ...anonymousRooms.slice(0, 3).map(room => ({
+      uid: anonymousUid(room), roomId: room.roomId, shareSen: 2500,
+    })),
+  ];
+  const threeShareExpenseId = `exp_three_anon_${nonce}`;
+  const threeShareExpense = splitExpense(threeShareExpenseId, 'Three anonymous Rooms', threeAnonShares);
+  await ok(A.commit([write(`expenses/${threeShareExpenseId}`, threeShareExpense, ['createdAt'])]),
+    'one member plus three anonymous occupants creates expense');
+  await ok(A.commit([write(`expenses/${threeShareExpenseId}`, {
+    ...threeShareExpense, description: 'Edited three anonymous Rooms',
+  }, [], ['description'])]), 'one member plus three anonymous occupants edits unchanged split');
+
+  const eightShareHouseholdId = `hh_eight_share_${nonce}`;
+  const eightMemberUids = [a, b, c, 'fixture_member_4', 'fixture_member_5', 'fixture_member_6',
+    'fixture_member_7', 'fixture_member_8'];
+  await ok(admin.set(`households/${eightShareHouseholdId}`, {
+    householdId: eightShareHouseholdId,
+    memberUids: eightMemberUids,
+    hostUid: a,
+    name: 'Fictional Eight-Share Unit',
+    inviteCode: `E${String(nonce).slice(-5)}`,
+    inviteCodeCreatedAt: sampleDate,
+    rules: [],
+    status: 'active',
+    listingId: lstExtId,
+  }), 'admin seed eight-member split Household');
+  const eightShares = eightMemberUids.map(uid => ({uid, shareSen: 2500}));
+  const eightShareExpenseId = `exp_eight_shares_${nonce}`;
+  const eightShareExpense = splitExpense(
+    eightShareExpenseId, 'Eight shares', eightShares, eightShareHouseholdId);
+  await ok(A.commit([write(`expenses/${eightShareExpenseId}`, eightShareExpense, ['createdAt'])]),
+    'eight-share expense with seven anonymous occupants is created');
+  await ok(A.commit([write(`expenses/${eightShareExpenseId}`, {
+    ...eightShareExpense, description: 'Edited eight shares',
+  }, [], ['description'])]), 'eight-share expense edits without revalidating unchanged split');
+  await no(A.commit([write(`expenses/${eightShareExpenseId}`, {
+    ...eightShareExpense,
+    splitAmong: [{uid: `occupant_small__fake_${nonce}`, roomId: `fake_${nonce}`, shareSen: 20000}],
+  }, [], ['splitAmong'])]), 'changed eight-share split revalidates and rejects fabricated Room occupant');
+
   await ok(admin.commit([write(`listings/${lstExtId}`, {
     listingId: lstExtId,
     ownerUid: a,
@@ -286,11 +365,23 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     exactAddress: 'Fictional Unit 1',
     residentUids: [a],
   })]), 'admin seed listing with activeHouseholdId and private location');
+  await ok(admin.commit([write(`listingRequests/${lstExtId}_${b}`, {
+    requestId: `${lstExtId}_${b}`,
+    listingId: lstExtId,
+    hostUid: a,
+    requesterUid: b,
+    message: 'Fictional request',
+    status: 'accepted',
+  }, ['createdAt', 'updatedAt'])]), 'admin seed accepted requester for address access');
   await ok(A.commit([write(`listings/${lstExtId}`, {buildingName: 'Updated Building'}, ['updatedAt'],
     ['buildingName', 'updatedAt'])]), 'host can edit listing when activeHouseholdId is set');
   await no(A.commit([write(`listings/${lstExtId}`, {activeHouseholdId: 'other_hh'}, ['updatedAt'],
     ['activeHouseholdId', 'updatedAt'])]), 'host cannot change activeHouseholdId');
   await ok(A.get(`listings/${lstExtId}/private/location`), 'current Listing owner reads exact address');
+  await ok(B.get(`listings/${lstExtId}/private/location`), 'accepted Listing requester reads exact address');
+  await ok(admin.commit([write(`listingRequests/${lstExtId}_${b}`, {status: 'cancelled'},
+    ['updatedAt'], ['status', 'updatedAt'])]), 'server cancels accepted request on Household leave');
+  await no(B.get(`listings/${lstExtId}/private/location`), 'cancelled requester loses exact-address access');
   await ok(admin.commit([
     write(`listings/${lstExtId}`, {status: 'closed'}, ['updatedAt'], ['status']),
     write(`listings/${lstExtId}/private/location`, {residentUids: []}, [], ['residentUids']),

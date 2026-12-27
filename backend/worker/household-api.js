@@ -382,10 +382,11 @@ function createFirestoreStore({root, base, adminToken, env, fetchImpl = globalTh
           updateMask: {fieldPaths: ['updatedAt']},
           currentDocument: listing.updateTime ? {updateTime: listing.updateTime} : {exists: true},
         };
-        if (transferListingOwnerUid) {
+        const leavingUidOwnsListing = str(listing.fields.ownerUid) === leavingUid;
+        if (leavingUidOwnsListing && transferListingOwnerUid) {
           listingWrite.update.fields.ownerUid = toFsValue(transferListingOwnerUid);
           listingWrite.updateMask.fieldPaths.push('ownerUid');
-        } else if (closeListingId === listingId) {
+        } else if (leavingUidOwnsListing && closeListingId === listingId) {
           listingWrite.update.fields.status = toFsValue('closed');
           listingWrite.updateMask.fieldPaths.push('status');
         }
@@ -397,6 +398,20 @@ function createFirestoreStore({root, base, adminToken, env, fetchImpl = globalTh
           updateMask: {fieldPaths: ['residentUids']},
           currentDocument: location.updateTime ? {updateTime: location.updateTime} : {exists: true},
         });
+
+        const listingRequest = await request(docUrl('listingRequests', `${listingId}_${leavingUid}`));
+        if (str(listingRequest?.fields?.status) === 'accepted') {
+          writes.push({
+            update: {
+              name: docName('listingRequests', `${listingId}_${leavingUid}`),
+              fields: {status: toFsValue('cancelled'), updatedAt: toFsValue(now)},
+            },
+            updateMask: {fieldPaths: ['status', 'updatedAt']},
+            currentDocument: listingRequest.updateTime
+              ? {updateTime: listingRequest.updateTime}
+              : {exists: true},
+          });
+        }
       }
 
       await request(`${base}:commit`, {writes});

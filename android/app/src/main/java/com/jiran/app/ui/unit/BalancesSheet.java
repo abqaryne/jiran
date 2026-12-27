@@ -34,15 +34,13 @@ public final class BalancesSheet extends BottomSheetDialogFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         UnitViewModel model = new ViewModelProvider(requireActivity()).get(UnitViewModel.class);
         binding.balancesClose.setOnClickListener(v -> dismiss());
-        String me = model.currentUid();
-
         Map<String, Long> balances = model.balances();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         binding.balancesMembersList.removeAllViews();
         for (Map.Entry<String, Long> entry : balances.entrySet()) {
             ItemBalanceRowBinding row = ItemBalanceRowBinding.inflate(
                     inflater, binding.balancesMembersList, false);
-            row.balanceRowName.setText(MoneyFormat.memberLabel(entry.getKey(), me));
+            row.balanceRowName.setText(model.memberLabel(entry.getKey()));
             long amount = entry.getValue();
             if (amount > 0L) {
                 row.balanceRowValue.setText(getString(R.string.balances_owed, MoneyFormat.ringgit(amount)));
@@ -69,8 +67,8 @@ public final class BalancesSheet extends BottomSheetDialogFragment {
             for (Transfer transfer : transfers) {
                 ItemBalanceRowBinding row = ItemBalanceRowBinding.inflate(
                         inflater, binding.balancesTransfersList, false);
-                String from = MoneyFormat.memberLabel(transfer.fromUid, me);
-                String to = MoneyFormat.memberLabel(transfer.toUid, me);
+                String from = model.memberLabel(transfer.fromUid);
+                String to = model.memberLabel(transfer.toUid);
                 row.balanceRowName.setText(getString(R.string.balances_transfer_line, from, to));
                 row.balanceRowValue.setText(MoneyFormat.ringgit(transfer.amountSen));
                 row.balanceRowValue.setTextColor(

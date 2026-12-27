@@ -16,7 +16,6 @@ import com.jiran.app.R;
 import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
 import com.jiran.app.databinding.SheetAddExpenseBinding;
-import com.jiran.app.domain.balance.MoneyFormat;
 import com.jiran.app.domain.profile.Ringgit;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -97,7 +96,7 @@ public final class AddExpenseSheet extends BottomSheetDialogFragment {
             int id = View.generateViewId();
             chip.setId(id);
             chip.setCheckable(true);
-            chip.setText(MoneyFormat.memberLabel(uid, me));
+            chip.setText(model.memberLabel(uid));
             chip.setEnsureMinTouchTargetSize(true);
             if ((editingExpense != null && uid.equals(editingExpense.paidByUid))
                     || (editingExpense == null
@@ -133,7 +132,6 @@ public final class AddExpenseSheet extends BottomSheetDialogFragment {
         }
         binding.addExpenseCustomContainer.setVisibility(View.VISIBLE);
         int topMargin = getResources().getDimensionPixelSize(R.dimen.spacing_8);
-        String me = model.currentUid();
         long roomTotalSen = 0L;
         for (String uid : members) {
             TextInputLayout layout = new TextInputLayout(requireContext());
@@ -141,7 +139,7 @@ public final class AddExpenseSheet extends BottomSheetDialogFragment {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             params.topMargin = topMargin;
             layout.setLayoutParams(params);
-            String label = MoneyFormat.memberLabel(uid, me);
+            String label = model.memberLabel(uid);
             boolean isAmountMode = mode == UnitViewModel.SplitMode.AMOUNT
                     || mode == UnitViewModel.SplitMode.ROOM_PRICE;
             layout.setHint(getString(isAmountMode

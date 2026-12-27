@@ -210,6 +210,8 @@ async function leaveHousehold(store, {householdId, leavingUid, chosenHostUid = n
 
   const isLastMember = remaining.length === 0;
   const isHost = household.hostUid === leavingUid;
+  const listing = household.listingId ? await store.getListing(household.listingId) : null;
+  const leavingUidOwnsListing = listing?.hostUid === leavingUid;
   let nextHostUid = household.hostUid;
   let closeListingId = null;
   let transferListingOwnerUid = null;
@@ -217,18 +219,18 @@ async function leaveHousehold(store, {householdId, leavingUid, chosenHostUid = n
   if (isLastMember) {
     if (chosenHostUid) fail('invalid-argument', 'Cannot hand over Host role when last member leaves');
     nextHostUid = null;
-    closeListingId = household.listingId || null;
+    closeListingId = leavingUidOwnsListing ? household.listingId : null;
   } else if (isHost) {
     if (chosenHostUid) {
       if (!remaining.includes(chosenHostUid)) {
         fail('invalid-argument', 'Next Host must be a remaining Household member');
       }
       nextHostUid = chosenHostUid;
-      transferListingOwnerUid = household.listingId ? chosenHostUid : null;
+      transferListingOwnerUid = leavingUidOwnsListing ? chosenHostUid : null;
     } else {
       // Leaving Host must no longer be recorded as Host when nobody accepts.
       nextHostUid = null;
-      if (household.listingId) {
+      if (leavingUidOwnsListing) {
         closeListingId = household.listingId;
       }
     }
