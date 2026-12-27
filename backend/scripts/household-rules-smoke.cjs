@@ -336,14 +336,47 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
   const eightShareExpense = splitExpense(
     eightShareExpenseId, 'Eight shares', eightShares, eightShareHouseholdId);
   await ok(A.commit([write(`expenses/${eightShareExpenseId}`, eightShareExpense, ['createdAt'])]),
-    'eight-share expense with seven anonymous occupants is created');
+    'expense shared by eight members is created');
   await ok(A.commit([write(`expenses/${eightShareExpenseId}`, {
     ...eightShareExpense, description: 'Edited eight shares',
-  }, [], ['description'])]), 'eight-share expense edits without revalidating unchanged split');
+  }, [], ['description'])]), 'expense shared by eight members edits its description');
   await no(A.commit([write(`expenses/${eightShareExpenseId}`, {
     ...eightShareExpense,
     splitAmong: [{uid: `occupant_small__fake_${nonce}`, roomId: `fake_${nonce}`, shareSen: 20000}],
   }, [], ['splitAmong'])]), 'changed eight-share split revalidates and rejects fabricated Room occupant');
+
+  // Eight shares is the largest split. Every mix must stay below the 1000-expression limit of the Rules engine.
+  const occupantShare = room => ({uid: anonymousUid(room), roomId: room.roomId, shareSen: 2500});
+  for (const members of [1, 2, 3, 4]) {
+    const mixId = `hh_mix_${members}_${nonce}`;
+    // The caller is last in the list, the most expensive place to be found.
+    const memberUids = [...eightMemberUids.slice(3, 2 + members), a];
+    const mix = `${members} member(s) plus ${8 - members} anonymous occupants`;
+    await ok(admin.set(`households/${mixId}`, {
+      householdId: mixId, memberUids, hostUid: a, name: 'Fictional Mixed Unit',
+      inviteCode: `M${members}${String(nonce).slice(-4)}`, inviteCodeCreatedAt: sampleDate,
+      rules: [], status: 'active', listingId: lstExtId,
+    }), `admin seed Household: ${mix}`);
+    const shares = [...memberUids.map(uid => ({uid, shareSen: 2500})),
+      ...anonymousRooms.slice(0, 8 - members).map(occupantShare)];
+    const mixExpenseId = `exp_mix_${members}_${nonce}`;
+    const create = (id, splitAmong, amountSen = 20000) => A.commit([write(`expenses/${id}`,
+      {...splitExpense(id, mix, splitAmong, mixId), amountSen}, ['createdAt'])]);
+    await ok(create(mixExpenseId, shares), `${mix}: create`);
+    await ok(A.commit([write(`expenses/${mixExpenseId}`, {
+      description: 'Edited', amountSen: 40000, splitAmong: shares.map(share => ({...share, shareSen: 5000})),
+    }, [], ['description', 'amountSen', 'splitAmong'])]), `${mix}: change the amount and every share`);
+    const last = shares[7];
+    await no(create(`${mixExpenseId}_fake`, [...shares.slice(0, 7),
+      {...last, uid: `occupant_master__fake_${nonce}`, roomId: `fake_${nonce}`}]), `${mix}: last occupant is made up`);
+    await no(create(`${mixExpenseId}_twice`, [...shares.slice(0, 7), shares[6]]), `${mix}: same Room twice`);
+    await no(create(`${mixExpenseId}_sum`, shares, 20001), `${mix}: shares do not add up`);
+    await no(create(`${mixExpenseId}_minus`, [{...shares[0], shareSen: 5001}, ...shares.slice(1, 7),
+      {...last, shareSen: -1}]), `${mix}: negative last share`);
+    // Four shares of 2^62 add up to 2^64, which wraps around to 0 in 64-bit integers.
+    await no(create(`${mixExpenseId}_huge`, shares.map((share, i) => ({...share,
+      shareSen: i < 4 ? 2 ** 62 : 5000}))), `${mix}: huge shares that wrap around to the amount`);
+  }
 
   await ok(admin.commit([write(`listings/${lstExtId}`, {
     listingId: lstExtId,
