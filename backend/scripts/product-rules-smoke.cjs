@@ -349,8 +349,8 @@ async function checkT23AccessMatrix({authBase, base, prefix, project, admin, own
   }
 }
 
-async function checkGroupRules({project, admin, owner, ownerUid, matchUser, matchUid, stranger, strangerUid,
-  unverified, nonUm, anon, assertDenied, assertPermitted, nonce}) {
+async function checkGroupRules({authBase, base, project, admin, owner, ownerUid, matchUser, matchUid,
+  stranger, strangerUid, unverified, nonUm, anon, assertDenied, assertPermitted, nonce}) {
   console.log('7b. Testing E9.2 Group rules...');
   const groupId = `rules_group_forming_${nonce}`;
   const groupPath = `groups/${groupId}`;
@@ -504,6 +504,53 @@ async function checkGroupRules({project, admin, owner, ownerUid, matchUser, matc
     'acceptance list cannot contain a nonmember');
   await assertDenied(setGroup(matchUser, {unexpected: true}),
     'Group updates cannot add fields outside the schema');
+
+  const additionalMembers = [];
+  for (let index = 0; index < 5; index++) {
+    const account = await createAuthUser(authBase, `group-size-${index}-${nonce}@siswa.um.edu.my`, 'pass123');
+    additionalMembers.push({uid: account.uid, client: makeClient(base, account.token, project)});
+  }
+  const availableMembers = [
+    {uid: ownerUid, client: owner},
+    {uid: matchUid, client: matchUser},
+    {uid: strangerUid, client: stranger},
+    ...additionalMembers,
+  ];
+  for (const size of [3, 4, 8]) {
+    const fullSplitId = `rules_group_full_split_${size}_${nonce}`;
+    const fullSplitMembers = availableMembers.slice(0, size);
+    const fullSplitUids = fullSplitMembers.map(member => member.uid);
+    const fullSplitPath = `groups/${fullSplitId}`;
+    const fullSplit = fullSplitMembers.map(member => ({
+      memberUid: member.uid,
+      roomType: 'single',
+      priceSen: 100000,
+    }));
+    await setFixture(fullSplitPath, groupFixture(fullSplitId, ownerUid, fullSplitUids, {
+      maxMembers: size,
+    }));
+    await assertPermitted(updateGroup(owner, project, fullSplitId, {
+      roomSplit: fullSplit,
+      splitOption: 'custom',
+    }), `${size}-member Group can set a full room split`);
+
+    let acceptedBy = [];
+    for (const member of fullSplitMembers) {
+      acceptedBy = [...acceptedBy, member.uid];
+      await assertPermitted(updateGroup(member.client, project, fullSplitId, {acceptedBy}),
+        `${size}-member Group member can accept the full split`);
+    }
+
+    let memberStatus = fullSplitMembers.map(member => ({uid: member.uid, status: 'not_sure', note: ''}));
+    for (let index = 0; index < fullSplitMembers.length; index++) {
+      memberStatus = memberStatus.map((status, statusIndex) => statusIndex === index
+        ? {...status, status: 'in'} : status);
+      await assertPermitted(updateGroup(fullSplitMembers[index].client, project, fullSplitId, {memberStatus}),
+        `${size}-member Group member can mark their own status In`);
+    }
+    await assertPermitted(updateGroup(owner, project, fullSplitId, {status: 'confirmed'}),
+      `${size}-member Group can confirm after full split acceptance`);
+  }
 
   const listingId = `matrix_listing_${nonce}`;
   const evaluationId = `group_target_${nonce}`;
@@ -1193,7 +1240,8 @@ async function checkProductRules({authBase, firestoreHost, project}) {
     nonUm: clientOutsider, nonUmUid: outsider.uid, assertDenied, assertPermitted, nonce,
   });
   await checkGroupRules({
-    project, admin, owner: clientA, ownerUid: studentA.uid, matchUser: clientB, matchUid: studentB.uid,
+    authBase, base, project, admin, owner: clientA, ownerUid: studentA.uid,
+    matchUser: clientB, matchUid: studentB.uid,
     stranger: clientC, strangerUid: studentC.uid, unverified: clientUnverified, nonUm: clientOutsider,
     anon, assertDenied, assertPermitted, nonce,
   });
