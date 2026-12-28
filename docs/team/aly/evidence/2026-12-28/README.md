@@ -40,7 +40,7 @@ Skipped by their own conditions: CommutePreviewTest, MatchPreviewTest, FirebaseC
 
 ## Change since 24 December
 
-A Household member without a Connection can no longer read another member's phone (403, it was 200).
+A Household member without a Connection can read another member's phone only when the owner has turned on phone sharing. The test owner had not turned it on: 403 (it was 200). The case with sharing on was not part of this run.
 
 ## Still open: live test with two students
 
@@ -52,7 +52,7 @@ Needs two real verified `@siswa.um.edu.my` accounts (A and B) and preferably a r
 | 2 | A posts a Listing with a photo and three Rooms, then publishes | B finds it, without the exact Unit | L01, L02 |
 | 3 | B opens the Room and its commute | One-way times and fares, or "unavailable" | C01 to C03 |
 | 4 | B sends a request, A accepts | Chat opens for both, contact only now visible | M03 |
-| 5 | Both send a message with the app in the background | The other phone gets a notification | E5.4 |
+| 5 | Both send a message | The other student sees an item in the in-app notification list, without the message text. Requests and messages send no push; only chore reminders do | E5.4 |
 | 6 | A and B answer the questions and open Housemates | Score and reasons appear | M01, M02 |
 | 7 | A and B join one Household, A adds RM60 shared equally | B owes A RM30 | H01 |
 | 8 | A adds a chore and a house rule, B accepts the rule | Both see the change | H02, H03 |
