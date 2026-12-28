@@ -37,7 +37,7 @@ From the [terms](https://account.heigit.org/info/tos) and the [FAQ](https://acco
 |---|---|---|
 | May we cache? | "HeiGIT encourages re-using results from previous requests." We judge ourselves when to calculate again | Kept for 7 days in Workers KV |
 | Credit line | "© openrouteservice by HeiGIT \| Data from OpenStreetMap" | Used word for word since 28 Dec 2026, shown with the estimates |
-| Licence of the results | CC-BY-SA 4.0 | Named here and in the report |
+| Licence of the results | CC-BY-SA 4.0 | Named here and in Aaron's report draft |
 | Personal data | Must not be sent | Only coordinates of an area centre or stop and a faculty |
 | Key | One account for each person; the key must stay on the server | Worker secret `ORS_API_KEY` |
 | Over the limit | 403 for the day, 429 for the minute; repeated excess can block the account | The app shows "unavailable" |
