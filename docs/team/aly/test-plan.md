@@ -1,6 +1,6 @@
 # T2.1 | Jiran test plan
 
-See the [24 December retest](evidence/2026-12-24/README.md) for results and remaining gaps. Aly owns execution. Use the [PRD](../../product/PRD.md#4-scope-modules-and-functional-requirements) and record each run in [test-runs.csv](test-runs.csv). A planned case is untested until a result is recorded. Run P0 first on an emulator and a physical Android device. Use fictional data in demo-jiran only. Start with verified students A and B, unrelated student C, and a fresh account for registration. Reset fixtures between cases.
+See the [28 December retest](evidence/2026-12-28/README.md) for results, remaining gaps and the live test steps. Aly owns execution. Use the [PRD](../../product/PRD.md#4-scope-modules-and-functional-requirements) and record each run in [test-runs.csv](test-runs.csv). A planned case is untested until a result is recorded. Run P0 first on an emulator and a physical Android device. Use fictional data in demo-jiran only. Start with verified students A and B, unrelated student C, and a fresh account for registration. Reset fixtures between cases.
 
 For every run record the build, date, device, Android version, actual outcome and redacted evidence. Mark unavailable flows Blocked and name the dependency. For Fail, link a ClickUp bug with steps and expected vs actual results. Append a new row for a retest. Never record passwords, contact data or tokens.
 
