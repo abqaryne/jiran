@@ -1027,3 +1027,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** The points method (5 for first place down to 1 for fifth) is an AI proposal that Aaron and Aly have not approved. No survey answers were available, so `synthetic-v1` is unchanged.
+
+## 2026-12-28 · Fare sources · T1.3, FR4.1
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Look for official sources for the open fares (assumptions #3 to #5).
+- **Prompts (exact):**
+  > CONTINUE MAKE SURE TO FINISH EVERYTHING I CAN FOR MY PART, BUT /PLAN first
+
+  The AI wrote a plan for all of Aaron's open work; Aaron approved it. This entry is one step of it.
+- **Output used:** source text of the feeder bus fare in `commute-assumptions.json` (the value is unchanged), `docs/research/commute-input-evidence.md`, assumptions #3 and #5, T1.3, E3.3. Branch `feature/t1.3-fares`.
+- **How it was tested or checked:** The operator's FAQ, bus and LRT pages, two manufacturer pages and the government fuel price file were opened on 28 Dec 2026; values that only appeared in search results were not used. `npm test` passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** No fare was found for LRT or city bus trips, and no fuel use, toll or e-hailing value. The e-hailing sheet is empty on purpose; people fill it in. Needs human review.
