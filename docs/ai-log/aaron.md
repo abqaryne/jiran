@@ -983,4 +983,5 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **How it was tested or checked:** local emulators and a local Worker on `4b26f8e`: 37 checks passed; 8 did not, because the local server has no photo, routing or AI keys.
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
-- **Limits:** Not run on the live project. The screens and a real phone were not part of it. The progress figure is an estimate from the statuses in `TASK.md`.
+- **Live run:** Aaron then approved one exact command, which added two fictional accounts to `jiran-mad` and ran the same script: 42 checks passed and 4 commute checks failed. The test data and accounts were deleted afterwards; one test image stays in Cloudinary.
+- **Limits:** The screens, sign-up, the verification email and a real phone were not part of it. The progress figure is an estimate from the statuses in `TASK.md`.

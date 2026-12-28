@@ -49,6 +49,15 @@ A script signed in two fictional students and followed the steps below through t
 - Passed: private profiles, draft and publication of a Listing with three Rooms, request, acceptance, Connection, chat, in-app notifications, Match score, move-in, Household, RM60 expense, chore, house rule, and leaving (the exact Unit and the expenses close again).
 - Not passed, because the local server has no provider keys: photo upload, four commute routes, two AI searches and the agreement check. A sample photo address was put in the database so that the Listing could be published.
 
+## Two-student walk-through on the live server
+
+The same script ran once on `jiran-mad` and the live `jiran-api` (`4b26f8e`) with two fictional test accounts, added by Aaron's Firebase login without sending an email. **42 checks passed, 4 failed.** It calls the server directly, so screens, sign-up and the verification email are not tested.
+
+- Passed: everything of the local run, and also the photo upload, two AI searches (English and Malay) and the check of one fictional agreement.
+- **Failed: all four commute checks** (Room, card, public transport route, own Unit) with 503. Cause: openrouteservice closed `api.openrouteservice.org` on 24 Nov 2026 (HTTP 410) and moved to `api.heigit.org/openrouteservice`.
+- CPU time stayed under 10 ms except `/commute` (11 ms, failed request) and `/matches/refresh` (13 ms, answered normally). One request each.
+- Afterwards the 29 test documents and both accounts were deleted. One small blue test image stays in Cloudinary.
+
 ## Still open: live test with two students
 
 Needs two real verified `@siswa.um.edu.my` accounts (A and B) and preferably a real phone. Use fictional Listing data and never put a real address, phone number or agreement in it. Note the time, screen and error of every failure.
