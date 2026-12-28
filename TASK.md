@@ -74,7 +74,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | ID | Milestone | Status | Category | Owner | Due | Title |
 |---|---|---|---|---|---|---|
 | [E0.1](TASKS/E0/E0.1.md) | E0 - Foundations and setup | done | process / infra | Aaron | 2 Nov | Repo and CI are healthy |
-| [E0.2](TASKS/E0/E0.2.md) | E0 - Foundations and setup | inprogress | infra | Aaron | 8 Nov | Firebase and the free server are ready; `jiran-api` and the Security Rules are live (last on 28 Dec 2026, from `main`, commit `4b26f8e`); 42 of 46 live checks with two test students passed; left: commute after the new openrouteservice address, the review of the nightly cleanup, two looks in the provider accounts |
+| [E0.2](TASKS/E0/E0.2.md) | E0 - Foundations and setup | inprogress | infra | Aaron | 8 Nov | Firebase and the free server are ready; `jiran-api` and the Security Rules are live (last on 28 Dec 2026, from `main`, commit `479ba14`); 42 of 46 live checks with two test students passed; commute then passed 14 of 14 at its new address; left: the review of the nightly cleanup, two looks in the provider accounts |
 | [E0.3](TASKS/E0/E0.3.md) | E0 - Foundations and setup | qa | ui | Ary | 15 Nov | Design system and app shell |
 | [E0.4](TASKS/E0/E0.4.md) | E0 - Foundations and setup | done | process | Dafi | 30 Oct | Project management and docs |
 | [E0.5](TASKS/E0/E0.5.md) | E0 - Foundations and setup | qa | persistence / rules | Gathan | draft 8 Nov, merged 15 Nov | Data schema and rules; campus-day write removed, persistence QA pending |
@@ -90,12 +90,12 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E3.1](TASKS/E3/E3.1.md) | E3 - Find a Room flow | inreview | ui | Gathan | 2 Dec | Rooms screen; monthly rent and separate one-way commute estimates |
 | [E3.2](TASKS/E3/E3.2.md) | E3 - Find a Room flow | inprogress | ui / logic | Gathan | 3 Dec | Filters; Room rent budget and one-way travel time |
 | [E3.3](TASKS/E3/E3.3.md) | E3 - Find a Room flow | qa | api / logic | Aaron | start now, due 29 Nov | Per-trip commute modes and basic transit instructions; most fares wait for assumptions #3 to #5 |
-| [E3.4](TASKS/E3/E3.4.md) | E3 - Find a Room flow | inprogress | logic / ui | Aaron | 4 Dec | One-way estimate: server, cache and app data built; deployed (23 Dec 2026); the travel line is gone from the card (Ary, 23 Dec 2026); the first live try failed (28 Dec 2026), the fix is in PR #124 and needs a deployment |
+| [E3.4](TASKS/E3/E3.4.md) | E3 - Find a Room flow | qa | logic / ui | Aaron | 4 Dec | One-way estimate: server, cache and app data built; deployed (23 Dec 2026); the travel line is gone from the card (Ary, 23 Dec 2026); works live with a signed-in student (28 Dec 2026) |
 | [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search (budget instructions revised, survey requests pending) |
 | [E4.1](TASKS/E4/E4.1.md) | E4 - Room Details flow | qa | ui | Ary | 4 Dec | Room details; rent separate from per-trip commute |
-| [E4.2](TASKS/E4/E4.2.md) | E4 - Room Details flow | inprogress | ui | Ary | 7 Dec | Card on Room details built with sample data; waits for Aaron's endpoint and instructions |
+| [E4.2](TASKS/E4/E4.2.md) | E4 - Room Details flow | inprogress | ui | Ary | 7 Dec | Card on Room details calls the live server, which answered correctly on 28 Dec 2026; showing the travel steps on the card is open |
 | [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | qa | ui / rules | Ary | 7 Dec | Send a request to the Host; sheet built, opens from Room details (E4.1) |
-| [E4.4](TASKS/E4/E4.4.md) | E4 - Room Details flow | inprogress | api / ui | Aaron | 14 Dec | Full transit map/timeline (P1): server route built; Ary's page calls it (PR #69, merged); the first live try failed (28 Dec 2026), the fix is in PR #124 and needs a deployment |
+| [E4.4](TASKS/E4/E4.4.md) | E4 - Room Details flow | qa | api / ui | Aaron | 14 Dec | Full transit map/timeline (P1): server route built; Ary's page calls it (PR #69, merged); both routes work live with a signed-in student (28 Dec 2026); a map on a phone is QA's check |
 | [E5.1](TASKS/E5/E5.1.md) | E5 - Request and Chat flow | inprogress | ui / rules | Ary | 7 Dec | Requests inbox and Connection |
 | [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | qa | ui / persistence | Ary | 9 Dec | Chat and viewing; agreement card open (Ary); photo route deployed (24 Dec 2026), not merged, not verified with a real photo |
 | [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | inprogress | ui / logic | Ary | 9 Dec | Move-in confirmation; both steps built (Ary), Household creation is Dafi's row |

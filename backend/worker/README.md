@@ -58,9 +58,9 @@ Never write a key in a file of this repository, a command line or a log; `secret
 
 | Result | Routes |
 |---|---|
-| Worked | `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/search-request`, `/connections`, `/notifications`, `/matches/refresh`, `/contract-checks`, `/households/from-move-in`, `/households/{id}/rules`, `/households/{id}/leave` |
-| Failed, fixed in PR #124, not tried again yet | `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit` |
-| `not verified` with a signed-in student | `/commute/unit/transit-route`, `/commute/evaluation`, `/groups`, `/chats/{pairId}/photos`, `/households/join`, `/households/{id}/invite-code`, push messages |
+| Worked | `/commute/unit/transit-route`, `/commute/evaluation`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/search-request`, `/connections`, `/notifications`, `/matches/refresh`, `/contract-checks`, `/households/from-move-in`, `/households/{id}/rules`, `/households/{id}/leave` |
+| Failed, fixed in PR #124, then worked | `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit` |
+| `not verified` with a signed-in student | `/groups`, `/chats/{pairId}/photos`, `/households/join`, `/households/{id}/invite-code`, push messages |
 
 ## Turn on the nightly cleanup (needs Gathan's review)
 

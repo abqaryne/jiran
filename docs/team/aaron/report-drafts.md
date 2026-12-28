@@ -1,8 +1,8 @@
 # Aaron report and demonstration drafts
 
 **AI-assisted draft, needs human review.** Aaron must revise these passages, complete the AI log and explain the code
-before using them. Rewritten on 23 Dec 2026, and checked against the code and the live test on 28 Dec 2026. **Update again** when commute has
-been tried live after PR #124 and when the survey weights are in. Word counts exclude headings.
+before using them. Rewritten on 23 Dec 2026, and checked against the code and the live test on 28 Dec 2026. **Update again** when the
+survey weights are in. Word counts exclude headings.
 
 ## Section 3: Architecture and design (limit 350 words)
 
@@ -36,9 +36,9 @@ The free plans also set limits. Commute results are shared between students in a
 
 **Data retention.** A nightly job is built to delete expired contract results, chats and closed Households. It stays switched off until a second review. An earlier review found that a crafted document name could have pointed the deletion at another student's data. The fault was reproduced in a test and fixed.
 
-**Testing.** The server has 1,131 automated tests. Further checks run the real Security Rules on emulators and confirm that signed-out users, unverified emails and strangers are refused. Each pull request repeats the tests, Android checks and build automatically. Two fictional students then used the live server: 42 of 46 checks passed. The other four, all commute, failed because the routing service had moved to a new address.
+**Testing.** The server has 1,131 automated tests. Further checks run the real Security Rules on emulators and confirm that signed-out users, unverified emails and strangers are refused. Each pull request repeats the tests, Android checks and build automatically. Two fictional students then used the live server: 42 of 46 checks passed. The other four, all commute, failed because the routing service had moved to a new address. After the correction, all 14 repeated commute checks passed.
 
-**Remaining gaps.** The address is corrected, but commute has not been tried live again. Performance with 100 users has not been measured. Fares for e-hailing, driving, LRT and city buses still lack a confirmed source.
+**Remaining gaps.** Performance with 100 users has not been measured. Fares for e-hailing, driving, LRT and city buses still lack a confirmed source.
 <!-- implementation-end -->
 
 ## Evidence
@@ -48,7 +48,7 @@ The free plans also set limits. Commute results are shared between students in a
 | Commute, fares, CO₂ | `backend/functions/src/commute.js`, `commute-pricing.js`, `emissions.js`, `transit-planner.js`; PRs #57 to #60 |
 | Match score | `backend/functions/src/match.js` |
 | Server routes and cleanup | `backend/worker/`; PRs #70 to #76; cleanup paused in `wrangler.toml` |
-| Live test, 42 of 46 | [evidence of 28 Dec 2026](../aly/evidence/2026-12-28/README.md); fix in PR #124 |
+| Live test, 42 of 46 | [evidence of 28 Dec 2026](../aly/evidence/2026-12-28/README.md); fixed in PR #124, then 14 of 14 |
 | Refused requests and Rules | `backend/scripts/worker-smoke.cjs`, `product-rules-smoke.cjs`, `household-rules-smoke.cjs` |
 | 1,131 tests | `npm test` in `backend/functions`, 28 Dec 2026, with the PRs of that day; update the number before submission |
 | Aaron's own changes and understanding | **TODO (owner)** |
@@ -58,7 +58,7 @@ NFR1 in the [PRD](../../product/PRD.md) is p95 below 3 seconds at 100 concurrent
 ## Video: technical implementation, 90 seconds (T3.1)
 
 Aaron speaks for 70 seconds and Ilham for 20. Put the FR numbers on screen. Record on an emulator with fictional data.
-Use the live build only after commute has been tried live again; until then use the sample app and say on screen that the data is sample data.
+The live build can be used: commute works since 28 Dec 2026. If you use the sample app instead, say on screen that the data is sample data.
 
 | Time | Speaker | Show | Say |
 |---|---|---|---|
@@ -73,8 +73,8 @@ Use the live build only after commute has been tried live again; until then use 
 | # | Shot | FR on screen | Ready? |
 |---|---|---|---|
 | 1 | The architecture table of section 3, full screen | - | Yes |
-| 2 | Room details, "Getting to [faculty]": the four ways, one with "unavailable" as its fare | FR4.1 | Sample app now; live after the next deployment |
-| 3 | Tap "Public transport": map and steps | FR4.3 | Same as shot 2 |
+| 2 | Room details, "Getting to [faculty]": the four ways, one with "unavailable" as its fare | FR4.1 | Yes, live or sample app |
+| 3 | Tap "Public transport": map and steps | FR4.3 | Yes, live or sample app |
 | 4 | Match list, open one Match and its reasons | FR3.2 | Yes |
 | 5 | Ilham's search shot | FR6.1 | Ilham |
 | 6 | A merged pull request with green checks | - | Yes |

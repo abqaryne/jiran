@@ -6,9 +6,8 @@ This table is the current state; the sections below keep the history. Statuses a
 
 | Story | Left to do | Who |
 |---|---|---|
-| E0.2 | Deploy after PR #124 and try commute live; [review of the nightly cleanup](../../../backend/worker/README.md#turn-on-the-nightly-cleanup-needs-gathans-review) | Aaron; Gathan |
+| E0.2 | [Review of the nightly cleanup](../../../backend/worker/README.md#turn-on-the-nightly-cleanup-needs-gathans-review) | Gathan |
 | E0.2 | Look at the daily limits and caching terms in the openrouteservice account, and at the messaging permission of `jiran-worker` in Google Cloud | Aaron |
-| E3.4, E4.4 | A live answer with a signed-in student, then `qa` | Aaron |
 | E6.2 | Approve the method and put in the [survey weights](../../../TASKS/E6/E6.2.md#put-in-the-survey-weights) | Aly (answers), Aaron |
 | T1.3 | Fill in the [e-hailing sheet](../../research/commute-input-evidence.md#sheet-for-the-e-hailing-check) | Aly and the team |
 | Timetable | Look for a new LRT file from 31 Dec 2026 and a new T815 file before 22 Jan 2027 ([steps](../../research/transit-coverage-2026-12-23.md#refresh-the-timetable)) | Aaron |
