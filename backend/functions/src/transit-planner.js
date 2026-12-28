@@ -166,7 +166,7 @@ function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feede
       distanceMetres: steps.reduce((sum, step) => sum + step.distanceMetres, 0),
       transitFareSen: fareKnown ? fares.reduce((sum, fare) => sum + fare.sen, 0) : null,
       ...(fareKnown && fareSource ? {transitFareSource: fareSource} : {}),
-      source: `${sources.join('; ')}; walking by openrouteservice.org, OpenStreetMap contributors`, warnings, steps,
+      source: `${sources.join('; ')}; walking © openrouteservice by HeiGIT | Data from OpenStreetMap`, warnings, steps,
       emissionLegs: emissionLegsFor(steps)};
   }};
 }

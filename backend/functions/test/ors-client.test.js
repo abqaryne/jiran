@@ -6,7 +6,7 @@ const client=(fetchImpl,extra={})=>createOrsClient({apiKey:'test-key',fetchImpl,
 test('route sends lon/lat with the key in a header and returns whole seconds and metres',async()=>{
   const fetchImpl=reply({routes:[{summary:{distance:2500.4,duration:1800.2}}]});
   await expect(client(fetchImpl).route('foot-walking',A,B)).resolves.toEqual(
-    {status:'available',durationSeconds:1801,distanceMetres:2500,source:'openrouteservice.org by HeiGIT, map data OpenStreetMap contributors'});
+    {status:'available',durationSeconds:1801,distanceMetres:2500,source:'© openrouteservice by HeiGIT | Data from OpenStreetMap'});
   const [url,options]=fetchImpl.mock.calls[0];
   expect(url).toBe('https://api.heigit.org/openrouteservice/v2/directions/foot-walking/json');
   expect(url).not.toContain('test-key');

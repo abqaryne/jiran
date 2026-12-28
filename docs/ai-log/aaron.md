@@ -1162,3 +1162,17 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Not Grab prices. The rates are from January 2023 and may have changed; one worked example in the article does not follow from them. No surge, tolls or traffic. The team's sheet was not filled in by AI. Not deployed.
+
+## 2026-12-28 · The routing service's terms and credit line · E0.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Settle the open openrouteservice question: daily limits, caching and the required credit line.
+- **Prompts (exact):**
+  > do all of the now c ode wise, take conrtol of my pc here: [pasted: the list of small account checks]
+
+- **Output used:** `ors-client.js`, `transit-planner.js` (credit line), `ors-client.test.js`, `free-plan-limits-2026-12-23.md`, E0.2, E3.4, assumption #11, `TASK.md`. Branch `feature/e0.2-routing-terms`.
+- **How it was tested or checked:** The terms, plans and FAQ pages were read in a headless browser without a login. npm test passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Which plan Aaron's account has was not looked up. The messaging permission in Google Cloud and the test image in Cloudinary still need Aaron.
