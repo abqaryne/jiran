@@ -1200,3 +1200,23 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Aaron's own approval comes with the PR.
+
+## 2026-12-28 · The server may send notifications · E0.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Guide Aaron through checking and correcting the messaging permission of jiran-worker in Google Cloud.
+- **Prompts (exact):**
+  > what to do how to check google cloud specific instructions
+  >
+  > i added already
+  >
+  > ok fixed already
+  >
+  > (each with a screenshot)
+
+- **Output used:** E0.2, `TASK.md`, `docs/team/aaron/README.md`. Aaron made the change in the console.
+- **How it was tested or checked:** Read from Aaron's screenshots: first only Cloud Datastore User, then a deprecated role with a similar name, then Firebase Cloud Messaging API Admin.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** No notification was sent. Arrival on a real phone is not verified.

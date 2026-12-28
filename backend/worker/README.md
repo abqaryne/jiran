@@ -185,8 +185,8 @@ and [Cloudinary signatures](https://cloudinary.com/documentation/authentication_
 
 The production hourly trigger runs in `jiran-api`. The nightly cleanup remains paused.
 The scheduler uses `admin-token.js` and the shared FIREBASE_SERVICE_ACCOUNT secret. Only the
-reminder token requests the additional firebase.messaging scope. Aaron should review the
-FCM send permission and trigger before deploying. Local demo-jiran checks never send FCM.
+reminder token requests the additional firebase.messaging scope. The account needs the role
+Firebase Cloud Messaging API Admin (roles/firebasecloudmessaging.admin; Aaron added it on 28 Dec 2026). Local demo-jiran checks never send FCM.
 
 The date boundary is midnight in Kuala Lumpur. From 08:00, an inbox item keyed by chore,
 date and assignee prevents duplicate pushes. Each transaction rechecks the Household and

@@ -7,8 +7,7 @@ This table is the current state; the sections below keep the history. Statuses a
 | Story | Left to do | Who |
 |---|---|---|
 | E0.2 | [Review of the nightly cleanup](../../../backend/worker/README.md#turn-on-the-nightly-cleanup-needs-gathans-review) | Gathan |
-| E0.2 | Look at the messaging permission of `jiran-worker` in Google Cloud | Aaron |
-| E6.2 | Approve the method and put in the [survey weights](../../../TASKS/E6/E6.2.md#put-in-the-survey-weights) | Aly (answers), Aaron |
+| E6.2 | Approve the [survey weights](../../../TASKS/E6/E6.2.md#how-the-survey-became-weights-28-dec-2026) (Aly approved them on 28 Dec 2026) | Aaron |
 | T1.3 | Fill in the [e-hailing sheet](../../research/commute-input-evidence.md#sheet-for-the-e-hailing-check) | Aly and the team |
 | Timetable | Look for a new LRT file from 31 Dec 2026 and a new T815 file before 22 Jan 2027 ([steps](../../research/transit-coverage-2026-12-23.md#refresh-the-timetable)) | Aaron |
 | T3.1, T4.1 | Review the [drafts](report-drafts.md), record the segment (video due 2 Jan, report due 9 Jan) | Aaron |
