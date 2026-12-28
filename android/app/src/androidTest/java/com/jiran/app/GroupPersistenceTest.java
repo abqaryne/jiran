@@ -2,6 +2,7 @@ package com.jiran.app;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
@@ -139,6 +140,24 @@ public final class GroupPersistenceTest {
         RentGroup shared = this.<Loaded>call(ben::load).group;
         assertEquals("Fictional evaluated", shared.target.name);
         assertTrue(GroupRules.addsUp(shared));
+
+        // Another Target Unit closes the Evaluation again, and so does leaving.
+        signIn(AMY);
+        RentGroup now = this.<Loaded>call(amy::load).group;
+        assertEquals(now.target.id, id);
+        assertNotNull(chosenGroup(id));
+        TargetUnit listing = this.<List<TargetUnit>>call(amy::units).get(0);
+        RentGroup moved = this.<Loaded>call(back -> amy.save(GroupRules.target(now, listing), back)).group;
+        assertNull(chosenGroup(id));
+        this.<Loaded>call(back -> amy.save(GroupRules.target(moved, unit), back));
+        assertNotNull(chosenGroup(id));
+        this.<Loaded>call(amy::leave);
+        assertNull(chosenGroup(id));
+    }
+
+    private static String chosenGroup(String evaluationId) throws Exception {
+        return Tasks.await(FirebaseFirestore.getInstance().document("unitEvaluations/" + evaluationId)
+                .get(Source.SERVER), 30, TimeUnit.SECONDS).getString("groupId");
     }
 
     private static UnitEvaluation evaluation(String id) {

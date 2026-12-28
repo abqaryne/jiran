@@ -244,7 +244,28 @@ public final class FirestoreGroupRepository implements GroupRepository {
         sendForGroup(body, callback);
     }
 
-    @Override public void leave(Callback<Loaded> callback) { sendForGroup(body("leave"), callback); }
+    /** Closes the student's own Evaluations to the Group first: a failure then leaves too little open, never too much. */
+    @Override public void leave(Callback<Loaded> callback) {
+        String uid = uid();
+        Seen from = seen;
+        if (uid.isEmpty() || from == null) {
+            callback.failure(uid.isEmpty() ? Problem.AUTH : Problem.NETWORK);
+            return;
+        }
+        db.collection("unitEvaluations").whereEqualTo("createdByUid", uid).get(Source.SERVER).onSuccessTask(own ->
+                db.runTransaction(transaction -> {
+                    for (DocumentSnapshot unit : own.getDocuments()) {
+                        if (from.id.equals(unit.getString("groupId"))) { transaction.update(unit.getReference(), "groupId", null); }
+                    }
+                    return null;
+                })).addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        sendForGroup(body("leave"), callback);
+                    } else {
+                        callback.failure(Problem.NETWORK);
+                    }
+                });
+    }
 
     private static Map<String, Object> body(String action) {
         Map<String, Object> body = new HashMap<>();
@@ -350,13 +371,16 @@ public final class FirestoreGroupRepository implements GroupRepository {
         db.runTransaction(transaction -> {
             Map<String, Object> stored = same(transaction.get(target), from.stored);
             Map<String, Object> changes = GroupData.changes(stored, from.shown, next, uid);
-            Object evaluation = changes.get("targetEvalId");
-            if (evaluation != null) {
-                // The other members may read an Evaluation only while it belongs to their Group (E9.1).
-                DocumentReference unit = db.collection("unitEvaluations").document((String) evaluation);
-                DocumentSnapshot found = transaction.get(unit);
-                if (uid.equals(found.getString("createdByUid")) && !from.id.equals(found.getString("groupId"))) {
-                    transaction.update(unit, "groupId", from.id);
+            if (changes.containsKey("targetEvalId")) {
+                // The other members may read an Evaluation only while it belongs to their Group (E9.1), so the old
+                // Target Unit closes when the new one opens. Only its owner may write either.
+                DocumentSnapshot before = evaluation(transaction, from.shown.target);
+                DocumentSnapshot after = evaluation(transaction, next.target);
+                if (before != null && uid.equals(before.getString("createdByUid"))) {
+                    transaction.update(before.getReference(), "groupId", null);
+                }
+                if (after != null && uid.equals(after.getString("createdByUid"))) {
+                    transaction.update(after.getReference(), "groupId", from.id);
                 }
             }
             write(transaction, target, changes);
@@ -380,6 +404,12 @@ public final class FirestoreGroupRepository implements GroupRepository {
                 callback.failure(changed(task.getException()) ? Problem.CHANGED : Problem.NETWORK);
             }
         });
+    }
+
+    private DocumentSnapshot evaluation(com.google.firebase.firestore.Transaction transaction, TargetUnit target)
+            throws FirebaseFirestoreException {
+        return target == null || target.source != TargetUnit.Source.EVALUATION ? null
+                : transaction.get(db.collection("unitEvaluations").document(target.id));
     }
 
     private static void write(com.google.firebase.firestore.Transaction transaction, DocumentReference target,

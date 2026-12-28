@@ -1110,7 +1110,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   > continue for all but if im really done iwth all my parts tell me, if there's missign work that hasn't been done for my group, do it if my group is slow. let me take over
 
 - **Output used:** `FirestoreGroupRepository`, `GroupData`, `GroupStore`, changes in `WorkerApi`, `GroupRepository`, `GroupViewModel`, two Group screens, the live `GroupSource`, texts, tests, `group-fixture.cjs`, E9.2, `TASK.md`. Branch `feature/e9.2-groups-live`.
-- **How it was tested or checked:** 15 new unit tests; `lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed; `GroupPersistenceTest` with two fictional students passed on an Android emulator against the real Rules and Group route. Its first run failed on a wrong expected name in the test, which was corrected.
+- **How it was tested or checked:** 15 new unit tests; `lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed; `GroupPersistenceTest` with two fictional students passed on an Android emulator against the real Rules and Group route. Its first run failed on a wrong expected name in the test, which was corrected. An automated security review then found that an Evaluation stayed open to the Group after its owner left or chose another Unit; fixed, and added to the device test, which passed again.
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs review by Ary and Gathan. Not tried on the live server or on a real phone, and the new button was not checked by eye.
