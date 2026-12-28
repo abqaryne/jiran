@@ -98,14 +98,14 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E4.4](TASKS/E4/E4.4.md) | E4 - Room Details flow | qa | api / ui | Aaron | 14 Dec | Full transit map/timeline (P1): server route built; Ary's page calls it (PR #69, merged); both routes work live with a signed-in student (28 Dec 2026); a map on a phone is QA's check |
 | [E5.1](TASKS/E5/E5.1.md) | E5 - Request and Chat flow | inprogress | ui / rules | Ary | 7 Dec | Requests inbox and Connection |
 | [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | qa | ui / persistence | Ary | 9 Dec | Chat and viewing; agreement card open (Ary); photo route deployed (24 Dec 2026), not merged, not verified with a real photo |
-| [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | inprogress | ui / logic | Ary | 9 Dec | Move-in confirmation; both steps built (Ary), Household creation is Dafi's row |
+| [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | qa | ui / logic | Ary | 9 Dec | Move-in confirmation; both steps built (Ary); the Household is created on the server (Dafi), tried live on 28 Dec 2026 |
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | inreview | notification | Gathan | 13 Dec | Notifications (Row 3, the server part for requests and chat, by Ary in an open PR; not deployed) |
 | [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | qa | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
 | [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function and the server route that writes the Matches: built, merged and live; two signed-in test students got their Match on 28 Dec 2026; the calculation of the survey weights is ready, the survey answers are missing |
 | [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | inprogress | ai | Ilham | 10 Dec | Match reasons (Android display built, rule sentences for launch, ratings dropped) |
 | [E6.4](TASKS/E6/E6.4.md) | E6 - Match flow | qa | ui | Ary | 11 Dec | Match list, match profile and connect |
 | [E7.1](TASKS/E7/E7.1.md) | E7 - Household flow (Unit tab) | inreview | logic | Dafi | start now, due 29 Nov | Balance and settle-up logic |
-| [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules; Row 1 merged with [PR #22](https://github.com/abqaryne/jiran/pull/22) (8 Dec 2026); Aaron's nightly cleanup built, not deployed; Dafi Row 2 pending |
+| [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules; Row 1 merged with [PR #22](https://github.com/abqaryne/jiran/pull/22) (8 Dec 2026); Dafi's Row 2 is on `main` and live; the nightly cleanup is deployed but paused until Gathan's review |
 | [E7.3](TASKS/E7/E7.3.md) | E7 - Household flow (Unit tab) | inreview | ui | Dafi | 12 Dec | Expenses and balances screens |
 | [E7.4](TASKS/E7/E7.4.md) | E7 - Household flow (Unit tab) | inreview | ui / logic | Dafi | 13 Dec | Move out |
 | [E7.5](TASKS/E7/E7.5.md) | E7 - Household flow (Unit tab) | inprogress | logic / ui | Aly | 13 Dec | Recurring chores |
