@@ -3,7 +3,6 @@ package com.jiran.app.data;
 import com.jiran.app.ui.unit.UnitDataSource;
 import java.util.HashMap;
 import java.util.Map;
-import org.json.JSONObject;
 
 /**
  * Calls the {@code jiran-api} Worker for Household lifecycle actions (join by invite code,
@@ -58,20 +57,17 @@ public final class WorkerHouseholdGateway {
                 });
     }
 
-    private static String parseHouseholdId(Object payload) {
-        if (payload instanceof JSONObject) {
-            String id = ((JSONObject) payload).optString("householdId", "");
-            return id.isEmpty() ? null : id;
-        }
-        return null;
-    }
+    static String parseHouseholdId(Object payload) { return text(payload, "householdId"); }
 
-    private static String parseInviteCode(Object payload) {
-        if (payload instanceof JSONObject) {
-            String code = ((JSONObject) payload).optString("inviteCode", "");
-            return code.isEmpty() ? null : code;
+    static String parseInviteCode(Object payload) { return text(payload, "inviteCode"); }
+
+    /** {@link WorkerApi} hands over plain maps. An answer without the field is an error, never a silent success. */
+    private static String text(Object payload, String field) {
+        Object value = payload instanceof Map ? ((Map<?, ?>) payload).get(field) : null;
+        if (!(value instanceof String) || ((String) value).isEmpty()) {
+            throw new IllegalArgumentException("Invalid Household response");
         }
-        return null;
+        return (String) value;
     }
 
     private static <T> WorkerApi.Callback<T> adapt(UnitDataSource.Callback<T> callback, String conflictMessage) {

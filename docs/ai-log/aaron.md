@@ -1086,3 +1086,17 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. CPU times are single readings; three first requests used 15 to 16 ms, above the free 10 ms, and none was refused.
+
+## 2026-12-28 · The app reads the Household server's answers · E7.2 (Gathan's and Dafi's story)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Fix a bug found while taking over open work: the app lost the Household ID and the new invite code from every server answer. Correct the E5.3 and E7.2 status texts.
+- **Prompts (exact):**
+  > continue for all but if im really done iwth all my parts tell me, if there's missign work that hasn't been done for my group, do it if my group is slow. let me take over
+
+- **Output used:** `WorkerHouseholdGateway.java`, `WorkerHouseholdGatewayTest.java`, E5.3, E7.2, `TASK.md`. Branch `feature/e7.2-household-answers`.
+- **How it was tested or checked:** The new test failed before the fix (2 of 2) and passes after it. `lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs review by Gathan or Dafi, whose story this is. Joining and renewing on the live server are `not verified`.
