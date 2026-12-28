@@ -93,4 +93,18 @@ Run by Aaron's AI tool on 28 Dec 2026 with one new fictional student, on the liv
 | `/commute/cards`, `/transit-route` | 0.83 s, 0.09 s |
 | `/commute/unit`, `/commute/unit/transit-route`, `/commute/evaluation` | worked; 14, 17 and 17 ms CPU, above the free 10 ms, none refused |
 
-The student and all eight documents were deleted afterwards. The lighter planner (PR #125) was deployed after this run, so its CPU time is `not verified`.
+The student and all eight documents were deleted afterwards.
+
+### Repeated on the current version
+
+Same day, commit `479ba14` (Worker version `9253752f`, with the lighter planner of PR #125), two new fictional students, Pantai Dalam to FSKTM. **20 passed, 0 failed.** Walking 67 min, public transport 64 min and RM2.00, e-hailing and driving 17 min with an unknown fare.
+
+| Route | CPU, free limit 10 ms |
+|---|---|
+| `/commute` | 15 ms first, 9 ms the second time |
+| `/commute/unit` | 16 ms |
+| `/commute/unit/transit-route`, `/transit-route` | 5 ms, 5 ms |
+| `/commute/evaluation`, `/commute/cards` | 4 ms, 2 ms |
+| `/matches/refresh`, with one other student | 15 ms first, then 3 and 4 ms |
+
+One request each unless stated, so these are single readings. Three went above 10 ms and Cloudflare refused none. With more students `/matches/refresh` needs more; that is `not verified`. To check by hand: the route rides T789, then T789 again, and counts two fares. Both students and all 12 documents were deleted afterwards.

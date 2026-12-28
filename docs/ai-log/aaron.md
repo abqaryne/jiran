@@ -1082,7 +1082,7 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
   > continue for all but if im really done iwth all my parts tell me, if there's missign work that hasn't been done for my group, do it if my group is slow. let me take over
 
 - **Output used:** Statuses and results in E0.2, E3.3, E3.4, E4.2, E4.4, `TASK.md`, `backend/worker/README.md`, the evidence of 28 Dec 2026, `docs/team/aaron/`. No code changed. Branch `feature/e0.2-live-commute`.
-- **How it was tested or checked:** 14 of 14 live checks passed; 21 routes refuse missing and fake tokens; the test student and documents were deleted.
+- **How it was tested or checked:** 14 of 14 live checks passed, and 20 of 20 when repeated on the current version; 21 routes refuse missing and fake tokens; the test student and documents were deleted.
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
-- **Limits:** Needs human review. The CPU time after PR #125 is `not verified`. The own-Unit and evaluation routes used 14 to 17 ms CPU before it, above the free 10 ms.
+- **Limits:** Needs human review. CPU times are single readings; three first requests used 15 to 16 ms, above the free 10 ms, and none was refused.
