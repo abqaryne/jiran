@@ -1,7 +1,7 @@
 'use strict';
 const {createCommuteService} = require('../functions/src/commute-service');
 const {createOrsClient, ORS_SOURCE} = require('../functions/src/ors-client');
-const {createTransitPlanner, expandFeed, shuttleFeed, emissionLegsFor} = require('../functions/src/transit-planner');
+const {createTransitPlanner, expandFeed, shuttleFeed, indexFeeds, emissionLegsFor} = require('../functions/src/transit-planner');
 const transitData = require('../functions/config/transit-um.json');
 const shuttleData = require('../functions/config/um-shuttle.json');
 const {faculties} = require('../functions/config/faculties.json');
@@ -16,6 +16,7 @@ const STATUS = {'invalid-argument': [400, 'invalid-request'], 'permission-denied
   'deadline-exceeded': [504, 'timeout']};
 // Unpacked at start-up, which has its own CPU allowance; a request on the free plan has only 10 ms.
 const FEEDS = [...transitData.feeds.map(expandFeed), shuttleFeed(shuttleData)];
+const FEED_INDEX = indexFeeds(FEEDS);
 const isId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const place = point => `${point.latitude.toFixed(4)},${point.longitude.toFixed(4)}`; // About 11 m.
@@ -72,7 +73,7 @@ function createCommuteWorker({fetchImpl = (...args) => globalThis.fetch(...args)
       await cache.put(key, table);
       return table;
     }
-    const planner = createTransitPlanner({feeds: FEEDS, walkMatrix,
+    const planner = createTransitPlanner({feeds: FEEDS, index: FEED_INDEX, walkMatrix,
       feederBusFareSen: costs.feederBusFareSen, feederBusFareSource: costs.feederBusFareSource,
       shuttleFareSen: shuttleData.fareSen, shuttleFareSource: shuttleData.fareSource});
     return {ors, cache, planner, direct};
