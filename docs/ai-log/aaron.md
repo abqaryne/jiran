@@ -1114,3 +1114,17 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs review by Ary and Gathan. Not tried on the live server or on a real phone, and the new button was not checked by eye.
+
+## 2026-12-28 · A Household can choose its area · E7.3 (Dafi's and Ary's story)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Take over the open part of E7.3. The edit form and Room prices turned out to be built already; the missing part was the area, without which the travel guide of a Household made in the app could never work.
+- **Prompts (exact):**
+  > continue
+
+- **Output used:** "Area" row and list in Household settings, `UnitViewModel`, `UnitDataSource`, `FirestoreHouseholdRepository`, sample data, tests, `household-rules-smoke.cjs`, E7.3. Branch `feature/e7.3-edit-expense`.
+- **How it was tested or checked:** 3 new unit tests (593 in total, 0 failed); `lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed; Rules check on the emulators passed (82 allowed, 162 denied); `HouseholdFlowTest` 6 of 6 on an Android emulator. Its first run was killed because the emulator was still starting; the second run passed. Create, choose the area and see it saved: walked through in the sample app.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs review by Dafi and Ary. The row is not drawn in Figma. Not tried on the live server or on a real phone.

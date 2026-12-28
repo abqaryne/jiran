@@ -75,6 +75,12 @@ public final class FirestoreHouseholdRepository implements HouseholdRepository {
         }
     }
 
+    @Override public Task<Void> setArea(String householdId, String areaId) {
+        HouseholdData.id(areaId);
+        return guarded(ref("households", householdId).update("areaId", areaId,
+                "updatedAt", FieldValue.serverTimestamp()));
+    }
+
     @Override public Task<Household> load(String householdId) {
         return guarded(ref("households", householdId).get(Source.SERVER).continueWith(done -> {
             if (!done.isSuccessful()) {

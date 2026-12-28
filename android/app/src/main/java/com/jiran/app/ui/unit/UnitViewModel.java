@@ -3,6 +3,7 @@ package com.jiran.app.ui.unit;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+import com.jiran.app.data.AreaOption;
 import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
 import com.jiran.app.data.RoomAllocation;
@@ -41,6 +42,14 @@ public final class UnitViewModel extends ViewModel {
         ROOM_PRICE
     }
 
+    /** The list of areas for {@link #setArea}, loaded only when Household settings needs it. */
+    public enum AreasState {
+        NOT_LOADED,
+        LOADING,
+        READY,
+        FAILED
+    }
+
     private final UnitDataSource source;
     private final MutableLiveData<Integer> version = new MutableLiveData<>(0);
 
@@ -53,6 +62,8 @@ public final class UnitViewModel extends ViewModel {
     private String errorMessage;
     private String statusMessage;
     private boolean saving;
+    private AreasState areasState = AreasState.NOT_LOADED;
+    private List<AreaOption> areas = Collections.emptyList();
 
     public UnitViewModel(UnitDataSource source) {
         this.source = source;
@@ -523,6 +534,88 @@ public final class UnitViewModel extends ViewModel {
             public void onError(Exception error) {
                 saving = false;
                 handleError(error);
+            }
+        });
+    }
+
+    public AreasState areasState() {
+        return areasState;
+    }
+
+    public List<AreaOption> areas() {
+        return areas;
+    }
+
+    /** True for an active Household without a Listing: a Listing already gives the place. */
+    public boolean canChooseArea() {
+        return household != null && !"closed".equals(household.status)
+                && (household.listingId == null || household.listingId.trim().isEmpty());
+    }
+
+    /** The name of the chosen area, or {@code null} when none is chosen or it is not in the loaded list. */
+    public String areaName() {
+        for (AreaOption area : areas) {
+            if (household != null && area.id.equals(household.areaId)) {
+                return area.name;
+            }
+        }
+        return null;
+    }
+
+    public void loadAreas() {
+        if (areasState == AreasState.LOADING || areasState == AreasState.READY) {
+            return;
+        }
+        areasState = AreasState.LOADING;
+        bump();
+        source.loadAreas(new UnitDataSource.Callback<List<AreaOption>>() {
+            @Override
+            public void onSuccess(List<AreaOption> loaded) {
+                areas = loaded == null ? Collections.emptyList()
+                        : Collections.unmodifiableList(new ArrayList<>(loaded));
+                areasState = areas.isEmpty() ? AreasState.FAILED : AreasState.READY;
+                bump();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                areasState = AreasState.FAILED;
+                if (error instanceof SecurityException) {
+                    handleError(error);
+                    return;
+                }
+                bump();
+            }
+        });
+    }
+
+    /** Saves the area of this Household, so the travel guide has a place to start from (FR4.3). */
+    public void setArea(String areaId) {
+        if (saving || areaId == null || !canChooseArea() || areaId.equals(household.areaId)) {
+            return;
+        }
+        Household target = household;
+        saving = true;
+        bump();
+        source.setArea(target.householdId, areaId, new UnitDataSource.Callback<Void>() {
+            @Override
+            public void onSuccess(Void unused) {
+                saving = false;
+                target.areaId = areaId;
+                statusMessage = "Area saved.";
+                bump();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                saving = false;
+                if (error instanceof SecurityException) {
+                    handleError(error);
+                    return;
+                }
+                // The Household itself is still loaded, so the screen stays and only says what failed.
+                statusMessage = "Could not save the area. Check your connection and try again.";
+                bump();
             }
         });
     }

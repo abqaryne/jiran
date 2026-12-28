@@ -65,6 +65,14 @@
                 app:rowTitle="@string/household_settings_name" />
 
             <com.jiran.app.ui.common.ListRowView
+                android:id="@+id/settings_area"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_location_on"
+                app:rowShowChevron="true"
+                app:rowTitle="@string/household_settings_area" />
+
+            <com.jiran.app.ui.common.ListRowView
                 android:id="@+id/settings_code"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

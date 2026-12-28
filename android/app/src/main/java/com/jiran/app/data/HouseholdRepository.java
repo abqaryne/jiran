@@ -7,6 +7,8 @@ import java.util.List;
 /** E7.2 persistence only; Group conversion, code redemption and UI belong to later stories. */
 public interface HouseholdRepository {
     Task<String> createStandalone(String name, String areaId);
+    /** Any member of an active Household may choose its area (Security Rules). */
+    Task<Void> setArea(String householdId, String areaId);
     Task<Household> load(String householdId);
     Task<Void> close(String householdId);
     Task<List<Expense>> expenses(String householdId);

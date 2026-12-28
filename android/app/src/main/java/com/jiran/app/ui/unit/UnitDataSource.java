@@ -1,5 +1,6 @@
 package com.jiran.app.ui.unit;
 
+import com.jiran.app.data.AreaOption;
 import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
 import com.jiran.app.data.RoomAllocation;
@@ -35,6 +36,15 @@ public interface UnitDataSource {
     void deleteExpense(String expenseId, Callback<Void> callback);
 
     void closeHousehold(String householdId, Callback<Void> callback);
+
+    /** The areas a Household without a Listing can choose from. */
+    default void loadAreas(Callback<List<AreaOption>> callback) {
+        callback.onSuccess(Collections.emptyList());
+    }
+
+    default void setArea(String householdId, String areaId, Callback<Void> callback) {
+        callback.onError(new UnsupportedOperationException("Choosing an area is not available yet."));
+    }
 
     void redeemInviteCode(String inviteCode, Callback<String> callback);
 
