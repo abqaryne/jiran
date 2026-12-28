@@ -256,7 +256,7 @@ async function checkT23AccessMatrix({authBase, base, prefix, project, admin, own
       data: {matchId, uidA: uidA < uidB ? uidA : uidB, uidB: uidA < uidB ? uidB : uidA},
       allow: ['M', 'O']},
     {id: 'M19', path: 'groups/{groupId}', actualPath: `groups/${groupId}`,
-      data: {memberUids: [uidA, uidB], createdByUid: uidA}, allow: ['M', 'O']},
+      data: {memberUids: [uidA, uidB], createdByUid: uidA, targetEvalId: `matrix_eval_${nonce}`}, allow: ['M', 'O']},
     {id: 'M20', path: 'unitEvaluations/{evalId}', actualPath: `unitEvaluations/matrix_eval_${nonce}`,
       data: {createdByUid: uidA, groupId}, allow: ['M', 'O']},
     {id: 'M21', path: 'households/{householdId}', actualPath: `households/${householdId}`,
@@ -406,7 +406,7 @@ async function checkGroupRules({authBase, base, project, admin, owner, ownerUid,
       await assertDenied(setGroup(client, {[field]: value}), `${label} cannot change server-owned ${field}`);
     }
   }
-  await assertDenied(owner.set(groupPath, {updatedAt: new Date()}, ['updatedAt']),
+  await assertDenied(owner.set(groupPath, {updatedAt: new Date(0)}, ['updatedAt']),
     'client cannot choose Group updatedAt');
   await assertDenied(owner.delete(groupPath), 'client cannot delete a Group');
   await assertDenied(stranger.set(groupPath, {status: 'forming'}, ['status']),
@@ -732,6 +732,14 @@ async function checkProductRules({authBase, firestoreHost, project}) {
   await assertPermitted(clientA.set(`unitEvaluations/${evaluationId}`,
     {groupId: evaluationGroupId}, ['groupId']), 'Creator attaches evaluation to a Group they belong to');
   await assertPermitted(clientB.get(`unitEvaluations/${evaluationId}`), 'Group member reads attached Unit Evaluation');
+  for (const [fields, label] of [[{targetEvalId: 'another'}, 'chose another Evaluation'], [{targetEvalId: null}, 'has no Target Unit'],
+    [{targetEvalId: evaluationId, status: 'dissolved'}, 'ended']]) {
+    await admin.set(`groups/${evaluationGroupId}`, fields, Object.keys(fields));
+    await assertDenied(clientB.get(`unitEvaluations/${evaluationId}`), `Member cannot read the Evaluation after the Group ${label}`);
+    await assertPermitted(clientA.get(`unitEvaluations/${evaluationId}`), `Creator still reads it after the Group ${label}`);
+  }
+  await admin.set(`groups/${evaluationGroupId}`, {status: 'confirmed'}, ['status']);
+  await assertPermitted(clientB.get(`unitEvaluations/${evaluationId}`), 'Member reads the Target Unit of a confirmed Group');
   await assertDenied(clientC.set(`unitEvaluations/nonmember_create_${nonce}`, {
     ...evaluation, createdByUid: studentC.uid, groupId: evaluationGroupId,
   }), 'Nonmember cannot create an evaluation attached to a Group');

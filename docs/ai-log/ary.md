@@ -2165,3 +2165,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the button is not in Figma. AI choices to confirm: any member may start the Household, and the target Listing is not linked to it. The Rules must be deployed before the Worker.
+
+## 2026-12-28 · E9.1 The Evaluation of a Group, for every member and only for them
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** let every member open the Evaluation that the Group chose, and close it as soon as anybody picks another Unit.
+- **Prompts (exact):**
+  > beneran yakin kamu udh gaada lagi
+
+  > ya tolong kerjain
+- **Output used:** the read rule of `unitEvaluations` in `firestore.rules`, the same check in `backend/worker/commute.js`, a simpler check in `backend/worker/scheduled.js`, `EvaluationRules.shared`, `UnitEvaluationRepository.Loaded.shared`, changes in `EvaluationFragment`, `GroupFragment` and `CompareAddFragment`, tests, the schema and the E9.1 and E9.2 task files.
+- **How it was tested or checked:** `npm test` passed (1,156). The full emulator checks passed, also in the Cloudflare runtime. One older check failed once: it sent the current time as a wrong time, which is right when both clocks show the same millisecond; it now sends a fixed old time. `GroupPersistenceTest` passed on the Pixel 9 emulator. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed. The Group, Evaluation and "Start household" screens were tried on the emulator with sample data. Not verified: a physical phone, the live server, large text.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the row "Rooms and travel time" is not in Figma. AI choices to confirm: inside a Group the owner also changes rooms and prices only in the Group, and the nightly job (still paused, for Gathan's review) keeps only a Target Unit.

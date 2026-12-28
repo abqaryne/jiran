@@ -438,7 +438,7 @@ App: `WorkerUnitCommuteGateway` and `WorkerTransitRouteGateway.loadForUnit`. The
 
 The student's own trip from an Evaluation. Request `{"evaluationId":"e1"}` and nothing else; the response and errors are those of
 `POST /commute`. The start is the `lat` and `lng` of the Evaluation, which the app fills with the centre of its area. Only the creator and
-the members of its Group (`groupId`) may ask; anyone else, or an unknown Evaluation, gets 403 `access-denied`. 409 `area-required` means the
+the members of its Group (`groupId`), while it is their Target Unit, may ask; anyone else, or an unknown Evaluation, gets 403 `access-denied`. 409 `area-required` means the
 saved place cannot exist. App: `FirestoreUnitEvaluationRepository.commute`. There is no route map for an Evaluation.
 
 ## computeMatchScores — implemented local fixture interface, FR3.2

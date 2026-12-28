@@ -49,7 +49,7 @@ async function run() {
 
   const group = 'groups/' + id;
   const evaluation = 'unitEvaluations/' + id;
-  const members = {createdByUid: a.uid, memberUids: [a.uid, b.uid, remaining.uid]};
+  const members = {createdByUid: a.uid, memberUids: [a.uid, b.uid, remaining.uid], targetEvalId: id};
   const admin = client('owner');
   await expect(a.db.set(group, members), 403, 'client cannot create a Group');
   await expect(admin.set(group, members), 200, 'server creates Group membership fixture');

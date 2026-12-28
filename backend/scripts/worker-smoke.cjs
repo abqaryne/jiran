@@ -111,7 +111,7 @@ async function check(runtime) {
     seed('unitEvaluations/w-own-eval', {createdByUid: viewer.uid, lat: 3.11297, lng: 101.66673}),
     seed('unitEvaluations/w-other-eval', {createdByUid: other.uid, groupId: 'w-other-group', lat: 3.11297, lng: 101.66673}),
     seed('unitEvaluations/w-unverified-eval', {createdByUid: unverified.uid, lat: 3.11297, lng: 101.66673}),
-    seed('groups/w-other-group', {memberUids: {arrayValue: {values: [field(other.uid)]}}}),
+    seed('groups/w-other-group', {targetEvalId: 'w-other-eval', memberUids: {arrayValue: {values: [field(other.uid)]}}}),
     seed('households/w-area-home', household({areaId: 'w-area'}, viewer.uid, unverified.uid)),
     seed('households/w-listing-home', household({listingId: 'w-active'}, viewer.uid)),
     seed('households/w-no-place', household({}, viewer.uid)),
@@ -482,7 +482,8 @@ async function checkCleanup(runtime) {
     seed(`groups/${id}-t`, {targetEvalId: `${id}-target`}), seed(`unitEvaluations/${id}`, {expiresAt: stamp(1)}),
     seed(`unitEvaluations/${id}-recent`, {expiresAt: stamp(-1)}), seed(`unitEvaluations/${id}-target`, {expiresAt: stamp(1)}),
     seed(`unitEvaluations/${id}-linked`, {expiresAt: stamp(1), groupId: `${id}-g`}),
-    ...Array.from({length: 26}, (_, i) => seed(`unitEvaluations/${id}-old-${i}`, {expiresAt: stamp(2), groupId: `${id}-g`}))]);
+    ...Array.from({length: 26}, (_, i) => seed(`unitEvaluations/${id}-old-${i}`, {expiresAt: stamp(2)})),
+    ...Array.from({length: 26}, (_, i) => seed(`groups/${id}-old-${i}`, {targetEvalId: `${id}-old-${i}`}))]);
   let runs = 0;
   while (runs < 6 && await exists(`households/${id}`)) {
     if (runtime) {
@@ -492,8 +493,8 @@ async function checkCleanup(runtime) {
     runs++;
   }
   assert.ok(runs > 1, 'More than one run was needed');
-  for (const path of [`contractChecks/${id}`, `unitEvaluations/${id}`, `households/${id}`, `chores/${id}`, `expenses/${id}-0`, `expenses/${id}-24`]) assert.equal(await exists(path), false, path);
-  for (const path of [`contractChecks/${id}-recent`, `unitEvaluations/${id}-recent`, `unitEvaluations/${id}-target`, `unitEvaluations/${id}-linked`,
+  for (const path of [`contractChecks/${id}`, `unitEvaluations/${id}`, `unitEvaluations/${id}-linked`, `households/${id}`, `chores/${id}`, `expenses/${id}-0`, `expenses/${id}-24`]) assert.equal(await exists(path), false, path);
+  for (const path of [`contractChecks/${id}-recent`, `unitEvaluations/${id}-recent`, `unitEvaluations/${id}-target`,
     `unitEvaluations/${id}-old-25`, `households/${id}-recent`, `chores/${id}-recent`]) assert.equal(await exists(path), true, path);
   if (!runtime) await checkEvaluationRace(exists);
   if (!runtime) await checkChatCleanup(exists); // The clock of the bundled Worker cannot be moved.
