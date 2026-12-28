@@ -11,10 +11,11 @@ import java.util.List;
 public interface GroupRepository {
     /**
      * CHANGED: somebody else changed the Group first, so the student must look again. STUDENT_IN_GROUP: the person who
-     * asked to join is in another Group by now.
+     * asked to join is in another Group by now. IN_HOUSEHOLD: a member still belongs to an active Household.
      */
     enum Problem {
-        AUTH, NETWORK, UNAVAILABLE, WRONG_CODE, EXPIRED_CODE, FULL, ALREADY_IN_GROUP, STUDENT_IN_GROUP, CHANGED, LIMIT
+        AUTH, NETWORK, UNAVAILABLE, WRONG_CODE, EXPIRED_CODE, FULL, ALREADY_IN_GROUP, STUDENT_IN_GROUP, IN_HOUSEHOLD, CHANGED,
+        LIMIT
     }
 
     /** Everything the Group screens show. {@code group} is null when the student has none. */
@@ -53,6 +54,8 @@ public interface GroupRepository {
     void invite(String uid, Callback<Loaded> callback);
     void answer(String uid, boolean accept, Callback<Loaded> callback);
     void leave(Callback<Loaded> callback);
+    /** Turns a confirmed Group into a Household with the same members and prices. The Group then ends for everyone. */
+    void startHousehold(Callback<Loaded> callback);
     /** Saves a change made with GroupRules: the split, an answer, the Target Unit, the checklist or the signer. */
     void save(RentGroup group, Callback<Loaded> callback);
     /** Whole Units posted on Jiran that a Group can choose. */
@@ -69,6 +72,7 @@ public interface GroupRepository {
         @Override public void invite(String uid, Callback<Loaded> callback) { load(callback); }
         @Override public void answer(String uid, boolean accept, Callback<Loaded> callback) { load(callback); }
         @Override public void leave(Callback<Loaded> callback) { load(callback); }
+        @Override public void startHousehold(Callback<Loaded> callback) { load(callback); }
         @Override public void save(RentGroup group, Callback<Loaded> callback) { load(callback); }
         @Override public void units(Callback<List<TargetUnit>> callback) { callback.failure(Problem.UNAVAILABLE); }
     }

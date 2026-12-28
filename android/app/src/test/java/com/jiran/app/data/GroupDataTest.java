@@ -204,6 +204,8 @@ public final class GroupDataTest {
         assertEquals(GroupRepository.Problem.ALREADY_IN_GROUP,
                 GroupData.problem(WorkerApi.Problem.CONFLICT, "already-in-group"));
         assertEquals(GroupRepository.Problem.LIMIT, GroupData.problem(WorkerApi.Problem.LIMIT, "too-many-requests"));
+        assertEquals(GroupRepository.Problem.IN_HOUSEHOLD, GroupData.problem(WorkerApi.Problem.CONFLICT, "already-exists"));
+        assertEquals(GroupRepository.Problem.CHANGED, GroupData.problem(WorkerApi.Problem.CONFLICT, "failed-precondition"));
         assertEquals(GroupRepository.Problem.UNAVAILABLE, GroupData.problem(WorkerApi.Problem.NOT_CONFIGURED, ""));
         assertEquals(GroupRepository.Problem.NETWORK, GroupData.problem(WorkerApi.Problem.UNAVAILABLE, "service-unavailable"));
     }

@@ -4,6 +4,7 @@ const {createAdminTokens} = require('./admin-token');
 const {createTokenVerifier, readEmulatorToken, AuthError} = require('./firebase-token');
 const {
   LifecycleError,
+  createHouseholdFromGroup,
   redeemInviteCode,
   leaveHousehold,
   createOrJoinHouseholdFromMoveIn,
@@ -18,6 +19,7 @@ const {
 
 const JOIN_PATH = '/households/join';
 const FROM_MOVE_IN_PATH = '/households/from-move-in';
+const FROM_GROUP_PATH = '/households/from-group';
 const LEAVE_PATH = /^\/households\/([A-Za-z0-9_-]{1,128})\/leave$/;
 const RENEW_PATH = /^\/households\/([A-Za-z0-9_-]{1,128})\/invite-code$/;
 const STATUS_BY_CODE = {
@@ -34,6 +36,7 @@ const STATUS_BY_CODE = {
 function matches(pathname) {
   return pathname === JOIN_PATH
     || pathname === FROM_MOVE_IN_PATH
+    || pathname === FROM_GROUP_PATH
     || LEAVE_PATH.test(pathname)
     || RENEW_PATH.test(pathname);
 }
@@ -75,6 +78,23 @@ function mapHousehold(doc) {
     closedAt: tsVal(f.closedAt),
     createdAt: tsVal(f.createdAt),
     updatedAt: tsVal(f.updatedAt),
+    updateTime: doc.updateTime || null,
+  };
+}
+
+function mapGroup(doc) {
+  const f = doc.fields || {};
+  return {
+    status: str(f.status),
+    name: str(f.name),
+    createdByUid: str(f.createdByUid),
+    memberUids: arrStr(f.memberUids),
+    acceptedBy: arrStr(f.acceptedBy),
+    checklist: {signerUid: str(f.checklist?.mapValue?.fields?.signerUid)},
+    roomSplit: (f.roomSplit?.arrayValue?.values || []).map(item => {
+      const entry = item?.mapValue?.fields || {};
+      return {memberUid: str(entry.memberUid), priceSen: entry.priceSen ? intVal(entry.priceSen) : null};
+    }),
     updateTime: doc.updateTime || null,
   };
 }
@@ -135,6 +155,36 @@ function createFirestoreStore({root, base, adminToken, env, fetchImpl = globalTh
     return (Array.isArray(rows) ? rows : []).filter(r => r.document).map(r => r.document);
   }
 
+  /** The new Household and the pointer of every member, for one atomic commit. */
+  function newHousehold(household, now) {
+    const fields = {
+      householdId: toFsValue(household.householdId),
+      memberUids: toFsValue(household.memberUids),
+      hostUid: toFsValue(household.hostUid),
+      inviteCode: toFsValue(household.inviteCode),
+      inviteCodeCreatedAt: toFsValue(household.inviteCodeCreatedAt || now),
+      rules: toFsValue([]),
+      status: toFsValue('active'),
+      createdAt: toFsValue(now),
+      updatedAt: toFsValue(now),
+    };
+    for (const field of ['name', 'areaId', 'listingId', 'roomPrices']) {
+      if (household[field]) fields[field] = toFsValue(household[field]);
+    }
+    return [
+      {
+        update: {name: docName('households', household.householdId), fields},
+        currentDocument: {exists: false},
+      },
+      ...household.memberUids.map(uid => ({
+        update: {
+          name: docName('users', uid, 'private', 'membership'),
+          fields: {householdId: toFsValue(household.householdId), updatedAt: toFsValue(now)},
+        },
+      })),
+    ];
+  }
+
   const filter = (fieldPath, op, value) => ({fieldFilter: {field: {fieldPath}, op, value}});
 
   return {
@@ -166,6 +216,23 @@ function createFirestoreStore({root, base, adminToken, env, fetchImpl = globalTh
     async getHousehold(householdId) {
       const doc = await request(docUrl('households', householdId));
       return mapHousehold(doc);
+    },
+
+    /** The Group with the name and area of its Target Unit. A missing target only leaves those two empty. */
+    async getGroup(groupId) {
+      const doc = await request(docUrl('groups', groupId));
+      if (!doc?.fields) return null;
+      const listingId = str(doc.fields.targetListingId);
+      const evalId = str(doc.fields.targetEvalId);
+      const target = listingId ? await request(docUrl('listings', listingId))
+        : evalId ? await request(docUrl('unitEvaluations', evalId)) : null;
+      // A member can name any Evaluation as the target, so only one that its owner opened to this Group counts.
+      const unit = listingId || str(target?.fields?.groupId) === groupId ? target?.fields : null;
+      return {
+        ...mapGroup(doc),
+        targetName: str(unit?.buildingName)?.trim().slice(0, 100) || null,
+        areaId: str(unit?.areaId),
+      };
     },
 
     async getRoom(roomId) {
@@ -212,33 +279,7 @@ function createFirestoreStore({root, base, adminToken, env, fetchImpl = globalTh
     },
 
     async commitCreateHousehold({household, expectedListingUpdateTime, now}) {
-      const fields = {
-        householdId: toFsValue(household.householdId),
-        memberUids: toFsValue(household.memberUids),
-        hostUid: toFsValue(household.hostUid),
-        inviteCode: toFsValue(household.inviteCode),
-        inviteCodeCreatedAt: toFsValue(household.inviteCodeCreatedAt || now),
-        rules: toFsValue([]),
-        status: toFsValue('active'),
-        createdAt: toFsValue(now),
-        updatedAt: toFsValue(now),
-      };
-      if (household.name) fields.name = toFsValue(household.name);
-      if (household.areaId) fields.areaId = toFsValue(household.areaId);
-      if (household.listingId) fields.listingId = toFsValue(household.listingId);
-
-      const writes = [
-        {
-          update: {name: docName('households', household.householdId), fields},
-          currentDocument: {exists: false},
-        },
-        ...household.memberUids.map(uid => ({
-          update: {
-            name: docName('users', uid, 'private', 'membership'),
-            fields: {householdId: toFsValue(household.householdId), updatedAt: toFsValue(now)},
-          },
-        })),
-      ];
+      const writes = newHousehold(household, now);
       if (household.listingId) {
         writes.push({
           update: {
@@ -250,6 +291,21 @@ function createFirestoreStore({root, base, adminToken, env, fetchImpl = globalTh
         });
       }
       await request(`${base}:commit`, {writes});
+    },
+
+    async commitGroupToHousehold({groupId, household, expectedGroupUpdateTime, now}) {
+      if (!expectedGroupUpdateTime) throw new LifecycleError('failed-precondition', 'Group version is unknown');
+      await request(`${base}:commit`, {writes: [
+        ...newHousehold(household, now),
+        {
+          update: {
+            name: docName('groups', groupId),
+            fields: {status: toFsValue('dissolved'), updatedAt: toFsValue(now)},
+          },
+          updateMask: {fieldPaths: ['status', 'updatedAt']},
+          currentDocument: {updateTime: expectedGroupUpdateTime},
+        },
+      ]});
     },
 
     async commitJoinHousehold({householdId, callerUid, memberUids, expectedUpdateTime, now}) {
@@ -458,6 +514,16 @@ function createHouseholdApi({
           return json(result, 200);
         }
 
+        if (pathname === FROM_GROUP_PATH) {
+          const result = await createHouseholdFromGroup(store, {
+            groupId: body?.groupId,
+            callerUid: uid,
+            now: now(),
+            cryptoApi,
+          });
+          return json(result, 200);
+        }
+
         const leaveMatch = LEAVE_PATH.exec(pathname);
         if (leaveMatch) {
           const result = await leaveHousehold(store, {
@@ -497,6 +563,7 @@ function createHouseholdApi({
 module.exports = {
   JOIN_PATH,
   FROM_MOVE_IN_PATH,
+  FROM_GROUP_PATH,
   LEAVE_PATH,
   RENEW_PATH,
   matches,

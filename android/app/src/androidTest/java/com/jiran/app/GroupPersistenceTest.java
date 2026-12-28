@@ -18,6 +18,7 @@ import com.jiran.app.data.FirestoreUnitEvaluationRepository;
 import com.jiran.app.data.GroupRepository;
 import com.jiran.app.data.GroupRepository.Callback;
 import com.jiran.app.data.GroupRepository.Loaded;
+import com.jiran.app.data.Household;
 import com.jiran.app.data.UnitEvaluationRepository;
 import com.jiran.app.domain.group.GroupRules;
 import com.jiran.app.domain.group.RentGroup;
@@ -119,6 +120,7 @@ public final class GroupPersistenceTest {
         signIn(BEN);
         assertNull("A Group of one dissolves", this.<Loaded>call(ben::load).group);
         anEvaluationOpensForTheGroupThatChoosesIt(amy, ben);
+        theGroupBecomesAHousehold(amy, ben);
         FirebaseAuth.getInstance().signOut();
         assertEquals("AUTH", failure(new FirestoreGroupRepository()::load));
     }
@@ -153,6 +155,39 @@ public final class GroupPersistenceTest {
         assertNotNull(chosenGroup(id));
         this.<Loaded>call(amy::leave);
         assertNull(chosenGroup(id));
+    }
+
+    /** E7.2: the same members and prices, without typing anything again. */
+    private void theGroupBecomesAHousehold(GroupRepository amy, GroupRepository ben) throws Exception {
+        signIn(AMY);
+        RentGroup empty = this.<Loaded>call(back -> amy.create("", 2, back)).group;
+        TargetUnit listing = this.<List<TargetUnit>>call(amy::units).get(0);
+        String code = this.<Loaded>call(back -> amy.save(GroupRules.target(empty, listing), back)).group.inviteCode;
+        signIn(BEN);
+        this.<Loaded>call(back -> ben.requestToJoin(code, back));
+        signIn(AMY);
+        this.<Loaded>call(amy::load);
+        RentGroup both = this.<Loaded>call(back -> amy.answer(BEN, true, back)).group;
+        assertEquals("CHANGED", failure(amy::startHousehold));
+        this.<Loaded>call(back -> amy.save(GroupRules.status(GroupRules.accept(both, AMY), AMY, MemberStatus.IN, ""), back));
+        signIn(BEN);
+        RentGroup seen = this.<Loaded>call(ben::load).group;
+        RentGroup ready = this.<Loaded>call(back -> ben.save(
+                GroupRules.status(GroupRules.accept(seen, BEN), BEN, MemberStatus.IN, ""), back)).group;
+        RentGroup confirmed = this.<Loaded>call(back -> ben.save(GroupRules.confirm(ready, AMY), back)).group;
+        assertNull(this.<Loaded>call(ben::startHousehold).group);
+        for (String uid : new String[] {AMY, BEN}) {
+            signIn(uid);
+            String id = Tasks.await(FirebaseFirestore.getInstance().document("users/" + uid + "/private/membership")
+                    .get(Source.SERVER), 30, TimeUnit.SECONDS).getString("householdId");
+            Household household = Tasks.await(FirebaseFirestore.getInstance().document("households/" + id)
+                    .get(Source.SERVER), 30, TimeUnit.SECONDS).toObject(Household.class);
+            assertEquals(AMY, household.hostUid);
+            assertEquals("Fictional group-unit", household.name);
+            assertNull("The Listing stays with its Host", household.listingId);
+            assertEquals(2, household.memberUids.size());
+            assertEquals(Long.valueOf(confirmed.member(uid).priceSen), household.roomPrices.get(uid));
+        }
     }
 
     private static String chosenGroup(String evaluationId) throws Exception {

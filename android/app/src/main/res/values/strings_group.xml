@@ -83,6 +83,10 @@
     <string name="group_before_sign_detail">Your status, checklist and who signs</string>
     <string name="group_confirmed_body">The group is confirmed and %1$s signs. Sign the tenancy outside Jiran.</string>
     <string name="group_confirmed_you">The group is confirmed and you sign. Sign the tenancy outside Jiran.</string>
+    <string name="group_start">Start household</string>
+    <string name="group_start_title">Has the tenancy started?</string>
+    <string name="group_start_body">Everyone in this group moves to a new household in the Unit tab, with the same room prices. The group then closes. You cannot undo this.</string>
+    <string name="group_in_household">Someone in the group already belongs to a household. They must move out of it first.</string>
     <string name="group_change_max">Change maximum members</string>
     <plurals name="group_people">
         <item quantity="one">%d person</item>

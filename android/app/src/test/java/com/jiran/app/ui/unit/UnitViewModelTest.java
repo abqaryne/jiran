@@ -370,6 +370,22 @@ public class UnitViewModelTest {
     }
 
     @Test
+    public void agreedGroupPricesFillTheRoomPriceSplitForCurrentMembersOnly() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2");
+        Map<String, Long> agreed = new java.util.HashMap<>();
+        agreed.put("u1", 90000L);
+        agreed.put("u2", 60000L);
+        agreed.put("moved_out", 50000L);
+        source.household.roomPrices = agreed;
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        assertEquals(Arrays.asList("u1", "u2"), new java.util.ArrayList<>(model.roomPricesByUid().keySet()));
+        assertEquals(Long.valueOf(90000L), model.roomPricesByUid().get("u1"));
+        assertNull(model.addExpense("January rent", 150000L, "u1", model.expenseParticipants(),
+                UnitViewModel.SplitMode.ROOM_PRICE, model.roomPricesByUid(), null));
+    }
+
+    @Test
     public void roomPriceSplitAndNonAccountOccupantsWork() {
         FakeUnitDataSource source = activeHouseholdSource("u1", "u2");
         source.household.listingId = "lst1";

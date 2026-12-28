@@ -723,7 +723,7 @@ service cloud.firestore {
       return d.keys().hasAll(['householdId', 'memberUids', 'hostUid', 'inviteCode', 'rules',
           'status', 'createdAt', 'updatedAt'])
         && d.keys().hasOnly(['householdId', 'memberUids', 'hostUid', 'name', 'areaId', 'listingId',
-          'inviteCode', 'inviteCodeCreatedAt', 'rules', 'status', 'closedAt', 'createdAt', 'updatedAt'])
+          'roomPrices', 'inviteCode', 'inviteCodeCreatedAt', 'rules', 'status', 'closedAt', 'createdAt', 'updatedAt'])
         && d.householdId == id && (d.hostUid == null || d.hostUid in d.memberUids)
         && (!('inviteCodeCreatedAt' in d) || d.inviteCodeCreatedAt is timestamp)
         && d.memberUids is list && d.memberUids.size() >= 1 && d.memberUids.size() <= 8
@@ -746,6 +746,8 @@ service cloud.firestore {
         && request.resource.data.status == 'active' && request.resource.data.rules == []
         && request.resource.data.createdAt == request.time
         && 'name' in request.resource.data && !('listingId' in request.resource.data)
+        // The agreed prices of a Group: only the server writes them.
+        && !('roomPrices' in request.resource.data)
         && availableMembership(request.auth.uid)
         && getAfter(userMembershipPath(request.auth.uid)).data.householdId == householdId
         && getAfter(userMembershipPath(request.auth.uid)).data.updatedAt == request.time;

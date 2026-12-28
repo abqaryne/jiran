@@ -109,6 +109,9 @@ public final class SampleGroupRepository implements GroupRepository {
         load(callback);
     }
 
+    /** The sample Unit tab already shows a Household. */
+    @Override public void startHousehold(Callback<Loaded> callback) { leave(callback); }
+
     @Override public void save(RentGroup next, Callback<Loaded> callback) {
         group = next.copy();
         Member me = group.member(ME);

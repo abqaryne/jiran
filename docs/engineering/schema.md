@@ -442,6 +442,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `name` | string | No | Member | Unit name typed by the creator when the Household is created directly (up to 100 characters). `FR5.1` `[PROPOSED]`, 11 Nov 2026 |
 | `areaId` | string | No | Member | Optional area, only for the commute to the faculty in the Unit tab. `FR5.1` `[PROPOSED]`, 11 Nov 2026 |
 | `listingId` | string | No | Member | Associated listing ID (if converted from a Jiran listing). `PRD Section 8` |
+| `roomPrices` | map<uid, number> | No | Server | Accepted Room price in sen per member when a Group became this Household; the default for the "Room price" split. Immutable to clients. `FR5.1`, `E7.2` `[PROPOSED]` |
 | `inviteCode` | string | Yes | Solo creator / Server | Six uppercase letters/digits generated securely. Immutable to clients. Initial validity is 7 days from `inviteCodeCreatedAt` (or `createdAt`); redemption/renewal are server-only. |
 | `inviteCodeCreatedAt` | timestamp | No | Server | Server timestamp when the current `inviteCode` was generated or renewed (7-day TTL). Immutable to clients. `FR5.1`, `E7.2` |
 | `rules` | array<map> | Yes | Server until FR5.3 | `[{ text: string, acceptedBy: array<string> }]`. Solo create initializes `[]`. Future editing must reset acceptance; client mutation currently denied. `FR5.3`, `E7.2` |

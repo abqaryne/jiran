@@ -103,6 +103,14 @@ public final class UnitViewModel extends ViewModel {
     /** Maps participant UIDs (account holders and non-account occupants) to their Room price in sen. */
     public Map<String, Long> roomPricesByUid() {
         Map<String, Long> prices = new LinkedHashMap<>();
+        if (household != null && household.roomPrices != null && household.memberUids != null) {
+            for (String uid : household.memberUids) {
+                Long agreed = household.roomPrices.get(uid);
+                if (agreed != null && agreed > 0) {
+                    prices.put(uid, agreed);
+                }
+            }
+        }
         Map<String, String> occupantUidsByRoomId = anonymousOccupantUidsByRoomId();
         for (RoomAllocation room : listingRooms) {
             if (!room.occupied || room.priceSen <= 0) {

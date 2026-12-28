@@ -2150,3 +2150,18 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary chose to fix the limit in #121 now instead of in a later PR. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** an expense with 1 member and 7 anonymous occupants is close to the limit of 1,000 expressions, so new checks in the expense Rules must be measured first.
+
+## 2026-12-28 · E7.2 A confirmed Group starts its Household
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** build what the app promises after "Confirm group": the Group becomes a Household with the same members and prices.
+- **Prompts (exact):**
+  > beneran yakin kamu udh gaada lagi
+
+  > ya tolong kerjain
+- **Output used:** `POST /households/from-group` in `household-api.js` and `household-lifecycle.js`, the field `roomPrices` in the Security Rules and the schema, "Start household" in `GroupFragment`, `UnitViewModel.roomPricesByUid`, tests, the API contract and the E7.2 task file.
+- **How it was tested or checked:** `npm test` passed (1,153). On the local emulators `group-smoke.cjs` (two members press at once, a stranger, a direct write of the prices) and `emulator-smoke.cjs` passed (E7.2: 82 allowed, 163 denied). `GroupPersistenceTest` passed on the Pixel 9 emulator, from two students to one Household. Its first runs failed on a missing server address in the build and on one wrong step in the new test; both were corrected. `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed. Not verified: a physical phone, the live server, the look of the new button.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the button is not in Figma. AI choices to confirm: any member may start the Household, and the target Listing is not linked to it. The Rules must be deployed before the Worker.

@@ -48,6 +48,9 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
   const listingCreate = solo(h, a);
   listingCreate[0].update.fields.listingId = {stringValue: 'unowned-listing'};
   await no(A.commit(listingCreate), 'client Group/Listing conversion denied');
+  const pricedCreate = solo(h, a);
+  pricedCreate[0].update.fields.roomPrices = encodeFields({x: {[a]: 100}}).x;
+  await no(A.commit(pricedCreate), 'client writes agreed Group prices');
   const twoMembers = solo(h, a);
   twoMembers[0].update.fields.memberUids = encodeFields({x: [a, b]}).x;
   await no(A.commit(twoMembers), 'client adds another member at creation');

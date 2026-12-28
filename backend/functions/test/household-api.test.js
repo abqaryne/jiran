@@ -294,3 +294,74 @@ test('POST /households/{id}/invite-code renews invite code', async () => {
   expect(payload.householdId).toBe('h1');
   expect(payload.inviteCode).toMatch(/^[A-Z0-9]{6}$/);
 });
+
+describe('POST /households/from-group', () => {
+  const text = stringValue => ({stringValue});
+  const texts = (...values) => ({arrayValue: {values: values.map(text)}});
+  const price = (uid, sen) => ({mapValue: {fields: {memberUid: text(uid), roomType: text('master'), priceSen: {integerValue: String(sen)}}}});
+  const group = extra => ({status: text('confirmed'), createdByUid: text('u1'), memberUids: texts('u1', 'u2'), acceptedBy: texts('u1', 'u2'),
+    checklist: {mapValue: {fields: {signerUid: text('u2')}}}, roomSplit: {arrayValue: {values: [price('u1', 90000), price('u2', 60000)]}},
+    targetEvalId: text('e1'), ...extra});
+  const run = async (documents, {uid = 'u1', body = {groupId: 'g1'}, commit = 200} = {}) => {
+    const commits = [];
+    const fetchImpl = jest.fn(async (url, init = {}) => {
+      if (url.endsWith(':commit')) {
+        commits.push(JSON.parse(init.body));
+        return jsonResponse(commit === 200 ? {} : {error: {status: 'FAILED_PRECONDITION'}}, commit);
+      }
+      const fields = documents[url.split('/documents/')[1]];
+      return fields ? jsonResponse({fields, updateTime: '2026-12-25T10:00:00Z'}) : new Response('', {status: 404});
+    });
+    const response = await createHouseholdApi({fetchImpl, now: () => now}).fetch(new Request('http://127.0.0.1:8787/households/from-group',
+      {method: 'POST', headers: {authorization: emulatorToken(uid), 'content-type': 'application/json'}, body: JSON.stringify(body)}), localEnv);
+    return {status: response.status, answer: await response.json(), commits};
+  };
+  const evaluation = extra => ({buildingName: text('Fictional Heights'), areaId: text('pantai_dalam'), createdByUid: text('u1'), ...extra});
+
+  test('one commit makes the Household, moves every member and ends the Group', async () => {
+    const {status, answer, commits} = await run({'groups/g1': group(), 'unitEvaluations/e1': evaluation({groupId: text('g1')})});
+    expect(status).toBe(200);
+    expect(answer).toMatchObject({hostUid: 'u2', memberUids: ['u1', 'u2']});
+    expect(commits).toHaveLength(1);
+    const [household, first, second, ended] = commits[0].writes;
+    expect(household.currentDocument).toEqual({exists: false});
+    expect(household.update.fields).toMatchObject({name: text('Fictional Heights'), areaId: text('pantai_dalam'),
+      roomPrices: {mapValue: {fields: {u1: {integerValue: '90000'}, u2: {integerValue: '60000'}}}}});
+    expect(household.update.fields).not.toHaveProperty('listingId');
+    expect([first, second].map(write => write.update.name.split('/documents/')[1]))
+      .toEqual(['users/u1/private/membership', 'users/u2/private/membership']);
+    expect(ended).toMatchObject({update: {fields: {status: text('dissolved')}}, currentDocument: {updateTime: '2026-12-25T10:00:00Z'}});
+    expect(ended.update.name).toMatch(/\/groups\/g1$/);
+  });
+
+  test('a target Listing gives name and area only; the Listing itself is not written', async () => {
+    const {commits} = await run({'groups/g1': group({targetEvalId: {nullValue: null}, targetListingId: text('l1')}),
+      'listings/l1': {buildingName: text('Fictional Court'), areaId: text('kerinchi'), ownerUid: text('host')}});
+    expect(commits[0].writes[0].update.fields).toMatchObject({name: text('Fictional Court'), areaId: text('kerinchi')});
+    expect(JSON.stringify(commits)).not.toMatch(/listings|listingId/);
+  });
+
+  test('an Evaluation that its owner did not open to this Group gives nothing away', async () => {
+    const {commits} = await run({'groups/g1': group(), 'unitEvaluations/e1': evaluation({createdByUid: text('stranger')})});
+    expect(JSON.stringify(commits)).not.toMatch(/Fictional Heights|pantai_dalam/);
+    expect(commits[0].writes[0].update.fields.name).toEqual(text('My Unit'));
+  });
+
+  test.each([
+    ['an unknown Group', {}, {}, 404, 'not-found'],
+    ['a stranger', {'groups/g1': group()}, {uid: 'u9'}, 403, 'permission-denied'],
+    ['a Group that is still forming', {'groups/g1': group({status: text('forming')})}, {}, 409, 'failed-precondition'],
+    ['a member who lives in another Household', {'groups/g1': group(), 'users/u2/private/membership': {householdId: text('h9')},
+      'households/h9': {status: text('active'), memberUids: texts('u2')}}, {}, 409, 'already-exists'],
+    ['a path as ID', {}, {body: {groupId: '../users/u1'}}, 400, 'invalid-argument'],
+    ['no ID', {}, {body: {}}, 400, 'invalid-argument'],
+  ])('%s is refused without a write', async (label, documents, options, status, error) => {
+    const result = await run(documents, options);
+    expect(result).toMatchObject({status, answer: {error}});
+    expect(result.commits).toHaveLength(0);
+  });
+
+  test('a Group that changed in the meantime is refused', async () => {
+    expect(await run({'groups/g1': group()}, {commit: 400})).toMatchObject({status: 409, answer: {error: 'failed-precondition'}});
+  });
+});

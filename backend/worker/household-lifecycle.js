@@ -76,6 +76,14 @@ function computeNetBalanceSen(expenses, targetUid) {
   return result;
 }
 
+/** Room price in sen per member, or null unless every member has exactly one valid price. */
+function agreedPrices(split, members) {
+  const entries = (Array.isArray(split) ? split : []).filter(entry => members.includes(entry.memberUid)
+    && Number.isSafeInteger(entry.priceSen) && entry.priceSen >= 0);
+  const prices = Object.fromEntries(entries.map(entry => [entry.memberUid, entry.priceSen]));
+  return entries.length === members.length && Object.keys(prices).length === members.length ? prices : null;
+}
+
 /**
  * Atomically converts a confirmed Group (2..8 members, all accepted) into an active Household
  * and updates every member's {@code users/{uid}/private/membership} pointer.
@@ -84,6 +92,7 @@ async function createHouseholdFromGroup(store, {groupId, callerUid, now = new Da
   assertUid(groupId);
   assertUid(callerUid);
   assertDate(now);
+  if (!await store.checkRateLimit(callerUid)) fail('resource-exhausted', 'Too many attempts');
 
   const group = await store.getGroup(groupId);
   if (!group) fail('not-found', 'Group not found');
@@ -102,7 +111,7 @@ async function createHouseholdFromGroup(store, {groupId, callerUid, now = new Da
     assertUid(uid);
     const available = await store.isMembershipAvailable(uid);
     if (!available) {
-      fail('failed-precondition', 'One or more Group members already belong to an active Household');
+      fail('already-exists', 'One or more Group members already belong to an active Household');
     }
   }
 
@@ -116,9 +125,11 @@ async function createHouseholdFromGroup(store, {groupId, callerUid, now = new Da
     householdId: store.newHouseholdId(),
     memberUids: members,
     hostUid,
-    name: group.name || null,
+    name: group.name || group.targetName || 'My Unit',
     areaId: group.areaId || null,
-    listingId: group.targetListingId || null,
+    // Never the target Listing: its Host has not accepted this Group, so the Group may not claim the Listing.
+    listingId: null,
+    roomPrices: agreedPrices(group.roomSplit, members),
     inviteCode,
     inviteCodeCreatedAt: now,
     rules: [],
