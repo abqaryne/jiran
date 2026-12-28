@@ -1012,3 +1012,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review (core logic). Not deployed, so the time on Cloudflare is not verified. The first plan of a fresh process is still slow on the development PC (20 ms or more).
+
+## 2026-12-28 · From survey ranking to Match weights · E6.2, FR3.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Prepare the calculation that turns survey question F2 into the seven Match weights (assumption #9).
+- **Prompts (exact):**
+  > CONTINUE MAKE SURE TO FINISH EVERYTHING I CAN FOR MY PART, BUT /PLAN first
+
+  The AI wrote a plan for all of Aaron's open work; Aaron approved it. This entry is one step of it.
+- **Output used:** `backend/scripts/match-weights.cjs`, `backend/functions/test/match-weights.test.js`, E6.2, assumption #9, the E6.2 row of `TASK.md`. Branch `feature/e6.2-survey-weights`.
+- **How it was tested or checked:** The test failed first (no script), then 12 of 12 passed; full `npm test` passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** The points method (5 for first place down to 1 for fifth) is an AI proposal that Aaron and Aly have not approved. No survey answers were available, so `synthetic-v1` is unchanged.
