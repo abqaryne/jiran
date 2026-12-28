@@ -1176,3 +1176,27 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Which plan Aaron's account has was not looked up. The messaging permission in Google Cloud and the test image in Cloudinary still need Aaron.
+
+## 2026-12-28 · Survey limits and Aly's approval of the weights · E6.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Add the limitation Aly asked for and record that Aly approved the method.
+- **Prompts (exact):**
+  > Hi Aaron and Ary! I've reviewed PR #134 and verified the calculation against our 38 anonymized survey responses. The weights match, add up to 100%, and all 35 relevant tests passed.
+  >
+  > I'm happy with counting each selection once and keeping the previous weights for noise, cooking and pets.
+  >
+  > One small note for the documentation, only 22 of 38 respondents selected exactly three options, so we should mention that limitation.
+  >
+  > As for gender, I suggest keeping it outside the compatibility score for now and considering it separately as an optional preference.
+  >
+  > I'm happy to approve #134 from the survey and QA side. We'll also continue collecting real Grab prices to validate the current estimates. Thanks!
+  >
+  > (message from Aly, pasted by Aaron)
+
+- **Output used:** E6.2, assumption #9. Commit on `feature/e6.2-survey-frequency`, merged into the two branches after it.
+- **How it was tested or checked:** Documents only. The counts (22 exactly three, 4 two, 12 more) were recounted from the 38 answers earlier the same day.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Aaron's own approval comes with the PR.
