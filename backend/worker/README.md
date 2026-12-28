@@ -4,6 +4,7 @@ One Worker serves every route; `index.mjs` sends each path to its file.
 
 | Routes | File | Contract |
 |---|---|---|
+| `/search-request` | `search.js` (with `firebase-token.js`) | [E3.5](#e35-plain-language-search-route) |
 | `/commute`, `/commute/cards`, `/commute/unit`, `/commute/unit/transit-route`, `/commute/evaluation`, `/transit-route` | `commute.js` | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/connections` | `connections.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/groups` | `groups.js` (with `firebase-token.js`, `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
@@ -14,8 +15,9 @@ One Worker serves every route; `index.mjs` sends each path to its file.
 | `/listings/{id}/publish` | `publish.js` (with `admin-token.js`) | [api-contracts.md](../../docs/engineering/api-contracts.md) |
 | `/listings`, `/listings/{id}/photos` | `listings.js` | below |
 | Hourly chore reminders, no route | `chore-reminders.js` and `admin-token.js` | [E7.5](../../TASKS/E7/E7.5.md) |
-| POST `/households/{id}/rules` | `house-rules.js` | [E7.6 actions and quotas](../../docs/team/aly/e7-6/README.md#integration) |
-| Nightly Cron run, no route | `scheduled.js` (with `chat-cleanup.js`, `draft-photo-cleanup.js`, `household-cleanup.js`, `cloudinary-delete.js`, `admin-token.js`) | [E7.2](../../TASKS/E7/E7.2.md) |
+| `/households/join`, `/households/from-move-in`, `/households/{id}/leave`, `/households/{id}/invite-code` | `household-api.js` (with `household-lifecycle.js`, `admin-token.js`) | [E7.2](../../TASKS/E7/E7.2.md) |
+| `/households/{id}/rules` | `house-rules.js` (with `admin-token.js`) | [E7.6 actions and quotas](../../docs/team/aly/e7-6/README.md#integration) |
+| Nightly Cron run, no route, **paused** | `scheduled.js` (with `chat-cleanup.js`, `draft-photo-cleanup.js`, `household-cleanup.js`, `cloudinary-delete.js`, `admin-token.js`) | [E7.2](../../TASKS/E7/E7.2.md) |
 
 `http.js` holds what they share: sign-in header, reads with the caller's own token, errors.
 
@@ -40,10 +42,46 @@ npx wrangler@4.153.0 secret put FIREBASE_SERVICE_ACCOUNT --env production
 
 Never write a key in a file of this repository, a command line or a log; `secret put` asks for it.
 
+### Checklist for each deployment
+
+1. Ary has merged and says so. Export the exact commit of `main` to an empty folder (`git archive`), so no local change is deployed.
+2. In the export: `npm test` and `npm run check` in `backend/functions`, and CI is green on that commit.
+3. Dry runs: `firebase deploy --only firestore:rules --project jiran-mad --dry-run`, then `npx wrangler@4.153.0 deploy --dry-run --env production`.
+4. If the Rules or indexes changed, deploy them first. Then deploy the Worker. Run the two tools one after the other.
+5. Check: every route answers 401 without a token and never 200 with a fake one; an anonymous Firestore read gets 403.
+6. Write the commit and the Worker version in [E0.2](../../TASKS/E0/E0.2.md) and tell Aly.
+7. If something is wrong: `npx wrangler@4.153.0 rollback --env production` brings back the previous Worker. It does not bring back Rules or data; deploy the Rules of the earlier commit again.
+
+### What was tried live
+
+28 Dec 2026, two temporary test students, commit `4b26f8e` ([evidence](../../docs/team/aly/evidence/2026-12-28/README.md)):
+
+| Result | Routes |
+|---|---|
+| Worked | `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/search-request`, `/connections`, `/notifications`, `/matches/refresh`, `/contract-checks`, `/households/from-move-in`, `/households/{id}/rules`, `/households/{id}/leave` |
+| Failed, fixed in PR #124, not tried again yet | `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit` |
+| `not verified` with a signed-in student | `/commute/unit/transit-route`, `/commute/evaluation`, `/groups`, `/chats/{pairId}/photos`, `/households/join`, `/households/{id}/invite-code`, push messages |
+
+## Turn on the nightly cleanup (needs Gathan's review)
+
+**Paused on purpose: it deletes data for good.** It removes:
+
+| What | When | Code |
+|---|---|---|
+| Contract check results | their `deleteAfter` date has passed (30 days) | `scheduled.js` |
+| Unit evaluations that no Group uses | their `expiresAt` date has passed (90 days) | `scheduled.js` |
+| Chats with their photos | 30 days after the Connection ended | `chat-cleanup.js` |
+| Photos of a draft Listing | the draft is unchanged for 30 days | `draft-photo-cleanup.js` |
+| Closed Households with expenses and chores | six months after closing | `household-cleanup.js` |
+
+- Evidence: `scheduled-cleanup.test.js`, `household-cleanup.test.js` and `backend/scripts/worker-smoke.cjs` on the emulators (passed on 28 Dec 2026). It never ran on `jiran-mad`.
+- Gathan checks: the periods match assumption #8, an active chat or Household is never touched, and an evaluation of a Group is kept.
+- Then change one line in `wrangler.toml` and deploy: `crons = ["0 * * * *", "*/10 18 * * *"]` (02:00 to 02:50 in Kuala Lumpur; `index.mjs` sends every other schedule than the hourly one to the cleanup).
+- After the first night, read the counts in the Worker log. To stop it, take the second entry out and deploy again.
+
 # E2.1 subtask 1: Listing drafts and photos
 
-**Needs human review.** JavaScript Worker for FR2.1/NFR2; prepared locally,
-not deployed. Existing Functions and the feasibility experiment are unchanged.
+**Needs human review.** JavaScript Worker for FR2.1/NFR2, live. Existing Functions and the feasibility experiment are unchanged.
 
 ## Contract
 
@@ -131,13 +169,13 @@ coordinates, never the Unit's precise door location.
 
 ## E3.5: plain-language search route
 
-**Needs human review (Aaron). Not deployed.** `POST /search-request` (`search.js`) turns a typed request into filters.
+**Needs human review (Aaron).** Live. `POST /search-request` (`search.js`) turns a typed request into filters.
 Contract: `docs/engineering/api-contracts.md`. Access table: `TASKS/E3/E3.5.md`.
 
 - This route makes no Firestore call, so nothing else checks the caller. `firebase-token.js` verifies the ID token itself.
   Do not copy the untrusted JWT hint of `listings.js` for a route like this.
 - Unsigned emulator tokens work only in local mode, for `demo-jiran`, on a loopback address.
-- Before live use: review, set the secret `GEMINI_API_KEY` (never in tracked config), and add a limit per student.
+- The secret `GEMINI_API_KEY` is set (never in tracked config) and `AI_LIMITER` allows 5 requests a minute for each student.
 - Try the app without a key or a deploy: `node scripts/search-worker-local.cjs` in `backend/` (fake AI, steps in the file).
 
 References: [Firestore REST authentication](https://firebase.google.com/docs/firestore/use-rest-api)

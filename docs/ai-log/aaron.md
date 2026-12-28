@@ -1042,3 +1042,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** No fare was found for LRT or city bus trips, and no fuel use, toll or e-hailing value. The e-hailing sheet is empty on purpose; people fill it in. Needs human review.
+
+## 2026-12-28 · Server documents match the live server · E0.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Correct documents that still called live routes "not deployed", and write a deployment checklist and the review request for the nightly cleanup.
+- **Prompts (exact):**
+  > CONTINUE MAKE SURE TO FINISH EVERYTHING I CAN FOR MY PART, BUT /PLAN first
+
+  The AI wrote a plan for all of Aaron's open work; Aaron approved it. This entry is one step of it.
+- **Output used:** `docs/engineering/api-contracts.md`, `backend/worker/README.md`, E0.2, E3.5, E8.2, three rows of `TASK.md`, `docs/team/aaron/README.md`, `handoff.md`, the timetable note. No code changed. Branch `feature/e0.2-server-docs`.
+- **How it was tested or checked:** Each route was compared with `backend/worker/index.mjs` and with the saved results of the live run of 28 Dec 2026. The official rail timetable was downloaded again and is unchanged.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. The nightly cleanup stays paused; Gathan has not reviewed it.

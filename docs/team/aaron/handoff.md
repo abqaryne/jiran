@@ -1,5 +1,7 @@
 # Aaron handoff and P0 freeze checklist
 
+**28 December 2026:** this is the checklist of October. The current list is [What is left](README.md#what-is-left-28-december-2026).
+
 **Needs human review.** Prepared27 October2026; this is a checklist for the
 13 December freeze, not a declaration that the freeze or QA has happened.
 The live budget is free-only. No team messages or Trello entries were sent.
