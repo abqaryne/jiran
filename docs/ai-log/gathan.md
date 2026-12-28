@@ -853,3 +853,16 @@ Guardrails:\
 - **What the human changed or rejected:** TODO (Gathan)
 - **What the human understands and can explain:** TODO (Gathan)
 - **Limits:** Emulator validation used `demo-jiran`; no live Firebase, Android device walkthrough, human review, or Aly acceptance was performed. An 8-share create with 1 member + 7 anonymous occupants still exceeds Firestore Rules' 1,000-expression limit; eight-share boundary coverage uses eight Household members, while anonymous create/edit coverage uses 1 member + 3 occupants. Node 22 parity is not verified.
+
+## 2026-12-26 · Implement Group Security Rules · E9.2
+
+- **Human owner:** Gathan
+- **AI tool and model:** GitHub Copilot App, Auto mode; concrete model identifier not recorded.
+- **Task:** Implement E9.2 Group Firestore Security Rules and emulator cases, update task tracking, and present the diff without committing or pushing.
+- **Prompts (exact):**
+  > On a new branch from latest `main`, read `TASKS/E9/E9.2.md` and inspect the existing `backend/firestore.rules` and tests. Implement the Firestore Security Rules for `groups` exactly as specified, add emulator tests covering the allowed and denied cases, and run the relevant checks. Show me the diff before committing or pushing.
+- **Output used:** Updated `backend/firestore.rules`, `backend/scripts/product-rules-smoke.cjs`, `backend/scripts/t21-privacy.cjs`, `TASKS/E9/E9.2.md`, and `TASK.md`; appended this entry. No commit, push, or PR.
+- **How it was tested or checked:** With Android Studio JDK 25 and local `demo-jiran` Auth/Firestore emulators, `npx.cmd --yes firebase-tools@15.34.1 emulators:exec --project demo-jiran --only auth,firestore "node scripts/firestore-rule-check.cjs"` passed. The run reported 846 denied and 324 permitted NFR2 checks, and the E7.2 rules checks passed. `node --check backend/scripts/product-rules-smoke.cjs`, `node --check backend/scripts/t21-privacy.cjs`, and `git diff --check` passed.
+- **What the human changed or rejected:** TODO (Gathan)
+- **What the human understands and can explain:** TODO (Gathan)
+- **Limits:** The Worker route is not deployed or connected to the app; no live Firebase project, device flow, or QA Acceptance check was exercised. Cross-collection one-Group-per-student enforcement and split-total verification remain outside Firestore Rules as documented in E9.2.

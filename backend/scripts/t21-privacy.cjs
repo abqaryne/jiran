@@ -50,10 +50,10 @@ async function run() {
   const group = 'groups/' + id;
   const evaluation = 'unitEvaluations/' + id;
   const members = {createdByUid: a.uid, memberUids: [a.uid, b.uid, remaining.uid]};
-  await expect(a.db.set(group, members), 403, 'creator cannot pre-enrol other members');
-  await expect(a.db.set(group, {createdByUid: a.uid, memberUids: [a.uid]}), 200, 'creator starts alone');
-  await expect(a.db.set(group, members), 200, 'creator adds members');
-  await expect(b.db.set(group, {...members, memberUids: [b.uid]}), 403, 'non-creator cannot change roster');
+  const admin = client('owner');
+  await expect(a.db.set(group, members), 403, 'client cannot create a Group');
+  await expect(admin.set(group, members), 200, 'server creates Group membership fixture');
+  await expect(b.db.set(group, {memberUids: [b.uid]}, ['memberUids']), 403, 'member cannot change roster');
   await expect(b.db.get(group), 200, 'second member reads Group');
   const data = {createdByUid: a.uid, groupId: null, evalId: id, buildingName: 'Fictional Unit'};
   await expect(a.db.set(evaluation, data), 200, 'creator saves private Evaluation');
@@ -67,14 +67,14 @@ async function run() {
     await expect(db.set(group, members), 403, actor + ' Group update');
     await expect(db.set(evaluation, data), 403, actor + ' Evaluation update');
   }
-  await expect(a.db.set(group, {...members, memberUids: [a.uid, remaining.uid]}), 200, 'remove second member');
+  await expect(admin.set(group, {memberUids: [a.uid, remaining.uid]}, ['memberUids']), 200,
+    'server removes second member');
   await expect(b.db.get(group), 403, 'former member loses Group access');
   await expect(b.db.get(evaluation), 403, 'former member loses Evaluation access');
   await expect(a.db.get(evaluation), 200, 'creator retains access');
   await expect(a.db.delete(evaluation), 200, 'creator removes Evaluation');
   // PRD section 8 lists Household access but its NFR2 paragraph says Connection only.
   // Record the disputed case separately from the unambiguous controls.
-  const admin = client('owner');
   const phone = 'users/' + a.uid + '/private/phone';
   const household = 'households/' + id;
   const roster = {householdId: id, memberUids: [a.uid, b.uid], status: 'active'};
