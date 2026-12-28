@@ -93,6 +93,7 @@ async function startWorker() {
       outgoing.end(Buffer.from(await response.arrayBuffer()));
     } catch { outgoing.writeHead(500); outgoing.end(); }
   });
+  server.keepAliveTimeout = 120000; // Node closes idle connections after 5 s, in the middle of a slow run.
   await new Promise((resolve, reject) => server.once('error', reject).listen(8787, '127.0.0.1', resolve));
   return {calls, stop: () => { server.closeAllConnections(); server.close(); }};
 }
