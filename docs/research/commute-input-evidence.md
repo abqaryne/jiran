@@ -86,3 +86,37 @@ confirm physical transfer paths and current fares, and
 collect real observed outcomes. Keep route availability, source freshness, fare
 knowledge and arrival eligibility as separate fields. Assumption#5 remains open
 until the relevant complete journeys and university shuttle evidence are verified.
+
+## Fares checked on 28 Dec 2026
+
+Only values that could be read on the operator's or the government's own page. **Needs human review.**
+
+| Input | What the official page says | Used in the app? |
+|---|---|---|
+| Feeder buses (T789, T815 and the other T routes) | [MyRapid FAQ](https://myrapid.com.my/resources/faqs/): "Feeder buses only cost RM1.00." The [Rapid KL bus page](https://myrapid.com.my/bus-train/rapid-kl/bus/) says for MRT feeder buses: "starts from RM1, depending on routes", without a list by route | Yes, RM1.00 as before, now with a source that was read |
+| Other city buses (750, 751, 770, 772, 780) | The bus page has fares by zone, RM1.00 inside one zone to RM5.00 across eight. It does not say which stops are in which zone | No: the fare of a given trip cannot be worked out |
+| PJ01, PJ02 | No fare found on the page | No |
+| LRT | The [LRT page](https://myrapid.com.my/bus-train/rapid-kl/lrt/) has no fare table; it points to a calculator. A travel site gives fares, but it is not the operator | No |
+| Student discount | The bus page: 50% with a MyRapid Concession Card, for students too | No: the app shows the normal fare and does not know who has the card |
+| Fuel price | [data.gov.my](https://data.gov.my/data-catalogue/fuelprice), from 24 Dec 2026: RON95 RM3.37, or RM1.99 with BUDI95 | No: fuel use is missing |
+| Fuel use | No official figure for a typical car was found. Car sites repeat the manufacturer's test values, and their own tests are higher | No |
+| Tolls | Nothing found that fits these short trips | No |
+
+## Sheet for the e-hailing check
+
+For assumption #3: open the fare estimate in the app, **do not book**. Pickup is a public place, never a home. One row per route and time; copy the figures as shown. The team fills this in; no figure here comes from AI.
+
+| # | From (public place) | To | Distance (km) | Time and price at about 08:00 | Time and price at about 14:00 | Date, who |
+|---|---|---|---|---|---|---|
+| 1 | LRT Kerinchi | Faculty of Computer Science | | | | |
+| 2 | LRT Kerinchi | Faculty of Law | | | | |
+| 3 | LRT Kerinchi | Faculty of Engineering | | | | |
+| 4 | KTM Pantai Dalam | Faculty of Computer Science | | | | |
+| 5 | KTM Pantai Dalam | Faculty of Law | | | | |
+| 6 | KTM Pantai Dalam | Faculty of Medicine | | | | |
+| 7 | Bangsar South, The Sphere | Faculty of Computer Science | | | | |
+| 8 | Bangsar South, The Sphere | Faculty of Science | | | | |
+| 9 | MRT Phileo Damansara | Faculty of Computer Science | | | | |
+| 10 | MRT Phileo Damansara | Faculty of Business and Economics | | | | |
+
+Use a weekday in the semester. From the rows, Aaron fits a base fare and a rate per km; the formula is already in `commute-pricing.js`.
