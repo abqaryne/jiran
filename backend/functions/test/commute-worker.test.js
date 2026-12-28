@@ -55,7 +55,7 @@ test('returns the selected mode, one-way time and fare for every mode, and hides
   expect(body.options[0]).toMatchObject({durationSeconds:1500,distanceMetres:1900,perTripCostSen:0,co2GramsPerTrip:0});
   expect(body.options[1]).toMatchObject({status:'available',steps:expect.any(Array)});
   expect(body.options[1].co2GramsPerTrip).toBeGreaterThan(0);
-  expect(body.options[2]).toMatchObject({durationSeconds:420,perTripCostSen:null,fareStatus:'unavailable'});
+  expect(body.options[2]).toMatchObject({durationSeconds:420,perTripCostSen:566,fareStatus:'known',warnings:['Waiting for pickup is not included.']});
   expect(body.options[3]).toMatchObject({durationSeconds:420,perTripCostSen:null});
 });
 test('reads with the caller token, so Security Rules decide, and never returns coordinates of the Listing or the key',async()=>{

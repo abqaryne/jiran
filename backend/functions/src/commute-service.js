@@ -109,7 +109,7 @@ function createCommuteService({loadAuthorizedContext,loadAssumptions,consumeQuot
         return job.modes.map(mode=>{
           try {
             const route=providerFact(raw,mode);
-            if (mode==='e_hailing' && route.status==='available' && !assumptions.e_hailing) {
+            if (mode==='e_hailing' && route.status==='available' && !assumptions.e_hailing?.pickupSeconds) {
               route.warnings=[...(route.warnings??[]),'Waiting for pickup is not included.'];
             }
             priceRoutes({routes:[route],assumptions});

@@ -112,3 +112,20 @@ test('rejects unsafe fare and pickup arithmetic instead of emitting imprecise va
   expect(()=>run([route('e_hailing')],config)).toThrow();
   expect(()=>run([route('e_hailing',{durationSeconds:Number.MAX_SAFE_INTEGER})])).toThrow();
 });
+test('e-hailing adds the time and never goes below the minimum fare',()=>{
+  const published={version:'v',e_hailing:{baseSen:200,rateSenPerKm:25,rateSenPerMinute:43,minimumSen:500,multiplierBasisPoints:10000,pickupSeconds:0,source:'Sample'}};
+  const fare=(distanceMetres,durationSeconds)=>run([route('e_hailing',{distanceMetres,durationSeconds})],published).modes[2].perTripCostSen;
+  expect(fare(10000,1800)).toBe(1740); // 200 + 250 + 1290
+  expect(fare(1600,234)).toBe(500);    // 200 + 40 + 167.7 = 407.7, below the minimum
+  expect(fare(3600,468)).toBe(625);    // 200 + 90 + 335.4 = 625.4
+  for (const bad of [{rateSenPerMinute:-1},{minimumSen:1.5}]) {
+    expect(()=>run([],{version:'v',e_hailing:{...published.e_hailing,...bad}})).toThrow();
+  }
+});
+test('the e-hailing estimate in the config names its source and what it leaves out',()=>{
+  const {version,pricing}=require('../config/commute-assumptions.json');
+  const mode=run([route('e_hailing',{distanceMetres:6400,durationSeconds:588})],{version,...pricing}).modes[2];
+  expect(mode.perTripCostSen).toBe(781); // 200 + 160 + 421.4
+  expect(mode.costSource).toMatch(/January 2023/);
+  expect(mode.costSource).toMatch(/not included/);
+});
