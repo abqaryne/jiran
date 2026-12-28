@@ -1128,3 +1128,21 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs review by Dafi and Ary. The row is not drawn in Figma. Not tried on the live server or on a real phone.
+
+## 2026-12-28 · Match weights from the survey, counted without an order · E6.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Replace the ranking points with choice counts, because the survey recorded no order, and put the result in the config.
+- **Prompts (exact):**
+  > Thanks Aaron! I've attached the anonymized survey responses from 38 UM students.
+  >
+  > One thing to clarify, our actual survey asked students to pick their top 3 preferences without ranking them. So I suggest using selection frequency instead of ranking points to calculate the Match weights. Let me know if you agree.
+  >
+  > (message from Aly, pasted by Aaron with two files: the choices and a readme)
+
+- **Output used:** `match-weights.cjs`, `match-weights.json` (`survey-2026-12`), tests, assumption #9, E6.2, T1.3, `SURVEY.md`, `api-contracts.md`, `TASK.md`. Branch `feature/e6.2-survey-frequency`. The answers themselves are not in the repository.
+- **How it was tested or checked:** Aly's counts were recounted from the 38 lines and agree. The new config test failed before the weights were changed. npm test: 1131 passed; npm run check passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Aaron and Aly still have to approve the method. The survey did not offer noise, cooking or pets, so the AI proposed keeping their placeholder weights. 12 of 38 students chose more than three. Not deployed.

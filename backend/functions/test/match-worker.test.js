@@ -41,7 +41,7 @@ test('writes one Match per other student, with the ID sorted and both sides open
   const [first, second] = writes();
   expect(first).toMatchObject({currentDocument: {exists: false}, update: {fields: {matchId: {stringValue: 'amy_bea'}, uidA: {stringValue: 'amy'},
     uidB: {stringValue: 'bea'}, statusA: {stringValue: 'none'}, statusB: {stringValue: 'none'}, status: {stringValue: 'match'},
-    scoreBasisPoints: int(10000), score: {doubleValue: 100}, formulaVersion: {stringValue: 'normalized-v1'}, weightVersion: {stringValue: 'synthetic-v1'},
+    scoreBasisPoints: int(10000), score: {doubleValue: 100}, formulaVersion: {stringValue: 'normalized-v1'}, weightVersion: {stringValue: 'survey-2026-12'},
     aiGenerated: {booleanValue: false}, fallbackUsed: {booleanValue: true}}}});
   expect(first.updateTransforms.map(item => item.fieldPath)).toEqual(['createdAt', 'updatedAt']);
   expect(first.update.fields.factors.arrayValue.values).toHaveLength(7);

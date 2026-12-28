@@ -529,7 +529,7 @@ leaves the questions with all seven answers saved, and once when the Match list 
 - Stored for both students: the score in whole percent and one level for each factor (`reasons`). `factors` holds names and weights, not `similarityBasisPoints`.
 - A missing answer of the other student: no `score` and no `scoreBasisPoints`, never zero. A profile without answers is left out.
 - `aiReasons` holds the rule sentences in English with `aiGenerated: false`, `fallbackUsed: true` until E6.3 adds the AI call.
-- Weights: `backend/functions/config/match-weights.json`, still the placeholders `synthetic-v1` (assumption #9). A new version makes every
+- Weights: `backend/functions/config/match-weights.json`, `survey-2026-12` (assumption #9). A new version makes every
   Match change at the next refresh.
 - Errors: 401 no token, 403 unverified, 409 `answers-incomplete`, 429 more than 5 a minute (`MATCH_LIMITER`), 503 no server key or database.
 

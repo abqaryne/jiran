@@ -100,7 +100,7 @@ Question types: **SC** = single choice, **MC** = multiple choice, **N** = number
 
 **F1. Would you share a unit with others to save money? (SC)** Already do / Yes / Maybe / No
 
-**F2. What matters most when choosing a housemate? (R, rank top 5)** Cleanliness / Sleep schedule / Noise level / Smoking and vaping / Pets / Budget match / Same faculty or class days / Cooking habits / Gender / Guests
+**F2. What matters most when choosing a housemate? (R, rank top 5)** Cleanliness / Sleep schedule / Noise level / Smoking and vaping / Pets / Budget match / Same faculty or class days / Cooking habits / Gender / Guests *(The form that was sent said "Pick top 3", recorded no order, and left out noise level, pets and cooking habits; Aly, 28 Dec 2026.)*
 
 **F3. Have you had conflicts with housemates? (MC)** Cleaning / Noise / Bills / Guests / Rules unclear / Cooking / No conflicts / Other
 

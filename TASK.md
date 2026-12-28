@@ -101,7 +101,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | qa | ui / logic | Ary | 9 Dec | Move-in confirmation; both steps built (Ary); the Household is created on the server (Dafi), tried live on 28 Dec 2026 |
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | inreview | notification | Gathan | 13 Dec | Notifications (Row 3, the server part for requests and chat, by Ary in an open PR; not deployed) |
 | [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | qa | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
-| [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inprogress | logic | Aaron | 10 Dec | Match score function and the server route that writes the Matches: built, merged and live; two signed-in test students got their Match on 28 Dec 2026; the calculation of the survey weights is ready, the survey answers are missing |
+| [E6.2](TASKS/E6/E6.2.md) | E6 - Match flow | inreview | logic | Aaron | 10 Dec | Match score function and the server route that writes the Matches: built, merged and live; two signed-in test students got their Match on 28 Dec 2026; four weights come from the survey of 38 UM students, noise, cooking and pets were not asked |
 | [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | inprogress | ai | Ilham | 10 Dec | Match reasons (Android display built, rule sentences for launch, ratings dropped) |
 | [E6.4](TASKS/E6/E6.4.md) | E6 - Match flow | qa | ui | Ary | 11 Dec | Match list, match profile and connect |
 | [E7.1](TASKS/E7/E7.1.md) | E7 - Household flow (Unit tab) | inreview | logic | Dafi | start now, due 29 Nov | Balance and settle-up logic |
