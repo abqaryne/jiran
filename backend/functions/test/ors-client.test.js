@@ -8,7 +8,7 @@ test('route sends lon/lat with the key in a header and returns whole seconds and
   await expect(client(fetchImpl).route('foot-walking',A,B)).resolves.toEqual(
     {status:'available',durationSeconds:1801,distanceMetres:2500,source:'openrouteservice.org by HeiGIT, map data OpenStreetMap contributors'});
   const [url,options]=fetchImpl.mock.calls[0];
-  expect(url).toBe('https://api.openrouteservice.org/v2/directions/foot-walking/json');
+  expect(url).toBe('https://api.heigit.org/openrouteservice/v2/directions/foot-walking/json');
   expect(url).not.toContain('test-key');
   expect(options.headers.Authorization).toBe('test-key');
   expect(JSON.parse(options.body).coordinates).toEqual([[101.65,3.1],[101.66,3.12]]);

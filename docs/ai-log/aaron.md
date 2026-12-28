@@ -985,3 +985,15 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human understands and can explain:** TODO (owner).
 - **Live run:** Aaron then approved one exact command, which added two fictional accounts to `jiran-mad` and ran the same script: 42 checks passed and 4 commute checks failed. The test data and accounts were deleted afterwards; one test image stays in Cloudinary.
 - **Limits:** The screens, sign-up, the verification email and a real phone were not part of it. The progress figure is an estimate from the statuses in `TASK.md`.
+
+## 2026-12-28 · New address of openrouteservice · E3.3, FR4.1
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Fix the live commute routes, which all answered 503 in the live walk-through (T2.1).
+- **Prompts (exact):** no separate prompt; the AI found the fault while it ran the live test that Aaron asked for and approved.
+- **Output used:** `backend/functions/src/ors-client.js` (one address), its test, E3.3. Branch `feature/e3.3-routing-address`.
+- **How it was tested or checked:** The old address answers 410 and names the new one; the new address answers 401 without a key. The changed test failed first, then passed; full `npm test` and `npm run check` passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. Not deployed. Not verified that the team's key works on the new address.
