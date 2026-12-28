@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+import com.jiran.app.data.AreaOption;
 import com.jiran.app.data.Expense;
 import com.jiran.app.data.Household;
 import com.jiran.app.data.RoomAllocation;
@@ -33,6 +34,10 @@ public class UnitViewModelTest {
         List<Expense> expenses = new ArrayList<>();
         String lastChosenHostUid;
         int leaveCalls;
+        List<AreaOption> areas = Collections.singletonList(
+                new AreaOption("kerinchi", "Kerinchi", 3.11, 101.66));
+        int setAreaCalls;
+        Exception areaFailure;
         Exception failWith;
 
         @Override
@@ -69,6 +74,25 @@ public class UnitViewModelTest {
             lastChosenHostUid = chosenHostUid;
             householdId = null;
             household = null;
+            callback.onSuccess(null);
+        }
+
+        @Override
+        public void loadAreas(Callback<List<AreaOption>> callback) {
+            if (areaFailure != null) {
+                callback.onError(areaFailure);
+                return;
+            }
+            callback.onSuccess(areas);
+        }
+
+        @Override
+        public void setArea(String id, String areaId, Callback<Void> callback) {
+            setAreaCalls++;
+            if (areaFailure != null) {
+                callback.onError(areaFailure);
+                return;
+            }
             callback.onSuccess(null);
         }
 
@@ -182,6 +206,54 @@ public class UnitViewModelTest {
         assertEquals("Residensi Pantai Dalam", model.household().name);
         assertTrue(model.expenses().isEmpty());
         assertEquals(0L, model.myBalanceSen());
+    }
+
+    @Test
+    public void memberChoosesTheAreaOfAHouseholdWithoutAListing() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        model.loadAreas();
+        assertNull(model.areaName());
+        model.setArea("kerinchi");
+        assertEquals("kerinchi", model.household().areaId);
+        assertEquals("Kerinchi", model.areaName());
+        assertEquals("Area saved.", model.consumeStatusMessage());
+        model.setArea("kerinchi");
+        assertEquals("The same area is not saved twice", 1, source.setAreaCalls);
+    }
+
+    @Test
+    public void areaCannotChangeWithAListingOrAfterClosing() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2");
+        source.household.listingId = "l1";
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        model.setArea("kerinchi");
+        source.household.listingId = null;
+        source.household.status = "closed";
+        model.setArea("kerinchi");
+        assertEquals(0, source.setAreaCalls);
+    }
+
+    @Test
+    public void failedAreaKeepsTheHouseholdOpenAndCanBeRetried() {
+        FakeUnitDataSource source = activeHouseholdSource("u1", "u2");
+        UnitViewModel model = new UnitViewModel(source);
+        model.load();
+        source.areaFailure = new IllegalStateException("offline");
+        model.loadAreas();
+        assertEquals(UnitViewModel.AreasState.FAILED, model.areasState());
+        model.setArea("kerinchi");
+        assertEquals(UnitViewModel.State.READY, model.state());
+        assertNull(model.household().areaId);
+        assertTrue(model.consumeStatusMessage().startsWith("Could not save the area."));
+        source.areaFailure = null;
+        model.loadAreas();
+        assertEquals(UnitViewModel.AreasState.READY, model.areasState());
+        source.areaFailure = new SecurityException("signed out");
+        model.setArea("kerinchi");
+        assertEquals(UnitViewModel.State.AUTH, model.state());
     }
 
     @Test

@@ -5,7 +5,10 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Source;
+import com.jiran.app.data.AreaOption;
+import com.jiran.app.data.AreaSource;
 import com.jiran.app.data.Expense;
+import com.jiran.app.data.FirestoreAreaSource;
 import com.jiran.app.data.FirestoreHouseholdRepository;
 import com.jiran.app.data.Household;
 import com.jiran.app.data.HouseholdRepository;
@@ -100,6 +103,29 @@ public final class FirestoreUnitDataSource implements UnitDataSource {
     @Override
     public void closeHousehold(String householdId, Callback<Void> callback) {
         repository.close(householdId)
+                .addOnSuccessListener(callback::onSuccess)
+                .addOnFailureListener(callback::onError);
+    }
+
+    @Override
+    public void loadAreas(Callback<List<AreaOption>> callback) {
+        new FirestoreAreaSource().load(new AreaSource.Callback() {
+            @Override
+            public void onLoaded(List<AreaOption> areas) {
+                callback.onSuccess(areas);
+            }
+
+            @Override
+            public void onError(AreaSource.Problem problem) {
+                callback.onError(problem == AreaSource.Problem.SIGN_IN_REQUIRED
+                        ? new SecurityException("Sign in required") : new IllegalStateException(problem.name()));
+            }
+        });
+    }
+
+    @Override
+    public void setArea(String householdId, String areaId, Callback<Void> callback) {
+        repository.setArea(householdId, areaId)
                 .addOnSuccessListener(callback::onSuccess)
                 .addOnFailureListener(callback::onError);
     }

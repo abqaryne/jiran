@@ -103,6 +103,12 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
     'non-Host member closes household');
   await ok(B.commit([write(`households/${h}`, {name: 'Renamed fictional unit'}, ['updatedAt'], ['name'])]),
     'non-Host member renames household');
+  // E7.3: the area a member chooses in Household settings.
+  const setArea = (client, areaId) => client.commit([write(`households/${h}`, {areaId}, ['updatedAt'], ['areaId'])]);
+  await ok(setArea(A, 'kerinchi'), 'Host chooses the area');
+  await ok(setArea(B, 'pantai_dalam'), 'non-Host member changes the area');
+  for (const client of [C, ...invalid]) await no(setArea(client, 'kerinchi'), 'outsider chooses the area');
+  for (const areaId of ['', 7, 'a'.repeat(129)]) await no(setArea(A, areaId), 'invalid area');
   await no(A.set(`expenses/${expId}`, {householdId: 'other'}, ['householdId']), 'expense reparent');
   await no(A.commit([write(`chores/${choreId}`, {householdId: 'other'}, ['updatedAt'], ['householdId'])]), 'chore reparent');
   await ok(B.set(`expenses/${expId}`, {settled: true}, ['settled']), 'member updates expense');
@@ -136,6 +142,7 @@ async function checkHouseholdRules({authBase, firestoreHost, project}) {
   }
   await ok(B.get(history), 'closed leaver history');
   await no(A.commit([close()]), 'closed timestamp cannot reset');
+  await no(setArea(A, 'kerinchi'), 'area of a closed Household');
   await no(A.commit([write(`households/${h}`, {status: 'active'}, ['updatedAt'], ['status'])]), 'cannot reopen');
   await no(A.set(`expenses/${expId}`, {settled: true}, ['settled']), 'closed expense update');
   await no(A.commit([write(`chores/${choreId}`, {done: true}, ['updatedAt'], ['done'])]), 'closed chore update');

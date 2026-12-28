@@ -102,6 +102,14 @@ public final class HouseholdFlowTest extends DemoStudentFixture {
         assertTrue(await(login(HOST).chores(HOME)).get(0).done);
     }
 
+    @Test public void memberChoosesTheAreaAndTheOtherMemberSeesIt() throws Exception {
+        await(login(MEMBER).setArea(HOME, "kerinchi"));
+        assertEquals("kerinchi", await(login(HOST).load(HOME)).areaId);
+        createVerifiedStudent("area" + System.nanoTime() + "@siswa.um.edu.my");
+        denied(new FirestoreHouseholdRepository().setArea(HOME, "pantai_dalam"));
+        assertEquals("kerinchi", await(login(HOST).load(HOME)).areaId);
+    }
+
     @Test public void outsiderCannotReadHouseholdOrSharedRecords() throws Exception {
         createVerifiedStudent("outside" + System.nanoTime() + "@siswa.um.edu.my");
         HouseholdRepository outsider = new FirestoreHouseholdRepository();

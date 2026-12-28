@@ -52,6 +52,13 @@
     <string name="household_settings_title">Household settings</string>
     <string name="household_settings_body">Your Household’s name, invite code and members. Only members can see this page.</string>
     <string name="household_settings_name">Unit name</string>
+    <string name="household_settings_area">Area</string>
+    <string name="household_settings_area_title">Area of your Unit</string>
+    <string name="household_settings_area_none">Not set. Choose it to see travel to your faculty.</string>
+    <string name="household_settings_area_loading">Loading areas…</string>
+    <string name="household_settings_area_error">Could not load the areas. Tap to try again.</string>
+    <string name="household_settings_area_unknown">Area not found. Tap to choose again.</string>
+    <string name="household_settings_area_cancel">Cancel</string>
     <string name="household_settings_code">Invite code</string>
     <string name="household_settings_no_code">No code yet</string>
     <string name="household_settings_members">Members</string>
@@ -103,7 +110,7 @@
     <!-- "Getting to [faculty]" from the student's own Unit -->
     <string name="unit_commute_detail">Time and fare for one trip from your Unit</string>
     <string name="unit_commute_unavailable">Travel estimates for your Unit are not available yet.</string>
-    <string name="unit_commute_no_area">This Household has no area yet, so travel cannot be estimated.</string>
+    <string name="unit_commute_no_area">This Household has no area yet, so travel cannot be estimated. Choose the area in Household settings.</string>
 
     <!-- Balances sheet -->
     <string name="balances_title">Balances &amp; settle up</string>
