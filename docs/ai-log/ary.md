@@ -2131,3 +2131,22 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** Ary accepted the suggested place, the Housemates tab. TODO (Ary): anything else.
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the card and the list are not in Figma. The list is an AI choice to confirm.
+
+## 2026-12-28 · Review of #121 and #122, and the expense limit in the Security Rules
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** review Gathan's #121 (E7.2) and #122 (E9.2), test them again after Gathan's changes, and fix what was left.
+- **Prompts (exact):**
+  > check pr gathan
+
+  > kirim
+
+  > Cek PR Gatan.
+
+  > Ya udah kamu benerin aja langsung semuanya 1-2-1 sama coba cek PR. Kalau misalnya ada yang salah kamu benerin aja sesuai paling bagus dah.
+- **Output used:** the review comments on both PRs; in #121 a cheaper version of the expense checks in `backend/firestore.rules` (`validSplits`, `writableHousehold`), tests in `household-rules-smoke.cjs` and the E7.2 task file; in #122 one row of the E9.2 task file.
+- **How it was tested or checked:** on the local database, creating an expense and changing its amount worked for all 36 mixes of members and anonymous occupants up to eight shares, and for 1 to 8 members without a Listing. In #122, setting the split, accepting and confirming worked for 2 to 8 members. With both PRs merged locally: `npm test` passed (1,117), the full emulator checks passed (E7.2: 80 allowed, 153 denied), and `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed. Leaving a Household was tried with the Worker code on the local database: the Listing owner, the address access and the request were right. Not verified: a phone, the live database, the live Worker.
+- **What the human changed or rejected:** Ary chose to fix the limit in #121 now instead of in a later PR. TODO (Ary): anything else.
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** an expense with 1 member and 7 anonymous occupants is close to the limit of 1,000 expressions, so new checks in the expense Rules must be measured first.

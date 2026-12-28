@@ -138,6 +138,27 @@ test('POST /households/{id}/leave uses initial updateTime and vacates leaving me
         },
       }]);
     }
+    if (url.endsWith('/listings/lst1/private/location')) {
+      return jsonResponse({
+        updateTime: '2026-12-25T08:00:00Z',
+        fields: {
+          exactAddress: {stringValue: 'Fictional Unit 1'},
+          residentUids: {arrayValue: {values: [{stringValue: 'u1'}, {stringValue: 'u2'}]}},
+        },
+      });
+    }
+    if (url.endsWith('/listings/lst1')) {
+      return jsonResponse({
+        updateTime: '2026-12-25T07:00:00Z',
+        fields: {ownerUid: {stringValue: 'u1'}, status: {stringValue: 'active'}},
+      });
+    }
+    if (url.endsWith('/listingRequests/lst1_u2')) {
+      return jsonResponse({
+        updateTime: '2026-12-25T06:00:00Z',
+        fields: {status: {stringValue: 'accepted'}},
+      });
+    }
     if (url.endsWith(':commit')) {
       return jsonResponse({writeResults: []});
     }
@@ -164,6 +185,75 @@ test('POST /households/{id}/leave uses initial updateTime and vacates leaving me
   const roomWrite = commitCall.body.writes.find(w => w.update.name.endsWith('/rooms/r2'));
   expect(roomWrite.update.fields.status.stringValue).toBe('vacant');
   expect(roomWrite.updateMask.fieldPaths).toEqual(['status', 'occupiedByUid', 'movedInAt', 'updatedAt']);
+  const locationWrite = commitCall.body.writes.find(w => w.update.name.endsWith('/listings/lst1/private/location'));
+  expect(locationWrite.update.fields.residentUids.arrayValue.values).toEqual([{stringValue: 'u1'}]);
+  expect(locationWrite.currentDocument).toEqual({updateTime: '2026-12-25T08:00:00Z'});
+  const listingWrite = commitCall.body.writes.find(w => w.update.name.endsWith('/listings/lst1'));
+  expect(listingWrite.update.fields.ownerUid).toBeUndefined();
+  expect(listingWrite.updateMask.fieldPaths).toEqual(['updatedAt']);
+  const requestWrite = commitCall.body.writes.find(w => w.update.name.endsWith('/listingRequests/lst1_u2'));
+  expect(requestWrite.update.fields.status.stringValue).toBe('cancelled');
+  expect(requestWrite.update.fields.updatedAt.timestampValue).toBe(now.toISOString());
+  expect(requestWrite.currentDocument).toEqual({updateTime: '2026-12-25T06:00:00Z'});
+});
+
+test('Host leave atomically transfers Listing ownership to the successor', async () => {
+  const calls = [];
+  const fetchImpl = jest.fn(async (url, init = {}) => {
+    const body = init.body ? JSON.parse(init.body) : null;
+    calls.push({url, body});
+    if (url.endsWith('/households/h1')) {
+      return jsonResponse({
+        updateTime: '2026-12-25T11:00:00Z',
+        fields: {
+          householdId: {stringValue: 'h1'},
+          memberUids: {arrayValue: {values: [{stringValue: 'u1'}, {stringValue: 'u2'}]}},
+          hostUid: {stringValue: 'u1'},
+          listingId: {stringValue: 'lst1'},
+          status: {stringValue: 'active'},
+        },
+      });
+    }
+    if (url.endsWith(':runQuery')) return jsonResponse([]);
+    if (url.endsWith('/listings/lst1/private/location')) {
+      return jsonResponse({
+        updateTime: '2026-12-25T08:00:00Z',
+        fields: {
+          residentUids: {arrayValue: {values: [{stringValue: 'u1'}, {stringValue: 'u2'}]}},
+        },
+      });
+    }
+    if (url.endsWith('/listings/lst1')) {
+      return jsonResponse({
+        updateTime: '2026-12-25T07:00:00Z',
+        fields: {ownerUid: {stringValue: 'u1'}, status: {stringValue: 'active'}},
+      });
+    }
+    if (url.includes('/listingRequests/')) return new Response('', {status: 404});
+    if (url.endsWith(':commit')) return jsonResponse({writeResults: []});
+    throw new Error(`Unexpected URL: ${url}`);
+  });
+
+  const api = createHouseholdApi({fetchImpl, now: () => now});
+  const req = new Request('http://127.0.0.1:8787/households/h1/leave', {
+    method: 'POST',
+    headers: {
+      authorization: emulatorToken('u1'),
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({chosenHostUid: 'u2'}),
+  });
+
+  const res = await api.fetch(req, localEnv);
+  expect(res.status).toBe(200);
+  const commitCall = calls.find(c => c.url.endsWith(':commit'));
+  const listingWrite = commitCall.body.writes.find(w => w.update.name.endsWith('/listings/lst1'));
+  expect(listingWrite.update.fields.ownerUid.stringValue).toBe('u2');
+  expect(listingWrite.currentDocument).toEqual({updateTime: '2026-12-25T07:00:00Z'});
+  const locationWrite = commitCall.body.writes.find(w => w.update.name.endsWith('/listings/lst1/private/location'));
+  expect(locationWrite.update.fields.residentUids.arrayValue.values).toEqual([{stringValue: 'u2'}]);
+  expect(locationWrite.currentDocument).toEqual({updateTime: '2026-12-25T08:00:00Z'});
+  expect(commitCall.body.writes.some(w => w.update.name.includes('/listingRequests/'))).toBe(false);
 });
 
 test('POST /households/{id}/invite-code renews invite code', async () => {

@@ -20,6 +20,7 @@ function memoryStore(seed = {}) {
   const expenses = new Map(Object.entries(seed.expenses || {}));
   const balanceHistory = new Map();
   const listings = new Map(Object.entries(seed.listings || {}));
+  const locations = new Map(Object.entries(seed.locations || {}));
   const rooms = new Map(Object.entries(seed.rooms || {}));
   let seq = 1;
 
@@ -29,6 +30,7 @@ function memoryStore(seed = {}) {
     memberships,
     balanceHistory,
     listings,
+    locations,
     rooms,
     newHouseholdId: () => `hh_${seq++}`,
     getGroup: async id => groups.get(id) || null,
@@ -116,7 +118,8 @@ function memoryStore(seed = {}) {
       memberships.set(callerUid, householdId);
     },
     commitLeaveHousehold: async ({
-      householdId, leavingUid, balanceSen, remainingUids, closeHousehold, nextHostUid, closeListingId, now: ts,
+      householdId, leavingUid, balanceSen, remainingUids, closeHousehold, nextHostUid, closeListingId,
+      transferListingOwnerUid, listingId, now: ts,
     }) => {
       const h = households.get(householdId);
       households.set(householdId, {
@@ -133,6 +136,16 @@ function memoryStore(seed = {}) {
       }
       if (closeListingId && listings.has(closeListingId)) {
         listings.set(closeListingId, {...listings.get(closeListingId), status: 'closed'});
+      }
+      if (transferListingOwnerUid && listings.has(listingId)) {
+        listings.set(listingId, {...listings.get(listingId), ownerUid: transferListingOwnerUid});
+      }
+      if (listingId && locations.has(listingId)) {
+        const location = locations.get(listingId);
+        locations.set(listingId, {
+          ...location,
+          residentUids: (location.residentUids || []).filter(uid => uid !== leavingUid),
+        });
       }
     },
   };
@@ -279,7 +292,7 @@ test('leaveHousehold writes E7.1 balance snapshot, handles Host handover, listin
     },
     memberships: {u1: 'h1', u2: 'h1', u3: 'h1'},
     expenses: {h1: expenses},
-    listings: {lst1: {status: 'active'}},
+    listings: {lst1: {status: 'active', hostUid: 'u1'}},
   });
 
   // Host leaves without successor -> listing closes, hostUid cleared, Household stays active.
@@ -299,6 +312,86 @@ test('leaveHousehold writes E7.1 balance snapshot, handles Host handover, listin
   expect(lastLeave.closedHousehold).toBe(true);
   expect(store.households.get('h1').status).toBe('closed');
   expect(store.households.get('h1').memberUids).toEqual(['u3']);
+});
+
+test('sole-member Host leave closes the Household and its Listing and revokes address residency', async () => {
+  const store = memoryStore({
+    households: {
+      home: {householdId: 'home', status: 'active', hostUid: 'host1', memberUids: ['host1'], listingId: 'listing1'},
+    },
+    memberships: {host1: 'home'},
+    listings: {listing1: {listingId: 'listing1', hostUid: 'host1', status: 'active'}},
+    locations: {listing1: {residentUids: ['host1']}},
+  });
+
+  const result = await leaveHousehold(store, {householdId: 'home', leavingUid: 'host1', now});
+
+  expect(result.closedHousehold).toBe(true);
+  expect(result.closedListingId).toBe('listing1');
+  expect(store.households.get('home').status).toBe('closed');
+  expect(store.listings.get('listing1').status).toBe('closed');
+  expect(store.locations.get('listing1').residentUids).toEqual([]);
+  expect(store.memberships.has('host1')).toBe(false);
+});
+
+test('Host handover transfers Listing ownership and removes the former Host from address residents', async () => {
+  const store = memoryStore({
+    households: {
+      home: {householdId: 'home', status: 'active', hostUid: 'host1', memberUids: ['host1', 'member1'], listingId: 'listing1'},
+    },
+    memberships: {host1: 'home', member1: 'home'},
+    listings: {listing1: {listingId: 'listing1', hostUid: 'host1', status: 'active'}},
+    locations: {listing1: {residentUids: ['host1', 'member1']}},
+  });
+
+  const result = await leaveHousehold(store, {
+    householdId: 'home', leavingUid: 'host1', chosenHostUid: 'member1', now,
+  });
+
+  expect(result.nextHostUid).toBe('member1');
+  expect(store.households.get('home').hostUid).toBe('member1');
+  expect(store.listings.get('listing1').ownerUid).toBe('member1');
+  expect(store.locations.get('listing1').residentUids).toEqual(['member1']);
+});
+
+test('tenant Host handover does not transfer a Listing owned by someone else', async () => {
+  const store = memoryStore({
+    households: {
+      home: {householdId: 'home', status: 'active', hostUid: 'tenant1', memberUids: ['tenant1', 'member1'], listingId: 'listing1'},
+    },
+    memberships: {tenant1: 'home', member1: 'home'},
+    listings: {listing1: {listingId: 'listing1', hostUid: 'listing-owner', status: 'active'}},
+    locations: {listing1: {residentUids: ['tenant1', 'member1']}},
+  });
+
+  const result = await leaveHousehold(store, {
+    householdId: 'home', leavingUid: 'tenant1', chosenHostUid: 'member1', now,
+  });
+
+  expect(result.nextHostUid).toBe('member1');
+  expect(store.households.get('home').hostUid).toBe('member1');
+  expect(store.listings.get('listing1').hostUid).toBe('listing-owner');
+  expect(store.listings.get('listing1').status).toBe('active');
+  expect(store.locations.get('listing1').residentUids).toEqual(['member1']);
+});
+
+test('sole tenant Host departure closes the Household but not another owner’s Listing', async () => {
+  const store = memoryStore({
+    households: {
+      home: {householdId: 'home', status: 'active', hostUid: 'tenant1', memberUids: ['tenant1'], listingId: 'listing1'},
+    },
+    memberships: {tenant1: 'home'},
+    listings: {listing1: {listingId: 'listing1', hostUid: 'listing-owner', status: 'active'}},
+    locations: {listing1: {residentUids: ['tenant1']}},
+  });
+
+  const result = await leaveHousehold(store, {householdId: 'home', leavingUid: 'tenant1', now});
+
+  expect(result.closedHousehold).toBe(true);
+  expect(result.closedListingId).toBeNull();
+  expect(store.households.get('home').status).toBe('closed');
+  expect(store.listings.get('listing1').status).toBe('active');
+  expect(store.locations.get('listing1').residentUids).toEqual([]);
 });
 
 test('concurrent redeemInviteCode calls cannot overwrite members or exceed 8', async () => {

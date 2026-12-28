@@ -7,6 +7,7 @@ import com.jiran.app.domain.balance.Transfer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /** Small decisions of the first view of the Unit tab, kept out of the Fragment so they are tested. */
 final class UnitOverview {
@@ -38,12 +39,16 @@ final class UnitOverview {
 
     /** Who still pays me, or whom I still pay. */
     static List<String> others(List<Transfer> transfers, String me) {
+        return others(transfers, me, null);
+    }
+
+    static List<String> others(List<Transfer> transfers, String me, Map<String, String> anonymousLabels) {
         List<String> names = new ArrayList<>();
         for (Transfer transfer : transfers) {
             if (transfer.toUid.equals(me)) {
-                names.add(MoneyFormat.memberLabel(transfer.fromUid, me));
+                names.add(MoneyFormat.memberLabel(transfer.fromUid, me, anonymousLabels));
             } else if (transfer.fromUid.equals(me)) {
-                names.add(MoneyFormat.memberLabel(transfer.toUid, me));
+                names.add(MoneyFormat.memberLabel(transfer.toUid, me, anonymousLabels));
             }
         }
         return names;
@@ -51,7 +56,11 @@ final class UnitOverview {
 
     /** The avatar letter: Y for me, the Room for an Occupant without an account ("Occupant of the Master room": M). */
     static String initial(String uid, String me) {
-        String label = MoneyFormat.memberLabel(uid, me);
+        return initial(uid, me, null);
+    }
+
+    static String initial(String uid, String me, Map<String, String> anonymousLabels) {
+        String label = MoneyFormat.memberLabel(uid, me, anonymousLabels);
         String room = "Occupant of the ";
         return label.startsWith(room) ? label.substring(room.length()) : label;
     }

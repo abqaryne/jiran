@@ -317,7 +317,8 @@ service cloud.firestore {
       match /private/location {
         // Exact unit address: host, listed co-residents, or accepted requester for this listing
         allow read: if isVerifiedUmUser() && exists(/databases/$(database)/documents/listings/$(listingId)) && (
-          isListingHost(listingId)
+          (isListingHost(listingId)
+            && get(/databases/$(database)/documents/listings/$(listingId)).data.status != 'closed')
           || (get(/databases/$(database)/documents/listings/$(listingId)).data.status != 'draft'
             && (request.auth.uid in resource.data.residentUids || isAcceptedListingRequester(listingId)))
         );
@@ -607,9 +608,10 @@ service cloud.firestore {
     }
 
     function writableHousehold(id) {
-      return isHouseholdMember(id)
-        && get(householdPath(id)).data.status == 'active'
-        && getAfter(householdPath(id)).data.status == 'active';
+      let path = householdPath(id);
+      let household = get(path).data; // A missing Household is an error, which denies.
+      return isVerifiedUmUser() && request.auth.uid in household.memberUids
+        && household.status == 'active' && getAfter(path).data.status == 'active';
     }
 
     function validHousehold(d, id) {
@@ -656,45 +658,57 @@ service cloud.firestore {
       }
     }
 
-    function validSplit(s, members) {
-      return s is map && s.keys().hasOnly(['uid', 'shareSen'])
-        && (s.uid in members || s.uid.matches('^occupant_[A-Za-z0-9_-]{1,32}$'))
-        && s.shareSen is int && s.shareSen >= 0 && s.shareSen <= 9007199254740991;
+    function validAnonymousOccupantSplit(s, listingId) {
+      let room = get(/databases/$(database)/documents/rooms/$(s.roomId)).data;
+      return room.listingId == listingId && room.status == 'occupied'
+        && room.get('occupiedByUid', '') == ''
+        && s.uid == 'occupant_' + room.type + '__' + s.roomId;
     }
-    function shareAt(s, i) { return s.size() > i ? s[i].shareSen : 0; }
-    function uidAt(s, i) { return s.size() > i ? s[i].uid : ''; }
-    function validExpense(d, id) {
-      let m = get(householdPath(d.householdId)).data.memberUids;
+    function validSplit(s, members, listingId) {
+      return s.keys().hasOnly(['uid', 'shareSen', 'roomId']) && s.shareSen is int && s.shareSen >= 0
+        && (s.uid in members || validAnonymousOccupantSplit(s, listingId));
+    }
+    // Eight slots, the unused ones empty: cheaper than a size check for every share (limit: 1000 expressions per request).
+    function eightShares(s) {
+      let none = {'uid': '', 'shareSen': 0};
+      return s.concat([none, none, none, none, none, none, none])[0:8];
+    }
+    function validSplits(s, p, members, listingId) {
+      let n = s.size();
+      return validSplit(p[0], members, listingId)
+        && (n < 2 || validSplit(p[1], members, listingId)) && (n < 3 || validSplit(p[2], members, listingId))
+        && (n < 4 || validSplit(p[3], members, listingId)) && (n < 5 || validSplit(p[4], members, listingId))
+        && (n < 6 || validSplit(p[5], members, listingId)) && (n < 7 || validSplit(p[6], members, listingId))
+        && (n < 8 || validSplit(p[7], members, listingId))
+        // All different; the empty slots together count as one more.
+        && [p[0].uid, p[1].uid, p[2].uid, p[3].uid, p[4].uid, p[5].uid, p[6].uid, p[7].uid].toSet().size() == (n < 8 ? n + 1 : 8);
+    }
+    function validExpense(d, id, validateSplitEntries) {
+      let household = get(householdPath(d.householdId)).data;
+      let m = household.memberUids;
       let s = d.splitAmong;
-      return d.keys().hasAll(['expenseId', 'householdId', 'description', 'amountSen', 'paidByUid',
-          'splitAmong', 'date', 'settled', 'createdAt'])
-        && d.keys().hasOnly(['expenseId', 'householdId', 'description', 'amountSen', 'paidByUid',
+      let p = eightShares(s);
+      return d.keys().size() == 9 && d.keys().hasOnly(['expenseId', 'householdId', 'description', 'amountSen', 'paidByUid',
           'splitAmong', 'date', 'settled', 'createdAt'])
         && d.expenseId == id && d.description is string && d.description.size() > 0
         && d.description.size() <= 200 && d.amountSen is int && d.amountSen > 0
         && d.amountSen <= 9007199254740991 && d.paidByUid in m
         && d.date is timestamp && d.createdAt is timestamp && d.settled is bool
         && s is list && s.size() >= 1 && s.size() <= 8
-        && (s.size() <= 0 || (validSplit(s[0], m)))
-        && (s.size() <= 1 || (validSplit(s[1], m)))
-        && (s.size() <= 2 || (validSplit(s[2], m)))
-        && (s.size() <= 3 || (validSplit(s[3], m)))
-        && (s.size() <= 4 || (validSplit(s[4], m)))
-        && (s.size() <= 5 || (validSplit(s[5], m)))
-        && (s.size() <= 6 || (validSplit(s[6], m)))
-        && (s.size() <= 7 || (validSplit(s[7], m)))
-        && [uidAt(s, 0), uidAt(s, 1), uidAt(s, 2), uidAt(s, 3), uidAt(s, 4), uidAt(s, 5), uidAt(s, 6), uidAt(s, 7)].toSet().size() == s.size() + (s.size() < 8 ? 1 : 0)
-        && d.amountSen == shareAt(s, 0) + shareAt(s, 1) + shareAt(s, 2) + shareAt(s, 3) + shareAt(s, 4) + shareAt(s, 5) + shareAt(s, 6) + shareAt(s, 7);
+        && d.amountSen == p[0].shareSen + p[1].shareSen + p[2].shareSen + p[3].shareSen
+          + p[4].shareSen + p[5].shareSen + p[6].shareSen + p[7].shareSen
+        && (!validateSplitEntries || validSplits(s, p, m, household.get('listingId', null)));
     }
     match /expenses/{expenseId} {
       allow read: if isHouseholdMember(resource.data.householdId);
       allow create: if writableHousehold(request.resource.data.householdId) && expenseId.matches('[A-Za-z0-9_-]{1,128}')
-        && validExpense(request.resource.data, expenseId) && request.resource.data.createdAt == request.time;
+        && validExpense(request.resource.data, expenseId, true) && request.resource.data.createdAt == request.time;
       allow update: if writableHousehold(resource.data.householdId)
         && request.resource.data.householdId == resource.data.householdId
         && request.resource.data.createdAt == resource.data.createdAt
         && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settled'])
-            && request.resource.data.settled is bool) || validExpense(request.resource.data, expenseId));
+            && request.resource.data.settled is bool) || validExpense(request.resource.data, expenseId,
+              request.resource.data.splitAmong != resource.data.splitAmong));
       allow delete: if writableHousehold(resource.data.householdId);
     }
 

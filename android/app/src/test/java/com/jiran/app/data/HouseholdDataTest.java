@@ -53,6 +53,24 @@ public class HouseholdDataTest {
         assertThrows(IllegalArgumentException.class, () -> HouseholdData.expense(e));
     }
 
+    @Test public void anonymousOccupantExpenseShareMustReferenceAValidRoomId() {
+        Expense e = expense();
+        e.splitAmong = Arrays.asList(
+                new Expense.Share("a", 51),
+                new Expense.Share("occupant_small__room_small", "room_small", 50));
+        Object rawShares = HouseholdData.expense(e).get("splitAmong");
+        assertTrue(rawShares instanceof java.util.List);
+        Object rawShare = ((java.util.List<?>) rawShares).get(1);
+        assertTrue(rawShare instanceof Expense.Share);
+        assertEquals("room_small", ((Expense.Share) rawShare).roomId);
+
+        e.splitAmong = Arrays.asList(
+                new Expense.Share("a", 51), new Expense.Share("occupant_small__room_small", 50));
+        assertThrows(IllegalArgumentException.class, () -> HouseholdData.expense(e));
+        e.splitAmong = Arrays.asList(new Expense.Share("a", "room_small", 51), new Expense.Share("b", 50));
+        assertThrows(IllegalArgumentException.class, () -> HouseholdData.expense(e));
+    }
+
     @Test public void choreRequiresUniqueRotationAndAssignedMember() {
         Chore c = new Chore();
         c.choreId = "c";
