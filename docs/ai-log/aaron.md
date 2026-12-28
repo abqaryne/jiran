@@ -1072,3 +1072,17 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** AI-written draft: Aaron must rewrite it in their own words and be able to explain it. The script was not rehearsed or recorded.
+
+## 2026-12-28 · Commute works on the live server · E0.2, E3.4, E4.4
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Deploy merged main twice, try the commute routes with a test student, and record the result.
+- **Prompts (exact):**
+  > continue for all but if im really done iwth all my parts tell me, if there's missign work that hasn't been done for my group, do it if my group is slow. let me take over
+
+- **Output used:** Statuses and results in E0.2, E3.3, E3.4, E4.2, E4.4, `TASK.md`, `backend/worker/README.md`, the evidence of 28 Dec 2026, `docs/team/aaron/`. No code changed. Branch `feature/e0.2-live-commute`.
+- **How it was tested or checked:** 14 of 14 live checks passed; 21 routes refuse missing and fake tokens; the test student and documents were deleted.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review. The CPU time after PR #125 is `not verified`. The own-Unit and evaluation routes used 14 to 17 ms CPU before it, above the free 10 ms.

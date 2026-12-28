@@ -76,3 +76,21 @@ Needs two real verified `@siswa.um.edu.my` accounts (A and B) and preferably a r
 | 10 | B leaves the Household | B can no longer read the exact Unit | E7.2 |
 
 Also open: a real phone, NFR1 search under load (T2.2), the usability test (T2.4).
+
+## Commute again, after the fix
+
+Run by Aaron's AI tool on 28 Dec 2026 with one new fictional student, on the live server (commit `052e828`, Worker version `5bf69519`). **14 passed, 0 failed.** Journey: Kerinchi to FSKTM.
+
+| Way | Time, one way | Fare |
+|---|---|---|
+| Walking | 44 min | RM0 |
+| Public transport (walk, T789, walk) | 43 min | RM1.00 |
+| E-hailing, driving | 12 min | unknown, not RM0 |
+
+| Route | Result |
+|---|---|
+| `/commute` | 1.4 s the first time, 0.15 s from the cache |
+| `/commute/cards`, `/transit-route` | 0.83 s, 0.09 s |
+| `/commute/unit`, `/commute/unit/transit-route`, `/commute/evaluation` | worked; 14, 17 and 17 ms CPU, above the free 10 ms, none refused |
+
+The student and all eight documents were deleted afterwards. The lighter planner (PR #125) was deployed after this run, so its CPU time is `not verified`.
