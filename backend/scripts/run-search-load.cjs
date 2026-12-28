@@ -17,6 +17,16 @@ const PROVIDERS = ['https://api.openrouteservice.org/', 'https://api.heigit.org/
 const documents = 'http://127.0.0.1:8080/v1/projects/demo-jiran/databases/(default)/documents';
 const authApi = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts';
 
+const BUSY_PERCENT = 30, MIN_FREE_GB = 1.5; // Engineering bounds: other programs must not decide the result.
+const processorTimes = () => os.cpus().reduce((sum, {times}) => ({idle: sum.idle + times.idle,
+  total: sum.total + Object.values(times).reduce((a, b) => a + b, 0)}), {idle: 0, total: 0});
+/** Processor use of the whole computer since `from`, in percent. */
+function busySince(from) {
+  const now = processorTimes();
+  return Math.round(100 * (1 - (now.idle - from.idle) / Math.max(1, now.total - from.total)));
+}
+const freeGb = () => Number((os.freemem() / 2 ** 30).toFixed(1));
+
 async function send(url, method, body, token) {
   const response = await fetch(url, {method, body: JSON.stringify(body), signal: AbortSignal.timeout(30000),
     headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})}});
@@ -95,6 +105,11 @@ async function main() {
   const seconds = Number(process.env.LOAD_PHASE_SECONDS || 60);
   const contract = await import('../tests/load/search-contract.mjs');
   contract.searchOptions(seconds);
+  const idle = processorTimes();
+  await new Promise(resolve => setTimeout(resolve, 5000));
+  const busyAtStart = busySince(idle), freeAtStart = freeGb();
+  assert.ok(busyAtStart <= BUSY_PERCENT && freeAtStart >= MIN_FREE_GB, `The computer is too busy to measure: processor `
+    + `${busyAtStart}% used (limit ${BUSY_PERCENT}%), ${freeAtStart} GB memory free (at least ${MIN_FREE_GB} GB)`);
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const output = path.resolve(__dirname, '../.firebase', `search-load-${stamp}`);
   fs.mkdirSync(output, {recursive: true});
@@ -106,13 +121,20 @@ async function main() {
     gitHead: git('rev-parse', 'HEAD'), uncommittedChanges: git('status', '--porcelain') !== '', node: process.version,
     k6: execFileSync(k6, ['version'], {encoding: 'utf8', env: environment}).trim(),
     processors: os.cpus().length, processor: os.cpus()[0].model, memoryGb: Math.round(os.totalmem() / 2 ** 30),
-    freeMemoryGbAtStart: Number((os.freemem() / 2 ** 30).toFixed(1))};
+    processorBusyPercentAtStart: busyAtStart, freeMemoryGbAtStart: freeAtStart};
+  const samples = []; // One line every 5 s, to see whether the computer itself was the limit.
   const worker = await startWorker();
-  let passed = false;
+  let passed = false, sampler;
   try {
     const accounts = await seed(contract.searchDataset());
     fs.writeFileSync(tokenFile, JSON.stringify({mode: 'local-search', projectId: 'demo-jiran', ...accounts}), {mode: 0o600});
     console.log(`Ready: 50 Listings, 150 Rooms, 100 students. 50 then 100 users for ${seconds} s each.`);
+    let last = processorTimes();
+    const began = Date.now();
+    sampler = setInterval(() => {
+      samples.push({second: Math.round((Date.now() - began) / 1000), processorBusyPercent: busySince(last), freeMemoryGb: freeGb()});
+      last = processorTimes();
+    }, 5000);
     // Not execFileSync: the local Worker lives in this process and must keep answering.
     const child = spawn(k6, ['run', '--quiet', '--no-usage-report', '--summary-export', path.join(output, 'summary.json'),
       '-e', `TOKEN_FILE=${tokenFile}`, '-e', `PHASE_SECONDS=${seconds}`, path.resolve(__dirname, '../tests/load/search.k6.js')],
@@ -125,9 +147,10 @@ async function main() {
     if (!passed) process.exitCode = 1;
     console.log(`${passed ? 'PASS' : 'FAIL'}: local search load. Files: ${output}`);
   } finally {
+    clearInterval(sampler);
     worker.stop();
     fs.rmSync(tokenFile, {force: true});
-    fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify({...manifest, providerCalls: worker.calls.provider,
+    fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify({...manifest, providerCalls: worker.calls.provider, samples,
       finishedAt: new Date().toISOString(), passed}, null, 2));
   }
 }
