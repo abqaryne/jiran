@@ -102,9 +102,36 @@ Only values that could be read on the operator's or the government's own page. *
 | Fuel use | No official figure for a typical car was found. Car sites repeat the manufacturer's test values, and their own tests are higher | No |
 | Tolls | Nothing found that fits these short trips | No |
 
+## E-hailing estimate from open sources
+
+Calculated on 28 Dec 2026 for assumption #3. **These are not prices read in the Grab app.** Needs human review.
+
+- **Fare:** base + distance × rate per km + time × rate per minute, at least the minimum fare. Klang Valley from 16 Jan 2023: RM2, RM0.25 per km, RM0.43 per minute, minimum RM5 ([RinggitPlus](https://ringgitplus.com/en/blog/apps/grab-implements-new-e-hailing-fares-rides-may-cost-more-during-peak-hours.html); per km and per minute also in [Lowyat.NET](https://www.lowyat.net/2023/292409/grab-effectively-increases-klang-valley-peak-hour-fares-to-compensate-driver-partners/)). Before that: RM0.70 per km and RM0.20 per minute.
+- **Distance and time:** OpenStreetMap roads (ODbL 1.0) through the public OSRM server, without traffic; places from Nominatim and `faculties.json`.
+
+| # | From | To | km | Minutes, no traffic | Estimate (RM) | If traffic doubles the time (RM) | Rates before 2023 (RM) |
+|---|---|---|---|---|---|---|---|
+| 1 | LRT Kerinchi | Faculty of Computer Science | 3.6 | 7.8 | 6.25 | 9.61 | 6.08 |
+| 2 | LRT Kerinchi | Faculty of Law | 1.6 | 3.9 | 5.00 | 5.75 | 5.00 |
+| 3 | LRT Kerinchi | Faculty of Engineering | 2.3 | 5.2 | 5.00 | 7.05 | 5.00 |
+| 4 | KTM Pantai Dalam | Faculty of Computer Science | 6.4 | 9.8 | 7.81 | 12.03 | 8.44 |
+| 5 | KTM Pantai Dalam | Faculty of Law | 4.5 | 5.9 | 5.66 | 8.20 | 6.33 |
+| 6 | KTM Pantai Dalam | Faculty of Medicine | 5.5 | 8.2 | 6.90 | 10.43 | 7.49 |
+| 7 | Bangsar South, The Sphere | Faculty of Computer Science | 4.2 | 9.2 | 7.01 | 10.96 | 6.78 |
+| 8 | Bangsar South, The Sphere | Faculty of Science | 3.5 | 7.8 | 6.23 | 9.58 | 6.01 |
+| 9 | MRT Phileo Damansara | Faculty of Computer Science | 3.7 | 7.8 | 6.28 | 9.63 | 6.15 |
+| 10 | MRT Phileo Damansara | Faculty of Business and Economics | 3.4 | 6.7 | 5.73 | 8.61 | 5.72 |
+
+**Limits**
+
+- The rates are almost four years old and come from news sites. Grab's own page confirms the change and its date, but its readable text has no rates.
+- The two articles give the rates for peak hours; it is unclear whether they apply all day. On these routes the older rates differ by at most RM0.67.
+- The sites' worked examples do not all follow from the rates (10 km in 10 minutes: RM8.80 by the formula, RM11 in the article).
+- No surge, tolls, fees or waiting. The app uses the road time without traffic, so a morning fare is probably higher. "Doubles" is an example, not a measurement.
+
 ## Sheet for the e-hailing check
 
-For assumption #3: open the fare estimate in the app, **do not book**. Pickup is a public place, never a home. One row per route and time; copy the figures as shown. The team fills this in; no figure here comes from AI.
+For assumption #3: open the fare estimate in the app, **do not book**. Pickup is a public place, never a home. One row per route and time; copy the figures as shown. The team fills this in (Aly's shared spreadsheet); no figure here comes from AI. The estimate above does not replace these prices: it is what they check.
 
 | # | From (public place) | To | Distance (km) | Time and price at about 08:00 | Time and price at about 14:00 | Date, who |
 |---|---|---|---|---|---|---|

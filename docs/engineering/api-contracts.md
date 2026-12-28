@@ -188,7 +188,7 @@ and the origin from the Listing, so the app sends only IDs. Any other body field
   {"mode":"walking","status":"available","durationSeconds":1500,"distanceMetres":1900,"perTripCostSen":0,"fareStatus":"known",
    "co2GramsPerTrip":0,"emissionSource":"...","routeSource":"...","costSource":"..."},
   {"mode":"transit","status":"unavailable","reason":"missing_schedule"},
-  {"mode":"e_hailing","status":"available","durationSeconds":420,"distanceMetres":2600,"perTripCostSen":null,"fareStatus":"unavailable",
+  {"mode":"e_hailing","status":"available","durationSeconds":420,"distanceMetres":2600,"perTripCostSen":566,"fareStatus":"known","costSource":"...",
    "warnings":["Waiting for pickup is not included."]},
   {"mode":"driving","status":"unavailable","reason":"vehicle_unavailable"}]}
 ```

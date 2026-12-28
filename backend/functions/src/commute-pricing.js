@@ -9,6 +9,7 @@ function money(numerator, denominator=1n) {
   if (rounded > BigInt(Number.MAX_SAFE_INTEGER)) invalid();
   return Number(rounded);
 }
+const OPTIONAL={e_hailing:['rateSenPerMinute','minimumSen']};
 function validateConfig(config) {
   if (!object(config) || typeof config.version !== 'string' || !/^[A-Za-z0-9_.-]{1,100}$/.test(config.version)
       || Object.keys(config).some(key=>key!=='version' && !MODES.includes(key))) invalid();
@@ -19,7 +20,8 @@ function validateConfig(config) {
     if (values === undefined) continue;
     if (!object(values) || !source(values.source)
         || fields[mode].some(field=>!(mode==='transit' && values[field]===undefined) && !integer(values[field]))
-        || Object.keys(values).some(key=>!['source','emissionFactor',...fields[mode]].includes(key))) invalid();
+        || (OPTIONAL[mode]??[]).some(field=>values[field]!==undefined && !integer(values[field]))
+        || Object.keys(values).some(key=>!['source','emissionFactor',...fields[mode],...(OPTIONAL[mode]??[])].includes(key))) invalid();
     if (mode==='e_hailing' && values.multiplierBasisPoints===0) invalid();
     const factor=values.emissionFactor;
     if (factor !== undefined && (!object(factor) || !Number.isFinite(factor.gramsPerKm) || factor.gramsPerKm < 0 || !source(factor.source))) invalid();
@@ -62,8 +64,10 @@ function priceRoutes(input) {
     } else if (!config || (mode==='transit' && config.perTripCostSen===undefined)) result.perTripCostSen=null; // Keep the known time; an unknown fare is never RM 0.
     else if (mode==='transit') { result.perTripCostSen=config.perTripCostSen; result.costSource=config.source.trim(); }
     else if (mode==='e_hailing') {
-      result.perTripCostSen=money((BigInt(config.baseSen)*1000n+BigInt(route.distanceMetres)*BigInt(config.rateSenPerKm))
-        *BigInt(config.multiplierBasisPoints),10000000n);
+      // Base + per km + per minute of the road time, never below the minimum fare. Pickup time costs nothing.
+      const fare=money((BigInt(config.baseSen)*60000n+BigInt(route.distanceMetres)*BigInt(config.rateSenPerKm)*60n
+        +BigInt(route.durationSeconds)*BigInt(config.rateSenPerMinute??0)*1000n)*BigInt(config.multiplierBasisPoints),600000000n);
+      result.perTripCostSen=Math.max(fare,config.minimumSen??0);
       result.durationSeconds=route.durationSeconds+config.pickupSeconds;
       if (!integer(result.durationSeconds)) invalid();
       result.costSource=config.source.trim();

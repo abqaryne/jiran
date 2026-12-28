@@ -1146,3 +1146,19 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Aaron and Aly still have to approve the method. The survey did not offer noise, cooking or pets, so the AI proposed keeping their placeholder weights. 12 of 38 students chose more than three. Not deployed.
+
+## 2026-12-28 · E-hailing fare estimate from open sources · T1.3, E3.3
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Replace the unknown e-hailing fare by an estimate from published rates, for the ten routes of the team sheet and in the app's formula.
+- **Prompts (exact):**
+  > Hey guys! For T1.3, Aaron needs us to collect Grab fare estimates for 10 routes to UM. [message from Aly with the route assignments, pasted by Aaron]
+  >
+  > just make estimates based on opensource
+
+- **Output used:** `commute-pricing.js` (rate per minute and minimum fare), `commute-service.js`, `commute-assumptions.json`, tests, assumption #3, `commute-input-evidence.md`, T1.3, E3.3, `api-contracts.md`, `report-drafts.md`. Branch `feature/t1.3-e-hailing-estimate`.
+- **How it was tested or checked:** The two new tests failed before the change. npm test: 1133 passed; npm run check and a Worker dry run passed. The rates were read in two news articles; distances and times come from OpenStreetMap data.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Not Grab prices. The rates are from January 2023 and may have changed; one worked example in the article does not follow from them. No surge, tolls or traffic. The team's sheet was not filled in by AI. Not deployed.

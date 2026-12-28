@@ -1,11 +1,20 @@
 {
-  "version": "2026-12-28",
+  "version": "2026-12-28.2",
   "feederBusFareSen": 100,
   "feederBusFareSource": "MyRapid FAQ: feeder buses only cost RM1.00 (myrapid.com.my, read on 28 Dec 2026)",
   "open": {
-    "e_hailing": "No base fare or rate yet (assumption #3)",
     "driving": "Fuel use and tolls are not set; UM campus parking has no per-visit fee (assumption #4)",
     "rail_and_other_bus": "No fare table yet (assumption #5)"
   },
-  "pricing": {}
+  "pricing": {
+    "e_hailing": {
+      "baseSen": 200,
+      "rateSenPerKm": 25,
+      "rateSenPerMinute": 43,
+      "minimumSen": 500,
+      "multiplierBasisPoints": 10000,
+      "pickupSeconds": 0,
+      "source": "E-hailing: calculated from Grab's Klang Valley rates of January 2023, as reported by RinggitPlus and Lowyat.NET (RM2 + RM0.25 per km + RM0.43 per minute, at least RM5). Traffic, surge, tolls, fees and later changes are not included."
+    }
+  }
 }

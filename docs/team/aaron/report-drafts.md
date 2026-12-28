@@ -38,7 +38,7 @@ The free plans also set limits. Commute results are shared between students in a
 
 **Testing.** The server has 1,131 automated tests. Further checks run the real Security Rules on emulators and confirm that signed-out users, unverified emails and strangers are refused. Each pull request repeats the tests, Android checks and build automatically. Two fictional students then used the live server: 42 of 46 checks passed. The other four, all commute, failed because the routing service had moved to a new address. After the correction, all 14 repeated commute checks passed.
 
-**Remaining gaps.** Performance with 100 users has not been measured. Fares for e-hailing, driving, LRT and city buses still lack a confirmed source.
+**Remaining gaps.** Performance with 100 users has not been measured. The e-hailing fare uses published rates from 2023; driving, LRT and city bus fares still lack a confirmed source.
 <!-- implementation-end -->
 
 ## Evidence
