@@ -1,4 +1,4 @@
-const BASE = 'https://api.openrouteservice.org/v2';
+const BASE = 'https://api.heigit.org/openrouteservice/v2'; // The old host closed on 24 Nov 2026 (410).
 const SOURCE = 'openrouteservice.org by HeiGIT, map data OpenStreetMap contributors';
 const PROFILES = ['foot-walking', 'driving-car'];
 const MAX_BYTES = 128 * 1024;
