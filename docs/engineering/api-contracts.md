@@ -1,13 +1,14 @@
 # API contracts
 
-Status: **DRAFT for team agreement**, updated 23 Dec 2026. This is the single contract between the app and the server.
+Status: **DRAFT for team agreement**, updated 28 Dec 2026. This is the single contract between the app and the server.
 
 | Path | Transport | State |
 |---|---|---|
-| Production: `/commute`, `/commute/cards`, `/transit-route`, `/commute/unit`, `/commute/unit/transit-route`, `/commute/evaluation`, `/connections`, `/notifications`, `/groups`, `/listings`, `/listings/{id}/photos`, `/listings/{id}/publish`, `/chats/{pairId}/photos`, `/contract-checks` | HTTPS routes of the Cloudflare Worker `jiran-api` | Built and tested on the emulators, not deployed |
+| Production: every route in the table of [backend/worker/README.md](../../backend/worker/README.md) | HTTPS routes of the Cloudflare Worker `jiran-api` | Live on 28 Dec 2026 (commit `4b26f8e`). What was tried with signed-in test students is in [the same file](../../backend/worker/README.md#what-was-tried-live) |
 | `sessionCheck`, fixture `getCommuteOptions`, fixture `computeMatchScores` | Firebase callables, emulator only (`demo-jiran`) | Developer previews; never used in production |
-| `parseSearchRequest` and `checkContract` | Worker routes `/search-request` and `/contract-checks` | Search awaits deployment review. Contract results are written only by the Worker. |
-| `explainMatch`, `splitRoomPrices`, production `computeMatchScores` | Server modules or shared rules | No Worker route yet |
+| `parseSearchRequest` and `checkContract` | Worker routes `/search-request` and `/contract-checks` | Both live and tried with test data on 28 Dec 2026. Contract results are written only by the Worker. |
+| `explainMatch`, `splitRoomPrices` | Server modules or shared rules | No Worker route of their own |
+| `computeMatchScores` | Worker route `/matches/refresh` | Live; the app reads the stored result |
 
 Numbers in the JSON are examples, not approved fares, weights or prices.
 
@@ -171,7 +172,7 @@ See [source values and boundaries](../research/emission-methodology.md). The cal
 factor-to-mode mapping, actual occupancy and any provider distance-rounding mismatch.
 This is not a Malaysian emissions measurement or total lifecycle CO2e estimate.
 
-## Commute routes of the `jiran-api` Worker, FR4.1–4.3 (built 23 Dec 2026, not deployed)
+## Commute routes of the `jiran-api` Worker, FR4.1–4.3 (built 23 Dec 2026, live on 28 Dec 2026)
 
 Code: `backend/worker/commute.js`. Android: `CommuteApi.options` (every mode for one Room, for E4.2) and `WorkerCommuteLookup` (Room cards, E3.4).
 Both are `POST`, JSON in and out, with `Authorization: Bearer <Firebase ID token>`. The faculty comes from the caller's profile
@@ -222,7 +223,7 @@ openrouteservice before that read succeeds. `backend/scripts/worker-smoke.cjs` t
 Cache: route facts are shared in Workers KV for 7 days. The key holds the data version, the profile and both points rounded to 4 decimals; no user, Listing, Room or time.
 A cache failure only costs a new lookup. Timetable answers are not cached because they depend on the time of asking.
 
-## `POST /connections` of the `jiran-api` Worker, FR3.3 (E5.1, built 23 Dec 2026, not deployed)
+## `POST /connections` of the `jiran-api` Worker, FR3.3 (E5.1, built 23 Dec 2026, live on 28 Dec 2026)
 
 Creates `connections/{pairId}` (ADR-0007), the document that opens the first name, the opted-in phone and the chat. Code: `backend/worker/connections.js`; app: `WorkerConnectionGateway`.
 
@@ -240,7 +241,7 @@ Response `{"pairId":"<uidA>_<uidB>","status":"active"}`; the chat has the same I
 Every fact is read with the caller's own token, so Rules prove who asks. Only the final create uses the server key (Worker secret
 `FIREBASE_SERVICE_ACCOUNT`), with a precondition that it cannot overwrite. The combined field `matches.status` is not changed.
 
-## `POST /groups` of the `jiran-api` Worker, FR3.3 (E9.2, built 25 Dec 2026, not deployed)
+## `POST /groups` of the `jiran-api` Worker, FR3.3 (E9.2, built 25 Dec 2026, live on 28 Dec 2026)
 
 The server alone decides who is in a Group. Code: `backend/worker/groups.js`. The app does not call it yet.
 
@@ -267,7 +268,7 @@ The server alone decides who is in a Group. Code: `backend/worker/groups.js`. Th
 - The student's own Group of one with an expired, unused code dissolves when they create or join another one.
 - Each action is one Firestore transaction. The token is verified before the server key is used.
 
-## `POST /notifications` of the `jiran-api` Worker (E5.4, built 25 Dec 2026, not deployed)
+## `POST /notifications` of the `jiran-api` Worker (E5.4, built 25 Dec 2026, live on 28 Dec 2026)
 
 Writes one `notifications` document for the other person after the app has saved a step. Code: `backend/worker/notify.js`; app: `WorkerNotifier`, which ignores a failure because the step itself is saved.
 
@@ -291,7 +292,7 @@ Response `{"ok":true}`. A repeated request writes nothing new. A chat has one it
 
 The caller names a document, never a recipient or a text. Facts are read with the caller's own token, so Rules prove that they take part. No push is sent.
 
-## `POST /listings/{id}/publish` of the `jiran-api` Worker, FR2.1 (E2.2, built 23 Dec 2026, not deployed)
+## `POST /listings/{id}/publish` of the `jiran-api` Worker, FR2.1 (E2.2, built 23 Dec 2026, live on 28 Dec 2026)
 
 Makes a draft public for 30 days. Code: `backend/worker/publish.js`; app: `WorkerListingPublisher`. Request: `{}`. Response: `{"listingId":"<id>","status":"active"}`.
 Publishing an active Listing again gives the same answer and does not extend it.
@@ -310,7 +311,7 @@ Publishing an active Listing again gives the same answer and does not extend it.
 
 The Listing and its Rooms are read with the Host's own token. Only the final write uses the server key; it changes `status`, `expiresAt` and `updatedAt`, and fails if the Listing changed after it was read.
 
-## `POST /chats/{pairId}/photos` of the `jiran-api` Worker, FR3.3 (E5.2, built 23 Dec 2026, not deployed)
+## `POST /chats/{pairId}/photos` of the `jiran-api` Worker, FR3.3 (E5.2, built 23 Dec 2026, live on 28 Dec 2026)
 
 Stores one chat photo and returns its address; the app then sends it as a `photo` message. Code: `backend/worker/chat-photos.js`; app: `WorkerChatPhotoGateway`.
 Request: raw JPEG or PNG bytes, at most 2 MB, with the matching `Content-Type`. Response: `{"photoUrl":"https://res.cloudinary.com/..."}`.
@@ -394,7 +395,7 @@ Initial transit waiting/timing semantics and fares must be inspected in the five
 real probes before feeding real class-time selections. Step-by-step transit and
 seeded UM shuttle composition remain separate P1/data work.
 
-### `POST /transit-route` (built 23 Dec 2026, not deployed)
+### `POST /transit-route` (built 23 Dec 2026, live on 28 Dec 2026)
 
 Request `{"listingId":"l1","roomId":"r1"}`; the same sign-in, access checks and errors as `POST /commute`. For leaving now.
 Response (example values, not a real trip):
@@ -419,7 +420,7 @@ Response (example values, not a real trip):
 - `origin` is the Listing's own point (often the centre of its area), never the Unit.
 - There is no road shape: the map can only join the stops with straight lines and should say so. Times are scheduled, not live.
 
-### `POST /commute/unit` and `POST /commute/unit/transit-route` (E7.3, built 25 Dec 2026, not deployed)
+### `POST /commute/unit` and `POST /commute/unit/transit-route` (E7.3, built 25 Dec 2026, live on 28 Dec 2026)
 
 The guide from the student's own Unit. Request `{"householdId":"h1"}` and nothing else. The responses are those of `POST /commute` and
 `POST /transit-route`. The start is the building of the Household's Listing, or the centre of its `areaId` when it has no Listing; never
@@ -433,7 +434,7 @@ the exact Unit. The errors are those of `POST /commute`, and:
 
 App: `WorkerUnitCommuteGateway` and `WorkerTransitRouteGateway.loadForUnit`. The access table is in [E7.3](../../TASKS/E7/E7.3.md).
 
-### `POST /commute/evaluation` (E9.1, built 26 Dec 2026, not deployed)
+### `POST /commute/evaluation` (E9.1, built 26 Dec 2026, live on 28 Dec 2026)
 
 The student's own trip from an Evaluation. Request `{"evaluationId":"e1"}` and nothing else; the response and errors are those of
 `POST /commute`. The start is the `lat` and `lng` of the Evaluation, which the app fills with the centre of its area. Only the creator and
@@ -591,7 +592,7 @@ On failure the app opens the manual filters. `status` is present only after an H
 {"ok":false,"reason":"quota","status":429,"aiGenerated":false}
 ```
 
-Worker route (E3.5, `backend/worker/search.js`, **needs human review by Aaron, not deployed**): `POST /search-request` with
+Worker route (E3.5, `backend/worker/search.js`, **needs human review by Aaron**, live on 28 Dec 2026): `POST /search-request` with
 `Authorization: Bearer <Firebase ID token>` and JSON holding exactly `text` (1 to 300 characters) and `language` (`en` or `ms`), at most
 2,048 bytes. The Worker verifies the token and applies the shared AI_LIMITER per student. Every answer is `no-store`.
 
@@ -646,7 +647,7 @@ On failure there is no summary and no flags; the app shows a message and "Try ag
 ```
 `contractCheckFields()` gives the stored fields; the caller adds `checkId`, `uid`, `createdAt`, `deleteAfter`.
 
-**Route `POST /contract-checks`** (E8.2, built 23 Dec 2026, not deployed; `backend/worker/contracts.js`). Request, one of:
+**Route `POST /contract-checks`** (E8.2, built 23 Dec 2026, live on 28 Dec 2026; `backend/worker/contracts.js`). Request, one of:
 
 - a PDF: its bytes, at most 64 KB, with `Content-Type: application/pdf`;
 - a photo: the text that the phone read from it, at most 8 KB, with `Content-Type: text/plain; charset=utf-8`. The photo itself is never sent; `image/*` answers `invalid-input`.
@@ -686,7 +687,7 @@ Contract: [schema sections 2.11-2.13](schema.md#211-collection-households). Java
 | Recipient | Integration contract |
 |---|---|
 | Dafi | Solo creation atomically writes Household + membership pointer. Joining/Group conversion remains server-only; transact each member pointer and roster together. Validate six-character code, initial expiry `createdAt + 7 days`, collision ambiguity and attempts. Follow schema leave-snapshot contract; E7.1 supplies deterministic balance calculation. |
-| Aaron | Built 23 Dec 2026, not deployed: `backend/worker/scheduled.js` runs the cleanup every 10 minutes from 02:00 to 02:50 Kuala Lumpur time (Cron `*/10 18 * * *`, UTC) with the server key. The free plan allows 50 requests a run and each deleted expense or chore costs two, so a run stops at 48 and the next one continues. The log holds counts only. |
+| Aaron | Built 23 Dec 2026, deployed but **paused** until Gathan's review: `backend/worker/scheduled.js` is made to run the cleanup every 10 minutes from 02:00 to 02:50 Kuala Lumpur time (Cron `*/10 18 * * *`, UTC) with the server key. The free plan allows 50 requests a run and each deleted expense or chore costs two, so a run stops at 48 and the next one continues. The log holds counts only. |
 
 Cleanup selects `status == closed AND closedAt <= cutoff` using the composite index in `firestore.indexes.json`. Subtract six UTC calendar months, clamping month-end. At most 25 Households per call; subsequent calls drain more. Delete top-level expenses/chores and **all** nested descendants (including missing intermediate documents) before the Household. Remove obsolete member pointers with update-time preconditions; preserve pointers to a new Household. `incomplete: true` means deletion budget reached; false does not guarantee the database queue is empty. Quota/precondition/database failures throw and preserve the parent for retry. Admin writers must never reopen or add descendants to closed Households. Deploy the index with Aaron's release, separately from this review-only work.
 

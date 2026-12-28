@@ -43,6 +43,6 @@ Run this when a calendar above is about to end (four downloads per minute at mos
 2. `node backend/scripts/build-transit-data.cjs .gradle/transit <download time, ISO 8601>`
 3. `npm test --prefix backend/functions`, then deploy the Worker.
 
-Checked again on 23 Dec 2026: the official rail archive still ends on 31 Dec 2026, so a rebuild gives the same file. Do not extend its dates by hand. The Area to faculty journeys in the table above use buses only. Check again around 30 Dec 2026, and before 22 Jan 2027 for T815.
+Checked again on 23 Dec 2026: the official rail archive still ends on 31 Dec 2026, so a rebuild gives the same file. Do not extend its dates by hand. The Area to faculty journeys in the table above use buses only. Checked again on 28 Dec 2026: still the same rail archive (same SHA-256). Check again from 31 Dec 2026, and before 22 Jan 2027 for T815.
 
 A feed older than 120 days is not used; the app then says that the schedule is missing.
