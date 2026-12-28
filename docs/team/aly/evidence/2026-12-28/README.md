@@ -56,7 +56,7 @@ The same script ran once on `jiran-mad` and the live `jiran-api` (`4b26f8e`) wit
 - Passed: everything of the local run, and also the photo upload, two AI searches (English and Malay) and the check of one fictional agreement.
 - **Failed: all four commute checks** (Room, card, public transport route, own Unit) with 503. Cause: openrouteservice closed `api.openrouteservice.org` on 24 Nov 2026 (HTTP 410) and moved to `api.heigit.org/openrouteservice`.
 - CPU time stayed under 10 ms except `/commute` (11 ms, failed request) and `/matches/refresh` (13 ms, answered normally). One request each.
-- Afterwards the 29 test documents and both accounts were deleted. One small blue test image stays in Cloudinary.
+- Afterwards the 29 test documents and both accounts were deleted. One small blue test image stayed in Cloudinary; Aaron deleted it later the same day.
 
 ## Still open: live test with two students
 
