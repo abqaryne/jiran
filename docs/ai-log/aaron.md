@@ -1162,3 +1162,61 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Not Grab prices. The rates are from January 2023 and may have changed; one worked example in the article does not follow from them. No surge, tolls or traffic. The team's sheet was not filled in by AI. Not deployed.
+
+## 2026-12-28 · The routing service's terms and credit line · E0.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Settle the open openrouteservice question: daily limits, caching and the required credit line.
+- **Prompts (exact):**
+  > do all of the now c ode wise, take conrtol of my pc here: [pasted: the list of small account checks]
+
+- **Output used:** `ors-client.js`, `transit-planner.js` (credit line), `ors-client.test.js`, `free-plan-limits-2026-12-23.md`, E0.2, E3.4, assumption #11, `TASK.md`. Branch `feature/e0.2-routing-terms`.
+- **How it was tested or checked:** The terms, plans and FAQ pages were read in a headless browser without a login. npm test passed.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Which plan Aaron's account has was not looked up. The messaging permission in Google Cloud and the test image in Cloudinary still need Aaron.
+
+## 2026-12-28 · Survey limits and Aly's approval of the weights · E6.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Add the limitation Aly asked for and record that Aly approved the method.
+- **Prompts (exact):**
+  > Hi Aaron and Ary! I've reviewed PR #134 and verified the calculation against our 38 anonymized survey responses. The weights match, add up to 100%, and all 35 relevant tests passed.
+  >
+  > I'm happy with counting each selection once and keeping the previous weights for noise, cooking and pets.
+  >
+  > One small note for the documentation, only 22 of 38 respondents selected exactly three options, so we should mention that limitation.
+  >
+  > As for gender, I suggest keeping it outside the compatibility score for now and considering it separately as an optional preference.
+  >
+  > I'm happy to approve #134 from the survey and QA side. We'll also continue collecting real Grab prices to validate the current estimates. Thanks!
+  >
+  > (message from Aly, pasted by Aaron)
+
+- **Output used:** E6.2, assumption #9. Commit on `feature/e6.2-survey-frequency`, merged into the two branches after it.
+- **How it was tested or checked:** Documents only. The counts (22 exactly three, 4 two, 12 more) were recounted from the 38 answers earlier the same day.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Aaron's own approval comes with the PR.
+
+## 2026-12-28 · The server may send notifications · E0.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Guide Aaron through checking and correcting the messaging permission of jiran-worker in Google Cloud.
+- **Prompts (exact):**
+  > what to do how to check google cloud specific instructions
+  >
+  > i added already
+  >
+  > ok fixed already
+  >
+  > (each with a screenshot)
+
+- **Output used:** E0.2, `TASK.md`, `docs/team/aaron/README.md`. Aaron made the change in the console.
+- **How it was tested or checked:** Read from Aaron's screenshots: first only Cloud Datastore User, then a deprecated role with a similar name, then Firebase Cloud Messaging API Admin.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** No notification was sent. Arrival on a real phone is not verified.

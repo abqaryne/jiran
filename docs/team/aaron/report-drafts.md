@@ -28,15 +28,15 @@ The free plans also set limits. Commute results are shared between students in a
 ## Section 4: Aaron's implementation (limit 400 words)
 
 <!-- implementation-start -->
-**Commute guide (FR4.1 to FR4.3).** For a Listing and the student's faculty, the server compares walking, public transport, e-hailing and driving for one trip, leaving now. Walking and road routes come from openrouteservice. Public transport uses a planner written for this project: it searches published bus and rail timetables and the UM shuttle schedule, then returns the steps to walk, board, change and alight. Money is stored in whole sen to avoid rounding errors. The app highlights the lowest known fare, and the shorter trip wins a tie. An unknown fare is shown as unavailable and never ranked as free. CO₂ is calculated per trip from published factors.
+**Commute guide (FR4.1 to FR4.3).** For a Listing and the student's faculty, the server compares walking, public transport, e-hailing and driving for one trip, leaving now. Walking and road routes come from openrouteservice (CC-BY-SA 4.0). Public transport uses a planner written for this project: it searches published bus, rail and UM shuttle timetables, then returns the steps to walk, board and change. Money is stored in whole sen to avoid rounding errors. The app highlights the lowest known fare; ties go to the shorter trip. An unknown fare is shown as unavailable and never ranked as free. CO₂ is calculated per trip from published factors.
 
-**Match score (FR3.2).** The score compares seven questionnaire answers: sleep time, cleanliness, noise, cooking, smoking, pets and budget. Each answer gives a similarity, and a weighted average gives the score. The order is stable, and missing answers are listed instead of guessed. The current weights are placeholders until the survey result is applied.
+**Match score (FR3.2).** The score compares seven questionnaire answers: sleep time, cleanliness, noise, cooking, smoking, pets and budget. Each answer gives a similarity, and a weighted average gives the score. The order is stable, and missing answers are listed instead of guessed. Four weights come from our survey of 38 UM students; noise, cooking and pets were not asked and keep assumed weights.
 
 **Server routes.** The Worker creates a Connection only when Firestore shows an accepted request or Match. It publishes a Listing only if it has a photo, a vacant room with a price, and room prices within the total rent. The app removes location data from photos before upload. For the contract check it accepts only the team's fictional sample agreements, because the free AI plan is not private. A photo of an agreement is read on the phone, and only the text is sent.
 
-**Data retention.** A nightly job is built to delete expired contract results, chats and closed Households. It stays switched off until a second review. An earlier review found that a crafted document name could have pointed the deletion at another student's data. The fault was reproduced in a test and fixed.
+**Data retention.** A nightly job is built to delete expired contract results, chats and closed Households. It stays switched off until a second review. An earlier review found that a crafted document name could have pointed the deletion at another student's data. A test reproduced the fault, and it was fixed.
 
-**Testing.** The server has 1,131 automated tests. Further checks run the real Security Rules on emulators and confirm that signed-out users, unverified emails and strangers are refused. Each pull request repeats the tests, Android checks and build automatically. Two fictional students then used the live server: 42 of 46 checks passed. The other four, all commute, failed because the routing service had moved to a new address. After the correction, all 14 repeated commute checks passed.
+**Testing.** The server has 1,133 automated tests. Further checks run the real Security Rules on emulators and confirm that signed-out users, unverified emails and strangers are refused. Each pull request repeats the tests, Android checks and build. Two fictional students then used the live server: 42 of 46 checks passed. Four commute checks failed because the routing service had moved. After the fix, all 14 repeated checks passed.
 
 **Remaining gaps.** Performance with 100 users has not been measured. The e-hailing fare uses published rates from 2023; driving, LRT and city bus fares still lack a confirmed source.
 <!-- implementation-end -->
@@ -50,7 +50,7 @@ The free plans also set limits. Commute results are shared between students in a
 | Server routes and cleanup | `backend/worker/`; PRs #70 to #76; cleanup paused in `wrangler.toml` |
 | Live test, 42 of 46 | [evidence of 28 Dec 2026](../aly/evidence/2026-12-28/README.md); fixed in PR #124, then 14 of 14 |
 | Refused requests and Rules | `backend/scripts/worker-smoke.cjs`, `product-rules-smoke.cjs`, `household-rules-smoke.cjs` |
-| 1,131 tests | `npm test` in `backend/functions`, 28 Dec 2026, with the PRs of that day; update the number before submission |
+| 1,133 tests | `npm test` in `backend/functions`, 28 Dec 2026, with the PRs of that day; update the number before submission |
 | Aaron's own changes and understanding | **TODO (owner)** |
 
 NFR1 in the [PRD](../../product/PRD.md) is p95 below 3 seconds at 100 concurrent users. It is not measured on the real search.
