@@ -1,0 +1,62 @@
+# T2.1 retest on the deployed commit · 28 December 2026 MYT
+
+Run by Claude Code on Aaron's Windows computer, on `main` `4b26f8e` (the live version). **Aly has not reviewed these results yet.** Android 17 Medium_Phone virtual device, local `demo-jiran` emulators, fictional students only.
+
+## Results
+
+| Check | Result |
+|---|---|
+| Android lint, Checkstyle, unit tests, builds | Passed, 573 unit tests |
+| Backend `npm test` | Passed, 1,117 tests |
+| Security Rules suite and E7.2 (80 allowed, 153 denied) | Passed |
+| `t21-privacy.cjs` | Passed, 12 allowed and 25 denied |
+| `t21-ai.test.cjs`, simulated provider | Passed, 6 of 6 |
+| Android device tests | 43 passed, 3 skipped, 0 failed on the last run of each class |
+| Live app (`liveDebug` with the live server URL) | Installs and opens Welcome, no crash. Not signed in |
+
+| Device test class | Passed |
+|---|---:|
+| StartingFlowTest | 2 |
+| StudentAccountFlowTest | 6 |
+| EmailPasswordFlowTest | 1 |
+| RoommateMatchFlowTest | 4 |
+| HouseholdFlowTest | 5 |
+| ChoresFlowTest | 3 |
+| HouseRulesFlowTest | 3 |
+| HousingListingFlowTest | 3 |
+| RoomPricesPersistenceTest, RoomPricesScreenTest, PostListingScreenTest, SampleRoomCardTest | 4 |
+| VerifiedHostScreenTest | 4 |
+| UnitEvaluationPersistenceTest | 1 |
+| CommuteFlowTest | 4 |
+| ContractPhotoReaderTest | 3 |
+
+Skipped by their own conditions: CommutePreviewTest, MatchPreviewTest, FirebaseConnectionTest. Not run: AiReportIntegrationTest, SearchRequestIntegrationTest, MatchIntegrationTest, CommuteIntegrationTest, LiveFirebaseConnectionTest.
+
+## Earlier attempts
+
+- HousingListingFlowTest (new Rooms) and ContractPhotoReaderTest each ended once with "Process crashed" while the computer was very low on memory. No cause was found. Later complete runs passed: 5 of 5 for housing, 1 of 1 for photos. Two other housing runs were cut off by a 40-second limit. Repeat both on a real phone.
+- HouseRulesFlowTest first failed 1 of 3 because the local Worker on port 8787 was not started. With it, 3 of 3 passed.
+- The first Rules run timed out while the Android build was running. The rerun passed.
+
+## Change since 24 December
+
+A Household member without a Connection can no longer read another member's phone (403, it was 200).
+
+## Still open: live test with two students
+
+Needs two real verified `@siswa.um.edu.my` accounts (A and B) and preferably a real phone. Use fictional Listing data and never put a real address, phone number or agreement in it. Note the time, screen and error of every failure.
+
+| # | Step | Expected | Case |
+|---|---|---|---|
+| 1 | A and B sign up, open the email link and finish the profile | Home with four tabs | S01, S03 |
+| 2 | A posts a Listing with a photo and three Rooms, then publishes | B finds it, without the exact Unit | L01, L02 |
+| 3 | B opens the Room and its commute | One-way times and fares, or "unavailable" | C01 to C03 |
+| 4 | B sends a request, A accepts | Chat opens for both, contact only now visible | M03 |
+| 5 | Both send a message with the app in the background | The other phone gets a notification | E5.4 |
+| 6 | A and B answer the questions and open Housemates | Score and reasons appear | M01, M02 |
+| 7 | A and B join one Household, A adds RM60 shared equally | B owes A RM30 | H01 |
+| 8 | A adds a chore and a house rule, B accepts the rule | Both see the change | H02, H03 |
+| 9 | A checks a fictional agreement | Summary with the label AI-generated | A02, A03 |
+| 10 | B leaves the Household | B can no longer read the exact Unit | E7.2 |
+
+Also open: a real phone, NFR1 search under load (T2.2), the usability test (T2.4).

@@ -943,3 +943,31 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Not deployed, and not tried on a device or with a signed-in student. The routing provider is a fake in the tests. Real Households have no area or Listing yet, so the live screen cannot show an estimate until the app saves one.
+
+## 2026-12-28 · Rules and Worker deployed from main · E0.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Deploy the Security Rules and `jiran-api` from `main` after PR #121 and #122 were merged.
+- **Prompts (exact):** Aaron first pasted the group chat with Ary's deployment steps, without words of their own (27 Dec 2026). Then:
+  > Hi Aaron! #121 and #122 are merged, so you can deploy now. Please pull the latest main (commit 4b26f8e) and deploy the Firestore Rules and the Worker from it. Tell me when it is done, because Aly's live test is waiting for it. Thanks!
+- **Output used:** the live Rules and the live Worker (commit `4b26f8e`, version `43401f55`), E0.2, `TASK.md`. On 27 Dec the AI did not deploy, because PR #121 still had open fixes for the Rules and the Worker.
+- **How it was tested or checked:** CI green on `4b26f8e`; `npm test` (1,117 passed); dry runs of both. The first Rules deployment failed on a network request before publishing; the second passed. Live: 20 POST routes refuse a request without a token (401) and with a fake one (400, 401 or 403); anonymous reads of four collections get 403.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** No signed-in request was made. Push delivery, the FCM permission of `jiran-worker` and the first hourly reminder run are not verified. The emulator suite was not run locally for this deployment. The nightly cleanup is still paused.
+
+## 2026-12-28 · Retest of the deployed version for Aly · T2.1
+
+- **Human owner:** Aaron (the task is Aly's).
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Rerun Aly's test plan on the deployed commit and write the steps of the live test.
+- **Prompts (exact):**
+  > any other improvements to do?
+  > do alys work he dont know how to do
+  > OK PUSH THAT TOO IF NEEDED
+- **Output used:** `docs/team/aly/evidence/2026-12-28/README.md`, new rows in `test-runs.csv`, T2.1 and the test plan link. No product code was changed.
+- **How it was tested or checked:** Android lint, Checkstyle, 573 unit tests and builds; 43 device tests passed and 3 skipped on an Android 17 virtual device; Rules, privacy and six AI checks on local emulators. Two device test classes crashed once under low memory and passed when repeated; the cause was not found.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Aly has not reviewed the results. No signed-in live test, no real phone, no load test and no usability test. Survey, interview and usability results were not produced by AI.
