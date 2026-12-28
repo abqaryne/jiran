@@ -1057,3 +1057,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. The nightly cleanup stays paused; Gathan has not reviewed it.
+
+## 2026-12-28 · Report sections 3 and 4, video script · T4.1, T3.1
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Correct Aaron's report drafts after the live test and add a shot list for the technical segment.
+- **Prompts (exact):**
+  > CONTINUE MAKE SURE TO FINISH EVERYTHING I CAN FOR MY PART, BUT /PLAN first
+
+  The AI wrote a plan for all of Aaron's open work; Aaron approved it. This entry is one step of it.
+- **Output used:** `docs/team/aaron/report-drafts.md`, one line each in T4.1 and T3.1. Branch `feature/t4.1-aaron-sections`.
+- **How it was tested or checked:** Each changed claim was compared with the code, `wrangler.toml`, the test output and the live results of 28 Dec 2026. The drafts said that expired data is already deleted every night; that was wrong, the job is paused. Word counts stay within 350 and 400.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** AI-written draft: Aaron must rewrite it in their own words and be able to explain it. The script was not rehearsed or recorded.

@@ -1,8 +1,8 @@
 # Aaron report and demonstration drafts
 
 **AI-assisted draft, needs human review.** Aaron must revise these passages, complete the AI log and explain the code
-before using them. Rewritten on 23 Dec 2026 for the per-trip commute guide and the Cloudflare Worker. The text says
-what is built; it must be updated once the Worker is deployed and measured. Word counts exclude headings.
+before using them. Rewritten on 23 Dec 2026, and checked against the code and the live test on 28 Dec 2026. **Update again** when commute has
+been tried live after PR #124 and when the survey weights are in. Word counts exclude headings.
 
 ## Section 3: Architecture and design (limit 350 words)
 
@@ -13,16 +13,16 @@ Jiran has three parts: a native Android app in Java, Firebase, and a small JavaS
 |---|---|
 | Android app | Screens, input checks, reading and writing the user's own data |
 | Firestore and Security Rules | Storing data and deciding who may read or write each document |
-| Worker | Routes and fares, publishing a Listing, creating a Connection, photo uploads, AI calls, nightly cleanup |
+| Worker | Routes and fares, publishing, Matches, Connections, shared Groups and Households, photo uploads, AI calls, reminders |
 | Outside services | openrouteservice (routes), Cloudinary (photos), Gemini (AI) |
 
 Three decisions shape this design. First, keys stay on the server. The app never holds a key for routing, photos or AI, so nobody can extract one from the installed file.
 
-Second, the server trusts the sign-in token, never a user ID in a request. For most requests the Worker passes the student's own token on to Firestore, so the same Security Rules protect data on both paths. Only four jobs use a server key: scoring Matches, creating a Connection, which opens contact details after both sides accept, publishing a Listing, and deleting expired data at night.
+Second, the server trusts the sign-in token, never a user ID in a request. Where it can, the Worker passes the student's own token on to Firestore, so the same Security Rules protect data on both paths. A server key is used only for work no student may do alone, such as scoring Matches from private answers, or creating the Connection that opens contact details after both sides accept.
 
 Third, tested functions calculate commute estimates, Match scores and room price splits. The same inputs give the same results. Rules explain Matches at launch. AI interprets searches and reads agreements. Jiran checks and labels the AI output.
 
-The free plans also set limits. Commute results are shared between students in a cache that holds no user identity. Each student has a request limit, and the nightly cleanup works in small steps. Estimates that lack a source are shown as unavailable instead of zero. Public transport comes from published timetables rather than live arrivals, and road times are typical times without traffic. During development, everything runs on local emulators with fictional data, separate from the live project.
+The free plans also set limits. Commute results are shared between students in a cache that holds no user identity. Each student has a request limit, and scheduled jobs work in small steps. Estimates that lack a source are shown as unavailable instead of zero. Public transport comes from published timetables rather than live arrivals, and road times are typical times without traffic. During development, everything runs on local emulators with fictional data, separate from the live project.
 <!-- architecture-end -->
 
 ## Section 4: Aaron's implementation (limit 400 words)
@@ -34,11 +34,11 @@ The free plans also set limits. Commute results are shared between students in a
 
 **Server routes.** The Worker creates a Connection only when Firestore shows an accepted request or Match. It publishes a Listing only if it has a photo, a vacant room with a price, and room prices within the total rent. The app removes location data from photos before upload. For the contract check it accepts only the team's fictional sample agreements, because the free AI plan is not private. A photo of an agreement is read on the phone, and only the text is sent.
 
-**Nightly cleanup.** Contract results older than 30 days and Households past their retention date are deleted automatically. A review of this job found that a crafted document name could have pointed the deletion at another student's data. The fault was reproduced in a test and fixed.
+**Data retention.** A nightly job is built to delete expired contract results, chats and closed Households. It stays switched off until a second review. An earlier review found that a crafted document name could have pointed the deletion at another student's data. The fault was reproduced in a test and fixed.
 
-**Testing.** The server routes were written test-first. The server has 759 automated tests. Further checks run the real Security Rules on emulators and confirm that signed-out users, unverified emails and strangers are refused. The same checks run in Cloudflare's own runtime, which revealed a setting that would have broken every AI call. Each pull request repeats the tests, Android checks and build automatically.
+**Testing.** The server has 1,131 automated tests. Further checks run the real Security Rules on emulators and confirm that signed-out users, unverified emails and strangers are refused. Each pull request repeats the tests, Android checks and build automatically. Two fictional students then used the live server: 42 of 46 checks passed. The other four, all commute, failed because the routing service had moved to a new address.
 
-**Remaining gaps.** The server is deployed, but the routes have been tested only with simulated answers from routing, photo storage and AI. Performance with 100 users has not been measured. Most fares wait for the team to confirm their sources.
+**Remaining gaps.** The address is corrected, but commute has not been tried live again. Performance with 100 users has not been measured. Fares for e-hailing, driving, LRT and city buses still lack a confirmed source.
 <!-- implementation-end -->
 
 ## Evidence
@@ -47,9 +47,10 @@ The free plans also set limits. Commute results are shared between students in a
 |---|---|
 | Commute, fares, CO₂ | `backend/functions/src/commute.js`, `commute-pricing.js`, `emissions.js`, `transit-planner.js`; PRs #57 to #60 |
 | Match score | `backend/functions/src/match.js` |
-| Server routes and cleanup | `backend/worker/`; PRs #70 to #76 |
+| Server routes and cleanup | `backend/worker/`; PRs #70 to #76; cleanup paused in `wrangler.toml` |
+| Live test, 42 of 46 | [evidence of 28 Dec 2026](../aly/evidence/2026-12-28/README.md); fix in PR #124 |
 | Refused requests and Rules | `backend/scripts/worker-smoke.cjs`, `product-rules-smoke.cjs`, `household-rules-smoke.cjs` |
-| 759 tests | `npm test` in `backend/functions`, 23 Dec 2026; update the number before submission |
+| 1,131 tests | `npm test` in `backend/functions`, 28 Dec 2026, with the PRs of that day; update the number before submission |
 | Aaron's own changes and understanding | **TODO (owner)** |
 
 NFR1 in the [PRD](../../product/PRD.md) is p95 below 3 seconds at 100 concurrent users. It is not measured on the real search.
@@ -57,7 +58,7 @@ NFR1 in the [PRD](../../product/PRD.md) is p95 below 3 seconds at 100 concurrent
 ## Video: technical implementation, 90 seconds (T3.1)
 
 Aaron speaks for 70 seconds and Ilham for 20. Put the FR numbers on screen. Record on an emulator with fictional data.
-The live version needs the deployed Worker; until then use the local previews and say so.
+Use the live build only after commute has been tried live again; until then use the sample app and say on screen that the data is sample data.
 
 | Time | Speaker | Show | Say |
 |---|---|---|---|
@@ -66,5 +67,19 @@ The live version needs the deployed Worker; until then use the local previews an
 | 0:40–0:55 | Aaron | Match list with its reasons (FR3.2) | "The match score is plain code. It compares seven answers, so the same answers always give the same score." |
 | 0:55–1:15 | Ilham | AI search or contract check (FR6.1, FR6.2) | [Ilham’s search demonstration](../ilham/t3.1.md#segment-4--ai-data-flow) covers the typed request, AI-generated label, manual fallback and separate evaluation. |
 | 1:15–1:30 | Aaron | A passing pull request on GitHub, then a refused request in the smoke test | "Every change runs the tests. Strangers and unverified accounts are refused, and we test that too." |
+
+### Shots to record first
+
+| # | Shot | FR on screen | Ready? |
+|---|---|---|---|
+| 1 | The architecture table of section 3, full screen | - | Yes |
+| 2 | Room details, "Getting to [faculty]": the four ways, one with "unavailable" as its fare | FR4.1 | Sample app now; live after the next deployment |
+| 3 | Tap "Public transport": map and steps | FR4.3 | Same as shot 2 |
+| 4 | Match list, open one Match and its reasons | FR3.2 | Yes |
+| 5 | Ilham's search shot | FR6.1 | Ilham |
+| 6 | A merged pull request with green checks | - | Yes |
+| 7 | Terminal: the last lines of `worker-smoke.cjs`, where refusals pass. Hide the test account line | NFR2 | Yes |
+
+Before recording: no real names or emails, no keys, notifications off, and the same Room in shots 2 and 3.
 
 Before recording, rehearse with a timer and replace any sentence you cannot explain. This is a script, not proof that a video exists.
