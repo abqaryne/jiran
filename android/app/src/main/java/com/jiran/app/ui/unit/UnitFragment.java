@@ -293,7 +293,8 @@ public class UnitFragment extends Fragment {
         int overlap = getResources().getDimensionPixelSize(R.dimen.spacing_8);
         for (int i = 0; i < Math.min(AVATARS, members.size()); i++) {
             AvatarView avatar = new AvatarView(requireContext());
-            avatar.setInitial(UnitOverview.initial(members.get(i), model.currentUid()));
+            avatar.setInitial(UnitOverview.initial(
+                    members.get(i), model.currentUid(), model.anonymousOccupantLabelsByUid()));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             params.setMarginStart(i == 0 ? 0 : -overlap);
@@ -304,7 +305,8 @@ public class UnitFragment extends Fragment {
     private void renderOverview() {
         String me = model.currentUid();
         long net = model.myBalanceSen();
-        List<String> others = UnitOverview.others(model.transfers(), me);
+        List<String> others = UnitOverview.others(
+                model.transfers(), me, model.anonymousOccupantLabelsByUid());
         binding.unitOwedLabel.setText(net < 0L ? R.string.unit_owe_label : R.string.unit_owed_label);
         binding.unitOwedValue.setText(MoneyFormat.ringgit(Math.abs(net)));
         binding.unitOwedDetail.setText(others.isEmpty() ? getString(R.string.unit_owed_none)

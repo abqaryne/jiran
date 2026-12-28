@@ -9,6 +9,7 @@ import com.jiran.app.data.RoomAllocation;
 import com.jiran.app.domain.balance.BalanceCalculator;
 import com.jiran.app.domain.balance.ExpenseSplitter;
 import com.jiran.app.domain.balance.InviteCodePolicy;
+import com.jiran.app.domain.balance.MoneyFormat;
 import com.jiran.app.domain.balance.MoveOutPolicy;
 import com.jiran.app.domain.balance.Transfer;
 import java.util.ArrayList;
@@ -79,20 +80,8 @@ public final class UnitViewModel extends ViewModel {
         if (household != null && household.memberUids != null) {
             participants.addAll(household.memberUids);
         }
-        Map<String, Integer> seenTypes = new LinkedHashMap<>();
-        for (RoomAllocation room : listingRooms) {
-            if (!room.occupied) {
-                continue;
-            }
-            if (room.occupiedByUid != null && !room.occupiedByUid.trim().isEmpty()) {
-                // Account-holding occupants who have not joined the Household yet cannot be added (Rules check memberUids).
-                continue;
-            }
-            String baseType = room.type == null || room.type.trim().isEmpty()
-                    ? "room" : room.type.trim().toLowerCase(java.util.Locale.US);
-            int count = seenTypes.getOrDefault(baseType, 0) + 1;
-            seenTypes.put(baseType, count);
-            String uid = count == 1 ? "occupant_" + baseType : "occupant_" + baseType + "_" + count;
+        Map<String, String> occupantUidsByRoomId = anonymousOccupantUidsByRoomId();
+        for (String uid : occupantUidsByRoomId.values()) {
             if (!participants.contains(uid)) {
                 participants.add(uid);
             }
@@ -103,7 +92,7 @@ public final class UnitViewModel extends ViewModel {
     /** Maps participant UIDs (account holders and non-account occupants) to their Room price in sen. */
     public Map<String, Long> roomPricesByUid() {
         Map<String, Long> prices = new LinkedHashMap<>();
-        Map<String, Integer> seenTypes = new LinkedHashMap<>();
+        Map<String, String> occupantUidsByRoomId = anonymousOccupantUidsByRoomId();
         for (RoomAllocation room : listingRooms) {
             if (!room.occupied || room.priceSen <= 0) {
                 continue;
@@ -114,15 +103,68 @@ public final class UnitViewModel extends ViewModel {
                     prices.put(room.occupiedByUid, room.priceSen);
                 }
             } else {
-                String baseType = room.type == null || room.type.trim().isEmpty()
-                        ? "room" : room.type.trim().toLowerCase(java.util.Locale.US);
-                int count = seenTypes.getOrDefault(baseType, 0) + 1;
-                seenTypes.put(baseType, count);
-                String uid = count == 1 ? "occupant_" + baseType : "occupant_" + baseType + "_" + count;
-                prices.put(uid, room.priceSen);
+                prices.put(occupantUidsByRoomId.get(room.id), room.priceSen);
             }
         }
         return Collections.unmodifiableMap(prices);
+    }
+
+    /** Maps each non-account occupant's expense ID to its backing occupied Room. */
+    public Map<String, String> roomIdsByUid() {
+        Map<String, String> roomIds = new LinkedHashMap<>();
+        Map<String, String> occupantUidsByRoomId = anonymousOccupantUidsByRoomId();
+        for (Map.Entry<String, String> occupant : occupantUidsByRoomId.entrySet()) {
+            roomIds.put(occupant.getValue(), occupant.getKey());
+        }
+        return Collections.unmodifiableMap(roomIds);
+    }
+
+    private Map<String, String> anonymousOccupantUidsByRoomId() {
+        Map<String, String> uidsByRoomId = new LinkedHashMap<>();
+        for (RoomAllocation room : anonymousRooms()) {
+            uidsByRoomId.put(room.id, occupantUid(room));
+        }
+        return uidsByRoomId;
+    }
+
+    public Map<String, String> anonymousOccupantLabelsByUid() {
+        Map<String, Integer> seenTypes = new LinkedHashMap<>();
+        Map<String, String> labels = new LinkedHashMap<>();
+        for (RoomAllocation room : anonymousRooms()) {
+            String type = normalizedRoomType(room);
+            int count = seenTypes.getOrDefault(type, 0) + 1;
+            seenTypes.put(type, count);
+            String title = Character.toUpperCase(type.charAt(0)) + type.substring(1);
+            labels.put(occupantUid(room), title + (count == 1 ? "" : " " + count));
+        }
+        return Collections.unmodifiableMap(labels);
+    }
+
+    public String memberLabel(String uid) {
+        return MoneyFormat.memberLabel(uid, currentUid(), anonymousOccupantLabelsByUid());
+    }
+
+    private List<RoomAllocation> anonymousRooms() {
+        List<RoomAllocation> anonymousRooms = new ArrayList<>();
+        for (RoomAllocation room : listingRooms) {
+            if (room.occupied && (room.occupiedByUid == null || room.occupiedByUid.trim().isEmpty())) {
+                anonymousRooms.add(room);
+            }
+        }
+        Collections.sort(anonymousRooms, (left, right) -> {
+            int typeOrder = normalizedRoomType(left).compareTo(normalizedRoomType(right));
+            return typeOrder != 0 ? typeOrder : left.id.compareTo(right.id);
+        });
+        return anonymousRooms;
+    }
+
+    private static String occupantUid(RoomAllocation room) {
+        return "occupant_" + normalizedRoomType(room) + "__" + room.id;
+    }
+
+    private static String normalizedRoomType(RoomAllocation room) {
+        return room.type == null || room.type.trim().isEmpty()
+                ? "room" : room.type.trim().toLowerCase(java.util.Locale.US);
     }
 
     public List<Expense> expenses() {
@@ -411,6 +453,15 @@ public final class UnitViewModel extends ViewModel {
             }
         } catch (IllegalArgumentException invalid) {
             return "Check the expense title, amount, and shares, then try again.";
+        }
+        Map<String, String> roomIdsByUid = roomIdsByUid();
+        for (Expense.Share share : shares) {
+            if (share.uid.startsWith("occupant_")) {
+                share.roomId = roomIdsByUid.get(share.uid);
+                if (share.roomId == null) {
+                    return "A non-account occupant's Room is no longer available.";
+                }
+            }
         }
         if (paidByUid == null || paidByUid.trim().isEmpty()) {
             return "Choose who paid.";
