@@ -42,6 +42,13 @@ Skipped by their own conditions: CommutePreviewTest, MatchPreviewTest, FirebaseC
 
 A Household member without a Connection can read another member's phone only when the owner has turned on phone sharing. The test owner had not turned it on: 403 (it was 200). The case with sharing on was not part of this run.
 
+## Two-student walk-through on the local server
+
+A script signed in two fictional students and followed the steps below through the Worker (`4b26f8e`, run by `wrangler dev`) and the Rules on the `demo-jiran` emulators. It calls the server directly, so it does not test the screens. **37 checks passed, 8 did not.**
+
+- Passed: private profiles, draft and publication of a Listing with three Rooms, request, acceptance, Connection, chat, in-app notifications, Match score, move-in, Household, RM60 expense, chore, house rule, and leaving (the exact Unit and the expenses close again).
+- Not passed, because the local server has no provider keys: photo upload, four commute routes, two AI searches and the agreement check. A sample photo address was put in the database so that the Listing could be published.
+
 ## Still open: live test with two students
 
 Needs two real verified `@siswa.um.edu.my` accounts (A and B) and preferably a real phone. Use fictional Listing data and never put a real address, phone number or agreement in it. Note the time, screen and error of every failure.

@@ -971,3 +971,16 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Aly has not reviewed the results. No signed-in live test, no real phone, no load test and no usability test. Survey, interview and usability results were not produced by AI.
+
+## 2026-12-28 · Two-student walk-through on the local server · T2.1
+
+- **Human owner:** Aaron (the task is Aly's).
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Take over the live test, write the message for the team and estimate the progress of the project.
+- **Prompts (exact):**
+  > DO THAT PART AS WELL, YOU TAKE FULL CONTROL, THEN PASS MESSAGE, WHAT PERCENT IS THIS PROJECT FINISHED?
+- **Output used:** the walk-through section in `docs/team/aly/evidence/2026-12-28/README.md`, and two corrections of the earlier entry of this day (phone sharing inside a Household, and which events send a push). The script is not in the repository.
+- **How it was tested or checked:** local emulators and a local Worker on `4b26f8e`: 37 checks passed; 8 did not, because the local server has no photo, routing or AI keys.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Not run on the live project. The screens and a real phone were not part of it. The progress figure is an estimate from the statuses in `TASK.md`.
