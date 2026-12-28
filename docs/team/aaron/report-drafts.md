@@ -73,8 +73,8 @@ The live build can be used: commute works since 28 Dec 2026. If you use the samp
 | # | Shot | FR on screen | Ready? |
 |---|---|---|---|
 | 1 | The architecture table of section 3, full screen | - | Yes |
-| 2 | Room details, "Getting to [faculty]": the four ways, one with "unavailable" as its fare | FR4.1 | Sample app now; live after the next deployment |
-| 3 | Tap "Public transport": map and steps | FR4.3 | Same as shot 2 |
+| 2 | Room details, "Getting to [faculty]": the four ways, one with "unavailable" as its fare | FR4.1 | Yes, live or sample app |
+| 3 | Tap "Public transport": map and steps | FR4.3 | Yes, live or sample app |
 | 4 | Match list, open one Match and its reasons | FR3.2 | Yes |
 | 5 | Ilham's search shot | FR6.1 | Ilham |
 | 6 | A merged pull request with green checks | - | Yes |
