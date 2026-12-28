@@ -1,8 +1,13 @@
 package com.jiran.app.data;
 
-/** Release builds: no Group data until the server side of E9.2 exists. */
+/** Release and live builds use the server. One repository, because a change is checked against the Group last shown. */
 public final class GroupSource {
+    private static GroupRepository live;
+
     private GroupSource() { }
 
-    public static GroupRepository repository() { return new GroupRepository.Unavailable(); }
+    public static synchronized GroupRepository repository() {
+        if (live == null) { live = new FirestoreGroupRepository(); }
+        return live;
+    }
 }

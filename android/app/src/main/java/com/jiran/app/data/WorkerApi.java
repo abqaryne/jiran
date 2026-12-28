@@ -41,6 +41,9 @@ final class WorkerApi {
         void success(T value);
 
         void failure(Problem problem);
+
+        /** {@code reason} is the short error code of the server, such as "group-full", or an empty text. */
+        default void failure(Problem problem, String reason) { failure(problem); }
     }
 
     interface Parser<T> {
@@ -87,6 +90,7 @@ final class WorkerApi {
             Callback<T> callback) {
         T value = null;
         Problem problem = null;
+        String reason = "";
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) target.toURL().openConnection();
@@ -103,12 +107,13 @@ final class WorkerApi {
             }
             int code = connection.getResponseCode();
             if (code == 200) {
-                value = parser.parse(plain(new JSONObject(read(connection))));
+                value = parser.parse(plain(new JSONObject(read(connection.getInputStream()))));
             } else {
                 problem = code == 401 ? Problem.AUTH
                         : code == 403 || code == 404 ? Problem.DENIED
                         : code == 409 ? Problem.CONFLICT
                         : code == 429 ? Problem.LIMIT : Problem.UNAVAILABLE;
+                reason = reason(connection.getErrorStream());
             }
         } catch (IOException error) {
             problem = Problem.NETWORK;
@@ -121,11 +126,12 @@ final class WorkerApi {
         }
         T result = value;
         Problem failure = problem;
+        String why = reason;
         new Handler(Looper.getMainLooper()).post(() -> {
             if (!isCurrent(uid)) {
                 callback.failure(Problem.AUTH);
             } else if (failure != null) {
-                callback.failure(failure);
+                callback.failure(failure, why);
             } else {
                 callback.success(result);
             }
@@ -151,9 +157,20 @@ final class WorkerApi {
         }
     }
 
-    private static String read(HttpURLConnection connection) throws IOException {
+    /** Only a short code is kept, so an unexpected page never reaches a screen. */
+    private static String reason(InputStream body) {
+        if (body == null) { return ""; }
+        try {
+            String reason = new JSONObject(read(body)).optString("error", "");
+            return reason.matches("[a-z-]{1,40}") ? reason : "";
+        } catch (IOException | JSONException error) {
+            return "";
+        }
+    }
+
+    private static String read(InputStream body) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (InputStream input = connection.getInputStream()) {
+        try (InputStream input = body) {
             byte[] buffer = new byte[8192];
             int count;
             while ((count = input.read(buffer)) != -1) {

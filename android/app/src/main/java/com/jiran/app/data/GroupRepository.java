@@ -5,12 +5,17 @@ import com.jiran.app.domain.group.TargetUnit;
 import java.util.List;
 
 /**
- * E9.2: the student's one Group. The {@code groups} fields, Rules and the server check of a code are not ready
- * (Gathan, and the function owner), so debug builds use {@code SampleGroupRepository} and release builds
- * {@link Unavailable}. {@link GroupSource} picks one. Every callback returns on the main thread.
+ * E9.2: the student's one Group. Debug builds use {@code SampleGroupRepository} and the other builds
+ * {@link FirestoreGroupRepository}; {@link GroupSource} picks one. {@link Unavailable} is for a build without Groups. Every callback returns on the main thread.
  */
 public interface GroupRepository {
-    enum Problem { AUTH, NETWORK, UNAVAILABLE, WRONG_CODE, EXPIRED_CODE, FULL, ALREADY_IN_GROUP }
+    /**
+     * CHANGED: somebody else changed the Group first, so the student must look again. STUDENT_IN_GROUP: the person who
+     * asked to join is in another Group by now.
+     */
+    enum Problem {
+        AUTH, NETWORK, UNAVAILABLE, WRONG_CODE, EXPIRED_CODE, FULL, ALREADY_IN_GROUP, STUDENT_IN_GROUP, CHANGED, LIMIT
+    }
 
     /** Everything the Group screens show. {@code group} is null when the student has none. */
     final class Loaded {
@@ -43,6 +48,8 @@ public interface GroupRepository {
     void create(String name, int maxMembers, Callback<Loaded> callback);
     void newCode(Callback<Loaded> callback);
     void requestToJoin(String code, Callback<Loaded> callback);
+    /** Hides the sent request on this phone, so another code can be entered. The creator still sees the request. */
+    void anotherCode(Callback<Loaded> callback);
     void invite(String uid, Callback<Loaded> callback);
     void answer(String uid, boolean accept, Callback<Loaded> callback);
     void leave(Callback<Loaded> callback);
@@ -51,13 +58,14 @@ public interface GroupRepository {
     /** Whole Units posted on Jiran that a Group can choose. */
     void units(Callback<List<TargetUnit>> callback);
 
-    /** Until the server side exists: the screens say Groups are not available yet. */
+    /** The screens say Groups are not available yet. */
     final class Unavailable implements GroupRepository {
         @Override public boolean sample() { return false; }
         @Override public void load(Callback<Loaded> callback) { callback.failure(Problem.UNAVAILABLE); }
         @Override public void create(String name, int max, Callback<Loaded> callback) { load(callback); }
         @Override public void newCode(Callback<Loaded> callback) { load(callback); }
         @Override public void requestToJoin(String code, Callback<Loaded> callback) { load(callback); }
+        @Override public void anotherCode(Callback<Loaded> callback) { load(callback); }
         @Override public void invite(String uid, Callback<Loaded> callback) { load(callback); }
         @Override public void answer(String uid, boolean accept, Callback<Loaded> callback) { load(callback); }
         @Override public void leave(Callback<Loaded> callback) { load(callback); }

@@ -77,6 +77,11 @@ public final class SampleGroupRepository implements GroupRepository {
         }
     }
 
+    @Override public void anotherCode(Callback<Loaded> callback) {
+        waitingFor = null;
+        load(callback);
+    }
+
     /** An invited Connection answers at once and then waits for the creator, like anyone with the code. */
     @Override public void invite(String uid, Callback<Loaded> callback) {
         for (Person person : CONNECTIONS) {
