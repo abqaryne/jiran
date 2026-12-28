@@ -33,6 +33,7 @@ public class GroupViewModelTest {
         @Override public void create(String name, int max, Callback<Loaded> callback) { keep(callback); }
         @Override public void newCode(Callback<Loaded> callback) { keep(callback); }
         @Override public void requestToJoin(String code, Callback<Loaded> callback) { keep(callback); }
+        @Override public void anotherCode(Callback<Loaded> callback) { keep(callback); }
         @Override public void invite(String uid, Callback<Loaded> callback) { keep(callback); }
         @Override public void answer(String uid, boolean accept, Callback<Loaded> callback) { keep(callback); }
         @Override public void leave(Callback<Loaded> callback) { keep(callback); }
@@ -80,6 +81,17 @@ public class GroupViewModelTest {
         assertEquals(4, model.data().group.maxMembers);
         assertEquals(GroupRepository.Problem.NETWORK, model.takeProblem());
         assertNull(model.takeProblem());
+    }
+
+    @Test public void aGroupChangedByAnotherMemberIsLoadedAgain() {
+        model.load();
+        fake.last.success(loaded(4));
+        model.save(GroupRules.changeMax(model.data().group, 6));
+        fake.last.failure(GroupRepository.Problem.CHANGED);
+        assertEquals(3, fake.calls);
+        assertEquals(GroupRepository.Problem.CHANGED, model.takeProblem());
+        fake.last.success(loaded(5));
+        assertEquals(5, model.data().group.maxMembers);
     }
 
     @Test public void secondTapWhileSavingIsIgnored() {

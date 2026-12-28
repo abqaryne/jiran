@@ -1100,3 +1100,17 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs review by Gathan or Dafi, whose story this is. Joining and renewing on the live server are `not verified`.
+
+## 2026-12-28 · Groups work on the server, not only with sample data · E9.2 (Ary's and Gathan's story)
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Take over the open part of E9.2: connect the Group screens to `POST /groups` and to the `groups` documents.
+- **Prompts (exact):**
+  > continue for all but if im really done iwth all my parts tell me, if there's missign work that hasn't been done for my group, do it if my group is slow. let me take over
+
+- **Output used:** `FirestoreGroupRepository`, `GroupData`, `GroupStore`, changes in `WorkerApi`, `GroupRepository`, `GroupViewModel`, two Group screens, the live `GroupSource`, texts, tests, `group-fixture.cjs`, E9.2, `TASK.md`. Branch `feature/e9.2-groups-live`.
+- **How it was tested or checked:** 15 new unit tests; `lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed; `GroupPersistenceTest` with two fictional students passed on an Android emulator against the real Rules and Group route. Its first run failed on a wrong expected name in the test, which was corrected. An automated security review then found that an Evaluation stayed open to the Group after its owner left or chose another Unit; fixed, and added to the device test, which passed again.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs review by Ary and Gathan. Not tried on the live server or on a real phone, and the new button was not checked by eye.

@@ -75,6 +75,7 @@ public final class GroupViewModel extends ViewModel {
     public void create(String name, int max, Runnable done) { change(back -> repository.create(name, max, back), done); }
     public void newCode() { change(repository::newCode, null); }
     public void join(String code, Runnable done) { change(back -> repository.requestToJoin(code, back), done); }
+    public void anotherCode() { change(repository::anotherCode, null); }
     public void invite(String uid) { change(back -> repository.invite(uid, back), null); }
     public void answer(String uid, boolean accept) { change(back -> repository.answer(uid, accept, back), null); }
     public void leave(Runnable done) { change(repository::leave, done); }
@@ -107,6 +108,8 @@ public final class GroupViewModel extends ViewModel {
                 problem = error;
                 if (error == Problem.AUTH) { state = State.AUTH; }
                 changed();
+                // The Group on screen is old, so show the new one under the message.
+                if (error == Problem.CHANGED) { load(); }
             }
         });
     }

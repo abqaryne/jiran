@@ -9,6 +9,8 @@
     <string name="group_none">You are not in a group. Create one or join with a code in Housemates.</string>
     <string name="group_save_failed">Could not save. Check your connection and try again.</string>
     <string name="group_more">Group options</string>
+    <string name="group_changed">Somebody changed the group. Check it again, then repeat your change.</string>
+    <string name="group_limit">Too many tries. Wait a minute and try again.</string>
     <string name="group_done">Done</string>
     <string name="group_cancel">Cancel</string>
     <string name="group_save">Save</string>
@@ -35,6 +37,7 @@
     <string name="group_code_wrong">No group uses this code. Check it and try again.</string>
     <string name="group_code_expired">This code has expired. Ask for a new one.</string>
     <string name="group_full">This group is full.</string>
+    <string name="group_another_code">Use another code</string>
     <string name="group_sent_heading">Request sent</string>
     <string name="group_sent_body">%1$s will see your request in the group. Until they accept, no phone number or address is shared.</string>
 
@@ -92,6 +95,7 @@
     <string name="group_code_copy">Copy code</string>
     <string name="group_code_share">Share code</string>
     <string name="group_code_copied">Code copied</string>
+    <string name="group_invite_chat">Join my group on Jiran. Open Housemates, tap Join with a code and enter %1$s.</string>
     <string name="group_code_text">Join my group on Jiran with the code %1$s. It works for 7 days.</string>
     <plurals name="group_code_valid">
         <item quantity="one">Valid for %d day</item>
@@ -108,6 +112,7 @@
     <string name="group_invite_note">Anyone who enters the code sends a join request, and the creator chooses who joins. This group holds up to %1$d people.</string>
 
     <string name="group_requests_title">Join requests</string>
+    <string name="group_student_taken">This student is in another group now.</string>
     <string name="group_requests_heading">Waiting for your answer</string>
     <string name="group_requests_empty">No join requests</string>
     <string name="group_requests_empty_body">People who enter your code show here.</string>

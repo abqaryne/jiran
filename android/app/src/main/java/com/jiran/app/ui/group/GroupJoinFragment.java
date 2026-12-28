@@ -49,6 +49,7 @@ public class GroupJoinFragment extends GroupScreenFragment {
         boolean asking = data.group == null && data.waitingFor == null;
         form.setVisibility(asking ? View.VISIBLE : View.GONE);
         other.removeAllViews();
+        screen.groupSecondary.setVisibility(View.GONE);
         if (data.group != null) {
             banner(other, getString(R.string.group_already), InfoBannerView.Kind.INFO);
             primary(getString(R.string.group_card_open), true, this::openGroup);
@@ -66,6 +67,8 @@ public class GroupJoinFragment extends GroupScreenFragment {
             text(other, getString(R.string.group_sent_body, data.waitingFor), R.style.TextAppearance_Jiran_Body,
                     R.dimen.spacing_8).setTextColor(requireContext().getColor(R.color.color_text_secondary));
             primary(getString(R.string.group_done), true, this::closeScreen);
+            // Nobody tells the student about a refusal, so the wait must not lock this screen.
+            secondary(getString(R.string.group_another_code), model::anotherCode);
         } else {
             primary(getString(R.string.group_join_submit), true, this::send);
         }
