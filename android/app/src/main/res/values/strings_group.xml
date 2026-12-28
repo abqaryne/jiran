@@ -79,6 +79,8 @@
     <string name="group_requests_review">Review requests</string>
     <string name="group_pick_unit">Pick a Unit</string>
     <string name="group_review_prices">Review room prices</string>
+    <string name="group_evaluation">Rooms and travel time</string>
+    <string name="group_evaluation_detail">Room prices and your trip to your faculty</string>
     <string name="group_before_sign">Before you sign</string>
     <string name="group_before_sign_detail">Your status, checklist and who signs</string>
     <string name="group_confirmed_body">The group is confirmed and %1$s signs. Sign the tenancy outside Jiran.</string>

@@ -292,7 +292,11 @@ describe('commute from an Evaluation (E9.1)',()=>{
   const path='/commute/evaluation',ask={evaluationId:'e1'};
   const members=(...uids)=>({arrayValue:{values:uids.map(str)}});
   const data=(extra={})=>({...docs(),'unitEvaluations/e1':{createdByUid:str('viewer'),lat:num(3.11297),lng:num(101.66673),...extra},
-    'groups/g1':{memberUids:members('friend','viewer')},'groups/g2':{memberUids:members('friend')}});
+    'groups/g1':{memberUids:members('friend','viewer'),targetEvalId:str('e1'),status:str('confirmed')},
+    'groups/g2':{memberUids:members('friend'),targetEvalId:str('e1')},
+    'groups/moved':{memberUids:members('friend','viewer'),targetEvalId:str('e2')},
+    'groups/none':{memberUids:members('friend','viewer')},
+    'groups/ended':{memberUids:members('friend','viewer'),targetEvalId:str('e1'),status:str('dissolved')}});
   test('the creator gets the same options as for a Room at the same place, without coordinates or IDs',async()=>{
     const s=setup({data:data()});
     const {status,body}=await s.call(path,ask);
@@ -309,6 +313,9 @@ describe('commute from an Evaluation (E9.1)',()=>{
   test.each([
     ['of someone else',{createdByUid:str('friend')}],
     ['of a Group the caller is not in',{createdByUid:str('friend'),groupId:str('g2')}],
+    ['of a Group that chose another Unit',{createdByUid:str('friend'),groupId:str('moved')}],
+    ['of a Group without a Target Unit',{createdByUid:str('friend'),groupId:str('none')}],
+    ['of a Group that ended',{createdByUid:str('friend'),groupId:str('ended')}],
     ['of a Group that is gone',{createdByUid:str('friend'),groupId:str('gone')}],
     ['with a Group ID that is a path',{createdByUid:str('friend'),groupId:str('../users/viewer')}]])('an Evaluation %s is refused without a routing call',async(label,extra)=>{
     const s=setup({data:data(extra)});

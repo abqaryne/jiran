@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.domain.group.GroupRules;
 import com.jiran.app.domain.group.RentGroup;
 import com.jiran.app.domain.group.RentGroup.Person;
@@ -65,5 +66,20 @@ public class EvaluationRulesTest {
         RentGroup fresh = GroupRules.target(group, EvaluationRules.pick(EvaluationRules.pick(unit, 2, "me"), 0, "b"));
         assertEquals(SplitOption.ROOM_TYPE, fresh.splitOption);
         assertTrue(GroupRules.addsUp(fresh));
+    }
+
+    @Test public void theTargetUnitOfAGroupShowsOneRoomPerMemberAtTheAgreedPrice() {
+        assertNull(EvaluationRules.shared(null));
+        RentGroup group = GroupRules.create(new RentGroup.Person("me", "You", ""), "", 4);
+        assertNull("No Target Unit", EvaluationRules.shared(group));
+        UnitEvaluation unit = EvaluationRules.create("Fictional", "area", 120000, 50000L, 1, 1, 0).withId("e");
+        UnitEvaluation shared = EvaluationRules.shared(GroupRules.target(group, unit));
+        assertEquals("e", shared.id);
+        assertEquals(1, shared.rooms.size());
+        assertEquals(120000, shared.roomOf("me").priceSen);
+        assertTrue(EvaluationRules.addsUp(shared));
+        TargetUnit listing = new TargetUnit(TargetUnit.Source.LISTING, "l", "Fictional", 120000,
+                java.util.Collections.singletonList("master"), 1);
+        assertNull("A Listing is no Evaluation", EvaluationRules.shared(GroupRules.target(group, listing)));
     }
 }

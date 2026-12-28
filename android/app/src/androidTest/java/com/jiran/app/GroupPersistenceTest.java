@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
@@ -29,6 +30,7 @@ import com.jiran.app.domain.unit.UnitEvaluation;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import org.junit.Test;
@@ -142,9 +144,22 @@ public final class GroupPersistenceTest {
         RentGroup shared = this.<Loaded>call(ben::load).group;
         assertEquals("Fictional evaluated", shared.target.name);
         assertTrue(GroupRules.addsUp(shared));
+        UnitEvaluationRepository.Loaded seen = evaluations(ben);
+        assertTrue("Not Ben's own", seen.evaluations.isEmpty());
+        assertTrue(seen.isShared(id));
+        assertEquals(shared.member(BEN).priceSen, seen.evaluation(id).roomOf(BEN).priceSen);
 
-        // Another Target Unit closes the Evaluation again, and so does leaving.
+        // When Ben picks another Unit, only Amy still reads her Evaluation, although she did nothing.
+        TargetUnit other = this.<List<TargetUnit>>call(ben::units).get(0);
+        this.<Loaded>call(back -> ben.save(GroupRules.target(shared, other), back));
+        assertThrows(ExecutionException.class, () -> chosenGroup(id));
+        assertNull(evaluations(ben).evaluation(id));
         signIn(AMY);
+        assertNotNull(chosenGroup(id));
+        RentGroup without = this.<Loaded>call(amy::load).group;
+        this.<Loaded>call(back -> amy.save(GroupRules.target(without, unit), back));
+
+        // Another Target Unit chosen by Amy also removes the link, and so does leaving.
         RentGroup now = this.<Loaded>call(amy::load).group;
         assertEquals(now.target.id, id);
         assertNotNull(chosenGroup(id));
@@ -193,6 +208,18 @@ public final class GroupPersistenceTest {
     private static String chosenGroup(String evaluationId) throws Exception {
         return Tasks.await(FirebaseFirestore.getInstance().document("unitEvaluations/" + evaluationId)
                 .get(Source.SERVER), 30, TimeUnit.SECONDS).getString("groupId");
+    }
+
+    private static UnitEvaluationRepository.Loaded evaluations(GroupRepository groups) throws Exception {
+        CompletableFuture<UnitEvaluationRepository.Loaded> loaded = new CompletableFuture<>();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> new FirestoreUnitEvaluationRepository(groups).load(
+                new UnitEvaluationRepository.Callback<UnitEvaluationRepository.Loaded>() {
+                    @Override public void success(UnitEvaluationRepository.Loaded value) { loaded.complete(value); }
+                    @Override public void failure(UnitEvaluationRepository.Problem problem) {
+                        loaded.completeExceptionally(new AssertionError(problem));
+                    }
+                }));
+        return loaded.get(30, TimeUnit.SECONDS);
     }
 
     private static UnitEvaluation evaluation(String id) {

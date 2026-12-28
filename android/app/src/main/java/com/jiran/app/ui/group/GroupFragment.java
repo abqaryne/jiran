@@ -14,8 +14,10 @@ import com.jiran.app.domain.group.GroupRules;
 import com.jiran.app.domain.group.RentGroup;
 import com.jiran.app.domain.group.RentGroup.Member;
 import com.jiran.app.domain.group.RentGroup.Status;
+import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.ui.common.BadgeView;
 import com.jiran.app.ui.common.InfoBannerView;
+import com.jiran.app.ui.evaluate.UnitScreenFragment;
 
 /** E9.2 Your group (Figma 39:748): Target Unit, members with their status, join requests and the next step. */
 public class GroupFragment extends GroupScreenFragment {
@@ -42,6 +44,9 @@ public class GroupFragment extends GroupScreenFragment {
         if (forming) {
             target.rowEndIcon.setVisibility(View.VISIBLE);
             tap(target, () -> open(R.id.groupUnitFragment));
+        }
+        if (group.target != null && group.target.source == TargetUnit.Source.EVALUATION) {
+            addEvaluation(content, group.target.id);
         }
         header(content, group);
         for (Member member : group.members) { addMember(content, group, member); }
@@ -85,6 +90,15 @@ public class GroupFragment extends GroupScreenFragment {
             primary(getString(R.string.group_review_prices), true, () -> open(R.id.groupPricesFragment));
         }
         secondary(getString(R.string.compare_title), () -> open(R.id.compareFragment));
+    }
+
+    /** E9.1: every member may open the Evaluation while it is the Target Unit. */
+    private void addEvaluation(LinearLayout content, String id) {
+        ItemGroupRowBinding row = iconRow(content, R.drawable.ic_calculate, getString(R.string.group_evaluation),
+                getString(R.string.group_evaluation_detail));
+        row.getRoot().setBackground(null);
+        row.rowEndIcon.setVisibility(View.VISIBLE);
+        tap(row, () -> NavHostFragment.findNavController(this).navigate(R.id.evaluationFragment, UnitScreenFragment.args(id)));
     }
 
     private void header(LinearLayout content, RentGroup group) {

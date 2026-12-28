@@ -1,5 +1,6 @@
 package com.jiran.app.domain.unit;
 
+import com.jiran.app.domain.group.RentGroup;
 import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.domain.listing.RoomPriceRule;
 import com.jiran.app.domain.unit.UnitEvaluation.Room;
@@ -12,6 +13,17 @@ public final class EvaluationRules {
     public static final int MAX_ROOMS = 8;
 
     private EvaluationRules() { }
+
+    /** The Target Unit of a Group as an Evaluation: one room per member at the agreed price. Null for a Listing. */
+    public static UnitEvaluation shared(RentGroup group) {
+        TargetUnit target = group == null ? null : group.target;
+        if (target == null || target.source != TargetUnit.Source.EVALUATION) { return null; }
+        List<Room> rooms = new ArrayList<>();
+        for (RentGroup.Member member : group.members) {
+            rooms.add(new Room(member.roomType, member.priceSen, member.person.uid));
+        }
+        return new UnitEvaluation(target.id, target.name, "", target.rentSen, target.depositSen, rooms);
+    }
 
     /** Prices follow the room types with the same weights as a Listing and always add up to the rent. */
     public static UnitEvaluation create(String buildingName, String areaId, long rentSen, Long depositSen,

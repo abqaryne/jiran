@@ -669,13 +669,19 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.memberUids);
     }
 
+    /** Another Target Unit, or the end of the Group, closes the Evaluation at once, whoever caused it. */
+    function isTargetOf(group, evalId) {
+      return request.auth.uid in group.memberUids && group.get('targetEvalId', null) == evalId
+        && group.get('status', 'forming') != 'dissolved';
+    }
+
     match /unitEvaluations/{evalId} {
-      // Private evaluation of a unit: creator or attached group members
+      // Private evaluation of a unit: the creator, and the Group while this is its Target Unit
       allow read: if isVerifiedUmUser() && (
         resource.data.createdByUid == request.auth.uid
         || (resource.data.groupId != null
             && exists(/databases/$(database)/documents/groups/$(resource.data.groupId))
-            && request.auth.uid in get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data.memberUids)
+            && isTargetOf(get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data, evalId))
       );
       allow create: if isVerifiedUmUser()
         && request.resource.data.createdByUid == request.auth.uid

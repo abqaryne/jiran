@@ -109,7 +109,7 @@ public final class SampleGroupRepository implements GroupRepository {
         load(callback);
     }
 
-    /** The sample Unit tab already shows a Household. */
+    /** Only the Group ends: the sample Unit tab has its own data. */
     @Override public void startHousehold(Callback<Loaded> callback) { leave(callback); }
 
     @Override public void save(RentGroup next, Callback<Loaded> callback) {

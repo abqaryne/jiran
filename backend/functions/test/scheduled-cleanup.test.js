@@ -85,7 +85,9 @@ describe('unit evaluations past their 90 days', () => {
   const evaluation = (id, expiresAt, groupId) => ({name: `${ROOT}/unitEvaluations/${id}`, updateTime: 'v',
     fields: {expiresAt, ...(groupId ? {groupId: {stringValue: groupId}} : {})}});
 
-  /** Answers the four calls of this job as Firestore does, with ordering, a cursor and preconditions. */
+  const targets = count => Object.fromEntries(Array.from({length: count}, (_, i) => [`g${i}`, `kept-${i}`]));
+
+  /** Answers the three calls of this job as Firestore does, with ordering, a cursor and preconditions. */
   function evaluations(list, groups = {}, {conflict = false} = {}) {
     const docs = new Map(list.map(doc => [doc.name, doc])), calls = [];
     let open = 0; // Transactions that still hold their locks.
@@ -105,12 +107,10 @@ describe('unit evaluations past their 90 days', () => {
         open++;
         const wanted = query.where.fieldFilter.value.arrayValue.values.map(value => value.stringValue);
         return Response.json([{transaction: 'tx'}, ...Object.entries(groups).filter(([, target]) => wanted.includes(target))
-          .map(([id, target]) => ({document: {name: `${ROOT}/groups/${id}`, fields: {targetEvalId: {stringValue: target}}}}))]);
+          .map(([id, target]) => ({document: {name: `${ROOT}/groups/${id}`,
+            fields: {targetEvalId: {stringValue: target}, status: {stringValue: id.startsWith('ended') ? 'dissolved' : 'forming'}}}}))]);
       }
       if (from) return Response.json([]);
-      if (url.endsWith(':batchGet')) {
-        return Response.json(body.documents.map(name => (name.split('/').pop() in groups ? {found: {name}} : {missing: name})));
-      }
       expect(body.transaction).toBe('tx');
       open--;
       if (conflict) return new Response('{}', {status: 409});
@@ -133,23 +133,24 @@ describe('unit evaluations past their 90 days', () => {
     expect(await job(db.fetchImpl).run(env, NOW)).toMatchObject({deletedUnitEvaluations: 0});
     expect([db.left(), db.open()]).toEqual([['target'], 0]);
   });
-  test('only those without a Group are deleted', async () => {
+  test('only the Target Unit of a Group is kept', async () => {
     const db = evaluations([evaluation('alone', at(-1)), evaluation('today', at(0)), evaluation('not-yet', at(1)),
-      evaluation('in-group', at(-1), 'g1'), evaluation('target', at(-1)), evaluation('group-gone', at(-1), 'g9'),
-      evaluation('bad-group', at(-1), 'a/../b')], {g1: null, g2: 'target'});
-    expect(await job(db.fetchImpl).run(env, NOW)).toMatchObject({deletedUnitEvaluations: 4, incomplete: false});
-    expect(db.left().sort()).toEqual(['in-group', 'not-yet', 'target']);
+      evaluation('replaced', at(-1), 'g1'), evaluation('target', at(-1), 'g2'), evaluation('of-ended', at(-1), 'ended'),
+      evaluation('group-gone', at(-1), 'g9'), evaluation('bad-group', at(-1), 'a/../b')],
+    {g1: 'another', g2: 'target', ended: 'of-ended'});
+    expect(await job(db.fetchImpl).run(env, NOW)).toMatchObject({deletedUnitEvaluations: 6, incomplete: false});
+    expect(db.left().sort()).toEqual(['not-yet', 'target']);
   });
   test('many old evaluations that are still in a Group do not block the ones behind them', async () => {
-    const kept = Array.from({length: 120}, (_, i) => evaluation(`kept-${i}`, at(-9), 'g1'));
-    const db = evaluations([...kept, evaluation('last', at(-1))], {g1: null});
+    const kept = Array.from({length: 120}, (_, i) => evaluation(`kept-${i}`, at(-9), `g${i}`));
+    const db = evaluations([...kept, evaluation('last', at(-1))], targets(120));
     expect(await job(db.fetchImpl).run(env, NOW)).toMatchObject({deletedUnitEvaluations: 1});
     expect(db.left()).toHaveLength(120);
     expect(db.calls.length).toBeLessThanOrEqual(48);
   });
   test('a very long list leaves requests for the Households', async () => {
-    const kept = Array.from({length: 600}, (_, i) => evaluation(`kept-${i}`, at(-9), 'g1'));
-    const db = evaluations(kept, {g1: null});
+    const kept = Array.from({length: 600}, (_, i) => evaluation(`kept-${i}`, at(-9), `g${i}`));
+    const db = evaluations(kept, targets(600));
     expect(await job(db.fetchImpl).run(env, NOW)).toMatchObject({deletedHouseholds: 0, incomplete: true});
     expect(db.calls).toContain('households');
   });

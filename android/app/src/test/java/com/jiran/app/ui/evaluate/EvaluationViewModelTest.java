@@ -85,6 +85,23 @@ public class EvaluationViewModelTest {
         assertFalse(model.takeSaveFailed());
     }
 
+    @Test public void theGroupVersionReplacesTheOwnOneAndIsListedOnce() {
+        UnitEvaluation group = EvaluationRules.pick(unit, 0, "me");
+        UnitEvaluationRepository.Loaded mine = shared(Collections.singletonList(unit), group);
+        assertSame(group, mine.evaluation("e"));
+        assertEquals(Collections.singletonList(group), mine.all());
+        UnitEvaluationRepository.Loaded other = shared(Collections.emptyList(), group);
+        assertTrue(other.withMine(Collections.emptyMap()).isShared("e"));
+        assertEquals(Collections.singletonList(group), other.all());
+        assertTrue("Not among the student's own", other.evaluations.isEmpty());
+        assertFalse(loaded(unit).isShared("e"));
+    }
+
+    private static UnitEvaluationRepository.Loaded shared(java.util.List<UnitEvaluation> own, UnitEvaluation group) {
+        return new UnitEvaluationRepository.Loaded("me", Collections.emptyList(), own, group, Collections.emptyMap(),
+                Collections.emptyList(), Collections.emptyList());
+    }
+
     private static UnitEvaluationRepository.Loaded loaded(UnitEvaluation unit) {
         return new UnitEvaluationRepository.Loaded("me", Collections.emptyList(), Collections.singletonList(unit),
                 Collections.emptyMap(), Collections.emptyList(), Collections.emptyList());
