@@ -12,6 +12,8 @@ public final class Household {
     public String name;
     public String areaId;
     public String listingId;
+    /** Agreed Room price in sen by UID, when a Group became this Household. Only the server writes it. */
+    public Map<String, Long> roomPrices;
     public String inviteCode;
     public List<Map<String, Object>> rules;
     public String status;

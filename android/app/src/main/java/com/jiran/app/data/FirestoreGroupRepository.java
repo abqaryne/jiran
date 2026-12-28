@@ -35,6 +35,7 @@ import java.util.Objects;
  * changed the Group first.
  */
 public final class FirestoreGroupRepository implements GroupRepository {
+    private static final String GROUPS = "/groups";
     private static final int CONNECTIONS = 50;
     private static final int WHERE_IN = 10;
     private static final long PEOPLE_FRESH_MS = 10 * 60 * 1000;
@@ -232,7 +233,7 @@ public final class FirestoreGroupRepository implements GroupRepository {
         Map<String, Object> body = body("create");
         body.put("name", name == null ? "" : name.trim());
         body.put("maxMembers", maxMembers);
-        send(body, callback);
+        send(GROUPS, body, callback);
     }
 
     @Override public void newCode(Callback<Loaded> callback) { sendForGroup(body("newCode"), callback); }
@@ -267,6 +268,10 @@ public final class FirestoreGroupRepository implements GroupRepository {
                 });
     }
 
+    @Override public void startHousehold(Callback<Loaded> callback) {
+        sendForGroup("/households/from-group", new HashMap<>(), callback);
+    }
+
     private static Map<String, Object> body(String action) {
         Map<String, Object> body = new HashMap<>();
         body.put("action", action);
@@ -274,16 +279,20 @@ public final class FirestoreGroupRepository implements GroupRepository {
     }
 
     private void sendForGroup(Map<String, Object> body, Callback<Loaded> callback) {
+        sendForGroup(GROUPS, body, callback);
+    }
+
+    private void sendForGroup(String path, Map<String, Object> body, Callback<Loaded> callback) {
         if (uid().isEmpty() || seen == null) {
             callback.failure(owner.isEmpty() ? Problem.AUTH : Problem.NETWORK);
             return;
         }
         body.put("groupId", seen.id);
-        send(body, callback);
+        send(path, body, callback);
     }
 
-    private void send(Map<String, Object> body, Callback<Loaded> callback) {
-        WorkerApi.post("/groups", body, answer -> "", new WorkerApi.Callback<String>() {
+    private void send(String path, Map<String, Object> body, Callback<Loaded> callback) {
+        WorkerApi.post(path, body, answer -> "", new WorkerApi.Callback<String>() {
             @Override public void success(String done) { load(callback); }
             @Override public void failure(WorkerApi.Problem problem) { failure(problem, ""); }
             @Override public void failure(WorkerApi.Problem problem, String reason) {
@@ -298,7 +307,7 @@ public final class FirestoreGroupRepository implements GroupRepository {
         String uid = uid();
         Map<String, Object> body = body("join");
         body.put("code", code);
-        WorkerApi.post("/groups", body, answer -> GroupData.text(((Map<?, ?>) answer).get("createdByUid")),
+        WorkerApi.post(GROUPS, body, answer -> GroupData.text(((Map<?, ?>) answer).get("createdByUid")),
                 new WorkerApi.Callback<String>() {
                     @Override public void success(String creator) {
                         people(Arrays.asList(creator), chats).addOnCompleteListener(done -> {

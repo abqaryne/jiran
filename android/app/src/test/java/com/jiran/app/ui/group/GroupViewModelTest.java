@@ -37,6 +37,7 @@ public class GroupViewModelTest {
         @Override public void invite(String uid, Callback<Loaded> callback) { keep(callback); }
         @Override public void answer(String uid, boolean accept, Callback<Loaded> callback) { keep(callback); }
         @Override public void leave(Callback<Loaded> callback) { keep(callback); }
+        @Override public void startHousehold(Callback<Loaded> callback) { keep(callback); }
         @Override public void save(RentGroup group, Callback<Loaded> callback) { keep(callback); }
         @Override public void units(Callback<List<TargetUnit>> callback) { callback.success(Collections.emptyList()); }
     }
@@ -52,6 +53,23 @@ public class GroupViewModelTest {
     private static GroupRepository.Loaded loaded(int max) {
         return new GroupRepository.Loaded("me", GroupRules.create(new RentGroup.Person("me", "You", ""), "", max), null,
                 Collections.emptyList(), Collections.emptyList());
+    }
+
+    @Test public void startingTheHouseholdOpensTheUnitTabOnlyAfterTheServerSaidYes() {
+        model.load();
+        fake.last.success(loaded(4));
+        int[] opened = {0};
+        model.startHousehold(() -> opened[0]++);
+        model.startHousehold(() -> opened[0]++);
+        assertEquals("A double tap sends one request", 2, fake.calls);
+        fake.last.failure(GroupRepository.Problem.IN_HOUSEHOLD);
+        assertEquals(0, opened[0]);
+        assertEquals(GroupRepository.Problem.IN_HOUSEHOLD, model.takeProblem());
+        assertNotNull(model.data().group);
+        model.startHousehold(() -> opened[0]++);
+        fake.last.success(new GroupRepository.Loaded("me", null, null, Collections.emptyList(), Collections.emptyList()));
+        assertEquals(1, opened[0]);
+        assertNull(model.data().group);
     }
 
     @Test public void failedFirstLoadShowsAnErrorAndRetryWorks() {

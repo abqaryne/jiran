@@ -227,6 +227,10 @@ final class GroupData {
             case "code-expired": return GroupRepository.Problem.EXPIRED_CODE;
             case "group-full": return GroupRepository.Problem.FULL;
             case "already-in-group": return GroupRepository.Problem.ALREADY_IN_GROUP;
+            case "already-exists": return GroupRepository.Problem.IN_HOUSEHOLD;
+            case "failed-precondition":
+            case "permission-denied":
+            case "not-found":
             case "group-confirmed":
             case "no-such-request":
             case "access-denied": return GroupRepository.Problem.CHANGED;

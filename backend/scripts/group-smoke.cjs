@@ -5,12 +5,14 @@
  */
 const assert = require('node:assert/strict');
 const {createGroupWorker} = require('../worker/groups');
+const {createHouseholdApi} = require('../worker/household-api');
 
 const env = {MODE: 'local', FIREBASE_PROJECT_ID: 'demo-jiran'};
 assert.equal(process.env.GCLOUD_PROJECT || 'demo-jiran', 'demo-jiran', 'Local project only');
 const auth = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts';
 const documents = 'http://127.0.0.1:8080/v1/projects/demo-jiran/databases/(default)/documents';
 const worker = createGroupWorker();
+const households = createHouseholdApi();
 let count = 0;
 
 async function post(url, body, token) {
@@ -36,6 +38,52 @@ const read = async (who, id) => {
 };
 const roster = ({fields}) => fields.memberUids.arrayValue.values.map(value => value.stringValue);
 const answer = (groupId, who, accept = true) => ({action: 'answer', groupId, uid: who.uid, accept});
+
+/** E7.2: a confirmed Group becomes a Household; the members then use it through the Security Rules. */
+async function checkHousehold(host, mate, stranger) {
+  const text = stringValue => ({stringValue}), texts = (...values) => ({arrayValue: {values: values.map(text)}});
+  const price = (who, sen) => ({mapValue: {fields: {memberUid: text(who.uid), roomType: text('master'), priceSen: {integerValue: String(sen)}}}});
+  const start = async (who, groupId) => {
+    const response = await households.fetch(new Request('http://127.0.0.1:8787/households/from-group', {method: 'POST',
+      headers: {'content-type': 'application/json', ...(who ? {authorization: `Bearer ${who.token}`} : {})}, body: JSON.stringify({groupId})}), env);
+    return {status: response.status, ...await response.json()};
+  };
+  const get = async (who, path) => {
+    const response = await fetch(`${documents}/${path}`, {headers: {Authorization: `Bearer ${who.token}`}, signal: AbortSignal.timeout(10000)});
+    return {status: response.status, ...await response.json()};
+  };
+  const patch = async (token, path, fields, mask = []) => {
+    const query = mask.map(field => `updateMask.fieldPaths=${field}`).join('&');
+    return (await fetch(`${documents}/${path}?${query}`, {method: 'PATCH', signal: AbortSignal.timeout(10000),
+      headers: {'Content-Type': 'application/json', Authorization: `Bearer ${token}`}, body: JSON.stringify({fields})})).status;
+  };
+  const groupId = `smoke-home-${Date.now()}`;
+  assert.equal(await patch('owner', `groups/${groupId}`, {groupId: text(groupId), status: text('confirmed'), createdByUid: text(host.uid),
+    memberUids: texts(host.uid, mate.uid), acceptedBy: texts(host.uid, mate.uid), checklist: {mapValue: {fields: {signerUid: text(host.uid)}}},
+    roomSplit: {arrayValue: {values: [price(host, 90000), price(mate, 60000)]}}}), 200);
+  assert.equal((await start(null, groupId)).status, 401);
+  assert.equal((await start(stranger, groupId)).status, 403);
+
+  // Two members press the button at the same moment: one Household only.
+  const both = await Promise.all([start(host, groupId), start(mate, groupId)]);
+  assert.deepEqual(both.map(result => result.status).sort(), [200, 409], JSON.stringify(both));
+  const {householdId} = both.find(result => result.status === 200), path = `households/${householdId}`;
+  for (const who of [host, mate]) {
+    assert.equal((await get(who, `users/${who.uid}/private/membership`)).fields.householdId.stringValue, householdId);
+    const {fields} = await get(who, path);
+    assert.equal(fields.hostUid.stringValue, host.uid);
+    assert.equal(fields.roomPrices.mapValue.fields[mate.uid].integerValue, '60000');
+    assert.equal((await read(who, groupId)).fields.status.stringValue, 'dissolved');
+  }
+  assert.equal((await get(stranger, path)).status, 403, 'A stranger reads nothing');
+  assert.equal(await patch(mate.token, path, {roomPrices: {mapValue: {fields: {[mate.uid]: {integerValue: '1'}}}}}, ['roomPrices']), 403,
+    'Members cannot change the agreed prices');
+  const rename = JSON.stringify({writes: [{update: {name: `projects/demo-jiran/databases/(default)/documents/${path}`, fields: {name: text('Our Unit')}},
+    updateMask: {fieldPaths: ['name']}, updateTransforms: [{fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME'}]}]});
+  assert.equal((await fetch(`${documents}:commit`, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${mate.token}`},
+    body: rename})).status, 200, 'The Household still works for its members');
+  console.log('PASS: a confirmed Group becomes one Household with its members and prices');
+}
 
 async function main() {
   const [amy, ben, cat, dan, eve, unverified, staff] = await Promise.all(
@@ -76,5 +124,6 @@ async function main() {
   assert.equal((await read(ben, groupId)).fields.status.stringValue, 'dissolved');
   assert.equal((await call(ben, create)).status, 200, 'After that, a new Group is possible');
   console.log('PASS: Group create, code, join, accept, leave and two races');
+  await checkHousehold(cat, dan, eve);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

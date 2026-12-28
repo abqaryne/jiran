@@ -183,6 +183,41 @@ test('createHouseholdFromGroup atomically creates Household, updates all members
   expect(store.groups.get('g1').status).toBe('dissolved');
 });
 
+const readyGroup = extra => ({groupId: 'g1', status: 'confirmed', createdByUid: 'u1', memberUids: ['u1', 'u2'],
+  acceptedBy: ['u1', 'u2'], checklist: {}, updateTime: 1, ...extra});
+const split = (...prices) => prices.map(([memberUid, priceSen]) => ({memberUid, priceSen}));
+
+test('a Household from a Group keeps the agreed prices and the area, but never claims the target Listing', async () => {
+  const store = memoryStore({groups: {g1: readyGroup({targetListingId: 'lst1', targetName: 'Fictional Heights',
+    areaId: 'pantai_dalam', roomSplit: split(['u1', 90000], ['u2', 60000])})}});
+  const {householdId} = await createHouseholdFromGroup(store, {groupId: 'g1', callerUid: 'u2', now});
+  expect(store.households.get(householdId)).toMatchObject({name: 'Fictional Heights', areaId: 'pantai_dalam',
+    listingId: null, hostUid: 'u1', roomPrices: {u1: 90000, u2: 60000}});
+});
+
+test.each([
+  ['nobody has a price', []],
+  ['a member has no price', split(['u1', 90000])],
+  ['a member has two prices', split(['u1', 90000], ['u1', 60000])],
+  ['a price is not whole sen', split(['u1', 90000], ['u2', 0.5])],
+  ['a price is negative', split(['u1', 90000], ['u2', -1])],
+])('no prices are copied when %s', async (label, roomSplit) => {
+  const store = memoryStore({groups: {g1: readyGroup({roomSplit})}});
+  const {householdId} = await createHouseholdFromGroup(store, {groupId: 'g1', callerUid: 'u1', now});
+  expect(store.households.get(householdId).roomPrices).toBeNull();
+});
+
+test.each([
+  ['the Group is not confirmed', {status: 'forming'}, 'u1', 'failed-precondition'],
+  ['the Group already ended', {status: 'dissolved'}, 'u1', 'failed-precondition'],
+  ['somebody has not accepted', {acceptedBy: ['u1']}, 'u1', 'failed-precondition'],
+  ['the caller is not a member', {}, 'stranger', 'permission-denied'],
+])('no Household is made when %s', async (label, extra, callerUid, code) => {
+  const store = memoryStore({groups: {g1: readyGroup(extra)}});
+  await expect(createHouseholdFromGroup(store, {groupId: 'g1', callerUid, now})).rejects.toMatchObject({code});
+  expect(store.households.size).toBe(0);
+});
+
 test('createHouseholdFromGroup rejects if any member already has an active Household', async () => {
   const store = memoryStore({
     households: {
@@ -200,7 +235,7 @@ test('createHouseholdFromGroup rejects if any member already has an active House
     },
   });
   await expect(createHouseholdFromGroup(store, {groupId: 'g1', callerUid: 'u1', now}))
-    .rejects.toThrow(LifecycleError);
+    .rejects.toMatchObject({code: 'already-exists'});
 });
 
 test('redeemInviteCode adds member within 7-day window and updates membership', async () => {

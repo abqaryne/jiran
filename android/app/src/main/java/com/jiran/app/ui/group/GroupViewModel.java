@@ -79,6 +79,7 @@ public final class GroupViewModel extends ViewModel {
     public void invite(String uid) { change(back -> repository.invite(uid, back), null); }
     public void answer(String uid, boolean accept) { change(back -> repository.answer(uid, accept, back), null); }
     public void leave(Runnable done) { change(repository::leave, done); }
+    public void startHousehold(Runnable done) { change(repository::startHousehold, done); }
 
     public void save(RentGroup next) { save(next, null); }
 

@@ -3,6 +3,8 @@ package com.jiran.app.ui.group;
 import android.view.View;
 import android.widget.LinearLayout;
 import androidx.appcompat.widget.PopupMenu;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jiran.app.R;
 import com.jiran.app.data.GroupRepository;
@@ -48,7 +50,8 @@ public class GroupFragment extends GroupScreenFragment {
                     : getString(R.string.group_confirmed_body, name(group.member(group.signerUid))),
                     InfoBannerView.Kind.SUCCESS);
             banner(content, getString(R.string.group_host_note), InfoBannerView.Kind.INFO);
-            screen.groupFooter.setVisibility(View.GONE);
+            screen.groupSecondary.setVisibility(View.GONE);
+            primary(getString(R.string.group_start), true, this::askStart);
             return;
         }
         int spots = group.spotsLeft();
@@ -123,6 +126,23 @@ public class GroupFragment extends GroupScreenFragment {
             return true;
         });
         menu.show();
+    }
+
+    /** Everyone already accepted the prices and the signer, so any member may start it. */
+    private void askStart() {
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.group_start_title)
+                .setMessage(R.string.group_start_body).setNegativeButton(R.string.group_cancel, null)
+                .setPositiveButton(R.string.group_start, (dialog, which) -> model.startHousehold(this::openUnitTab))
+                .show();
+    }
+
+    private void openUnitTab() {
+        NavController navigation = NavHostFragment.findNavController(this);
+        navigation.popBackStack();
+        if (navigation.getCurrentDestination() == null
+                || navigation.getCurrentDestination().getId() != R.id.unitFragment) {
+            navigation.navigate(R.id.unitFragment);
+        }
     }
 
     private void askMax() {

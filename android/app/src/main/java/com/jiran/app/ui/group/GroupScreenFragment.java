@@ -159,6 +159,7 @@ public abstract class GroupScreenFragment extends Fragment {
             case ALREADY_IN_GROUP: return R.string.group_already;
             case UNAVAILABLE: return R.string.group_unavailable;
             case STUDENT_IN_GROUP: return R.string.group_student_taken;
+            case IN_HOUSEHOLD: return R.string.group_in_household;
             case CHANGED: return R.string.group_changed;
             case LIMIT: return R.string.group_limit;
             default: return R.string.group_save_failed;
