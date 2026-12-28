@@ -1,4 +1,4 @@
-const {expandFeed,shuttleFeed,createTransitPlanner} = require('../src/transit-planner');
+const {expandFeed,shuttleFeed,indexFeeds,createTransitPlanner} = require('../src/transit-planner');
 const DAY=86400000, date=text=>Date.parse(text+'T00:00:00Z');
 const origin={latitude:3.1,longitude:101.66}, destination={latitude:3.12,longitude:101.65};
 const now=Date.parse('2026-12-23T08:00:00+08:00'); // a Wednesday
@@ -135,4 +135,18 @@ test('every profile faculty has a point inside the UM area',()=>{
     expect(point.latitude).toBeGreaterThan(3.108);expect(point.latitude).toBeLessThan(3.135);
     expect(point.longitude).toBeGreaterThan(101.645);expect(point.longitude).toBeLessThan(101.665);
   }
+});
+test('a shared index gives the same plan as a fresh one, also after another plan',async()=>{
+  const feeds=[expandFeed(bus()),shuttleFeed(shuttleData())],index=indexFeeds(feeds);
+  const fresh=await plan(feeds),later=await plan(feeds,now+DAY);
+  const shared=await plan(feeds,now,{index});
+  expect(await plan(feeds,now+DAY,{index})).toEqual(later);
+  await planner(feeds,{index}).plan({origin:destination,destination:origin,departure:now});
+  expect(shared).toEqual(fresh);
+  expect(await plan(feeds,now,{index})).toEqual(fresh);
+});
+test('with a shared index the feeds are not read again for each planner',()=>{
+  const feeds=[expandFeed(bus())],index=indexFeeds(feeds);
+  Object.defineProperty(feeds[0],'trips',{get(){throw new Error('read again');}});
+  expect(()=>planner(feeds,{index})).not.toThrow();
 });

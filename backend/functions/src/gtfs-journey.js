@@ -123,7 +123,8 @@ function planJourney(feeds,query) {
     let labelCount=0,order=0;
     const stateKey=state=>JSON.stringify([state.stop,state.rides,state.estimated,state.alightStop]);
     const dominates=(a,b)=>a.at<=b.at && (a.alightAt??-Infinity)<=(b.alightAt??-Infinity);
-    function offer(state) {
+    /** Most candidates are dropped here, so `details` makes the legs and their date texts only for one that stays. */
+    function offer(state,details) {
       tick();
       if(state.at>end) return;
       const key=stateKey(state),previous=best.get(key)??[];
@@ -131,10 +132,11 @@ function planJourney(feeds,query) {
       const retained=previous.filter(label=>!dominates(state,label));
       labelCount+=1+retained.length-previous.length;
       if(labelCount>10000) throw new Error('search-limit');
+      Object.assign(state,details());
       state.key=key;state.order=order++;
       best.set(key,[...retained,state]);push(queue,state);
     }
-    offer({stop:query.fromStopId,at:departure,rides:0,estimated:false,legs:[],warnings:[]});
+    offer({stop:query.fromStopId,at:departure,rides:0,estimated:false},()=>({legs:[],warnings:[]}));
     while(queue.length) {
       tick();
       const state=pop(queue);
@@ -151,9 +153,9 @@ function planJourney(feeds,query) {
         if(query.requireRide && !state.rides && link.toStopId===query.toStopId) continue;
         offer({stop:link.toStopId,at:state.at+link.seconds,rides:state.rides,
           alightStop:state.alightStop,alightAt:state.alightAt,
-          estimated:state.estimated||!link.verified,
+          estimated:state.estimated||!link.verified},()=>({
           warnings:[...state.warnings,...(link.verified?[]:['unverified-transfer'])],
-          legs:[...state.legs,{type:'transfer',fromStopId:state.stop,toStopId:link.toStopId,durationSeconds:link.seconds}]});
+          legs:[...state.legs,{type:'transfer',fromStopId:state.stop,toStopId:link.toStopId,durationSeconds:link.seconds}]}));
       }
       if(state.rides>=maxLegs) continue;
       const transferRule=rules.get(JSON.stringify([state.alightStop,state.stop]));
@@ -183,12 +185,12 @@ function planJourney(feeds,query) {
               if(coverage && at>(coverage.end+DAY)/1000-OFFSET-1) continue;
               const estimated=state.estimated||run.estimated||trip.estimated;
               offer({stop:target.id,at,rides:state.rides+1,estimated,
-                alightStop:target.id,alightAt:at,
+                alightStop:target.id,alightAt:at},()=>({
                 warnings:[...state.warnings,...(run.estimated?['frequency-based-service']:[]),
                   ...(trip.estimated?['estimated-stop-times']:[])],
                 legs:[...state.legs,{type:'transit',tripId:trip.id,routeId:trip.routeId,
                   fromStopId:state.stop,toStopId:target.id,departureTime:new Date(boardAt*1000).toISOString(),
-                  arrivalTime:new Date(at*1000).toISOString(),waitSeconds:boardAt-state.at}]});
+                  arrivalTime:new Date(at*1000).toISOString(),waitSeconds:boardAt-state.at}]}));
             }
           }
         }

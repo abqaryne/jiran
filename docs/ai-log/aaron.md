@@ -997,3 +997,18 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** Needs human review. Not deployed. Not verified that the team's key works on the new address.
+
+## 2026-12-28 · Cheaper public transport planning · E3.3, FR4.1
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Reduce the server time of the commute routes; the live `/commute` used 11 ms and the free plan allows 10 ms.
+- **Prompts (exact):**
+  > CONTINUE MAKE SURE TO FINISH EVERYTHING I CAN FOR MY PART, BUT /PLAN first
+
+  The AI wrote a plan for all of Aaron's open work; Aaron approved it. This entry is one step of it.
+- **Output used:** `indexFeeds` in `transit-planner.js`, lazy ride details in `gtfs-journey.js`, one line in `backend/worker/commute.js`, two tests, E3.3. Branch `feature/e3.3-planner-index`.
+- **How it was tested or checked:** The two new tests failed first. 510 planned trips give the same result before and after. `npm test` (1,119 passed), `npm run check`, the emulator and Worker smoke tests in Node and in the Cloudflare runtime, and a deployment dry run passed. Timing: interleaved local runs, warm median about 11 ms before and 6 ms after.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** Needs human review (core logic). Not deployed, so the time on Cloudflare is not verified. The first plan of a fresh process is still slow on the development PC (20 ms or more).

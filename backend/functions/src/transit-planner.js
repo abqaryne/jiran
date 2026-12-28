@@ -74,12 +74,8 @@ function nearest(stops, linesAt, point) {
     }).slice(0, MAX_STOPS).map(item => item.stop);
 }
 
-/**
- * One-way public transport for leaving at a given moment: walk, scheduled rides, walk. Walking times come from
- * walkMatrix (openrouteservice), never from a straight line. Core logic; needs human review.
- */
-function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feederBusFareSource = null,
-  shuttleFareSen = null, shuttleFareSource = null}) {
+/** What the planner needs to know about the feeds. It has no request data, so the Worker builds it once and shares it. */
+function indexFeeds(feeds) {
   const stops = new Map(feeds.flatMap(feed => [...feed.stops]));
   const routes = new Map(feeds.flatMap(feed => [...feed.routes]));
   const trips = new Map(feeds.flatMap(feed => feed.trips.map(trip => [trip.id, trip])));
@@ -94,14 +90,24 @@ function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feede
     if (routes.get(trip.routeId).kind !== 'rail') continue;
     railUntil.set(trip.routeId, Math.max(railUntil.get(trip.routeId) ?? -Infinity, lastServiceDay(feed, trip.serviceId)));
   }
+  const stopList = index => [...index.keys()].map(id => stops.get(id));
+  const boardable = stopList(boarding), alightable = stopList(alighting);
+  return {stops, routes, trips, boarding, alighting, railUntil, boardable, alightable};
+}
+
+/**
+ * One-way public transport for leaving at a given moment: walk, scheduled rides, walk. Walking times come from
+ * walkMatrix (openrouteservice), never from a straight line. Core logic; needs human review.
+ */
+function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feederBusFareSource = null,
+  shuttleFareSen = null, shuttleFareSource = null, index = indexFeeds(feeds)}) {
+  const {stops, routes, trips, boarding, alighting, railUntil, boardable, alightable} = index;
   /** True when a rail line near either end has no published date left, so its absence needs an explanation. */
   function railEnded(access, egress, departure) {
     const today = Date.parse(`${localIso(departure).slice(0, 10)}T00:00:00Z`);
     const lines = [...access.flatMap(stop => [...boarding.get(stop.id)]), ...egress.flatMap(stop => [...alighting.get(stop.id)])];
     return lines.some(line => railUntil.has(line) && railUntil.get(line) < today);
   }
-  const stopList = index => [...index.keys()].map(id => stops.get(id));
-  const boardable = stopList(boarding), alightable = stopList(alighting);
 
   function ride(leg) {
     const trip = trips.get(leg.tripId), route = routes.get(leg.routeId);
@@ -164,4 +170,4 @@ function createTransitPlanner({feeds, walkMatrix, feederBusFareSen = null, feede
       emissionLegs: emissionLegsFor(steps)};
   }};
 }
-module.exports = {expandFeed, shuttleFeed, createTransitPlanner, straightMetres, emissionLegsFor};
+module.exports = {expandFeed, shuttleFeed, indexFeeds, createTransitPlanner, straightMetres, emissionLegsFor};
