@@ -1220,3 +1220,19 @@ new-head CI results are not claimed here. Human review fields remain TODO (owner
 - **What the human changed or rejected:** TODO (owner).
 - **What the human understands and can explain:** TODO (owner).
 - **Limits:** No notification was sent. Arrival on a real phone is not verified.
+
+## 2026-12-29 · Deploy the Group Household and the shared Evaluation · E0.2
+
+- **Human owner:** Aaron.
+- **AI tool and model:** Claude Code (Claude Opus 5.6).
+- **Task:** Deploy the Security Rules and then the Worker from `main` after PRs #137 and #138.
+- **Prompts (exact):**
+  > Untuk Aaron:
+  >
+  > #137 and #138 are merged and CI on main is green (commit 09d01b3). Please deploy the Firestore Rules first, then the Worker. The order matters: with the old Rules, a Household started from a Group can't be edited or closed.
+
+- **Output used:** Live Rules and Worker version `6aae2795` of commit `09d01b3`; E0.2, `TASK.md`, `docs/engineering/api-contracts.md`.
+- **How it was tested or checked:** On an export of the commit: `npm test` (43 suites, 1,156 tests passed), `npm run check`, both dry runs. After it: 22 routes refuse a missing and a fake token, anonymous reads of five collections get 403.
+- **What the human changed or rejected:** TODO (owner).
+- **What the human understands and can explain:** TODO (owner).
+- **Limits:** No signed-in student has tried the new route live, so creating, editing and closing a Household from a Group is not verified there.
