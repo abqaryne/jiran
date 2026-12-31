@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Save button on a Room card: a 32 dp white circle inside the 48 dp touch area, so the icon shows on any photo. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/colorControlHighlight">
+    <item android:bottom="@dimen/spacing_8" android:left="@dimen/spacing_8" android:right="@dimen/spacing_8" android:top="@dimen/spacing_8">
+        <shape android:shape="oval">
+            <solid android:color="@color/color_bg_surface" />
+        </shape>
+    </item>
+</ripple>
