@@ -2225,3 +2225,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** a real photo from the live server on a card is `not verified`.
+
+## 2026-12-31 · T3.1 Team script matched to Ilham's script
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** bring Ilham's new words for segments 2d and 4 into the team script, after his script was merged.
+- **Prompts (exact):**
+  > Merge keduanya
+- **Output used:** `docs/team/video-script.md` (2d, the AI part of 4, how to record, before you record).
+- **How it was tested or checked:** the AI counted the words: 2d has 111 words in 70 seconds, the AI part of 4 has 39 words in 20 seconds. Read aloud: `not verified`.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** nobody has tried Ilham's recording steps in the app yet.
