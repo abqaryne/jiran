@@ -43,7 +43,7 @@ How we work together:
    "[E7.1] Add balance calculation"); use [Infra], [Docs] or [Design] when there is no story. Do not add
    Co-Authored-By lines for AI tools. Do not push, merge or force-push unless I ask. Ary does the final merge.
 7. AI Usage Log (mandatory): before you finish, add an entry to docs/ai-log/<my name>.md using the template in
-   docs/ai-log/README.md, in the same PR as the work: date, tool and model, task, my exact prompts, output used,
+   docs/ai-log/README.md (Git ignores my file, so do not commit it): date, tool and model, task, my exact prompts, output used,
    how it was tested, limits. Write "not recorded" or "not verified" when that is the truth. Leave "what the human
    changed" and "what the human understands" as TODO (<<my name>>) for me to fill in. Do not touch other people's
    entries.

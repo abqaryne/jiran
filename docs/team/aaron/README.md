@@ -11,7 +11,7 @@ This table is the current state; the sections below keep the history. Statuses a
 | T1.3 | Fill in the [e-hailing sheet](../../research/commute-input-evidence.md#sheet-for-the-e-hailing-check) | Aly and the team |
 | Timetable | Look for a new LRT file from 31 Dec 2026 and a new T815 file before 22 Jan 2027 ([steps](../../research/transit-coverage-2026-12-23.md#refresh-the-timetable)) | Aaron |
 | T3.1, T4.1 | Review the [drafts](report-drafts.md), record the segment (video due 2 Jan, report due 9 Jan) | Aaron |
-| T4.2 | Fill in the `TODO (owner)` fields of the [AI log](../../ai-log/aaron.md); hours in ClickUp | Aaron |
+| T4.2 | Fill in the `TODO (owner)` fields of the [AI log](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/aaron.md); hours in ClickUp | Aaron |
 
 ## Start here: prerequisites and master prompt
 
