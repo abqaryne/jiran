@@ -17,7 +17,7 @@ Draft of 31 Dec 2026, checked against `main` at `09d01b3`. **Due 12:00 on Sunday
 
 - Record the phone screen in portrait and your voice in a quiet room. Leave 2 seconds of silence at the start and the end.
 - **Which app:** use the live app (`liveDebug`) or the normal app on the emulators for a flow that works there. Otherwise use **Jiran sample**, which has fictional data and starts the same every time. The video has no "Sample data" caption (Ary, 31 Dec 2026).
-- In Jiran sample the AI and commute answers are fixed examples. Record 2c, 2d and the AI part of 4 in the live app, so the results are real.
+- In Jiran sample the AI and commute answers are fixed examples. Record 2c in the live app, and 2d and the AI part of 4 with [Ilham's set-up](ilham/t3.1.md#set-up-the-recording): the normal app, a server on his computer, real Gemini answers and a fictional account.
 - Chores and House rules do not work in Jiran sample. They need the live app or the emulators.
 - Show the FR number as a caption while you show the feature.
 - Fictional names, addresses and agreements only. No real email, phone number, key or notification on screen. Turn on Do Not Disturb.
@@ -85,15 +85,19 @@ One story: Mei Ling finds a room, checks it, moves in and shares a home. Hand ov
 
 ### 2d. AI search and contract check · Ilham · 1:10
 
-Details and captions: [Ilham's script](ilham/t3.1.md). That file was written before both features went live; the live server answered two searches and one fictional agreement on 28 Dec 2026 ([evidence](aly/evidence/2026-12-28/README.md)).
+Set-up, taps and evidence: [Ilham's script](ilham/t3.1.md) (updated 31 Dec 2026). The AI can answer differently each time, so read the words from the screen and change the line if it differs.
 
 | Time | On screen | Caption | Say |
 |---|---|---|---|
-| 0:00 | Rooms, type "quiet room under RM550" | FR6.1 | I am Ilham. Mei Ling types what she wants in her own words, in English or Malay. |
-| 0:10 | "Here is what I understood", AI-generated label | FR6.1, FR6.3 | The AI turns it into filters, and nothing is applied yet. Quiet is not a filter, and the app says so. She can change the filters, then tap Show rooms. |
-| 0:27 | Contract check, choose a fictional agreement | FR6.2 | Before she signs, she checks the tenancy agreement. Only she can see the result. |
-| 0:37 | Result with Red flag, Check and OK | FR6.2 | Each clause is marked Red flag, Check or OK, with a short explanation. For now it accepts only our own sample agreements, because we use a free AI service. |
-| 0:53 | Tap the AI-generated label, then "Report a wrong result" | FR6.3 | The label reminds her that AI can be wrong and that this is not legal advice. She can report a mistake. Now she moves in, and Dafi takes over. |
+| 0:00 | Rooms, type "quiet room under RM550", tap "Turn into filters" | FR6.1, FR6.3 | I am Ilham. Mei Ling wants a quiet room under five hundred and fifty ringgit. Jiran's AI turns her words into filters. |
+| 0:13 | "Up to RM550" and "Not used as a filter: quiet"; tap the budget chip, choose Small, tap Apply | FR6.1 | The budget is right. Quiet isn't a filter, and Jiran tells her. She adds small rooms herself. |
+| 0:23 | Tap Show rooms, point to Filters (2) | FR6.1 | Only when she taps Show rooms does Jiran search. |
+| 0:30 | Check contract from Profile, choose `agreement-02.pdf` | FR6.2 | Next, she privately checks a tenancy agreement. For now, Jiran accepts only our team's samples, never a real contract. |
+| 0:41 | Tap Check contract, point to the counts and "Only you" | FR6.2, FR6.3 | The AI marks every clause. Only she can see the result. |
+| 0:47 | Clause 8, Early termination | FR6.2 | Clause eight is a red flag: leaving early costs her deposit and remaining rent. |
+| 0:54 | Tap the AI-generated label, then "Report a wrong result"; stop before sending | FR6.3 | The label warns this isn't legal advice. She can report mistakes. Now she moves in, and Dafi takes over. |
+
+Captions in the final video: the FR lines, and "Local server · Real Gemini answer". Leave out the "Fictional sample" lines of Ilham's caption files (Ary, 31 Dec 2026).
 
 ### 2e. Shared expenses · Dafi · 1:05
 
@@ -138,7 +142,7 @@ Shot list: [Aaron's draft](aaron/report-drafts.md#video-technical-implementation
 | 0:00 | Aaron | Architecture table | Jiran has three parts: an Android app in Java, Firebase, and a small server on Cloudflare. All secret keys stay on the server, and everything runs on free plans. |
 | 0:18 | Aaron | Room details, then the commute code | The app sends a Room to our server. The server gets the routes, reads the bus timetable data and calculates the estimates. Results are shared in a cache that holds no user identity. |
 | 0:36 | Aaron | Match list with reasons (FR3.2) | The match score is plain code. It compares seven answers, so the same answers always give the same score. |
-| 0:49 | Ilham | AI search result (FR6.1) | For AI, the server sends the request to Gemini and checks the answer before the app shows it. In our test, forty-four of fifty requests were right. That is eighty-eight percent, below our target of ninety, so students always review the filters. |
+| 0:49 | Ilham | AI search result, then manual filters with the server stopped (FR6.1, FR6.3) | Android sends the request to our Cloudflare Worker. It checks the login, asks Gemini, then checks the answer. If AI fails, students filter manually. In our December test, forty-four of fifty requests were right, below our ninety percent target. |
 | 1:09 | Aaron | A merged pull request with green checks | We worked with one story per pull request. Every pull request runs the Android and server tests before we merge it. Next, we show how we tested speed and privacy. |
 
 ## 5. NFR verification · Aly 0:45, Gathan 0:45 · 1:30
@@ -200,7 +204,7 @@ Dafi: take the numbers on the day of recording. Commits on `main` on 31 Dec 2026
 | Ary | Fix the email verification link: it opened "The selected page mode is invalid" on 30 Dec 2026. Without it, record sign-up on the emulators |
 | Gathan | A fictional Listing with a photo and three Rooms; the emulator output open in a large font |
 | Aaron | One Room with a known bus route and one unknown fare; use the same Room in 2c and 4 |
-| Ilham | One of the team's sample agreements; try the search and the check once on the live server just before recording |
+| Ilham | Follow his [set-up](ilham/t3.1.md#set-up-the-recording) and do both parts once in the app: nobody has tried those steps yet, and two of four searches timed out on 31 Dec 2026 |
 | Dafi | A Household with three members that knows its room prices ("By room price" is hidden without them, also in Jiran sample). Use the live app with a Household started from a Listing or a Group, or show only "By amount" and change the sentence; the commit and hours table |
 | Aly | Two accounts in one Household; the k6 run, the survey chart and the usability results |
 
