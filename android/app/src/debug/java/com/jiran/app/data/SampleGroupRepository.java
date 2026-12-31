@@ -19,6 +19,7 @@ import java.util.function.LongSupplier;
  */
 public final class SampleGroupRepository implements GroupRepository {
     static final String ME = "sample-me";
+    private static boolean note = true;
     private static final Person AISYAH = new Person("sample-aisyah", "Aisyah", "FSKTM Year 2");
     private static final List<Person> CONNECTIONS = Arrays.asList(AISYAH,
             new Person("sample-sofea", "Sofea", "FSKTM Year 2"), new Person("sample-nadia", "Nadia", "Business Year 3"));
@@ -33,7 +34,10 @@ public final class SampleGroupRepository implements GroupRepository {
 
     public SampleGroupRepository(LongSupplier clock) { this.clock = clock; }
 
-    @Override public boolean sample() { return true; }
+    @Override public boolean sample() { return note; }
+
+    /** The sample app hides the note on the Group screens, so they can be recorded for the video (T3.1). */
+    public static void showNote(boolean show) { note = show; }
 
     @Override public void load(Callback<Loaded> callback) { callback.success(loaded()); }
 

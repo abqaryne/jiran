@@ -2199,3 +2199,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** results that do not exist yet are marked `[FILL]`: k6 on the real search, the final survey count, the usability test and the ClickUp hours. The speakers have not approved their words.
+
+## 2026-12-31 · T3.1 Hide the sample label in the sample app
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** make Jiran sample ready to record: no "Sample data" label on its screens.
+- **Prompts (exact):**
+  > iya sembunyikan karnea kita pengen record videonya kan
+- **Output used:** `showsSampleNote` in the listing screens, the debug classes of the sample app, `SampleGroupRepository.showNote`, the T3.1 task file.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug assembleDebugAndroidTest` passed. The screens were not opened: the emulator did not start because the disk was almost full.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** the look on a device is `not verified`. Travel times and routes in the sample app are examples and keep their "Sample" source.

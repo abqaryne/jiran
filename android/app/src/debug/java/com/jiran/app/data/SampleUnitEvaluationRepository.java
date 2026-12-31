@@ -24,9 +24,9 @@ public final class SampleUnitEvaluationRepository implements UnitEvaluationRepos
     public SampleUnitEvaluationRepository(GroupRepository groups) { this.groups = groups; }
 
     @Override public AreaSource areas() {
-        return callback -> callback.onLoaded(Arrays.asList(new AreaOption("sample_pantai", "Pantai Dalam (sample)", 0, 0),
-                new AreaOption("sample_bangsar", "Bangsar (sample)", 1, 1),
-                new AreaOption("sample_kerinchi", "Kerinchi (sample)", 2, 2)));
+        return callback -> callback.onLoaded(Arrays.asList(new AreaOption("sample_pantai", "Pantai Dalam", 0, 0),
+                new AreaOption("sample_bangsar", "Bangsar", 1, 1),
+                new AreaOption("sample_kerinchi", "Kerinchi", 2, 2)));
     }
 
     @Override public void load(Callback<Loaded> callback) { people((people, shared) -> callback.success(loaded(people, shared))); }

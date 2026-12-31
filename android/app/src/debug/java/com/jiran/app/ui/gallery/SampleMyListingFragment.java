@@ -24,11 +24,11 @@ public final class SampleMyListingFragment extends MyListingFragment {
             private String occupant;
             private boolean smallOccupied;
             @Override public void load(String id, RoomRepository.Callback<Listing> callback) {
-                callback.success(new Listing("sample-my-listing", "Fictional Sample Residence", status, expiresAt, 150000, 300000,
+                callback.success(new Listing("sample-my-listing", "Residensi Melur", status, expiresAt, 150000, 300000,
                         Arrays.asList(new RoomAllocation("sample-master", "master", 65000, true, null),
                                 new RoomAllocation("sample-medium", "medium", 50000, false, null),
                                 new RoomAllocation("sample-small", "small", 35000, smallOccupied, occupant)),
-                        Collections.singletonList(new Request("sample-student", "Sample request: I study at UM. "
+                        Collections.singletonList(new Request("sample-student", "Hi, I study at UM. "
                                 + "Could I arrange a viewing of the medium Room?", requestStatus))));
             }
             @Override public void occupantOptions(String id, RoomRepository.Callback<List<OccupantOption>> callback) {

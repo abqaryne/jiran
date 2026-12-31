@@ -12,7 +12,7 @@ final class SampleMoveInRepository implements MoveInRepository {
     void reset() { confirmed = false; }
 
     @Override public void pending(RoomRepository.Callback<MoveIn> callback) {
-        callback.success(confirmed ? null : new MoveIn("sample-small", "small", 45000, "Fictional Sample Residence",
+        callback.success(confirmed ? null : new MoveIn("sample-small", "small", 45000, "Residensi Melur",
                 "C-12-3", "Aisyah", 3, 3));
     }
 

@@ -146,7 +146,7 @@ public final class SampleScreens {
         }
 
         @Override public void confirm(String roomId, RoomRepository.Callback<Void> callback) {
-            SampleUnitDataSource.INSTANCE.moveIn("Fictional Sample Residence");
+            SampleUnitDataSource.INSTANCE.moveIn("Residensi Melur");
             SampleMoveInRepository.INSTANCE.confirm(roomId, callback);
         }
     }
@@ -280,11 +280,15 @@ public final class SampleScreens {
     public static final class MyListing extends MyListingFragment {
         @Override protected boolean allowsSampleData() { return true; }
 
+        @Override protected boolean showsSampleNote() { return false; }
+
         @Override protected MyListingRepository createRepository() { return myListing; }
     }
 
     public static final class Post extends PostListingFragment {
         @Override protected boolean allowsSampleData() { return true; }
+
+        @Override protected boolean showsSampleNote() { return false; }
 
         @Override protected BuildingPickerDialog createPicker() { return new SampleBuildingPickerDialog(); }
 
@@ -293,6 +297,8 @@ public final class SampleScreens {
 
     public static final class Prices extends RoomPricesFragment {
         @Override protected boolean allowsSampleData() { return true; }
+
+        @Override protected boolean showsSampleNote() { return false; }
 
         @Override protected RoomRepository createRepository() { return SampleRoomPricesFragment.sample(); }
 

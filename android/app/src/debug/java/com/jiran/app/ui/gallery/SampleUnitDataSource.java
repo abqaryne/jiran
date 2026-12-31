@@ -128,7 +128,7 @@ final class SampleUnitDataSource implements UnitDataSource {
 
     /** Any code of the right shape opens the same fictional Household. */
     @Override public void redeemInviteCode(String inviteCode, Callback<String> callback) {
-        moveIn("Fictional Sample Residence");
+        moveIn("Residensi Melur");
         callback.onSuccess(household.householdId);
     }
 }

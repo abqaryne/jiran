@@ -70,7 +70,7 @@ final class SampleSearch implements SearchRequestRepository, RoomsRepository {
 
     private static VacantRoomCard room(String id, String type, long sen, String areaId, String area, long listedAt,
             int minutes, int metres) {
-        return new VacantRoomCard(id, "listing-" + id, type, sen, "Sample Building", areaId, area, null, true, listedAt,
+        return new VacantRoomCard(id, "listing-" + id, type, sen, "Residensi Melur", areaId, area, null, false, listedAt,
                 false, "FSKTM", minutes, metres);
     }
 
