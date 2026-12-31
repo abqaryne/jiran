@@ -1,17 +1,25 @@
 # AI Usage Log
 
-This folder is the team's **AI Usage Log**, an appendix of the final report. The lecturer allows full AI use (ADR-0012), so the log records which work AI did. Ilham merges it into Appendix 2(b) of the report.
+This folder is the team's **AI Usage Log**, an appendix of the final report. The lecturer allows full AI use (ADR-0012), so the log records which work AI did. Each member puts their own log in Appendix 2(b) of the report, and Ilham checks that all six are there.
 
 ## Rules
 
-1. **Everyone logs their own AI use**, in `docs/ai-log/<name>.md` (one file per person, so there are no merge conflicts).
-2. **Log it right away**, at the end of each task, in the same PR as the work. Not at the end of the semester.
+1. **Everyone logs their own AI use**, in `docs/ai-log/<name>.md` (one file per person). Git ignores these files, so keep a second copy, for example in Google Drive.
+2. **Log it right away**, at the end of each task. Not at the end of the semester.
 3. **Never invent anything.** If a prompt, a result or a number was not recorded, write `not recorded`. Do not write
    "tested" or "reviewed" unless it happened.
 4. Keep the **exact prompts** (copy them). A short excerpt is fine in the entry if the full conversation is exported and kept.
 5. The **human owner** fills in what they personally verified, changed and understood. An AI assistant may draft the entry
    but must leave those fields for the human, marked `TODO (owner)`.
 6. Hours are not guessed: real hours go on the ClickUp task.
+
+## Get your file back
+
+The logs were in Git until 31 Dec 2026. Pulling the change that removed them deletes your copy. Get it back with this command (use your own name), then keep adding to it:
+
+```bash
+git restore --source=9809a39 docs/ai-log/<name>.md
+```
 
 ## Entry template (matches Appendix 2(b): tool, prompts, how the output was used, tested and modified)
 
@@ -31,13 +39,13 @@ This folder is the team's **AI Usage Log**, an appendix of the final report. The
 - **Limits:** <anything not verified, assumptions, numbers that are still estimates>
 ```
 
-## Files
+## Last committed version of each file (31 Dec 2026)
 
 | File | Who |
 |---|---|
-| [ary.md](ary.md) | Ary |
-| [aaron.md](aaron.md) | Aaron (also holds Aaron's earlier Codex record of 27 October 2026) |
-| [aly.md](aly.md) | Aly |
-| [dafi.md](dafi.md) | Dafi |
-| [gathan.md](gathan.md) | Gathan |
-| [ilham.md](ilham.md) | Ilham (also merges everything into Appendix 2(b) of the report) |
+| [ary.md](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/ary.md) | Ary |
+| [aaron.md](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/aaron.md) | Aaron (also holds Aaron's earlier Codex record of 27 October 2026) |
+| [aly.md](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/aly.md) | Aly |
+| [dafi.md](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/dafi.md) | Dafi |
+| [gathan.md](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/gathan.md) | Gathan |
+| [ilham.md](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/ilham.md) | Ilham (also checks that all six logs are in Appendix 2(b) of the report) |

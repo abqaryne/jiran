@@ -103,7 +103,7 @@ for FR (text), PR link (URL) and AI log link (URL).
 **Rules**
 - Log your **actual hours on the story task** with ClickUp time tracking (this is the evidence for the peer evaluation).
 - Max two stories In progress per person.
-- If AI helped, add the entry to `docs/ai-log/<name>.md` and link it on the task.
+- If AI helped, add the entry to your own `docs/ai-log/<name>.md`. Git ignores it; you put it in the report yourself.
 - Screenshot the Board view every week (evidence for the report).
 - **Who builds screens:** each module owner builds their own screens using Ary's components. Ary builds the screens of Modules 1 and 3,
   the Room details and commute card, and reviews the rest.
@@ -281,7 +281,7 @@ Editing and final cut: Aly records and edits; Ary reviews against the rubric. Ev
 | 6. Impact, limitations, future work (5) | Ilham | Ary | 150 |
 | 7. Team roles and contributions (10) | Dafi | each member writes own entry; attach Git and ClickUp logs | table (exempt) |
 | 8. References and academic writing (5) | Dafi | all; Dafi does the final style pass | refs list |
-| **Appendix:** AI Usage Log (Appendix 2(b) template) | Ilham | everyone logs their own AI use as they go | not counted |
+| **Appendix:** AI Usage Log (Appendix 2(b) template) | Ilham | everyone logs their own AI use as they go and puts it in the report | not counted |
 
 Rule: report ownership is *in addition to* code, never instead of it.
 

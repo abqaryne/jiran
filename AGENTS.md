@@ -9,7 +9,8 @@ rules that the code, the documents and the way we use AI must follow.
 The lecturer allows the team to build the project fully with AI (ADR-0012). The **AI Usage Log** stays an appendix of
 the report, so every AI contribution is logged.
 
-- **Before you finish a task, add or update the entry** in `docs/ai-log/<owner>.md` (one file per person). Do it in the same PR as the work. Do not wait to be asked.
+- **Before you finish a task, add or update the entry** in `docs/ai-log/<owner>.md` (one file per person). Do not wait to be asked.
+  Git ignores these files (Ary, 31 Dec 2026): they stay on the owner's computer, so never force-add one. Each member puts their own log in the report. If the file is missing, get it back with the command in the README.
 - Use the template in [docs/ai-log/README.md](docs/ai-log/README.md): date, human owner, tool and model, task, **exact
   prompts**, output used (files, PR), how it was tested or checked, what the human changed, what the human can explain,
   limits.
