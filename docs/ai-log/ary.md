@@ -2192,6 +2192,8 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
   > ya perbarui
 
   > gausah pake tulisan sample data gasi
+
+  > ga apus aja, gausah ada sample
 - **Output used:** `docs/team/video-script.md`, the T3.1 task file and its row in `TASK.md`.
 - **How it was tested or checked:** screen and button names were compared with the string files and some of the code. The numbers come from the PRD, `ASSUMPTIONS.md`, T2.2, T2.3 and the evidence of 28 Dec 2026. A small script counted the words: every part is under 120 words a minute. No part was read aloud and no flow was run for it.
 - **What the human changed or rejected:** TODO (Ary).
