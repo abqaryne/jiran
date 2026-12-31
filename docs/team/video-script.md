@@ -16,7 +16,8 @@ Draft of 31 Dec 2026, checked against `main` at `09d01b3`. **Due 12:00 on Sunday
 ## How to record
 
 - Record the phone screen in portrait and your voice in a quiet room. Leave 2 seconds of silence at the start and the end.
-- **Which app:** use the live app (`liveDebug`) or the normal app on the emulators for a flow that works there. Otherwise use **Jiran sample**, which has fictional data and starts the same every time, and keep the caption "Sample data" on screen.
+- **Which app:** use the live app (`liveDebug`) or the normal app on the emulators for a flow that works there. Otherwise use **Jiran sample**, which has fictional data and starts the same every time. No "Sample data" caption is needed on every screen: one line at the start of the demo says it.
+- In Jiran sample the AI and commute answers are fixed examples. Record 2c, 2d and the AI part of 4 in the live app, or say that the answer is an example.
 - Chores and House rules do not work in Jiran sample. They need the live app or the emulators.
 - Show the FR number as a caption while you show the feature.
 - Fictional names, addresses and agreements only. No real email, phone number, key or notification on screen. Turn on Do Not Disturb.
@@ -48,6 +49,8 @@ Draft of 31 Dec 2026, checked against `main` at `09d01b3`. **Due 12:00 on Sunday
 | 1:17 | Home | - | Now let us follow Mei Ling, a second-year student at FSKTM who needs a room. |
 
 ## 2. System demo · all six · 6:30
+
+Show this line once, small, for the first 5 seconds of the demo: **"Demo with fictional students and listings."**
 
 One story: Mei Ling finds a room, checks it, moves in and shares a home. Hand over with the last sentence of each part.
 
@@ -208,6 +211,7 @@ Dafi: take the numbers on the day of recording. Commits on `main` on 31 Dec 2026
 - [ ] Between 10 and 15 minutes, and everyone speaks.
 - [ ] Every feature in the demo shows its FR number.
 - [ ] No `[FILL]` is left, and no number without a source.
-- [ ] "Sample data" is on screen wherever Jiran sample is used.
+- [ ] The line "Demo with fictional students and listings" shows once, at the start of the demo.
+- [ ] No fixed example answer is presented as a real AI or commute result.
 - [ ] No real email, name, phone number, address or key.
 - [ ] The sound is clear, and the file plays on another device.
