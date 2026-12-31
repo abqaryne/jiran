@@ -689,7 +689,7 @@ Contract: [schema sections 2.11-2.13](schema.md#211-collection-households). Java
 | Dafi | Solo creation atomically writes Household + membership pointer. Joining/Group conversion remains server-only; transact each member pointer and roster together. Validate six-character code, initial expiry `createdAt + 7 days`, collision ambiguity and attempts. Follow schema leave-snapshot contract; E7.1 supplies deterministic balance calculation. |
 | Aaron | Built 23 Dec 2026, deployed but **paused** until Gathan's review: `backend/worker/scheduled.js` is made to run the cleanup every 10 minutes from 02:00 to 02:50 Kuala Lumpur time (Cron `*/10 18 * * *`, UTC) with the server key. The free plan allows 50 requests a run and each deleted expense or chore costs two, so a run stops at 48 and the next one continues. The log holds counts only. |
 
-### `POST /households/from-group` (E7.2, built 28 Dec 2026, not deployed)
+### `POST /households/from-group` (E7.2, built 28 Dec 2026, live on 29 Dec 2026)
 
 Body `{"groupId"}`, sent by any member of a confirmed Group. Answer: `{"householdId","inviteCode","hostUid","memberUids"}`. One commit creates the Household, moves the pointer of every member and sets the Group to `dissolved`; it fails when the Group changed after it was read.
 
