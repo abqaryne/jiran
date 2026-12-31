@@ -701,3 +701,22 @@ Add one entry per task, right after you finish it, in the same PR as the work. C
 | E3.5 and E8.5 · Search quality | Ilham requested a separate review of the search samples. | The [original evaluation](../research/ai-evaluation.md) counted four incorrect answers and two timeouts. The result remains 44/50. [Revised instructions](https://github.com/abqaryne/jiran/pull/108) distinguish lower bounds from spending limits. Tests with simulated responses do not establish a new accuracy score. |
 | E8.2 · Contract evaluation | Ilham requested an independent AI review of the fictional agreements. | [The comparison](../research/contract-reference-review.md) covers all 92 clauses. Seven differences concern severity and four concern utility allocation. The original key remains unchanged for reproducibility. Human verification remains open. |
 | E6.3 · Match explanations | Ilham retained rule sentences while the team considered the quota. | [Ary confirmed rule sentences for launch](https://github.com/abqaryne/jiran/pull/111). Earlier entries about generated reasons describe experiments. Search and contract checking are the two AI features in the report. |
+
+## 2026-12-31 · T3.1 · Video script matched to the working AI
+
+- **Human owner:** Ilham
+- **AI tool and model:** Claude Code (desktop app), Claude Opus 5.6
+- **Task:** Correct Ilham’s two video parts and their captions, which still described a simulated search answer and a contract check stub.
+- **Prompts (exact):**
+  > Yes, fix it
+
+  This answered the assistant’s offer to check what works now, correct the script and captions, and open a pull request for Ary. While it worked:
+  > dont make conflict
+
+  > DONT CHNAGE ANYTHING IN MAIN YO
+
+- **Output used:** [Script](../team/ilham/t3.1.md), [demo captions](../team/ilham/t3.1-demo.srt), [data flow captions](../team/ilham/t3.1-flow.srt) and one sentence in [T3.1](../../TASKS/T3/T3.1.md). The words, set-up steps and evidence table were written by the AI. Pull request: branch `feature/t3.1-live-script`.
+- **How it was tested or checked:** On 31 December the AI sent only fictional inputs to Gemini, on commit `09d01b3`. Search “quiet room under RM550”: two of four tries answered, both the same, and two timed out. Agreement 02: three of three checks marked clauses 3, 5 and 8 Red flag and clause 4 Check. One search (timed out) and one agreement check went through the local Worker with the Auth and Firestore emulators; the owner could read the saved result. A script checked caption times, words per second and file links.
+- **What the human changed or rejected:** TODO (ilham)
+- **What the human understands and can explain:** TODO (ilham)
+- **Limits:** The app was not run, so the recording steps on the Android emulator and the screens with real answers are not verified. The linked pictures show fixed answers from 22 December. Documents only: Android checks and `npm test` were not run. Final timing and QA remain open.
