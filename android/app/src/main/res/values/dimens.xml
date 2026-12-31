@@ -55,4 +55,5 @@
     <!-- Icon inside a card: 18 dp symbol in a 32 dp circle -->
     <dimen name="card_icon_size">32dp</dimen>
     <dimen name="card_icon_padding">7dp</dimen>
+    <dimen name="chat_photo_max">240dp</dimen>
 </resources>

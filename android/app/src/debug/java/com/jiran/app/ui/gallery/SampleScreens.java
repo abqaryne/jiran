@@ -292,6 +292,10 @@ public final class SampleScreens {
     }
 
     public static final class MyListing extends MyListingFragment {
+        @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+            SamplePhotos.load(requireContext(), name, done);
+        }
+
         @Override protected boolean allowsSampleData() { return true; }
 
         @Override protected boolean showsSampleNote() { return false; }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- E5.2 a photo message: a bubble with the image icon that opens the photo (no image library in the app yet). -->
+<!-- E5.2: the button stays available until the preview loads. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/chat_photo_row"
@@ -8,6 +8,20 @@
     android:orientation="vertical"
     android:paddingTop="@dimen/spacing_4"
     android:paddingBottom="@dimen/spacing_4">
+
+    <ImageView
+        android:id="@+id/chat_photo_image"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:background="@drawable/bg_photo_placeholder"
+        android:contentDescription="@string/chat_photo_open"
+        android:maxWidth="@dimen/chat_photo_max"
+        android:maxHeight="@dimen/chat_photo_max"
+        android:minWidth="@dimen/touch_target_min"
+        android:minHeight="@dimen/touch_target_min"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/chat_photo_bubble"

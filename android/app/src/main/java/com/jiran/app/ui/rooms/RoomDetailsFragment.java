@@ -90,7 +90,8 @@ public class RoomDetailsFragment extends Fragment {
         String title = RoomDetailsText.roomType(requireContext(), details.roomType) + " room · " + details.buildingName;
         // The sheet's text adds "RM" itself, so pass the amount only ("450").
         String amount = VacantRoomCard.formatRinggit(details.priceSen).replaceFirst("^RM ", "");
-        return SendRequestSheet.args(details.listingId, details.hostUid, title, amount, details.vacant);
+        return SendRequestSheet.args(details.listingId, details.hostUid, title, amount, details.vacant,
+                details.photoUrls.isEmpty() ? null : details.photoUrls.get(0));
     }
 
     RoomDetailsViewModel model() { return model; }

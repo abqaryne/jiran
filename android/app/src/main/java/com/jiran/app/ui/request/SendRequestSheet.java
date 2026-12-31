@@ -1,6 +1,7 @@
 package com.jiran.app.ui.request;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -16,13 +17,16 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.chip.Chip;
 import com.jiran.app.R;
 import com.jiran.app.data.FirestoreSendRequestRepository;
+import com.jiran.app.data.RemotePhotoLoader;
 import com.jiran.app.data.SendRequestRepository;
 import com.jiran.app.databinding.SheetSendRequestBinding;
 import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.BadgeView;
 import com.jiran.app.ui.common.InfoBannerView;
+import com.jiran.app.ui.common.PhotoPreview;
+import java.util.function.Consumer;
 
-/** E4.3 Send request sheet, opened from a Room (E4.1). Arguments: listing, Host, Room title, price, vacancy. */
+/** E4.3 Send request sheet, opened from a Room (E4.1). Arguments: listing, Host, Room title, price, vacancy, optional photo. */
 public class SendRequestSheet extends BottomSheetDialogFragment {
     public static final String ARG_LISTING = "listingId";
     public static final String ARG_HOST = "hostUid";
@@ -30,18 +34,26 @@ public class SendRequestSheet extends BottomSheetDialogFragment {
     public static final String ARG_PRICE = "priceText";
     public static final String ARG_VACANT = "hasVacantRoom";
 
+    private static final String ARG_PHOTO = "photoUrl";
+
     private SheetSendRequestBinding binding;
     private SendRequestViewModel model;
     private boolean rendering;
 
-    public static Bundle args(String listingId, String hostUid, String roomTitle, String priceText, boolean vacant) {
+    public static Bundle args(String listingId, String hostUid, String roomTitle, String priceText, boolean vacant,
+            @Nullable String photoUrl) {
         Bundle args = new Bundle();
         args.putString(ARG_LISTING, listingId);
         args.putString(ARG_HOST, hostUid);
         args.putString(ARG_TITLE, roomTitle);
         args.putString(ARG_PRICE, priceText);
         args.putBoolean(ARG_VACANT, vacant);
+        args.putString(ARG_PHOTO, photoUrl);
         return args;
+    }
+
+    protected void loadPhoto(String url, Consumer<Bitmap> done) {
+        RemotePhotoLoader.INSTANCE.loadForCard(url, done);
     }
 
     protected SendRequestRepository createRepository() { return new FirestoreSendRequestRepository(); }
@@ -66,6 +78,8 @@ public class SendRequestSheet extends BottomSheetDialogFragment {
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         Bundle args = requireArguments();
+        PhotoPreview.bind(binding.sendRequestPhoto, binding.sendRequestPhotoIcon, args.getString(ARG_PHOTO),
+                this::loadPhoto);
         binding.sendRequestRoom.setText(args.getString(ARG_TITLE, ""));
         String price = args.getString(ARG_PRICE, "");
         binding.sendRequestRoomMeta.setText(price.isEmpty() ? "" : getString(R.string.send_request_room_meta, price));
