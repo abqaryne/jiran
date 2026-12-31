@@ -1,5 +1,6 @@
 package com.jiran.app.ui.rooms;
 
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -18,12 +19,14 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.jiran.app.R;
 import com.jiran.app.data.CommuteLookup;
 import com.jiran.app.data.FirestoreRoomsRepository;
+import com.jiran.app.data.RemotePhotoLoader;
 import com.jiran.app.data.RoomsRepository;
 import com.jiran.app.data.WorkerCommuteLookup;
 import com.jiran.app.databinding.FragmentSavedRoomsBinding;
 import com.jiran.app.domain.rooms.VacantRoomCard;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * E3.1: Saved rooms screen (Figma "Saved rooms" 33:687).
@@ -37,6 +40,10 @@ public class SavedRoomsFragment extends Fragment {
 
     protected RoomsRepository createRepository() {
         return new FirestoreRoomsRepository();
+    }
+
+    protected void loadPhoto(String url, Consumer<Bitmap> done) {
+        RemotePhotoLoader.INSTANCE.loadForCard(url, done);
     }
 
     protected CommuteLookup createCommuteLookup() {
@@ -73,7 +80,7 @@ public class SavedRoomsFragment extends Fragment {
         });
         ViewCompat.requestApplyInsets(view);
 
-        adapter = new RoomCardAdapter(new RoomCardAdapter.OnCardActionListener() {
+        adapter = new RoomCardAdapter(this::loadPhoto, new RoomCardAdapter.OnCardActionListener() {
             @Override
             public void onRoomSelected(VacantRoomCard card) {
                 NavHostFragment.findNavController(SavedRoomsFragment.this).navigate(R.id.roomDetailsFragment,

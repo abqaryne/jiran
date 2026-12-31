@@ -2212,3 +2212,16 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** a physical phone is `not verified`. Travel times and routes in the sample app are examples and keep their "Sample" source.
+
+## 2026-12-31 · E3.1 Room cards show the Listing photo
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** fix the grey boxes on the Room cards. The AI found the problem while it checked the sample app for the video.
+- **Prompts (exact):**
+  > Ya, perbaiki
+- **Output used:** `RoomCardAdapter`, `RemotePhotoLoader.loadForCard`, `HomeFragment`, `RoomsFragment`, `SavedRoomsFragment`, `RoomCardPhotoTest`, the E3.1 task file.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug` passed. `RoomCardPhotoTest` (own photo, a late photo of another Room, a failed photo, no photo) and `SampleRoomCardTest` passed on the Pixel 9 emulator.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** a real photo from the live server on a card is `not verified`.
