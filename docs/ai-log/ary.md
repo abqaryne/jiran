@@ -2181,6 +2181,38 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **What the human understands and can explain:** TODO (Ary).
 - **Limits:** the row "Rooms and travel time" is not in Figma. AI choices to confirm: inside a Group the owner also changes rooms and prices only in the Group, and the nightly job (still paused, for Gathan's review) keeps only a Target Unit.
 
+## 2026-12-31 · T3.1 Video script for the whole team
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** plan the video and write the script of all eight segments for six speakers.
+- **Prompts (exact):**
+  > sekarang cb plan video kita gimana
+
+  > ya perbarui
+
+  > gausah pake tulisan sample data gasi
+
+  > ga apus aja, gausah ada sample
+- **Output used:** `docs/team/video-script.md`, the T3.1 task file and its row in `TASK.md`.
+- **How it was tested or checked:** screen and button names were compared with the string files and some of the code. The numbers come from the PRD, `ASSUMPTIONS.md`, T2.2, T2.3 and the evidence of 28 Dec 2026. A small script counted the words: every part is under 120 words a minute. No part was read aloud and no flow was run for it.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** results that do not exist yet are marked `[FILL]`: k6 on the real search, the final survey count, the usability test and the ClickUp hours. The speakers have not approved their words.
+
+## 2026-12-31 · T3.1 Hide the sample label in the sample app
+
+- **Human owner:** Ary
+- **AI tool and model:** Claude Code (Claude Opus 5.6)
+- **Task:** make Jiran sample ready to record: no "Sample data" label on its screens.
+- **Prompts (exact):**
+  > iya sembunyikan karnea kita pengen record videonya kan
+- **Output used:** `showsSampleNote` in the listing screens, the debug classes of the sample app, `SampleGroupRepository.showNote`, four drawn room pictures (`SamplePhotos`), the T3.1 task file.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug assembleDebugAndroidTest` passed. On the Pixel 9 emulator `PostListingScreenTest` and `SampleRoomCardTest` passed. A walk through Home, Rooms, Room details, New Listing, the Building picker, Create a group, Messages, move-in, Unit, Profile, My listing and the contract upload showed no "Sample data" label. The first walk still found it on the Room cards; that was fixed. Rooms and prices was not opened.
+- **What the human changed or rejected:** TODO (Ary).
+- **What the human understands and can explain:** TODO (Ary).
+- **Limits:** a physical phone is `not verified`. Travel times and routes in the sample app are examples and keep their "Sample" source.
+
 ## 2026-12-31 · E3.1 Room cards show the Listing photo
 
 - **Human owner:** Ary

@@ -32,19 +32,19 @@ final class SampleRequestsRepository implements RequestsRepository {
                 now - 2 * 3600_000L));
         sent.add(new ConnectionRequest("sample-sent-ar", ConnectionRequest.Source.LISTING,
                 ConnectionRequest.Direction.SENT, "sample-ar", "AR", "", 0, null, null, "small",
-                "Fictional Sample Home 01", "Hello, is the Small room free?", ConnectionRequest.Status.PENDING,
+                "Residensi Pantai", "Hello, is the Small room free?", ConnectionRequest.Status.PENDING,
                 now - 2 * 3600_000L));
         sent.add(new ConnectionRequest("sample-sent-nk", ConnectionRequest.Source.LISTING,
                 ConnectionRequest.Direction.SENT, "sample-nk", "NK", "", 0, null, null, "medium",
-                "Fictional Sample Home 07", "Hello, can I view the Medium room?", ConnectionRequest.Status.PENDING,
+                "Kerinchi Heights", "Hello, can I view the Medium room?", ConnectionRequest.Status.PENDING,
                 now - DAY));
         sent.add(new ConnectionRequest("sample-sent-hz", ConnectionRequest.Source.LISTING,
                 ConnectionRequest.Direction.SENT, "sample-hz", "HZ", "", 0, null, null, "master",
-                "Fictional Sample Home 04", "Hi, is the Master room free?", ConnectionRequest.Status.DECLINED,
+                "Bangsar South Suites", "Hi, is the Master room free?", ConnectionRequest.Status.DECLINED,
                 now - 3 * DAY));
         sent.add(new ConnectionRequest("sample-sent-old", ConnectionRequest.Source.LISTING,
                 ConnectionRequest.Direction.SENT, "sample-old", "FA", "", 0, null, null, "small",
-                "Fictional Sample Home 10", "Hello!", ConnectionRequest.Status.PENDING, now - 15 * DAY));
+                "Seksyen 17 House", "Hello!", ConnectionRequest.Status.PENDING, now - 15 * DAY));
     }
 
     /** The request sheet of a Room was sent: it also shows under Sent. */

@@ -146,12 +146,16 @@ public final class SampleScreens {
         }
 
         @Override public void confirm(String roomId, RoomRepository.Callback<Void> callback) {
-            SampleUnitDataSource.INSTANCE.moveIn("Fictional Sample Residence");
+            SampleUnitDataSource.INSTANCE.moveIn("Residensi Melur");
             SampleMoveInRepository.INSTANCE.confirm(roomId, callback);
         }
     }
 
     public static final class Home extends HomeFragment {
+        @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+            SamplePhotos.load(requireContext(), name, done);
+        }
+
         @Override protected ProfileRepository createProfileRepository() { return SampleProfileRepository.INSTANCE; }
 
         @Override protected MatchProfileRepository createAnswersRepository() {
@@ -168,6 +172,10 @@ public final class SampleScreens {
     }
 
     public static final class Rooms extends RoomsFragment {
+        @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+            SamplePhotos.load(requireContext(), name, done);
+        }
+
         @Override protected RoomsRepository createRepository() { return new SampleRoomsRepository(); }
 
         @Override protected CommuteLookup createCommuteLookup() { return SampleScreens::travelTimes; }
@@ -185,6 +193,10 @@ public final class SampleScreens {
     }
 
     public static final class SavedRooms extends SavedRoomsFragment {
+        @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+            SamplePhotos.load(requireContext(), name, done);
+        }
+
         @Override protected RoomsRepository createRepository() { return new SampleRoomsRepository(); }
 
         @Override protected CommuteLookup createCommuteLookup() { return SampleScreens::travelTimes; }
@@ -195,6 +207,10 @@ public final class SampleScreens {
     }
 
     public static final class Details extends RoomDetailsFragment {
+        @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+            SamplePhotos.load(requireContext(), name, done);
+        }
+
         @Override protected RoomDetailsRepository createRepository() { return SampleRoomDetailsRepository.INSTANCE; }
 
         @Override protected RoomCommuteGateway createCommuteGateway() { return new SampleRoomCommuteGateway(false); }
@@ -204,8 +220,6 @@ public final class SampleScreens {
             sheet.setArguments(requestArgs(details));
             sheet.show(getChildFragmentManager(), "send-request");
         }
-
-        @Override protected void loadPhoto(String url, Consumer<Bitmap> done) { done.accept(null); }
     }
 
     private static void connect(Fragment screen, String matchId) {
@@ -280,11 +294,15 @@ public final class SampleScreens {
     public static final class MyListing extends MyListingFragment {
         @Override protected boolean allowsSampleData() { return true; }
 
+        @Override protected boolean showsSampleNote() { return false; }
+
         @Override protected MyListingRepository createRepository() { return myListing; }
     }
 
     public static final class Post extends PostListingFragment {
         @Override protected boolean allowsSampleData() { return true; }
+
+        @Override protected boolean showsSampleNote() { return false; }
 
         @Override protected BuildingPickerDialog createPicker() { return new SampleBuildingPickerDialog(); }
 
@@ -293,6 +311,8 @@ public final class SampleScreens {
 
     public static final class Prices extends RoomPricesFragment {
         @Override protected boolean allowsSampleData() { return true; }
+
+        @Override protected boolean showsSampleNote() { return false; }
 
         @Override protected RoomRepository createRepository() { return SampleRoomPricesFragment.sample(); }
 

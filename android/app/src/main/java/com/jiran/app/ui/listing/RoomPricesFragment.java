@@ -51,6 +51,8 @@ public class RoomPricesFragment extends Fragment {
     private final FirebaseAuth.IdTokenListener hostListener = auth -> checkHost();
 
     protected boolean allowsSampleData() { return false; }
+    /** The sample app hides the note, so its screens can be recorded for the video (T3.1). */
+    protected boolean showsSampleNote() { return allowsSampleData(); }
     protected RoomRepository createRepository() { return new FirestoreRoomRepository(); }
     protected ListingPublisher createPublisher() { return new WorkerListingPublisher(); }
 
@@ -233,9 +235,9 @@ public class RoomPricesFragment extends Fragment {
             default: break;
         }
         boolean quiet = model.state() == RoomPricesViewModel.State.EDITING && message == R.string.room_prices_ready;
-        binding.roomPricesStatus.setVisibility(quiet && !allowsSampleData() ? View.GONE : View.VISIBLE);
+        binding.roomPricesStatus.setVisibility(quiet && !showsSampleNote() ? View.GONE : View.VISIBLE);
         binding.roomPricesStatus.setKind(kind);
-        binding.roomPricesStatus.setText(allowsSampleData() ? getString(R.string.post_sample, getString(message))
+        binding.roomPricesStatus.setText(showsSampleNote() ? getString(R.string.post_sample, getString(message))
                 : getString(message));
         binding.roomPricesReload.setText(saved() ? R.string.room_prices_edit : R.string.room_prices_reload);
         binding.roomPricesReload.setVisibility(saved() || model.state() == RoomPricesViewModel.State.LOAD_ERROR

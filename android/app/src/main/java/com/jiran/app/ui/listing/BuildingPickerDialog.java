@@ -32,6 +32,8 @@ public class BuildingPickerDialog extends BottomSheetDialogFragment {
 
     protected AreaSource createAreaSource() { return new FirestoreAreaSource(); }
     protected boolean isSamplePreview() { return false; }
+    /** The sample app hides the note, so its screens can be recorded for the video (T3.1). */
+    protected boolean showsSampleNote() { return isSamplePreview(); }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -63,7 +65,7 @@ public class BuildingPickerDialog extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         binding.close.setOnClickListener(button -> dismiss());
-        binding.locationNote.setText(getString(isSamplePreview()
+        binding.locationNote.setText(getString(showsSampleNote()
                 ? R.string.building_picker_sample : R.string.building_picker_estimate));
         binding.buildingName.setText(model.building());
         binding.area.setText(model.areaText(), false);

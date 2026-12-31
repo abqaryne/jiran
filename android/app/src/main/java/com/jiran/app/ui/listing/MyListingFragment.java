@@ -54,6 +54,8 @@ public class MyListingFragment extends Fragment {
     private final FirebaseAuth.IdTokenListener hostListener = auth -> checkHost();
     MyListingViewModel model() { return model; }
     protected boolean allowsSampleData() { return false; }
+    /** The sample app hides the note, so its screens can be recorded for the video (T3.1). */
+    protected boolean showsSampleNote() { return allowsSampleData(); }
     protected MyListingRepository createRepository() { return new FirestoreMyListingRepository(); }
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
 
@@ -88,7 +90,7 @@ public class MyListingFragment extends Fragment {
             });
             menu.show();
         });
-        binding.myListingSample.setVisibility(allowsSampleData() ? View.VISIBLE : View.GONE);
+        binding.myListingSample.setVisibility(showsSampleNote() ? View.VISIBLE : View.GONE);
         binding.myListingSample.setText(getString(R.string.my_listing_sample));
         ViewCompat.setOnApplyWindowInsetsListener(view, (target, insets) -> {
             androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
