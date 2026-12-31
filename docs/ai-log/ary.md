@@ -2208,7 +2208,7 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **Prompts (exact):**
   > iya sembunyikan karnea kita pengen record videonya kan
 - **Output used:** `showsSampleNote` in the listing screens, the debug classes of the sample app, `SampleGroupRepository.showNote`, the T3.1 task file.
-- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug assembleDebugAndroidTest` passed. The screens were not opened: the emulator did not start because the disk was almost full.
+- **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug assembleDebugAndroidTest` passed. On the Pixel 9 emulator `PostListingScreenTest` and `SampleRoomCardTest` passed. A walk through Home, Rooms, Room details, New Listing, the Building picker, Create a group, Messages, move-in, Unit, Profile, My listing and the contract upload showed no "Sample data" label. The first walk still found it on the Room cards; that was fixed. Rooms and prices was not opened.
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
-- **Limits:** the look on a device is `not verified`. Travel times and routes in the sample app are examples and keep their "Sample" source.
+- **Limits:** a physical phone is `not verified`. Travel times and routes in the sample app are examples and keep their "Sample" source.

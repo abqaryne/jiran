@@ -117,7 +117,7 @@ public final class SampleRoomDetailsRepository implements RoomDetailsRepository 
             for (RoomDetails.UnitRoom room : unit.rooms) {
                 if (!room.vacant) { continue; }
                 cards.add(new VacantRoomCard(room.roomId, unit.listingId, room.type, room.priceSen, unit.building,
-                        unit.areaId, unit.area, null, true, System.currentTimeMillis() - unit.daysAgo * DAY,
+                        unit.areaId, unit.area, null, false, System.currentTimeMillis() - unit.daysAgo * DAY,
                         saved.contains(room.roomId), unit.gender, Arrays.asList("wifi", "aircon", "washing_machine"),
                         "FSKTM", SampleRoomCommuteGateway.walkingSeconds(unit.metres) / 60, unit.metres));
             }

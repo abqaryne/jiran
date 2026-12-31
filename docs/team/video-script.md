@@ -201,7 +201,7 @@ Dafi: take the numbers on the day of recording. Commits on `main` on 31 Dec 2026
 | Gathan | A fictional Listing with a photo and three Rooms; the emulator output open in a large font |
 | Aaron | One Room with a known bus route and one unknown fare; use the same Room in 2c and 4 |
 | Ilham | One of the team's sample agreements; try the search and the check once on the live server just before recording |
-| Dafi | A Household with three members that knows its room prices ("By room price" is hidden without them); try this first; the commit and hours table |
+| Dafi | A Household with three members that knows its room prices ("By room price" is hidden without them, also in Jiran sample). Use the live app with a Household started from a Listing or a Group, or show only "By amount" and change the sentence; the commit and hours table |
 | Aly | Two accounts in one Household; the k6 run, the survey chart and the usability results |
 
 ## Final check · Ary and Aly
