@@ -117,13 +117,20 @@ public final class SampleRoomDetailsRepository implements RoomDetailsRepository 
             for (RoomDetails.UnitRoom room : unit.rooms) {
                 if (!room.vacant) { continue; }
                 cards.add(new VacantRoomCard(room.roomId, unit.listingId, room.type, room.priceSen, unit.building,
-                        unit.areaId, unit.area, null, false, System.currentTimeMillis() - unit.daysAgo * DAY,
+                        unit.areaId, unit.area, photo(unit, room), false, System.currentTimeMillis() - unit.daysAgo * DAY,
                         saved.contains(room.roomId), unit.gender, Arrays.asList("wifi", "aircon", "washing_machine"),
                         "FSKTM", SampleRoomCommuteGateway.walkingSeconds(unit.metres) / 60, unit.metres));
             }
         }
         cards.sort((a, b) -> Long.compare(b.listedAtMillis, a.listedAtMillis));
         return cards;
+    }
+
+    /** Each Room has its own picture, so the list does not look the same everywhere. */
+    private static String photo(Unit unit, RoomDetails.UnitRoom room) {
+        int index = unit.rooms.indexOf(room);
+        for (Unit earlier : UNITS.subList(0, UNITS.indexOf(unit))) { index += earlier.rooms.size(); }
+        return SamplePhotos.name(index);
     }
 
     void save(String roomId, boolean value) {
@@ -157,7 +164,8 @@ public final class SampleRoomDetailsRepository implements RoomDetailsRepository 
         b.buildingName = unit.building;
         b.buildingAddress = unit.address;
         b.areaName = unit.area;
-        b.photoUrls = new ArrayList<>();
+        int photo = Integer.parseInt(photo(unit, room));
+        b.photoUrls = Arrays.asList(SamplePhotos.name(photo), SamplePhotos.name(photo + 1));
         b.amenities = Arrays.asList("wifi", "aircon", "washing_machine");
         b.genderPref = unit.gender;
         b.depositSen = 90000;

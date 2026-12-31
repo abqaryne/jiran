@@ -2207,7 +2207,7 @@ exported by the Claude Code app and must be kept as the complete prompt record. 
 - **Task:** make Jiran sample ready to record: no "Sample data" label on its screens.
 - **Prompts (exact):**
   > iya sembunyikan karnea kita pengen record videonya kan
-- **Output used:** `showsSampleNote` in the listing screens, the debug classes of the sample app, `SampleGroupRepository.showNote`, the T3.1 task file.
+- **Output used:** `showsSampleNote` in the listing screens, the debug classes of the sample app, `SampleGroupRepository.showNote`, four drawn room pictures (`SamplePhotos`), the T3.1 task file.
 - **How it was tested or checked:** `./gradlew lintDebug testDebugUnitTest checkstyleMain assembleDebug assembleDebugAndroidTest` passed. On the Pixel 9 emulator `PostListingScreenTest` and `SampleRoomCardTest` passed. A walk through Home, Rooms, Room details, New Listing, the Building picker, Create a group, Messages, move-in, Unit, Profile, My listing and the contract upload showed no "Sample data" label. The first walk still found it on the Room cards; that was fixed. Rooms and prices was not opened.
 - **What the human changed or rejected:** TODO (Ary).
 - **What the human understands and can explain:** TODO (Ary).
