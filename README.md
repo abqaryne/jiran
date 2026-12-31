@@ -202,7 +202,7 @@ Commits use `[Story] short description`, e.g. `[E7.1] Add balance calculation`
 (`[Docs]`, `[Infra]` or `[Design]` when there is no story). Log actual ClickUp hours and AI use.
 
 See [architecture](docs/engineering/architecture.md), [draft API contracts](docs/engineering/api-contracts.md),
-[AI log](docs/ai-log/aaron.md), and [batch plan/evidence](docs/plans/2026-10-27-aaron-foundations.md).
+[AI log](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/aaron.md), and [batch plan/evidence](docs/plans/2026-10-27-aaron-foundations.md).
 The [live setup plan](docs/plans/2026-10-27-firebase-live-setup.md) records
 current setup evidence. Team invitations, Maps/billing/coverage, product schema,
 scoring weights and remaining feature work still require their team inputs.
