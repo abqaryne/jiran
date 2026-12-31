@@ -16,13 +16,15 @@ import java.util.function.Consumer;
 
 /**
  * E4.1: loads Listing photos without an image library. Only https URLs on {@code res.cloudinary.com} (the
- * host the Listing Rules allow), at most 5 MB, JPEG or PNG, decoded at most 1600 px on the long side.
+ * host the Listing Rules allow), at most 5 MB, JPEG or PNG, decoded at most 1600 px on the long side (800 px
+ * for a Room card).
  * Results arrive on the main thread; null means the photo could not be shown.
  */
 public final class RemotePhotoLoader {
     public static final RemotePhotoLoader INSTANCE = new RemotePhotoLoader();
     private static final int MAX_BYTES = 5 * 1024 * 1024;
     private static final int MAX_SIDE = 1600;
+    private static final int CARD_SIDE = 800;
 
     private final ExecutorService executor = Executors.newFixedThreadPool(2);
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -43,8 +45,14 @@ public final class RemotePhotoLoader {
         }
     }
 
-    public void load(String url, Consumer<Bitmap> done) {
-        Bitmap cached = url == null ? null : cache.get(url);
+    public void load(String url, Consumer<Bitmap> done) { load(url, MAX_SIDE, done); }
+
+    /** A smaller picture for a Room card, so that a list of photos fits in memory. */
+    public void loadForCard(String url, Consumer<Bitmap> done) { load(url, CARD_SIDE, done); }
+
+    private void load(String url, int maxSide, Consumer<Bitmap> done) {
+        String key = maxSide + " " + url;
+        Bitmap cached = cache.get(key);
         if (cached != null) {
             done.accept(cached);
             return;
@@ -54,19 +62,20 @@ public final class RemotePhotoLoader {
             return;
         }
         executor.execute(() -> {
-            Bitmap bitmap = null;
+            // Rooms of one Unit share a photo, so an earlier request may have loaded it already.
+            Bitmap bitmap = cache.get(key);
             try {
-                bitmap = fetch(url);
+                if (bitmap == null) { bitmap = fetch(url, maxSide); }
             } catch (IOException | RuntimeException failed) {
                 bitmap = null;
             }
-            if (bitmap != null) { cache.put(url, bitmap); }
+            if (bitmap != null) { cache.put(key, bitmap); }
             Bitmap result = bitmap;
             main.post(() -> done.accept(result));
         });
     }
 
-    private static Bitmap fetch(String url) throws IOException {
+    private static Bitmap fetch(String url, int maxSide) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout(10_000);
@@ -91,7 +100,7 @@ public final class RemotePhotoLoader {
                 return null;
             }
             options.inSampleSize = 1;
-            while (Math.max(options.outWidth, options.outHeight) / options.inSampleSize > MAX_SIDE) {
+            while (Math.max(options.outWidth, options.outHeight) / options.inSampleSize > maxSide) {
                 options.inSampleSize *= 2;
             }
             options.inJustDecodeBounds = false;

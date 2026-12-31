@@ -1,6 +1,7 @@
 package com.jiran.app.ui.home;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,6 +24,7 @@ import com.jiran.app.data.FirestoreRoomsRepository;
 import com.jiran.app.data.MatchProfileRepository;
 import com.jiran.app.data.NotificationsRepository;
 import com.jiran.app.data.ProfileRepository;
+import com.jiran.app.data.RemotePhotoLoader;
 import com.jiran.app.data.RoomsRepository;
 import com.jiran.app.databinding.FragmentHomeBinding;
 import com.jiran.app.domain.rooms.VacantRoomCard;
@@ -32,6 +34,7 @@ import com.jiran.app.ui.rooms.RoomCardAdapter;
 import com.jiran.app.ui.rooms.RoomDetailsFragment;
 import com.jiran.app.ui.unit.FirestoreUnitDataSource;
 import com.jiran.app.ui.unit.UnitDataSource;
+import java.util.function.Consumer;
 
 /** E1.4 Home tab (Figma "Home" 13:63): the next step for this student and the newest Rooms. No commute card. */
 public class HomeFragment extends Fragment {
@@ -48,6 +51,10 @@ public class HomeFragment extends Fragment {
     protected MatchProfileRepository createAnswersRepository() { return new FirestoreMatchProfileRepository(); }
 
     protected RoomsRepository createRoomsRepository() { return new FirestoreRoomsRepository(); }
+
+    protected void loadPhoto(String url, Consumer<Bitmap> done) {
+        RemotePhotoLoader.INSTANCE.loadForCard(url, done);
+    }
 
     protected UnitDataSource createUnitDataSource() { return new FirestoreUnitDataSource(); }
 
@@ -86,7 +93,7 @@ public class HomeFragment extends Fragment {
         binding.homeJoin.setOnClickListener(link -> open(R.id.unitFragment, null));
         binding.homeRoomsHeader.setOnActionClickListener(link -> open(R.id.roomsFragment, null));
         binding.homeRoomsRetry.setOnClickListener(button -> model.loadRooms());
-        adapter = new RoomCardAdapter(new RoomCardAdapter.OnCardActionListener() {
+        adapter = new RoomCardAdapter(this::loadPhoto, new RoomCardAdapter.OnCardActionListener() {
             @Override public void onRoomSelected(VacantRoomCard card) {
                 open(R.id.roomDetailsFragment, RoomDetailsFragment.args(card.roomId));
             }
