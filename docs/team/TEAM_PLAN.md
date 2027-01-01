@@ -242,7 +242,7 @@ The epics E1 to E7 are the P0 flows. Each one is built end to end by the team to
 
 #### Step 5: Video (28 Dec – 2 Jan) and report (4 – 9 Jan)
 
-- **Video:** record in parallel, each person captures their own segment; Aly assembles and edits, Ary reviews against the rubric.
+- **Video:** record in parallel, each person captures their own segment; Dafi assembles and edits, Ary reviews against the rubric.
 - **Report:** Dafi assembles from the sections already drafted; Ary reviews; a final word-count and style pass.
 
 #### What can always run in parallel
@@ -265,7 +265,7 @@ The epics E1 to E7 are the P0 flows. Each one is built end to end by the team to
 | 7 | Team contributions (10) | Built into segment 2; Dafi adds 30 s with the ClickUp hours and commit summary | 0:30 |
 | 8 | Closing summary (10): achievements, lessons, adoption at UM | Dafi | 0:45 |
 
-Editing and final cut: Aly records and edits; Ary reviews against the rubric. Everyone records their own screen capture.
+Editing and final cut: Dafi edits; Ary reviews against the rubric. Everyone records their own screen capture.
 
 ## 4. Report division (≤2,500 words, so budget carefully)
 
@@ -296,7 +296,7 @@ Rule: report ownership is *in addition to* code, never instead of it.
 | 16 Nov – 13 Dec | Build core modules (1–5) | each module owner | Each FR demoable on a device |
 | 7 – 20 Dec | AI features and integration | Ilham, Aaron | FR6.x working, everything merged |
 | 14 – 27 Dec | Testing and user testing (SUS ≥ 68) | Aly | NFR1 and NFR2 evidence captured |
-| 28 Dec – 2 Jan | Record and edit video | Aly, Ary | Submitted before **12pm 3 Jan** |
+| 28 Dec – 2 Jan | Record and edit video | Dafi, Ary | Submitted before **12pm 3 Jan** |
 | 4 – 9 Jan | Finish and format report | Dafi (assembly), Ary (review) | Submitted before **12pm 10 Jan** |
 
 **Change:** start report drafting during the build phase (the proposal leaves 6 days after the video). Each owner drafts their section as soon as their part is done, so 4–9 Jan is just assembly, word-count trimming and formatting.

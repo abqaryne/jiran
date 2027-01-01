@@ -9,8 +9,8 @@ Draft of 31 Dec 2026, checked against `main` at `09d01b3`. **Due 12:00 on Sunday
 | When | What | Who |
 |---|---|---|
 | Thu 31 Dec | Read your part aloud with a timer, fix the words, prepare your data | everyone |
-| Fri 1 Jan, evening | Send your clip to Aly | everyone |
-| Sat 2 Jan | Edit, check against the rubric, export, play it on another device, upload | Aly, Ary |
+| Fri 1 Jan, evening | Send your clip to Dafi | everyone |
+| Sat 2 Jan | Edit, check against the rubric, export, play it on another device, upload | Dafi, Ary |
 | Sun 3 Jan, morning | Spare time for a second upload only | Ary |
 
 ## How to record
@@ -208,7 +208,7 @@ Dafi: take the numbers on the day of recording. Commits on `main` on 31 Dec 2026
 | Dafi | A Household with three members that knows its room prices ("By room price" is hidden without them, also in Jiran sample). Use the live app with a Household started from a Listing or a Group, or show only "By amount" and change the sentence; the commit and hours table |
 | Aly | Two accounts in one Household; the k6 run, the survey chart and the usability results |
 
-## Final check · Ary and Aly
+## Final check · Ary and Dafi
 
 - [ ] Between 10 and 15 minutes, and everyone speaks.
 - [ ] Every feature in the demo shows its FR number.

@@ -4,13 +4,13 @@
 - **Module 5** FR5.2 chore rotation and FR5.3 house rules (with Dafi, both P1)
 - The survey, interviews and user study
 - The test plan, integration tests, the load test (NFR1), and the usability test
-- The release checklist and the video editing
+- The release checklist
 
 ## Your stories (subtasks for each are in its task file)
 
 **How to use this section, for you and for your AI assistant.** Start from the top of "Do in this order". Before writing any code open the story's **task file** (`TASKS/<epic>/<ID>.md`) and read *Description*, *Work needed*, *Constraints*, *Acceptance* and *Not in scope*. These are final: if something is unclear, settle it with Ary and write the answer into *Constraints* or as a subtask. The master list with every task's milestone, status and category is [TASK.md](../../../TASK.md); hours are logged in ClickUp. If a task file is wrong or out of date, fix it in the same PR and tell Ary. Decisions that are hard to reverse are in [ADR.md](../../../ADR.md).
 
-### Do in this order (stories you lead: 9)
+### Do in this order (stories you lead: 8)
 
 | # | Story | Task file | FR, priority | Due | Waits for |
 |---|---|---|---|---|---|
@@ -22,7 +22,6 @@
 | 6 | **T2.2** NFR1: speed under load | [T2.2.md](../../../TASKS/T2/T2.2.md) | P0 | 27 Dec | working search |
 | 7 | **T2.4** Usability test | [T2.4.md](../../../TASKS/T2/T2.4.md) | P0 | 27 Dec | working app |
 | 8 | **T2.5** Release check | [T2.5.md](../../../TASKS/T2/T2.5.md) | P0 | 27 Dec | all P0 flows |
-| 9 | **T3.2** Record, edit and final cut | [T3.2.md](../../../TASKS/T3/T3.2.md) | P0 | 2 Jan | T3.1 |
 
 ### Stories where you do a subtask (5)
 
@@ -35,7 +34,7 @@
 | **T4.2** AI Usage Log appendix (Appendix 2(b)) | Ilham | Keep your own `docs/ai-log/<name>.md` current, with exact prompts | [T4.2.md](../../../TASKS/T4/T4.2.md) | 9 Jan |
 
 ## Your parts in the graded deliverables
-- **Video:** the chores and house rules part of the demo, segment 5 NFR1 results, segment 6 survey and interview findings. You also record, assemble and edit the video (Ary reviews against the rubric).
+- **Video:** the chores and house rules part of the demo, segment 5 NFR1 results, segment 6 survey and interview findings.
 - **Report:** section 2a User study findings (350 words), section 5 Testing and validation (300 words)
 - **Keep as evidence:** anonymised survey results and charts, interview notes and quotes (with consent), test results, SUS scores, screenshots
 

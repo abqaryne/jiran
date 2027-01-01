@@ -11,7 +11,7 @@ You must also write real code (the brief says nobody does only documentation): t
 
 **How to use this section, for you and for your AI assistant.** Start from the top of "Do in this order". Before writing any code open the story's **task file** (`TASKS/<epic>/<ID>.md`) and read *Description*, *Work needed*, *Constraints*, *Acceptance* and *Not in scope*. These are final: if something is unclear, settle it with Ary and write the answer into *Constraints* or as a subtask. The master list with every task's milestone, status and category is [TASK.md](../../../TASK.md); hours are logged in ClickUp. If a task file is wrong or out of date, fix it in the same PR and tell Ary. Decisions that are hard to reverse are in [ADR.md](../../../ADR.md).
 
-### Do in this order (stories you lead: 8)
+### Do in this order (stories you lead: 9)
 
 | # | Story | Task file | FR, priority | Due | Waits for |
 |---|---|---|---|---|---|
@@ -22,7 +22,8 @@ You must also write real code (the brief says nobody does only documentation): t
 | 5 | **E7.1** Balance and settle-up logic | [E7.1.md](../../../TASKS/E7/E7.1.md) | FR5.1, P0 | start now, due 29 Nov | may start early |
 | 6 | **E7.3** Expenses and balances screens | [E7.3.md](../../../TASKS/E7/E7.3.md) | FR5.1, P0 | 12 Dec | E7.1, E7.2 |
 | 7 | **E7.4** Move out | [E7.4.md](../../../TASKS/E7/E7.4.md) | FR5.1, P0 | 13 Dec | E7.3 |
-| 8 | **T4.1** Report sections | [T4.1.md](../../../TASKS/T4/T4.1.md) | P0 | 9 Jan | each owner's part |
+| 8 | **T3.2** Record, edit and final cut | [T3.2.md](../../../TASKS/T3/T3.2.md) | P0 | 2 Jan | T3.1 |
+| 9 | **T4.1** Report sections | [T4.1.md](../../../TASKS/T4/T4.1.md) | P0 | 9 Jan | each owner's part |
 
 ### Stories where you do a subtask (7)
 
@@ -44,7 +45,7 @@ You must also write real code (the brief says nobody does only documentation): t
 - Start drafting the report as soon as each owner finishes their part
 
 ## Your parts in the graded deliverables
-- **Video:** the expenses part of the demo, segment 7 team contributions (30 s with ClickUp hours and commit summary), segment 8 closing (0:45)
+- **Video:** the expenses part of the demo, segment 7 team contributions (30 s with ClickUp hours and commit summary), segment 8 closing (0:45); you also edit and export the final video (T3.2)
 - **Report:** section 2b Functional requirements (compile all 19), section 7 Team roles and contributions, section 8 References and the final style pass. Watch the **2,500 word** limit: put the FRs in tables.
 - **Evidence:** weekly screenshot of ClickUp and the Git log per person
 

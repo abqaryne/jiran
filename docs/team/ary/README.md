@@ -48,7 +48,7 @@ You do not write the match score (Aaron) or the match reason text (Ilham). You b
 | **E5.4** Notifications | Gathan | Notifications screen | [E5.4.md](../../../TASKS/E5/E5.4.md) | 13 Dec |
 | **E4.4** Public transport route page | Aaron | Public transport route page with the MapLibre map and timeline | [E4.4.md](../../../TASKS/E4/E4.4.md) | 14 Dec |
 | **E9.1** Evaluate any unit | Gathan | Evaluate form and result screens | [E9.1.md](../../../TASKS/E9/E9.1.md) | 17 Dec |
-| **T3.2** Record, edit and final cut | Aly | Check against the rubric | [T3.2.md](../../../TASKS/T3/T3.2.md) | 2 Jan |
+| **T3.2** Record, edit and final cut | Dafi | Check against the rubric | [T3.2.md](../../../TASKS/T3/T3.2.md) | 2 Jan |
 | **T4.1** Report sections | Dafi | 1 Introduction (300 words), UI and colours part of 3 | [T4.1.md](../../../TASKS/T4/T4.1.md) | 9 Jan |
 | **T4.2** AI Usage Log appendix (Appendix 2(b)) | Ilham | Keep your own `docs/ai-log/<name>.md` current, with exact prompts | [T4.2.md](../../../TASKS/T4/T4.2.md) | 9 Jan |
 
