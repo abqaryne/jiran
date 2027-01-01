@@ -2,6 +2,7 @@ package com.jiran.app.ui.chat;
 
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -29,6 +30,7 @@ import com.jiran.app.data.FirestoreChatRepository;
 import com.jiran.app.data.GroupRepository;
 import com.jiran.app.data.GroupSource;
 import com.jiran.app.data.ListingPhotoReader;
+import com.jiran.app.data.RemotePhotoLoader;
 import com.jiran.app.data.WorkerChatPhotoGateway;
 import com.jiran.app.databinding.FragmentChatBinding;
 import com.jiran.app.domain.chat.ChatMessage;
@@ -40,6 +42,7 @@ import com.jiran.app.ui.contract.ContractCheckEntry;
 import java.time.ZoneId;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 /**
  * E5.2 Chat (FR3.3): the thread of one Connection, live for both sides. The + button opens "Add to this chat";
@@ -68,6 +71,10 @@ public class ChatFragment extends Fragment implements ChatAdapter.Actions {
         Bundle args = new Bundle();
         args.putString(ARG_CHAT, chatId);
         return args;
+    }
+
+    protected void loadPhoto(String url, Consumer<Bitmap> done) {
+        RemotePhotoLoader.INSTANCE.loadForCard(url, done);
     }
 
     protected ChatRepository createRepository() { return new FirestoreChatRepository(); }
@@ -126,7 +133,7 @@ public class ChatFragment extends Fragment implements ChatAdapter.Actions {
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         shownRows = -1;
-        adapter = new ChatAdapter(model, this, ZoneId.systemDefault());
+        adapter = new ChatAdapter(model, this, ZoneId.systemDefault(), this::loadPhoto);
         LinearLayoutManager layout = new LinearLayoutManager(requireContext());
         layout.setStackFromEnd(true);
         binding.chatList.setLayoutManager(layout);

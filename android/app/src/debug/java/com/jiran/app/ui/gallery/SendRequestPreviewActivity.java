@@ -14,7 +14,7 @@ public final class SendRequestPreviewActivity extends AppCompatActivity {
             SampleSendRequestRepository.INSTANCE.reset();
             SampleSendRequestSheet sheet = new SampleSendRequestSheet();
             sheet.setArguments(SendRequestSheet.args("sample-e24-listing-04", "sample-host",
-                    "Small room · Fictional Sample Home 04", "450", true));
+                    "Small room · Fictional Sample Home 04", "450", true, SamplePhotos.name(0)));
             sheet.show(getSupportFragmentManager(), "send-request");
         }
     }

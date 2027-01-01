@@ -53,11 +53,21 @@
             android:importantForAccessibility="no">
 
             <ImageView
+                android:id="@+id/send_request_photo_icon"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_image"
                 app:tint="@color/color_text_secondary" />
+
+            <ImageView
+                android:id="@+id/send_request_photo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_photo_placeholder"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
         </FrameLayout>
 
         <LinearLayout

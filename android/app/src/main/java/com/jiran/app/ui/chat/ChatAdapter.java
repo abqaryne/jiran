@@ -1,5 +1,6 @@
 package com.jiran.app.ui.chat;
 
+import android.graphics.Bitmap;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,9 +18,12 @@ import com.jiran.app.domain.chat.ChatMessage;
 import com.jiran.app.domain.chat.Viewing;
 import com.jiran.app.ui.common.BadgeView;
 import com.jiran.app.ui.common.InfoBannerView;
+import com.jiran.app.ui.common.PhotoPreview;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /** The thread: the Connection banner first, then each message in the order the server gives. */
 final class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.Holder> {
@@ -39,11 +43,13 @@ final class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.Holder> {
     private final ChatViewModel model;
     private final Actions actions;
     private final ZoneId zone;
+    private final BiConsumer<String, Consumer<Bitmap>> photos;
     private final List<ChatMessage> rows = new ArrayList<>();
     private boolean banner;
     private boolean empty;
 
-    ChatAdapter(ChatViewModel model, Actions actions, ZoneId zone) {
+    ChatAdapter(ChatViewModel model, Actions actions, ZoneId zone, BiConsumer<String, Consumer<Bitmap>> photos) {
+        this.photos = photos;
         this.model = model;
         this.actions = actions;
         this.zone = zone;
@@ -139,7 +145,11 @@ final class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.Holder> {
         item.chatPhotoBubble.setContentDescription(mine
                 ? item.getRoot().getContext().getString(R.string.chat_photo_mine)
                 : item.getRoot().getContext().getString(R.string.chat_photo_from, name()));
-        item.chatPhotoBubble.setOnClickListener(button -> actions.openPhoto(message));
+        item.chatPhotoImage.setContentDescription(item.chatPhotoBubble.getContentDescription());
+        View.OnClickListener open = button -> actions.openPhoto(message);
+        item.chatPhotoBubble.setOnClickListener(open);
+        item.chatPhotoImage.setOnClickListener(open);
+        PhotoPreview.bind(item.chatPhotoImage, item.chatPhotoBubble, message.attachmentUrl, photos);
     }
 
     private void bindViewing(ItemChatViewingBinding item, ChatMessage proposal) {

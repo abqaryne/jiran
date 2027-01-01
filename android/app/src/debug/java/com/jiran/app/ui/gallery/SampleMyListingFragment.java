@@ -1,5 +1,6 @@
 package com.jiran.app.ui.gallery;
 
+import android.graphics.Bitmap;
 import com.jiran.app.data.MyListingRepository;
 import com.jiran.app.data.OccupantOption;
 import com.jiran.app.data.RoomAllocation;
@@ -9,9 +10,14 @@ import com.jiran.app.ui.listing.MyListingFragment;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Fictional prices reused from the E2.2 sample. No Firebase calls, even when accepting requests. */
 public final class SampleMyListingFragment extends MyListingFragment {
+    @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+        SamplePhotos.load(requireContext(), name, done);
+    }
+
     @Override protected boolean allowsSampleData() { return true; }
     @Override protected void closeScreen() { requireActivity().finish(); }
     @Override protected MyListingRepository createRepository() { return sample(); }
@@ -25,6 +31,7 @@ public final class SampleMyListingFragment extends MyListingFragment {
             private boolean smallOccupied;
             @Override public void load(String id, RoomRepository.Callback<Listing> callback) {
                 callback.success(new Listing("sample-my-listing", "Residensi Melur", status, expiresAt, 150000, 300000,
+                        SamplePhotos.name(0),
                         Arrays.asList(new RoomAllocation("sample-master", "master", 65000, true, null),
                                 new RoomAllocation("sample-medium", "medium", 50000, false, null),
                                 new RoomAllocation("sample-small", "small", 35000, smallOccupied, occupant)),
