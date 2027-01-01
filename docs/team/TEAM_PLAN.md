@@ -234,7 +234,7 @@ The epics E1 to E7 are the P0 flows. Each one is built end to end by the team to
 
 #### Step 4: Testing (14 – 27 Dec): Aly leads, everyone fixes
 
-1. Aly runs the integration tests, the load test (NFR1) and the usability test (SUS) with 8 to 10 students.
+1. Aly runs the integration tests, the load test (NFR1) and the usability test (SUS) with 5 students.
 2. Gathan runs and reports the Security Rules tests (NFR2).
 3. Owners fix the bugs found, in the priority order Aly sets.
 

@@ -410,7 +410,7 @@ Product metrics are targets for the demo and pilot, not production KPIs. **[DRAF
 | AI: search | Requests converted to correct filters (n = 50) | ≥ 90% |
 | AI: contracts | Problem clauses flagged / false alarms (n = 10 agreements) | Report both |
 | AI: matches | Students agreeing reasons are accurate | Report 5-point mean |
-| Usability | SUS score (8–10 UM students, 5 tasks) | ≥ 68; ≥ 80% task success |
+| Usability | SUS score (5 UM students, 5 tasks) | ≥ 68; ≥ 80% task success |
 | Requirements validation | Survey responses from off-campus UM students | ≥ 100 |
 | Interviews | Students, UMSU rep, Telegram admin | 5–8 people |
 | Impact (P2, needs Module 7) | CO₂ saved per shared trip, per user, and for UM overall | Tracked per commute member record |
@@ -426,7 +426,7 @@ Product metrics are targets for the demo and pilot, not production KPIs. **[DRAF
 | Security rules (NFR2) | Unauthorised reads and writes on every collection | Firebase Emulator Suite | 100% denied |
 | Load (NFR1) | Search with commute estimates, 100 concurrent users | k6 or JMeter | 95% under 3 s |
 | AI evaluation | Search filters, contract flags | Test sets (Section 6) | Targets in Section 6 |
-| Usability | 8–10 UM students, five tasks | SUS + task success | SUS ≥ 68; 80% success |
+| Usability | 5 UM students, five tasks | SUS + task success | SUS ≥ 68; 80% success |
 
 Every FR has at least one test case; both NFRs have a measured test.
 
