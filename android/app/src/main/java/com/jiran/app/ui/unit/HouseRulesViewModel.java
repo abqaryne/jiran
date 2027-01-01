@@ -16,12 +16,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public final class HouseRulesViewModel extends ViewModel {
+public class HouseRulesViewModel extends ViewModel {
     final MutableLiveData<Boolean> changes = new MutableLiveData<>();
     final Map<String, String> initials = new HashMap<>();
     private final Handler timer = new Handler(Looper.getMainLooper());
-    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
-    private final FirebaseAuth auth = FirebaseAuth.getInstance();
+    private final FirebaseFirestore db;
+    private final FirebaseAuth auth;
     private ListenerRegistration subscription;
     private final FirebaseAuth.AuthStateListener account = current -> {
         if (!java.util.Objects.equals(current.getUid(), this.uid)) {
@@ -37,6 +37,15 @@ public final class HouseRulesViewModel extends ViewModel {
     boolean error;
     boolean saving;
     int writeError;
+
+    public HouseRulesViewModel() {
+        this(FirebaseFirestore.getInstance(), FirebaseAuth.getInstance());
+    }
+
+    HouseRulesViewModel(FirebaseFirestore db, FirebaseAuth auth) {
+        this.db = db;
+        this.auth = auth;
+    }
 
     void watch(String id) {
         stop();

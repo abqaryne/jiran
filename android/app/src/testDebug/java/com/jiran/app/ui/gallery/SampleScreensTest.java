@@ -4,13 +4,16 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import com.jiran.app.data.Expense;
+import com.jiran.app.domain.rooms.VacantRoomCard;
 import com.jiran.app.ui.unit.UnitDataSource;
 import java.io.File;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.Test;
@@ -56,6 +59,15 @@ public class SampleScreensTest {
             assertEquals(expense.amountSen, sum);
         }
         unit.reset();
+    }
+
+    /** Enough Rooms to scroll through, each with its own photo. */
+    @Test public void everyVacantRoomHasItsOwnPhoto() {
+        Set<Integer> photos = new HashSet<>();
+        List<VacantRoomCard> rooms = SampleRoomDetailsRepository.INSTANCE.vacantRooms();
+        assertEquals(13, rooms.size());
+        for (VacantRoomCard room : rooms) { photos.add(SamplePhotos.resource(room.photoUrl)); }
+        assertEquals(rooms.size(), photos.size());
     }
 
     private static String membership(SampleUnitDataSource unit) {

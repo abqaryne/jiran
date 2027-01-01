@@ -13,7 +13,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.firebase.auth.FirebaseAuth;
 import com.jiran.app.R;
 import com.jiran.app.data.Chore;
 import com.jiran.app.data.ChoreStore;
@@ -28,7 +27,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-public final class ChoresActivity extends AppCompatActivity {
+public class ChoresActivity extends AppCompatActivity {
     public static final String HOME = "householdId";
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH);
     private final Runnable midnight = this::render;
@@ -48,7 +47,7 @@ public final class ChoresActivity extends AppCompatActivity {
             return insets;
         });
         id = getIntent().getStringExtra(HOME);
-        model = new ViewModelProvider(this).get(ChoresViewModel.class);
+        model = new ViewModelProvider(this).get(modelClass());
         ui.back.setOnClickListener(v -> finish());
         ui.retry.setOnClickListener(v -> model.start(id));
         ui.add.setOnClickListener(v -> add());
@@ -58,11 +57,20 @@ public final class ChoresActivity extends AppCompatActivity {
 
     @Override protected void onStart() {
         super.onStart();
-        if (id == null || model.uid == null || !model.uid.equals(FirebaseAuth.getInstance().getUid())) {
+        if (id == null || !model.signedIn()) {
             finish();
             return;
         }
         model.start(id);
+        registerReminders();
+    }
+
+    /** The sample app of debug builds (T3.1) changes only these two. */
+    Class<? extends ChoresViewModel> modelClass() {
+        return ChoresViewModel.class;
+    }
+
+    void registerReminders() {
         ChoreMessagingService.register(this);
     }
 
@@ -197,7 +205,7 @@ public final class ChoresActivity extends AppCompatActivity {
         if (r.getRoot().isActivated()) {
             r.getRoot().setBackgroundColor(getColor(R.color.color_brand_tint));
         }
-        r.mark.setOnClickListener(v -> model.save(model.store.complete(chore)));
+        r.mark.setOnClickListener(v -> model.complete(chore));
         r.getRoot().setMinimumHeight(size(R.dimen.touch_target_min));
         r.getRoot().setOnClickListener(v -> {
             selected = chore.choreId;
@@ -237,7 +245,7 @@ public final class ChoresActivity extends AppCompatActivity {
             String[] frequencies = {"daily", "weekly", "biweekly"};
             editor.dismiss();
             if (ui.add.isEnabled()) {
-                model.save(model.store.add(text, frequencies[form.frequency.getSelectedItemPosition()], order, due[0]));
+                model.add(text, frequencies[form.frequency.getSelectedItemPosition()], order, due[0]);
             }
         });
     }

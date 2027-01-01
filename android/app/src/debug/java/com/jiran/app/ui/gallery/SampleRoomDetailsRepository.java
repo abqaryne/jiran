@@ -13,18 +13,20 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * E4.1 offline Room details: four fictional Units and one closed Listing. No Firebase calls; resets when the preview opens.
+ * E4.1 offline Room details: nine fictional Units and one closed Listing. No Firebase calls; resets when the preview opens.
  * "sample-closed-small" belongs to a closed fictional Listing; "sample-missing" is not listed.
  */
 public final class SampleRoomDetailsRepository implements RoomDetailsRepository {
     public static final SampleRoomDetailsRepository INSTANCE = new SampleRoomDetailsRepository();
     private static final long DAY = 24L * 60L * 60L * 1000L;
 
-    private final Handler main = new Handler(Looper.getMainLooper());
     private final Set<String> saved = new HashSet<>();
     private final Set<String> reported = new HashSet<>();
 
     private SampleRoomDetailsRepository() { }
+
+    /** Made when it is needed, so a unit test can read the sample Rooms. */
+    private static Handler main() { return new Handler(Looper.getMainLooper()); }
 
     public void reset() {
         saved.clear();
@@ -32,7 +34,7 @@ public final class SampleRoomDetailsRepository implements RoomDetailsRepository 
     }
 
     @Override public void load(String roomId, Callback<RoomDetails> callback) {
-        main.postDelayed(() -> {
+        main().postDelayed(() -> {
             RoomDetails details = build(roomId);
             if (details == null) {
                 callback.failure(Problem.GONE);
@@ -88,6 +90,25 @@ public final class SampleRoomDetailsRepository implements RoomDetailsRepository 
             new Unit("sample-s17", "Seksyen 17 House", "5 Jalan Contoh 17, Petaling Jaya",
                     "section_17_pj", "Section 17, PJ", "male_only", 6, 3400,
                     room("sample-s17-medium", "medium", 50000, true), room("sample-s17-small", "small", 38000, true)),
+            new Unit("sample-anggerik", "Residensi Anggerik", "12 Jalan Contoh Pantai, Kuala Lumpur",
+                    "pantai_dalam", "Pantai Dalam", "any", 7, 3700,
+                    room("sample-anggerik-medium", "medium", 48000, true),
+                    room("sample-anggerik-small", "small", 36000, true)),
+            new Unit("sample-melati", "Pangsapuri Melati", "7 Jalan Contoh Kerinchi, Kuala Lumpur",
+                    "kerinchi", "Kerinchi", "female_only", 8, 1800,
+                    room("sample-melati-master", "master", 72000, true),
+                    room("sample-melati-small", "small", 43000, false)),
+            new Unit("sample-cempaka", "Cempaka Suites", "30 Jalan Contoh Selatan, Kuala Lumpur",
+                    "bangsar_south", "Bangsar South", "any", 9, 2600,
+                    room("sample-cempaka-master", "master", 90000, true),
+                    room("sample-cempaka-small", "small", 52000, false)),
+            new Unit("sample-kenanga", "Kenanga House", "14 Jalan Contoh 17, Petaling Jaya",
+                    "section_17_pj", "Section 17, PJ", "any", 11, 3100,
+                    room("sample-kenanga-master", "master", 62000, false),
+                    room("sample-kenanga-medium", "medium", 47000, true)),
+            new Unit("sample-dahlia", "Dahlia Court", "19 Jalan Contoh Pantai, Kuala Lumpur",
+                    "pantai_dalam", "Pantai Dalam", "male_only", 13, 4300,
+                    room("sample-dahlia-small", "small", 34000, true)),
             new Unit("sample-closed-listing", "Kerinchi Court", "1 Jalan Contoh Kerinchi, Kuala Lumpur",
                     "kerinchi", "Kerinchi", "female_only", 2, 2100, room("sample-closed-small", "small", 42000, true)));
 
@@ -126,7 +147,7 @@ public final class SampleRoomDetailsRepository implements RoomDetailsRepository 
         return cards;
     }
 
-    /** Each Room has its own picture, so the list does not look the same everywhere. */
+    /** Each vacant Room has its own picture, so the list does not look the same everywhere. */
     private static String photo(Unit unit, RoomDetails.UnitRoom room) {
         int index = unit.rooms.indexOf(room);
         for (Unit earlier : UNITS.subList(0, UNITS.indexOf(unit))) { index += earlier.rooms.size(); }
@@ -164,8 +185,7 @@ public final class SampleRoomDetailsRepository implements RoomDetailsRepository 
         b.buildingName = unit.building;
         b.buildingAddress = unit.address;
         b.areaName = unit.area;
-        int photo = Integer.parseInt(photo(unit, room));
-        b.photoUrls = Arrays.asList(SamplePhotos.name(photo), SamplePhotos.name(photo + 1));
+        b.photoUrls = Arrays.asList(photo(unit, room), SamplePhotos.LIVING_ROOM);
         b.amenities = Arrays.asList("wifi", "aircon", "washing_machine");
         b.genderPref = unit.gender;
         b.depositSen = 90000;
@@ -180,14 +200,14 @@ public final class SampleRoomDetailsRepository implements RoomDetailsRepository 
     }
 
     @Override public void setSaved(String roomId, String listingId, boolean value, Callback<Void> callback) {
-        main.postDelayed(() -> {
+        main().postDelayed(() -> {
             save(roomId, value);
             callback.success(null);
         }, 200);
     }
 
     @Override public void reportListing(String listingId, ReportReason reason, String note, Callback<Void> callback) {
-        main.postDelayed(() -> {
+        main().postDelayed(() -> {
             if (!reported.add(listingId)) {
                 callback.failure(Problem.ALREADY);
             } else {
