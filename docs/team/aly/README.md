@@ -29,7 +29,7 @@
 |---|---|---|---|---|
 | **E0.4** Project management and docs | Dafi | Create your own file in `docs/ai-log/` and start the AI Usage Log | [E0.4.md](../../../TASKS/E0/E0.4.md) | 30 Oct |
 | **T1.3** Verify the assumed numbers | Dafi | #1 Room price weights · 10 Nov; #3 E-hailing fares, #9 Match score weights · 13 Nov | [T1.3.md](../../../TASKS/T1/T1.3.md) | 13 Nov |
-| **T3.1** Script and screen captures | Ary | Record your own screen capture and name the FRs you show; NFR verification (1:30); Stakeholder validation (1:00) | [T3.1.md](../../../TASKS/T3/T3.1.md) | 20 Dec |
+| **T3.1** Script and screen captures | Ary | Record your own screen capture and name the FRs you show; NFR verification (1:15); Stakeholder validation (0:55) | [T3.1.md](../../../TASKS/T3/T3.1.md) | 20 Dec |
 | **T4.1** Report sections | Dafi | 2a User study findings (350), 5 Testing and validation (300) | [T4.1.md](../../../TASKS/T4/T4.1.md) | 9 Jan |
 | **T4.2** AI Usage Log appendix (Appendix 2(b)) | Ilham | Keep your own `docs/ai-log/<name>.md` current, with exact prompts | [T4.2.md](../../../TASKS/T4/T4.2.md) | 9 Jan |
 

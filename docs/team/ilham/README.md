@@ -30,7 +30,7 @@
 | **T1.1** Survey and interviews | Aly | Share the survey link in your circles | [T1.1.md](../../../TASKS/T1/T1.1.md) | 8 Nov (launch 31 Oct) |
 | **T1.3** Verify the assumed numbers | Dafi | #10 AI provider · 8 Nov | [T1.3.md](../../../TASKS/T1/T1.3.md) | 13 Nov |
 | **E0.6** Function contracts (stubs) | Aaron | Agree the shape of each AI function | [E0.6.md](../../../TASKS/E0/E0.6.md) | 15 Nov |
-| **T3.1** Script and screen captures | Ary | Record your own screen capture and name the FRs you show; Technical implementation and AI data flow (1:30) | [T3.1.md](../../../TASKS/T3/T3.1.md) | 20 Dec |
+| **T3.1** Script and screen captures | Ary | Record your own screen capture and name the FRs you show; Technical implementation and AI data flow (1:20) | [T3.1.md](../../../TASKS/T3/T3.1.md) | 20 Dec |
 | **T4.1** Report sections | Dafi | AI usage statement in 4, 6 Impact, limitations, future work (150) | [T4.1.md](../../../TASKS/T4/T4.1.md) | 9 Jan |
 
 ## Design rules

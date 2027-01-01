@@ -252,18 +252,18 @@ The epics E1 to E7 are the P0 flows. Each one is built end to end by the team to
 - Report drafting (Dafi) with the build phase.
 - UI work against mock data, and backend work against stub requests.
 
-## 3. Video division (10–15 min, target ≈ 13 min)
+## 3. Video division (10–15 min, target 12:30)
 
 | # | Segment (marks) | Presenter | Time |
 |---|---|---|---|
-| 1 | Project overview (10): SDG 11 (target 11.1, supporting 11.2), the UM housing and commute problem | Ary | 1:30 |
-| 2 | System demo (30): scenario "Mei Ling" from sign-up to setting up her household. **Each member presents the part they built and names its FRs:** Ary (sign-up, profile, roommate matching), Gathan (posting a unit with rooms, search), Aaron (commute card, peak vs off-peak), Ilham (plain-language search, contract checker), Dafi (expenses), Aly (chores and house rules) | all six | 6:30 (≈1 min each) |
-| 3 | Design and usability (10): colours, 48 dp touch targets, EN and BM, privacy by default | Ary | 1:00 |
-| 4 | Technical implementation (10): Android (Java), Firebase and server (Worker) diagram, AI data flow | Aaron (AI flow: Ilham, 20 s) | 1:30 |
-| 5 | NFR verification (10): NFR1 k6 results; NFR2 rules tests all denied | Aly (NFR1), Gathan (NFR2) | 1:30 |
-| 6 | Stakeholder validation (10): survey charts, interview quotes, user testing results and what changed | Aly | 1:00 |
+| 1 | Project overview (10): SDG 11 (target 11.1, supporting 11.2), the UM housing and commute problem | Ary | 1:25 |
+| 2 | System demo (30): scenario "Mei Ling" from sign-up to setting up her household. **Each member presents the part they built and names its FRs:** Ary (sign-up, profile, roommate matching), Gathan (posting a unit with rooms, search), Aaron (commute card, peak vs off-peak), Ilham (plain-language search, contract checker), Dafi (expenses), Aly (chores and house rules) | all six | 5:35 (≈55 s each) |
+| 3 | Design and usability (10): colours, 48 dp touch targets, EN and BM, privacy by default | Ary | 0:50 |
+| 4 | Technical implementation (10): Android (Java), Firebase and server (Worker) diagram, AI data flow | Aaron (AI flow: Ilham, 23 s) | 1:20 |
+| 5 | NFR verification (10): NFR1 k6 results; NFR2 rules tests all denied | Aly (NFR1), Gathan (NFR2) | 1:15 |
+| 6 | Stakeholder validation (10): survey charts, interview quotes, user testing results and what changed | Aly | 0:55 |
 | 7 | Team contributions (10) | Built into segment 2; Dafi adds 30 s with the ClickUp hours and commit summary | 0:30 |
-| 8 | Closing summary (10): achievements, lessons, adoption at UM | Dafi | 0:45 |
+| 8 | Closing summary (10): achievements, lessons, adoption at UM | Dafi | 0:40 |
 
 Editing and final cut: Dafi edits; Ary reviews against the rubric. Everyone records their own screen capture.
 

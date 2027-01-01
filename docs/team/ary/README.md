@@ -68,7 +68,7 @@ You do not write the match score (Aaron) or the match reason text (Ilham). You b
 If PRs queue for more than a day, let Aaron merge backend-only PRs.
 
 ## Your parts in the graded deliverables
-- **Video:** segment 1 overview (1:30), your part of the demo (sign-up, profile, roommate matching), segment 3 design and usability (1:00)
+- **Video:** segment 1 overview (1:25), your part of the demo (sign-up, profile, roommate matching), segment 3 design and usability (0:50)
 - **Report:** section 1 Introduction (300 words), the UI and colours part of section 3, final review
 - **Risk:** you are the bottleneck for screens and merges. If the load is too heavy, hand the Module 3 screens to Ilham or Gathan.
 

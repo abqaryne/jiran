@@ -34,7 +34,7 @@ You must also write real code (the brief says nobody does only documentation): t
 | **E1.1** Sign up with a UM email and verify it | Ary | Decided 30 Oct 2026: UM email only. Only `siswa.um.edu.my` counts (students only, no staff mail). Still to confirm with UM or the lecturer: whether postgraduate students have another domain, and what first-year students without a UM email can do | [E1.1.md](../../../TASKS/E1/E1.1.md) | 19 Nov |
 | **E7.2** Household data and rules | Gathan | Household created from a Group or by invite code (with E5.3) | [E7.2.md](../../../TASKS/E7/E7.2.md) | 8 Dec |
 | **E5.3** Move-in confirmation | Ary | The Household is created with the same members (E7.2) | [E5.3.md](../../../TASKS/E5/E5.3.md) | 9 Dec |
-| **T3.1** Script and screen captures | Ary | Record your own screen capture and name the FRs you show; Team contributions (0:30) and closing summary (0:45) | [T3.1.md](../../../TASKS/T3/T3.1.md) | 20 Dec |
+| **T3.1** Script and screen captures | Ary | Record your own screen capture and name the FRs you show; Team contributions (0:30) and closing summary (0:40) | [T3.1.md](../../../TASKS/T3/T3.1.md) | 20 Dec |
 | **T4.2** AI Usage Log appendix (Appendix 2(b)) | Ilham | Keep your own `docs/ai-log/<name>.md` current, with exact prompts | [T4.2.md](../../../TASKS/T4/T4.2.md) | 9 Jan |
 
 ## Your PM routine
@@ -45,7 +45,7 @@ You must also write real code (the brief says nobody does only documentation): t
 - Start drafting the report as soon as each owner finishes their part
 
 ## Your parts in the graded deliverables
-- **Video:** the expenses part of the demo, segment 7 team contributions (30 s with ClickUp hours and commit summary), segment 8 closing (0:45); you also edit and export the final video (T3.2)
+- **Video:** the expenses part of the demo, segment 7 team contributions (30 s with ClickUp hours and commit summary), segment 8 closing (0:40); you also edit and export the final video (T3.2)
 - **Report:** section 2b Functional requirements (compile all 19), section 7 Team roles and contributions, section 8 References and the final style pass. Watch the **2,500 word** limit: put the FRs in tables.
 - **Evidence:** weekly screenshot of ClickUp and the Git log per person
 

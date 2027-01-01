@@ -44,7 +44,7 @@ Your schema and rules are the first thing others wait for, so they land first.
 | **E5.2** Chat and viewing | Ary | A contract file shared in a chat is private to the two people | [E5.2.md](../../../TASKS/E5/E5.2.md) | 9 Dec |
 | **E9.2** Group, split options and member status | Ary | `groups` data, the code fields (`maxMembers` 2 to 8, `inviteCode`, `inviteExpiresAt`, `joinRequests`) and rules | [E9.2.md](../../../TASKS/E9/E9.2.md) | 19 Dec |
 | **E8.3** Upload and result screens | Ilham | Private file rules and deletion after 30 days | [E8.3.md](../../../TASKS/E8/E8.3.md) | 20 Dec |
-| **T3.1** Script and screen captures | Ary | Record your own screen capture and name the FRs you show; NFR verification (1:30) | [T3.1.md](../../../TASKS/T3/T3.1.md) | 20 Dec |
+| **T3.1** Script and screen captures | Ary | Record your own screen capture and name the FRs you show; NFR verification (1:15) | [T3.1.md](../../../TASKS/T3/T3.1.md) | 20 Dec |
 | **T4.1** Report sections | Dafi | 2c Non-functional requirements (150), database schema part of 3 | [T4.1.md](../../../TASKS/T4/T4.1.md) | 9 Jan |
 | **T4.2** AI Usage Log appendix (Appendix 2(b)) | Ilham | Keep your own `docs/ai-log/<name>.md` current, with exact prompts | [T4.2.md](../../../TASKS/T4/T4.2.md) | 9 Jan |
 
