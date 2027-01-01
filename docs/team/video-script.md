@@ -18,7 +18,7 @@ Draft of 31 Dec 2026, checked against `main` at `09d01b3`. **Due 12:00 on Sunday
 - Record the phone screen in portrait and your voice in a quiet room. Leave 2 seconds of silence at the start and the end.
 - **Which app:** use the live app (`liveDebug`) or the normal app on the emulators for a flow that works there. Otherwise use **Jiran sample**, which has fictional data and starts the same every time. The video has no "Sample data" caption (Ary, 31 Dec 2026).
 - In Jiran sample the AI and commute answers are fixed examples. Record 2c in the live app, and 2d and the AI part of 4 with [Ilham's set-up](ilham/t3.1.md#set-up-the-recording): the normal app, a server on his computer, real Gemini answers and a fictional account.
-- Chores and House rules do not work in Jiran sample. They need the live app or the emulators.
+- Chores, House rules and the split by Room price also work in Jiran sample, with one phone and no account. Confirm the move-in first, or open Unit, choose to join with a code and type K7M2QX, so the Unit tab has a Household.
 - Show the FR number as a caption while you show the feature.
 - Fictional names, addresses and agreements only. No real email, phone number, key or notification on screen. Turn on Do Not Disturb.
 - Name each file with its number in the video, 01 to 28, for example `11-ilham-ai-demo.mp4`. The full list is in the team's Google Doc guide, tab "Start here". Dafi puts the files in number order.
@@ -117,7 +117,7 @@ Captions in the final video: the FR lines, and "Local server · Real Gemini answ
 
 ### 2f. Chores and house rules · Aly · 1:00
 
-Record in the live app or on the emulators with two accounts, not in Jiran sample.
+Record in Jiran sample. The rubbish chore is due today and is your turn, so "Mark done" passes it to A.R. The rule "Quiet hours" has 2 of 3 acceptances, so "Accept rule" makes it 3 of 3. A new rule starts at 0 of 3.
 
 | Time | On screen | Caption | Say |
 |---|---|---|---|
@@ -211,8 +211,8 @@ Dafi: take the numbers on the day of recording. Commits on `main` on 31 Dec 2026
 | Gathan | A fictional Listing with a photo and three Rooms; the emulator output open in a large font |
 | Aaron | One Room with a known bus route and one unknown fare; use the same Room in 2c and 4 |
 | Ilham | Follow his [set-up](ilham/t3.1.md#set-up-the-recording) and do both parts once in the app: nobody has tried those steps yet, and two of four searches timed out on 31 Dec 2026 |
-| Dafi | A Household with three members that knows its room prices ("By room price" is hidden without them, also in Jiran sample). Use the live app with a Household started from a Listing or a Group, or show only "By amount" and change the sentence; the commit and hours table |
-| Aly | Two accounts in one Household; the k6 run, the survey chart and the usability results |
+| Dafi | Jiran sample after the move-in: its Household has three members and their Room prices, so "By room price" is there; the commit and hours table |
+| Aly | Jiran sample after the move-in; the k6 run, the survey chart and the usability results |
 
 ## Final check · Ary and Dafi
 
