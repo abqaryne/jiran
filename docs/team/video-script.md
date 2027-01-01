@@ -21,7 +21,7 @@ Draft of 31 Dec 2026, checked against `main` at `09d01b3`. **Due 12:00 on Sunday
 - Chores and House rules do not work in Jiran sample. They need the live app or the emulators.
 - Show the FR number as a caption while you show the feature.
 - Fictional names, addresses and agreements only. No real email, phone number, key or notification on screen. Turn on Do Not Disturb.
-- Name your file `<segment>-<name>.mp4`, for example `2d-ilham.mp4`.
+- Name each file with its number in the video, 01 to 28, for example `11-ilham-ai-demo.mp4`. The full list is in the team's Google Doc guide, tab "Start here". Dafi puts the files in number order.
 
 ## Rubric and time
 
