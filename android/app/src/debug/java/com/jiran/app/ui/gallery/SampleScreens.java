@@ -3,6 +3,7 @@ package com.jiran.app.ui.gallery;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import com.jiran.app.data.AiReportRepository;
 import com.jiran.app.data.ChatRepository;
 import com.jiran.app.data.CommuteLookup;
@@ -54,9 +55,14 @@ import com.jiran.app.ui.rooms.RoomDetailsFragment;
 import com.jiran.app.ui.rooms.RoomsFragment;
 import com.jiran.app.ui.rooms.SavedRoomsFragment;
 import com.jiran.app.ui.route.TransitRouteFragment;
+import com.jiran.app.ui.unit.ChoresActivity;
+import com.jiran.app.ui.unit.HouseRulesActivity;
 import com.jiran.app.ui.unit.HouseholdSettingsFragment;
+import com.jiran.app.ui.unit.SampleChoresActivity;
+import com.jiran.app.ui.unit.SampleHouseRulesActivity;
 import com.jiran.app.ui.unit.UnitDataSource;
 import com.jiran.app.ui.unit.UnitFragment;
+import com.jiran.app.ui.unit.UnitViewModel;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -122,11 +128,11 @@ public final class SampleScreens {
         myListing = SampleMyListingFragment.sample();
     }
 
-    /** Fictional minutes for the travel-time filter: 10, 20, 30 and so on, in the order of the list. */
+    /** Fictional minutes for the travel-time filter: 10, 15, 20 and so on, in the order of the list. */
     private static void travelTimes(List<VacantRoomCard> rooms, String faculty, CommuteLookup.Callback callback) {
         Map<String, CommuteLookup.Estimate> times = new HashMap<>();
         for (VacantRoomCard room : rooms) {
-            int minutes = 10 * (times.size() + 1);
+            int minutes = 5 * (times.size() + 2);
             times.putIfAbsent(room.listingId, new CommuteLookup.Estimate("walking", minutes, minutes * 80, 0L));
         }
         callback.success(times);
@@ -343,6 +349,19 @@ public final class SampleScreens {
         @Override protected UnitDataSource createDataSource() { return SampleUnitDataSource.INSTANCE; }
 
         @Override protected ProfileRepository createProfileRepository() { return SampleProfileRepository.INSTANCE; }
+
+        @Override protected Class<? extends ChoresActivity> choresScreen() { return SampleChoresActivity.class; }
+
+        @Override protected Class<? extends HouseRulesActivity> houseRulesScreen() {
+            return SampleHouseRulesActivity.class;
+        }
+
+        /** Back from Chores or House rules: the overview shows what changed there. */
+        @Override public void onStart() {
+            super.onStart();
+            UnitViewModel model = new ViewModelProvider(requireActivity()).get(UnitViewModel.class);
+            if (model.household() != null) { model.load(); }
+        }
 
         /** Fictional: 1.2 km from the Unit to the faculty. */
         @Override protected UnitCommuteGateway createCommuteGateway() {

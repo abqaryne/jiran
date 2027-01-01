@@ -1,6 +1,6 @@
 # T2.4 Usability test: session guide
 
-Target: 8 to 10 UM students who are not on the team, SUS at least 68, task success at least 80% ([PRD](../../product/PRD.md)).
+Target: 5 UM students who are not on the team, SUS at least 68, task success at least 80% ([PRD](../../product/PRD.md)).
 One session takes about 20 minutes: pre-test form, five tasks, post-test form. Nobody has run it yet.
 
 ## Make the forms
@@ -38,7 +38,7 @@ Run `calculateResults` in the same script. Only full answers count.
 
 - **SUS:** the mean score out of 100. It is not a percentage.
 - **Task success:** tasks completed **without help**, out of all tasks. "With help" is reported separately.
-- **Before and after:** the mean of the same four abilities out of 5, for testers whose code is in both forms. With 8 to 10 testers this is a first signal, not proof, and "With Jiran" is their opinion after one try.
+- **Before and after:** the mean of the same four abilities out of 5, for testers whose code is in both forms. With 5 testers this is a first signal, not proof, and "With Jiran" is their opinion after one try.
 - **Match reasons:** the mean out of 5, for the PRD's metric on match reasons.
 
 Keep the raw answers. Say "sample data" in the report: travel times, match results and the contract check in Jiran sample are fixed examples, so this test measures ease of use, not whether the answers are right.

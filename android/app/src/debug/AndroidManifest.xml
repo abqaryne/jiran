@@ -53,6 +53,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".ui.unit.SampleChoresActivity" android:exported="false"
+            android:theme="@style/Theme.Jiran" />
+        <activity android:name=".ui.unit.SampleHouseRulesActivity" android:exported="false"
+            android:theme="@style/Theme.Jiran" />
         <activity android:name=".ui.gallery.SampleProfileSetupActivity" android:exported="false"
             android:theme="@style/Theme.Jiran" android:windowSoftInputMode="adjustResize" />
         <!-- Debug-only launcher for the developer screen (backend checks, commute and match previews). -->
