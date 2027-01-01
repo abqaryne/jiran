@@ -1,6 +1,6 @@
 # Video script for the whole team (T3.1)
 
-Draft of 31 Dec 2026, checked against `main` at `09d01b3`. **Due 12:00 on Sunday 3 Jan 2027.** Length 10 to 15 minutes; this plan is 12:30. Everyone speaks their own part. Change the words so they sound like you, but keep the facts.
+Draft of 31 Dec 2026, checked against `main` at `09d01b3`. **Due 12:00 on Sunday 3 Jan 2027.** Length 10 to 15 minutes; this plan is 13:00. Everyone speaks their own part. Change the words so they sound like you, but keep the facts.
 
 `[FILL: ...]` marks a result we do not have yet. Fill it with the real number or use the fallback sentence. Never guess.
 
@@ -28,14 +28,14 @@ Draft of 31 Dec 2026, checked against `main` at `09d01b3`. **Due 12:00 on Sunday
 | # | Segment | Marks | Speaker | Time |
 |---|---|---:|---|---:|
 | 1 | Project overview | 10 | Ary | 1:25 |
-| 2 | System demo | 30 | all six | 5:35 |
+| 2 | System demo | 30 | all six | 6:05 |
 | 3 | Design and usability | 10 | Ary | 0:50 |
 | 4 | Technical implementation | 10 | Aaron, Ilham | 1:20 |
 | 5 | NFR verification | 10 | Aly, Gathan | 1:15 |
 | 6 | Stakeholder validation | 10 | Aly | 0:55 |
 | 7 | Team contributions | 10 | Dafi | 0:30 |
 | 8 | Closing | 10 | Dafi | 0:40 |
-| | **Total** | **100** | | **12:30** |
+| | **Total** | **100** | | **13:00** |
 
 ## 1. Project overview · Ary · 1:25
 
@@ -48,80 +48,86 @@ Draft of 31 Dec 2026, checked against `main` at `09d01b3`. **Due 12:00 on Sunday
 | 1:03 | SDG card | SDG 11.1, 11.2 | That is why we chose SDG 11. Target 11.1 is safe and affordable housing. Target 11.2 is affordable public transport. |
 | 1:14 | Home | - | Now let us follow Mei Ling, a second-year student at FSKTM who needs a room. |
 
-## 2. System demo · all six · 5:35
+## 2. System demo · all six · 6:05
 
-One story: Mei Ling finds a room, checks it, moves in and shares a home. Hand over with the last sentence of each part.
+One story: Mei Ling finds a room, checks it, moves in and shares a home. Hand over with the last sentence of each part. Each part starts on its slide with one line that says the demo starts now, so viewers know what they see.
 
-### 2a. Sign-up, profile and housemates · Ary · 0:55
-
-| Time | On screen | Caption | Say |
-|---|---|---|---|
-| 0:00 | Sign up, "Check your email" (live or normal app) | FR1.1 | Mei Ling signs up. Only a UM student email works, and she confirms it with a link. |
-| 0:10 | Set up profile, then the privacy page | FR1.3 | She adds her faculty, budget and lifestyle, and chooses what stays private. |
-| 0:18 | Housemates, the seven questions | FR3.1 | She answers seven short questions, such as when she sleeps and how tidy she is. |
-| 0:28 | "Housemates for you", open one profile | FR3.2 | She gets a ranked list. The score is a formula, not AI, and she can read the reasons. |
-| 0:38 | Messages, Accept, chat | FR3.3 | Before a Connection, others see only her initials. When both students accept, the chat opens. |
-| 0:47 | Home | - | She still needs a room. Gathan shows where rooms come from. |
-
-### 2b. Posting and searching · Gathan · 0:55
+### 2a. Sign-up, profile and housemates · Ary · 1:00
 
 | Time | On screen | Caption | Say |
 |---|---|---|---|
-| 0:00 | Post, "New Listing" | FR2.1 | I am Gathan. Farah already rents a Unit and has empty rooms. She adds photos, the Building and the rent. The exact unit number stays private. |
-| 0:12 | "Rooms and prices", change one price | FR2.1 | She sets a price for each Room. The prices can never add up to more than the rent, and the app warns her at once. |
-| 0:24 | "Publish Listing" | FR2.1 | She publishes, and verified UM students can see the vacant Rooms for thirty days. |
-| 0:31 | Rooms, Filters: budget and room type, then the results | FR2.2 | Mei Ling filters by budget and room type. She can also filter by area, amenities and travel time to her faculty. |
-| 0:42 | Room details | FR2.2 | She opens a Room and sees the price, the deposit and the other Rooms in the Unit. But how far is it from her faculty? Aaron will show us. |
+| 0:00 | Slide 5: Profile and matching | - | Now I will demo the app, starting with sign-up and matching. |
+| 0:05 | Sign up, "Check your email" (live or normal app) | FR1.1 | Mei Ling signs up. Only a UM student email works, and she confirms it with a link. |
+| 0:15 | Set up profile, then the privacy page | FR1.3 | She adds her faculty, budget and lifestyle, and chooses what stays private. |
+| 0:23 | Housemates, the seven questions | FR3.1 | She answers seven short questions, such as when she sleeps and how tidy she is. |
+| 0:33 | "Housemates for you", open one profile | FR3.2 | She gets a ranked list. The score is a formula, not AI, and she can read the reasons. |
+| 0:43 | Messages, Accept, chat | FR3.3 | Before a Connection, others see only her initials. When both students accept, the chat opens. |
+| 0:52 | Home | - | She still needs a room. Gathan shows where rooms come from. |
 
-### 2c. Commute · Aaron · 0:50
+### 2b. Posting and searching · Gathan · 1:00
 
 | Time | On screen | Caption | Say |
 |---|---|---|---|
-| 0:00 | Room details, "Getting to FSKTM" | FR4.1, FR4.3 | I am Aaron. Here Mei Ling compares walking, public transport, e-hailing and driving. Every row is one trip, leaving now. |
-| 0:10 | Point to the fares, one of them unknown | FR4.1 | She sees the time and the fare. If we do not know a fare, the app says so. It never shows zero. |
-| 0:20 | Point to the CO₂ | FR4.3 | She also sees the CO₂ of a trip, so the cleaner choice is easy to notice. |
-| 0:28 | Tap "Public transport": map and steps | FR4.3 | One tap opens the route: where to walk, which bus to take and where to get off. The start is the centre of the area, because the exact address is private. |
-| 0:43 | Back to Rooms | - | She does not have to use filters. Ilham shows a faster way to search. |
+| 0:00 | Slide 6: Listings and search | - | I am Gathan. Now I will demo how to post and search for a room. |
+| 0:05 | Post, "New Listing" | FR2.1 | Farah already rents a Unit and has empty rooms. She adds photos, the Building and the rent. The exact unit number stays private. |
+| 0:17 | "Rooms and prices", change one price | FR2.1 | She sets a price for each Room. The prices can never add up to more than the rent, and the app warns her at once. |
+| 0:29 | "Publish Listing" | FR2.1 | She publishes, and verified UM students can see the vacant Rooms for thirty days. |
+| 0:36 | Rooms, Filters: budget and room type, then the results | FR2.2 | Mei Ling filters by budget and room type. She can also filter by area, amenities and travel time to her faculty. |
+| 0:47 | Room details | FR2.2 | She opens a Room and sees the price, the deposit and the other Rooms in the Unit. But how far is it from her faculty? Aaron will show us. |
 
-### 2d. AI search and contract check · Ilham · 1:05
+### 2c. Commute · Aaron · 0:55
+
+| Time | On screen | Caption | Say |
+|---|---|---|---|
+| 0:00 | Slide 7: Commute guide | - | I am Aaron. Now I will demo the commute guide. |
+| 0:05 | Room details, "Getting to FSKTM" | FR4.1, FR4.3 | Here Mei Ling compares walking, public transport, e-hailing and driving. Every row is one trip, leaving now. |
+| 0:15 | Point to the fares, one of them unknown | FR4.1 | She sees the time and the fare. If we do not know a fare, the app says so. It never shows zero. |
+| 0:25 | Point to the CO₂ | FR4.3 | She also sees the CO₂ of a trip, so the cleaner choice is easy to notice. |
+| 0:33 | Tap "Public transport": map and steps | FR4.3 | One tap opens the route: where to walk, which bus to take and where to get off. The start is the centre of the area, because the exact address is private. |
+| 0:48 | Back to Rooms | - | She does not have to use filters. Ilham shows a faster way to search. |
+
+### 2d. AI search and contract check · Ilham · 1:10
 
 Set-up, taps and evidence: [Ilham's script](ilham/t3.1.md) (updated 31 Dec 2026). The AI can answer differently each time, so read the words from the screen and change the line if it differs.
 
 | Time | On screen | Caption | Say |
 |---|---|---|---|
-| 0:00 | Rooms, type "quiet room under RM550", tap "Turn into filters" | FR6.1, FR6.3 | I am Ilham. Mei Ling wants a quiet room under five hundred and fifty ringgit. Jiran's AI turns her words into filters. |
-| 0:12 | "Up to RM550" and "Not used as a filter: quiet"; tap the budget chip, choose Small, tap Apply | FR6.1 | The budget is right. Quiet isn't a filter, and Jiran tells her. She adds small rooms herself. |
-| 0:21 | Tap Show rooms, point to Filters (2) | FR6.1 | Only when she taps Show rooms does Jiran search. |
-| 0:28 | Check contract from Profile, choose `agreement-02.pdf` | FR6.2 | Next, she privately checks a tenancy agreement. For now, Jiran accepts only our team's samples, never a real contract. |
-| 0:39 | Tap Check contract, point to the counts and "Only you" | FR6.2, FR6.3 | The AI marks every clause. Only she can see the result. |
-| 0:46 | Clause 8, Early termination | FR6.2 | Clause eight is a red flag: leaving early costs her deposit and remaining rent. |
-| 0:54 | Tap the AI-generated label, then "Report a wrong result"; stop before sending | FR6.3 | The label warns this isn't legal advice. She can report mistakes. Now she moves in, and Dafi takes over. |
+| 0:00 | Slide 8: AI assistant | - | I am Ilham. Now I will demo the AI assistant. |
+| 0:05 | Rooms, type "quiet room under RM550", tap "Turn into filters" | FR6.1, FR6.3 | Mei Ling wants a quiet room under five hundred and fifty ringgit. Jiran's AI turns her words into filters. |
+| 0:17 | "Up to RM550" and "Not used as a filter: quiet"; tap the budget chip, choose Small, tap Apply | FR6.1 | The budget is right. Quiet isn't a filter, and Jiran tells her. She adds small rooms herself. |
+| 0:26 | Tap Show rooms, point to Filters (2) | FR6.1 | Only when she taps Show rooms does Jiran search. |
+| 0:33 | Check contract from Profile, choose `agreement-02.pdf` | FR6.2 | Next, she privately checks a tenancy agreement. For now, Jiran accepts only our team's samples, never a real contract. |
+| 0:44 | Tap Check contract, point to the counts and "Only you" | FR6.2, FR6.3 | The AI marks every clause. Only she can see the result. |
+| 0:51 | Clause 8, Early termination | FR6.2 | Clause eight is a red flag: leaving early costs her deposit and remaining rent. |
+| 0:59 | Tap the AI-generated label, then "Report a wrong result"; stop before sending | FR6.3 | The label warns this isn't legal advice. She can report mistakes. Now she moves in, and Dafi takes over. |
 
 Captions in the final video: the FR lines, and "Local server · Real Gemini answer". Leave out the "Fictional sample" lines of Ilham's caption files (Ary, 31 Dec 2026).
 
-### 2e. Shared expenses · Dafi · 0:55
+### 2e. Shared expenses · Dafi · 1:00
 
 | Time | On screen | Caption | Say |
 |---|---|---|---|
-| 0:00 | Unit tab with a Household | FR5.1 | I am Dafi. Mei Ling now lives with her housemates, and the Unit tab becomes their shared home. |
-| 0:10 | "Add expense", RM60, choose who paid, split equally | FR5.1 | She buys groceries for sixty ringgit. She adds who paid and who shares it. |
-| 0:18 | "By amount", then "By room price" | FR5.1 | She can split equally, by her own amounts, or by Room price, so a bigger room pays more of the rent. |
-| 0:29 | "Balances & settle up" | FR5.1 | The app adds everything up and shows who owes whom. No more counting in a group chat. |
-| 0:38 | "Mark settled" | FR5.1 | When somebody has paid, she marks it as settled. Jiran only keeps the record. The money moves outside the app. |
-| 0:49 | Unit tab | - | A home also needs some order. Here is Aly. |
+| 0:00 | Slide 9: Shared expenses | - | I am Dafi. Now I will demo shared expenses. |
+| 0:05 | Unit tab with a Household | FR5.1 | Mei Ling now lives with her housemates, and the Unit tab becomes their shared home. |
+| 0:15 | "Add expense", RM60, choose who paid, split equally | FR5.1 | She buys groceries for sixty ringgit. She adds who paid and who shares it. |
+| 0:23 | "By amount", then "By room price" | FR5.1 | She can split equally, by her own amounts, or by Room price, so a bigger room pays more of the rent. |
+| 0:34 | "Balances & settle up" | FR5.1 | The app adds everything up and shows who owes whom. No more counting in a group chat. |
+| 0:43 | "Mark settled" | FR5.1 | When somebody has paid, she marks it as settled. Jiran only keeps the record. The money moves outside the app. |
+| 0:54 | Unit tab | - | A home also needs some order. Here is Aly. |
 
-### 2f. Chores and house rules · Aly · 0:55
+### 2f. Chores and house rules · Aly · 1:00
 
 Record in the live app or on the emulators with two accounts, not in Jiran sample.
 
 | Time | On screen | Caption | Say |
 |---|---|---|---|
-| 0:00 | Unit, Chores, "Add a chore" | FR5.2 | I am Aly. Housemates often argue about cleaning, so they add chores here and say how often each one comes back. |
-| 0:11 | The chore with the name of the person | FR5.2 | Jiran rotates the turn, so everyone can see whose turn it is. |
-| 0:19 | "Mark done" | FR5.2 | When it is done, she taps Mark done, and the next turn goes to the next housemate. |
-| 0:28 | House rules, "Add a rule" | FR5.3 | They also write house rules, for example quiet hours or guests. |
-| 0:36 | "Accept rule", then the count | FR5.3 | Each housemate accepts the rule, and everyone sees who has accepted. If a rule changes, they must accept it again. |
-| 0:47 | Home | - | So Mei Ling went from a search to a shared home in one app. |
+| 0:00 | Slide 10: Chores and house rules | - | I am Aly. Now I will demo chores and house rules. |
+| 0:05 | Unit, Chores, "Add a chore" | FR5.2 | Housemates often argue about cleaning, so they add chores here and say how often each one comes back. |
+| 0:16 | The chore with the name of the person | FR5.2 | Jiran rotates the turn, so everyone can see whose turn it is. |
+| 0:24 | "Mark done" | FR5.2 | When it is done, she taps Mark done, and the next turn goes to the next housemate. |
+| 0:33 | House rules, "Add a rule" | FR5.3 | They also write house rules, for example quiet hours or guests. |
+| 0:41 | "Accept rule", then the count | FR5.3 | Each housemate accepts the rule, and everyone sees who has accepted. If a rule changes, they must accept it again. |
+| 0:52 | Home | - | So Mei Ling went from a search to a shared home in one app. |
 
 ## 3. Design and usability · Ary · 0:50
 
