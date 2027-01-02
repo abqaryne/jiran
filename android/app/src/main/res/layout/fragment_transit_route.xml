@@ -228,6 +228,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_8"
                 android:textAppearance="@style/TextAppearance.Jiran.Caption" />
+
+            <com.jiran.app.ui.common.FoldTextView
+                android:id="@+id/route_about"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -14,12 +14,12 @@
     <string name="commute_card_cheapest">Cheapest</string>
     <string name="commute_card_cheapest_known">Cheapest known fare</string>
     <string name="commute_card_cheapest_paid">Cheapest paid transport</string>
-    <string name="commute_card_not_live">Estimate, not a live price</string>
+    <string name="commute_card_not_live">Estimate</string>
     <string name="commute_card_co2">%1$d g CO₂</string>
     <string name="commute_card_missing_route">No route data</string>
     <string name="commute_card_missing_schedule">No timetable data</string>
     <string name="commute_card_provider">Route service not responding</string>
-    <string name="commute_card_assumption">Estimates for one trip, leaving now. The start is the centre of the area, not the exact building.</string>
-    <string name="commute_card_limited">Some fares are unknown, so the comparison is incomplete.</string>
+    <string name="commute_card_assumption">Starts from the area centre.</string>
+    <string name="commute_card_limited">Some fares are unknown.</string>
     <string name="commute_card_sources">Sources: %1$s</string>
 </resources>

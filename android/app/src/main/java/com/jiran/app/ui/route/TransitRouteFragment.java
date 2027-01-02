@@ -18,6 +18,7 @@ import com.jiran.app.data.TransitRouteGateway;
 import com.jiran.app.data.WorkerTransitRouteGateway;
 import com.jiran.app.databinding.FragmentTransitRouteBinding;
 import com.jiran.app.databinding.ItemRouteStepBinding;
+import com.jiran.app.domain.rooms.StopName;
 import com.jiran.app.domain.rooms.TransitRoute;
 import com.jiran.app.domain.rooms.VacantRoomCard;
 import com.jiran.app.ui.common.BadgeView;
@@ -140,13 +141,17 @@ public class TransitRouteFragment extends Fragment {
                 route.transfers == 0 ? getString(R.string.route_no_change)
                         : getResources().getQuantityString(R.plurals.route_changes, route.transfers, route.transfers)));
         binding.routeSteps.removeAllViews();
-        for (int i = 0; i < route.steps.size(); i++) { step(route.steps.get(i), i == 0); }
+        for (int i = 0; i < route.steps.size(); i++) {
+            step(route.steps.get(i), i > 0 && route.steps.get(i - 1).type == TransitRoute.Type.WALK);
+        }
         ItemRouteStepBinding end = row(route.arriveAtMillis);
         end.stepIcon.setImageResource(R.drawable.ic_school);
         end.stepTitle.setText(getString(R.string.route_arrive_at, requireArguments().getString(ARG_FACULTY, "")));
         end.stepDetail.setVisibility(View.GONE);
         end.stepLine.setVisibility(View.INVISIBLE);
-        binding.routeNote.setText(note(route));
+        binding.routeNote.setText(getString(R.string.route_note)
+                + (route.areaCentre ? " " + getString(R.string.route_note_centre) : ""));
+        binding.routeAbout.show(getString(R.string.fold_about), about(route));
         if (!drawn) {
             drawn = true;
             map.getMapAsync(ready -> {
@@ -168,30 +173,31 @@ public class TransitRouteFragment extends Fragment {
         return row;
     }
 
-    private void step(TransitRoute.Step step, boolean first) {
+    /** After a walk the step above already names the stop, so the ride does not repeat it. */
+    private void step(TransitRoute.Step step, boolean afterWalk) {
         ItemRouteStepBinding row = row(step.departAtMillis);
         row.stepIcon.setImageResource(icon(step.type));
         if (step.type == TransitRoute.Type.WALK) {
-            row.stepTitle.setText(step.to != null ? getString(R.string.route_walk_to, step.to)
+            row.stepTitle.setText(step.to != null ? getString(R.string.route_walk_to, StopName.readable(step.to))
                     : getString(R.string.route_walk_to, requireArguments().getString(ARG_FACULTY, "")));
             row.stepDetail.setText(getString(R.string.route_walk_detail, step.minutes(),
                     VacantRoomCard.formatDistance((int) step.distanceMetres)));
             return;
         }
         row.stepLine.setBackgroundResource(R.color.color_brand_primary);
-        row.stepTitle.setText(getString(R.string.route_board, ride(step), step.from));
-        List<String> details = new ArrayList<>();
+        row.stepTitle.setText(afterWalk ? ride(step)
+                : getString(R.string.route_board, ride(step), StopName.readable(step.from)));
+        String time = getString(R.string.route_ride, step.minutes());
         if (step.waitSeconds > 0) {
-            details.add(getString(R.string.route_wait, TransitRoute.minutes(step.waitSeconds)));
+            time += " · " + getString(R.string.route_wait, TransitRoute.minutes(step.waitSeconds));
         }
-        details.add(getString(R.string.route_ride, step.minutes(), step.to, clock(step.arriveAtMillis)));
+        row.stepDetail.setText(getString(R.string.route_get_off, StopName.readable(step.to)) + "\n" + time);
         if (!step.passed().isEmpty()) {
             List<String> names = new ArrayList<>();
-            for (TransitRoute.Point stop : step.passed()) { names.add(stop.name); }
-            details.add(getResources().getQuantityString(R.plurals.route_stops, names.size(), names.size(),
-                    String.join(", ", names)));
+            for (TransitRoute.Point stop : step.passed()) { names.add(StopName.readable(stop.name)); }
+            row.stepStops.show(getResources().getQuantityString(R.plurals.route_stops, names.size(), names.size()),
+                    String.join("\n", names));
         }
-        row.stepDetail.setText(String.join("\n", details));
         row.stepBadge.setVisibility(View.VISIBLE);
         row.stepBadge.setStatus(BadgeView.Status.WARNING);
         row.stepBadge.setIcon(R.drawable.ic_schedule);
@@ -211,10 +217,10 @@ public class TransitRouteFragment extends Fragment {
         }
     }
 
-    private String note(TransitRoute route) {
+    /** What a student rarely needs, and the credits that the data licences ask for. */
+    private String about(TransitRoute route) {
         List<String> lines = new ArrayList<>();
-        lines.add(getString(R.string.route_note));
-        if (route.areaCentre) { lines.add(getString(R.string.route_note_centre)); }
+        lines.add(getString(R.string.route_note_map));
         lines.addAll(route.warnings);
         List<String> sources = new ArrayList<>();
         if (route.routeSource != null) { sources.add(route.routeSource); }
