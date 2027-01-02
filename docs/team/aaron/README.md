@@ -1,6 +1,6 @@
 # Aaron: Software Architect and Backend Lead
 
-## What is left (28 December 2026)
+## What is left (3 January 2027)
 
 This table is the current state; the sections below keep the history. Statuses are in [TASK.md](../../../TASK.md).
 
@@ -10,8 +10,11 @@ This table is the current state; the sections below keep the history. Statuses a
 | E6.2 | Approve the [survey weights](../../../TASKS/E6/E6.2.md#how-the-survey-became-weights-28-dec-2026) (Aly approved them on 28 Dec 2026) | Aaron |
 | T1.3 | Fill in the [e-hailing sheet](../../research/commute-input-evidence.md#sheet-for-the-e-hailing-check) | Aly and the team |
 | Timetable | Look for a new LRT file from 31 Dec 2026 and a new T815 file before 22 Jan 2027 ([steps](../../research/transit-coverage-2026-12-23.md#refresh-the-timetable)) | Aaron |
-| T3.1, T4.1 | Review the [drafts](report-drafts.md), record the segment (video due 2 Jan, report due 9 Jan) | Aaron |
-| T4.2 | Fill in the `TODO (owner)` fields of the [AI log](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/aaron.md); hours in ClickUp | Aaron |
+| E4.4 | Review and merge the shorter route page ([PR #148](https://github.com/abqaryne/jiran/pull/148)) | Ary, Aly |
+| T2.2 | Review the [search load result](https://github.com/abqaryne/jiran/pull/149): 3 seconds was not met on the local emulators | Aly |
+| T3.1 | The five clips are in the team Drive folder ([list](t3.1.md)). After the video is submitted, remove the fictional demo data from `jiran-mad` | Aaron |
+| T4.1 | Sections 3.1, 4.1 and 4.2 are in the team's Google Doc. Put them in your own words before the style pass on 7 Jan (report due 10 Jan, 12:00) | Aaron |
+| T4.2 | Fill in the `TODO (owner)` fields of your local `docs/ai-log/aaron.md` (not in Git) by 9 Jan; hours in ClickUp | Aaron |
 
 ## Start here: prerequisites and master prompt
 
