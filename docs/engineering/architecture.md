@@ -1,4 +1,12 @@
-# Local foundation architecture
+# Architecture
+
+## Current design (3 January 2027)
+
+![The app, the Cloudflare Worker, Firebase and the outside services, and the six steps of an AI request](images/architecture-ai-flow.png)
+
+The server is a Cloudflare Worker on the free plan. Routes and access: [api-contracts.md](api-contracts.md). Data: [schema.md](schema.md). Deployment: [backend/worker/README.md](../../backend/worker/README.md).
+
+## Local foundation (27 October 2026, kept as history)
 
 **Free-only constraint:** Firebase Auth/Firestore stay on Spark. Production
 Functions, Google Routes and Firebase Storage activation is outside the current

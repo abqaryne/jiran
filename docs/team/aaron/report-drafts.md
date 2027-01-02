@@ -1,5 +1,7 @@
 # Aaron report and demonstration drafts
 
+**Old drafts, kept for reference (3 Jan 2027).** The report text is now in the team's Google Doc and the video clips are listed in [t3.1.md](t3.1.md). Do not copy numbers from here.
+
 **AI-assisted draft, needs human review.** Aaron must revise these passages, complete the AI log and explain the code
 before using them. Rewritten on 23 Dec 2026, and checked against the code and the live test on 28 Dec 2026. **Update again** when the
 survey weights are in. Word counts exclude headings.
