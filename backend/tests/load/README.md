@@ -1,9 +1,40 @@
-# Local authenticated load preparation
+# Load tests for NFR1
 
-**Needs human review.** `commute-fixture.k6.js` measures the existing synthetic
+**Needs human review.** Two tests run on the local emulators with fictional data:
+
+| Test | What it measures |
+|---|---|
+| `search.k6.js`, started by `backend/scripts/run-search-load.cjs` | One Rooms search as the app does it: profile, saved Rooms, Areas and active Listings, then the vacant Rooms, then the commute figure of every Listing |
+| `commute-fixture.k6.js`, started by `backend/scripts/run-fixture-load.cjs` | The synthetic commute callable only (27 Oct 2026, second half of this file) |
+
+## Rooms search: results of 28 December 2026
+
+Target: 95% of searches load within 3 seconds. **Not met on this computer, at 50 or at 100 users.**
+
+| Run (60 s per step, 1 s pause between searches) | 50 users, p95 | 100 users, p95 | Failed requests |
+|---|---:|---:|---|
+| 11:00 UTC, `de5b076` | 4.28 s | 6.20 s | 1 of 18,678 |
+| 11:19 UTC, `861eadb` | 4.52 s | 6.71 s | 0 of 18,524 |
+
+- Data: 50 Listings, 150 vacant Rooms, 100 students, each with their own account. The Security Rules are active.
+- Loading the Listings and Rooms takes most of the time: p95 5.13 s of the 6.71 s at 100 users in the second run. The two parts have their own p95, so they do not add up exactly.
+- The routing provider is fake, with a chosen delay of 500 ms. Its answers are then cached, as in the live Worker.
+- Everything ran on one laptop (16 threads, 14 GB): k6, the Firestore emulator and the Worker code. The processor was 94 to 100% busy during the 50-user step of the first run. It was about 52% busy on average in the second run, which was still over the target. The cause of the slow part was not investigated.
+- The emulator is not the live Firestore, so these numbers neither prove nor disprove NFR1 for the live app. **The live system was not measured.** A live run needs its own decision: 100 users use up the free daily reads quickly.
+- Also run that day: a 5-second trial (also over the target), and two runs that stopped without a result. They are not evidence.
+
+Run it from `backend/` (k6 as described below). It refuses to start when the computer is busy or low on memory. Logs stay in the ignored folder `backend/.firebase/search-load-<time>/`.
+
+```powershell
+$env:K6_BINARY = '<path to k6.exe>'
+npx.cmd -y firebase-tools@15.34.1 emulators:exec --project demo-jiran --only auth,firestore 'node scripts/run-search-load.cjs'
+```
+
+## Commute fixture (27 October 2026)
+
+`commute-fixture.k6.js` measures the existing synthetic
 commute callable, not listing search, Firestore reads, routing providers or an
-Android page. Passing this workload never certifies production NFR1. The original
-`search.k6.js` is still an incomplete starter for the eventual agreed search API.
+Android page. Passing this workload never certifies production NFR1.
 
 The canonical PRD says p95 below3s at100 concurrent users; AGENTS also requests
 50-user latency and100-user operation. This harness covers both50 and100 VUs
