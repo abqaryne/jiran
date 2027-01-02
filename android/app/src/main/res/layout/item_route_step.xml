@@ -67,5 +67,11 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_4"
             android:visibility="gone" />
+
+        <com.jiran.app.ui.common.FoldTextView
+            android:id="@+id/step_stops"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

@@ -14,7 +14,10 @@ import com.jiran.app.data.CommuteSummary;
 import com.jiran.app.domain.rooms.CommuteRow;
 import com.jiran.app.domain.rooms.VacantRoomCard;
 import com.jiran.app.ui.common.CommuteOptionView;
+import com.jiran.app.ui.common.FoldTextView;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -51,14 +54,17 @@ public class CommuteRowsView extends LinearLayout {
         }
         StringBuilder note = new StringBuilder(getContext().getString(R.string.commute_card_assumption));
         if (summary.comparisonLimited) { note.append(' ').append(getContext().getString(R.string.commute_card_limited)); }
-        if (!sources.isEmpty()) {
-            note.append('\n').append(getContext().getString(R.string.commute_card_sources, String.join(", ", sources)));
-        }
-        for (String warning : warnings) { note.append('\n').append(warning); }
         TextView text = new TextView(getContext());
         TextViewCompat.setTextAppearance(text, R.style.TextAppearance_Jiran_Caption);
         text.setText(note);
         addView(text, below(R.dimen.spacing_12));
+        List<String> about = new ArrayList<>(warnings);
+        if (!sources.isEmpty()) {
+            about.add(getContext().getString(R.string.commute_card_sources, String.join(", ", sources)));
+        }
+        FoldTextView fold = new FoldTextView(getContext());
+        fold.show(getContext().getString(R.string.fold_about), String.join("\n", about));
+        addView(fold, below(R.dimen.spacing_4));
     }
 
     private CommuteOptionView row(CommuteRow row) {
