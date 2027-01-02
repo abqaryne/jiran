@@ -29,6 +29,8 @@
     <string name="evaluate_taken">%1$s picked this room. Choose another one.</string>
     <string name="evaluate_edit_price">Change the price of the %1$s, now %2$s</string>
     <string name="evaluate_note">Suggested by room size (1.3 / 1.0 / 0.7). Edit any price, the total must stay %1$s.</string>
+    <string name="evaluate_your_room">Your room</string>
+    <string name="evaluate_shared_note">Your group chose this Unit. Rooms and prices change in the group.</string>
     <string name="evaluate_yours">Your room and commute</string>
     <string name="evaluate_no_room">Pick a room to see your price</string>
     <string name="evaluate_month">%1$s / month</string>

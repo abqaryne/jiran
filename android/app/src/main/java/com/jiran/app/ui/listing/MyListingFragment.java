@@ -1,6 +1,7 @@
 package com.jiran.app.ui.listing;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
@@ -15,8 +16,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
-import androidx.core.widget.TextViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
@@ -27,6 +28,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.jiran.app.R;
 import com.jiran.app.data.FirestoreMyListingRepository;
 import com.jiran.app.data.MyListingRepository;
+import com.jiran.app.data.RemotePhotoLoader;
 import com.jiran.app.data.RoomAllocation;
 import com.jiran.app.data.RoomRepository;
 import com.jiran.app.databinding.FragmentMyListingBinding;
@@ -35,7 +37,9 @@ import com.jiran.app.ui.auth.LauncherActivity;
 import com.jiran.app.ui.common.BadgeView;
 import com.jiran.app.ui.common.InfoBannerView;
 import com.jiran.app.ui.common.ListRowView;
+import com.jiran.app.ui.common.PhotoPreview;
 import java.math.BigInteger;
+import java.util.function.Consumer;
 
 /** Host listing management; request details use only the message and status, never private profiles. */
 public class MyListingFragment extends Fragment {
@@ -53,7 +57,13 @@ public class MyListingFragment extends Fragment {
     };
     private final FirebaseAuth.IdTokenListener hostListener = auth -> checkHost();
     MyListingViewModel model() { return model; }
+    protected void loadPhoto(String url, Consumer<Bitmap> done) {
+        RemotePhotoLoader.INSTANCE.loadForCard(url, done);
+    }
+
     protected boolean allowsSampleData() { return false; }
+    /** The sample app hides the note, so its screens can be recorded for the video (T3.1). */
+    protected boolean showsSampleNote() { return allowsSampleData(); }
     protected MyListingRepository createRepository() { return new FirestoreMyListingRepository(); }
     protected void closeScreen() { NavHostFragment.findNavController(this).popBackStack(); }
 
@@ -88,7 +98,7 @@ public class MyListingFragment extends Fragment {
             });
             menu.show();
         });
-        binding.myListingSample.setVisibility(allowsSampleData() ? View.VISIBLE : View.GONE);
+        binding.myListingSample.setVisibility(showsSampleNote() ? View.VISIBLE : View.GONE);
         binding.myListingSample.setText(getString(R.string.my_listing_sample));
         ViewCompat.setOnApplyWindowInsetsListener(view, (target, insets) -> {
             androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -163,6 +173,9 @@ public class MyListingFragment extends Fragment {
         binding.myListingStatusIcon.setImageResource(active || expired ? R.drawable.ic_schedule : R.drawable.ic_info);
         binding.myListingRenew.setVisibility(full ? View.GONE : View.VISIBLE);
         if (rendered == listing && renderedEnabled == model.canAct()) { return; }
+        if (rendered != listing) {
+            PhotoPreview.bind(binding.myListingPhoto, binding.myListingPhotoIcon, listing.photoUrl, this::loadPhoto);
+        }
         rendered = listing;
         renderedEnabled = model.canAct();
         binding.myListingRooms.removeAllViews();

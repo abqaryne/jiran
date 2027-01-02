@@ -103,7 +103,7 @@ for FR (text), PR link (URL) and AI log link (URL).
 **Rules**
 - Log your **actual hours on the story task** with ClickUp time tracking (this is the evidence for the peer evaluation).
 - Max two stories In progress per person.
-- If AI helped, add the entry to `docs/ai-log/<name>.md` and link it on the task.
+- If AI helped, add the entry to your own `docs/ai-log/<name>.md`. Git ignores it; you put it in the report yourself.
 - Screenshot the Board view every week (evidence for the report).
 - **Who builds screens:** each module owner builds their own screens using Ary's components. Ary builds the screens of Modules 1 and 3,
   the Room details and commute card, and reviews the rest.
@@ -234,7 +234,7 @@ The epics E1 to E7 are the P0 flows. Each one is built end to end by the team to
 
 #### Step 4: Testing (14 – 27 Dec): Aly leads, everyone fixes
 
-1. Aly runs the integration tests, the load test (NFR1) and the usability test (SUS) with 8 to 10 students.
+1. Aly runs the integration tests, the load test (NFR1) and the usability test (SUS) with 5 students.
 2. Gathan runs and reports the Security Rules tests (NFR2).
 3. Owners fix the bugs found, in the priority order Aly sets.
 
@@ -242,7 +242,7 @@ The epics E1 to E7 are the P0 flows. Each one is built end to end by the team to
 
 #### Step 5: Video (28 Dec – 2 Jan) and report (4 – 9 Jan)
 
-- **Video:** record in parallel, each person captures their own segment; Aly assembles and edits, Ary reviews against the rubric.
+- **Video:** record in parallel, each person captures their own segment; Dafi assembles and edits, Ary reviews against the rubric.
 - **Report:** Dafi assembles from the sections already drafted; Ary reviews; a final word-count and style pass.
 
 #### What can always run in parallel
@@ -252,20 +252,20 @@ The epics E1 to E7 are the P0 flows. Each one is built end to end by the team to
 - Report drafting (Dafi) with the build phase.
 - UI work against mock data, and backend work against stub requests.
 
-## 3. Video division (10–15 min, target ≈ 13 min)
+## 3. Video division (10–15 min, target 13:00)
 
 | # | Segment (marks) | Presenter | Time |
 |---|---|---|---|
-| 1 | Project overview (10): SDG 11 (target 11.1, supporting 11.2), the UM housing and commute problem | Ary | 1:30 |
-| 2 | System demo (30): scenario "Mei Ling" from sign-up to setting up her household. **Each member presents the part they built and names its FRs:** Ary (sign-up, profile, roommate matching), Gathan (posting a unit with rooms, search), Aaron (commute card, peak vs off-peak), Ilham (plain-language search, contract checker), Dafi (expenses), Aly (chores and house rules) | all six | 6:30 (≈1 min each) |
-| 3 | Design and usability (10): colours, 48 dp touch targets, EN and BM, privacy by default | Ary | 1:00 |
-| 4 | Technical implementation (10): Android (Java), Firebase and server (Worker) diagram, AI data flow | Aaron (AI flow: Ilham, 20 s) | 1:30 |
-| 5 | NFR verification (10): NFR1 k6 results; NFR2 rules tests all denied | Aly (NFR1), Gathan (NFR2) | 1:30 |
-| 6 | Stakeholder validation (10): survey charts, interview quotes, user testing results and what changed | Aly | 1:00 |
+| 1 | Project overview (10): SDG 11 (target 11.1, supporting 11.2), the UM housing and commute problem | Ary | 1:25 |
+| 2 | System demo (30): scenario "Mei Ling" from sign-up to setting up her household. **Each member presents the part they built and names its FRs:** Ary (sign-up, profile, roommate matching), Gathan (posting a unit with rooms, search), Aaron (commute card, peak vs off-peak), Ilham (plain-language search, contract checker), Dafi (expenses), Aly (chores and house rules) | all six | 6:05 (≈60 s each) |
+| 3 | Design and usability (10): colours, 48 dp touch targets, EN and BM, privacy by default | Ary | 0:50 |
+| 4 | Technical implementation (10): Android (Java), Firebase and server (Worker) diagram, AI data flow | Aaron (AI flow: Ilham, 23 s) | 1:20 |
+| 5 | NFR verification (10): NFR1 k6 results; NFR2 rules tests all denied | Aly (NFR1), Gathan (NFR2) | 1:15 |
+| 6 | Stakeholder validation (10): survey charts, interview quotes, user testing results and what changed | Aly | 0:55 |
 | 7 | Team contributions (10) | Built into segment 2; Dafi adds 30 s with the ClickUp hours and commit summary | 0:30 |
-| 8 | Closing summary (10): achievements, lessons, adoption at UM | Dafi | 0:45 |
+| 8 | Closing summary (10): achievements, lessons, adoption at UM | Dafi | 0:40 |
 
-Editing and final cut: Aly records and edits; Ary reviews against the rubric. Everyone records their own screen capture.
+Editing and final cut: Dafi edits; Ary reviews against the rubric. Everyone records their own screen capture.
 
 ## 4. Report division (≤2,500 words, so budget carefully)
 
@@ -281,7 +281,7 @@ Editing and final cut: Aly records and edits; Ary reviews against the rubric. Ev
 | 6. Impact, limitations, future work (5) | Ilham | Ary | 150 |
 | 7. Team roles and contributions (10) | Dafi | each member writes own entry; attach Git and ClickUp logs | table (exempt) |
 | 8. References and academic writing (5) | Dafi | all; Dafi does the final style pass | refs list |
-| **Appendix:** AI Usage Log (Appendix 2(b) template) | Ilham | everyone logs their own AI use as they go | not counted |
+| **Appendix:** AI Usage Log (Appendix 2(b) template) | Ilham | everyone logs their own AI use as they go and puts it in the report | not counted |
 
 Rule: report ownership is *in addition to* code, never instead of it.
 
@@ -296,7 +296,7 @@ Rule: report ownership is *in addition to* code, never instead of it.
 | 16 Nov – 13 Dec | Build core modules (1–5) | each module owner | Each FR demoable on a device |
 | 7 – 20 Dec | AI features and integration | Ilham, Aaron | FR6.x working, everything merged |
 | 14 – 27 Dec | Testing and user testing (SUS ≥ 68) | Aly | NFR1 and NFR2 evidence captured |
-| 28 Dec – 2 Jan | Record and edit video | Aly, Ary | Submitted before **12pm 3 Jan** |
+| 28 Dec – 2 Jan | Record and edit video | Dafi, Ary | Submitted before **12pm 3 Jan** |
 | 4 – 9 Jan | Finish and format report | Dafi (assembly), Ary (review) | Submitted before **12pm 10 Jan** |
 
 **Change:** start report drafting during the build phase (the proposal leaves 6 days after the video). Each owner drafts their section as soon as their part is done, so 4–9 Jan is just assembly, word-count trimming and formatting.

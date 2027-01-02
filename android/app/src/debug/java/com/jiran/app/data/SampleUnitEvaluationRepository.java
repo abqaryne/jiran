@@ -24,14 +24,14 @@ public final class SampleUnitEvaluationRepository implements UnitEvaluationRepos
     public SampleUnitEvaluationRepository(GroupRepository groups) { this.groups = groups; }
 
     @Override public AreaSource areas() {
-        return callback -> callback.onLoaded(Arrays.asList(new AreaOption("sample_pantai", "Pantai Dalam (sample)", 0, 0),
-                new AreaOption("sample_bangsar", "Bangsar (sample)", 1, 1),
-                new AreaOption("sample_kerinchi", "Kerinchi (sample)", 2, 2)));
+        return callback -> callback.onLoaded(Arrays.asList(new AreaOption("sample_pantai", "Pantai Dalam", 0, 0),
+                new AreaOption("sample_bangsar", "Bangsar", 1, 1),
+                new AreaOption("sample_kerinchi", "Kerinchi", 2, 2)));
     }
 
-    @Override public void load(Callback<Loaded> callback) { people(people -> callback.success(loaded(people))); }
+    @Override public void load(Callback<Loaded> callback) { people((people, shared) -> callback.success(loaded(people, shared))); }
 
-    private void people(java.util.function.Consumer<List<Person>> then) {
+    private void people(java.util.function.BiConsumer<List<Person>, UnitEvaluation> then) {
         groups.load(new GroupRepository.Callback<GroupRepository.Loaded>() {
             @Override public void success(GroupRepository.Loaded data) {
                 List<Person> people = new ArrayList<>();
@@ -41,15 +41,15 @@ public final class SampleUnitEvaluationRepository implements UnitEvaluationRepos
                         if (!member.person.uid.equals(data.myUid)) { people.add(member.person); }
                     }
                 }
-                then.accept(people);
+                then.accept(people, EvaluationRules.shared(data.group));
             }
             @Override public void failure(GroupRepository.Problem problem) {
-                then.accept(new ArrayList<>(Arrays.asList(new Person(SampleGroupRepository.ME, "You", ""))));
+                then.accept(new ArrayList<>(Arrays.asList(new Person(SampleGroupRepository.ME, "You", ""))), null);
             }
         });
     }
 
-    private Loaded loaded(List<Person> people) {
+    private Loaded loaded(List<Person> people, UnitEvaluation shared) {
         Map<String, Map<String, CommuteSummary>> commutes = new HashMap<>();
         for (int unit = 0; unit < evaluations.size(); unit++) {
             commutes.put(evaluations.get(unit).id, commutes(people, unit * 3));
@@ -57,7 +57,7 @@ public final class SampleUnitEvaluationRepository implements UnitEvaluationRepos
         for (TargetUnit listing : listings) {
             commutes.put(listing.id, commutes(people, listing.id.endsWith("bangsar") ? 1 : 2));
         }
-        return new Loaded(people.get(0).uid, people, new ArrayList<>(evaluations), commutes, new ArrayList<>(comparison),
+        return new Loaded(people.get(0).uid, people, new ArrayList<>(evaluations), shared, commutes, new ArrayList<>(comparison),
                 new ArrayList<>(listings));
     }
 
@@ -94,7 +94,7 @@ public final class SampleUnitEvaluationRepository implements UnitEvaluationRepos
     }
 
     @Override public void save(UnitEvaluation unit, Callback<Loaded> callback) {
-        people(people -> {
+        people((people, shared) -> {
             UnitEvaluation next = unit;
             if (next.roomOf(people.get(0).uid) != null) {
                 for (Person person : people) { next = pickFree(next, person.uid); }
@@ -102,7 +102,7 @@ public final class SampleUnitEvaluationRepository implements UnitEvaluationRepos
             for (int i = 0; i < evaluations.size(); i++) {
                 if (evaluations.get(i).id.equals(next.id)) { evaluations.set(i, next); }
             }
-            callback.success(loaded(people));
+            callback.success(loaded(people, shared));
         });
     }
 

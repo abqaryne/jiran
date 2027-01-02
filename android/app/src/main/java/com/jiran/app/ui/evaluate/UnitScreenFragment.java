@@ -26,7 +26,7 @@ public abstract class UnitScreenFragment extends GroupScreenFragment {
     @Override protected boolean needsGroup() { return false; }
     @Override protected boolean needsGroups() { return false; }
 
-    static Bundle args(String evaluationId) {
+    public static Bundle args(String evaluationId) {
         Bundle args = new Bundle();
         args.putString(EVALUATION, evaluationId);
         return args;

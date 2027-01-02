@@ -1,7 +1,9 @@
 package com.jiran.app.ui.rooms;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
@@ -13,6 +15,8 @@ import com.jiran.app.domain.rooms.VacantRoomCard;
 import com.jiran.app.ui.common.RoomCardView;
 
 import java.util.Objects;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
  * E3.1: Shared adapter for 2-column Room card grids on both Rooms and Saved rooms screens.
@@ -26,9 +30,12 @@ public final class RoomCardAdapter extends ListAdapter<VacantRoomCard, RoomCardA
     }
 
     private final OnCardActionListener listener;
+    private final BiConsumer<String, Consumer<Bitmap>> photos;
 
-    public RoomCardAdapter(OnCardActionListener listener) {
+    /** {@code photos} loads a photo URL and answers on the main thread, with null when it cannot be shown. */
+    public RoomCardAdapter(BiConsumer<String, Consumer<Bitmap>> photos, OnCardActionListener listener) {
         super(DIFF_CALLBACK);
+        this.photos = photos;
         this.listener = listener;
     }
 
@@ -46,6 +53,7 @@ public final class RoomCardAdapter extends ListAdapter<VacantRoomCard, RoomCardA
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         VacantRoomCard item = getItem(position);
         Context context = holder.cardView.getContext();
+        bindPhoto(holder.cardView.getPhotoView(), item.photoUrl);
         holder.cardView.setSampleData(item.isSample);
         holder.cardView.setRoomType(formatRoomType(context, item.roomType));
         holder.cardView.setPrice(context.getString(
@@ -62,6 +70,17 @@ public final class RoomCardAdapter extends ListAdapter<VacantRoomCard, RoomCardA
         holder.cardView.setSaved(item.saved);
         holder.cardView.setOnSaveClickListener(v -> listener.onSaveToggled(item));
         holder.cardView.setOnClickListener(v -> listener.onRoomSelected(item));
+    }
+
+    /** The first photo of the Listing; without one, or when it cannot load, the grey placeholder stays. */
+    private void bindPhoto(ImageView image, String url) {
+        image.setTag(url);
+        image.setImageDrawable(null);
+        if (url == null) { return; }
+        photos.accept(url, bitmap -> {
+            // The card may show another Room by the time the photo arrives.
+            if (bitmap != null && url.equals(image.getTag())) { image.setImageBitmap(bitmap); }
+        });
     }
 
     private static String formatRoomType(Context context, String type) {

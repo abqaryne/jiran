@@ -79,6 +79,8 @@ public class PostListingFragment extends Fragment {
     protected boolean allowsSampleData() {
         return false;
     }
+    /** The sample app hides the note, so its screens can be recorded for the video (T3.1). */
+    protected boolean showsSampleNote() { return allowsSampleData(); }
     @Override public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (!allowsSampleData()) {
@@ -293,7 +295,7 @@ public class PostListingFragment extends Fragment {
             ? InfoBannerView.Kind.WARNING : InfoBannerView.Kind.INFO);
         String statusText = state == PostListingViewModel.State.UPLOADING
             ? getString(R.string.post_uploading, model.uploaded(), model.photos().size()) : getString(message);
-        binding.status.setText(allowsSampleData() ? getString(R.string.post_sample, statusText) : statusText);
+        binding.status.setText(showsSampleNote() ? getString(R.string.post_sample, statusText) : statusText);
         renderPhotos(edit);
     }
     private void renderPhotos(boolean editable) {

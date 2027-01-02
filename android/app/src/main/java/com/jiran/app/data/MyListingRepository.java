@@ -25,6 +25,7 @@ public interface MyListingRepository {
     final class Listing {
         public final String id;
         public final String buildingName;
+        public final String photoUrl;
         public final String storedStatus;
         public final long expiresAt;
         public final List<RoomAllocation> rooms;
@@ -34,13 +35,14 @@ public interface MyListingRepository {
         public final long depositSen;
         public Listing(String id, String buildingName, String storedStatus, long expiresAt,
                 List<RoomAllocation> rooms, List<Request> requests) {
-            this(id, buildingName, storedStatus, expiresAt, -1, -1, rooms, requests);
+            this(id, buildingName, storedStatus, expiresAt, -1, -1, null, rooms, requests);
         }
         public Listing(String id, String buildingName, String storedStatus, long expiresAt, long totalRentSen,
-                long depositSen, List<RoomAllocation> rooms, List<Request> requests) {
+                long depositSen, String photoUrl, List<RoomAllocation> rooms, List<Request> requests) {
             ListingLifecycle.status(storedStatus, expiresAt, 0, 0);
             this.totalRentSen = totalRentSen;
             this.depositSen = depositSen;
+            this.photoUrl = photoUrl;
             this.id = id;
             this.buildingName = buildingName;
             this.storedStatus = storedStatus;

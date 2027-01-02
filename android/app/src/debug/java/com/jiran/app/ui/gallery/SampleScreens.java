@@ -3,6 +3,7 @@ package com.jiran.app.ui.gallery;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import com.jiran.app.data.AiReportRepository;
 import com.jiran.app.data.ChatRepository;
 import com.jiran.app.data.CommuteLookup;
@@ -54,9 +55,14 @@ import com.jiran.app.ui.rooms.RoomDetailsFragment;
 import com.jiran.app.ui.rooms.RoomsFragment;
 import com.jiran.app.ui.rooms.SavedRoomsFragment;
 import com.jiran.app.ui.route.TransitRouteFragment;
+import com.jiran.app.ui.unit.ChoresActivity;
+import com.jiran.app.ui.unit.HouseRulesActivity;
 import com.jiran.app.ui.unit.HouseholdSettingsFragment;
+import com.jiran.app.ui.unit.SampleChoresActivity;
+import com.jiran.app.ui.unit.SampleHouseRulesActivity;
 import com.jiran.app.ui.unit.UnitDataSource;
 import com.jiran.app.ui.unit.UnitFragment;
+import com.jiran.app.ui.unit.UnitViewModel;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -122,11 +128,11 @@ public final class SampleScreens {
         myListing = SampleMyListingFragment.sample();
     }
 
-    /** Fictional minutes for the travel-time filter: 10, 20, 30 and so on, in the order of the list. */
+    /** Fictional minutes for the travel-time filter: 10, 15, 20 and so on, in the order of the list. */
     private static void travelTimes(List<VacantRoomCard> rooms, String faculty, CommuteLookup.Callback callback) {
         Map<String, CommuteLookup.Estimate> times = new HashMap<>();
         for (VacantRoomCard room : rooms) {
-            int minutes = 10 * (times.size() + 1);
+            int minutes = 5 * (times.size() + 2);
             times.putIfAbsent(room.listingId, new CommuteLookup.Estimate("walking", minutes, minutes * 80, 0L));
         }
         callback.success(times);
@@ -146,12 +152,16 @@ public final class SampleScreens {
         }
 
         @Override public void confirm(String roomId, RoomRepository.Callback<Void> callback) {
-            SampleUnitDataSource.INSTANCE.moveIn("Fictional Sample Residence");
+            SampleUnitDataSource.INSTANCE.moveIn("Residensi Melur");
             SampleMoveInRepository.INSTANCE.confirm(roomId, callback);
         }
     }
 
     public static final class Home extends HomeFragment {
+        @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+            SamplePhotos.load(requireContext(), name, done);
+        }
+
         @Override protected ProfileRepository createProfileRepository() { return SampleProfileRepository.INSTANCE; }
 
         @Override protected MatchProfileRepository createAnswersRepository() {
@@ -168,6 +178,10 @@ public final class SampleScreens {
     }
 
     public static final class Rooms extends RoomsFragment {
+        @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+            SamplePhotos.load(requireContext(), name, done);
+        }
+
         @Override protected RoomsRepository createRepository() { return new SampleRoomsRepository(); }
 
         @Override protected CommuteLookup createCommuteLookup() { return SampleScreens::travelTimes; }
@@ -185,6 +199,10 @@ public final class SampleScreens {
     }
 
     public static final class SavedRooms extends SavedRoomsFragment {
+        @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+            SamplePhotos.load(requireContext(), name, done);
+        }
+
         @Override protected RoomsRepository createRepository() { return new SampleRoomsRepository(); }
 
         @Override protected CommuteLookup createCommuteLookup() { return SampleScreens::travelTimes; }
@@ -195,6 +213,10 @@ public final class SampleScreens {
     }
 
     public static final class Details extends RoomDetailsFragment {
+        @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+            SamplePhotos.load(requireContext(), name, done);
+        }
+
         @Override protected RoomDetailsRepository createRepository() { return SampleRoomDetailsRepository.INSTANCE; }
 
         @Override protected RoomCommuteGateway createCommuteGateway() { return new SampleRoomCommuteGateway(false); }
@@ -204,8 +226,6 @@ public final class SampleScreens {
             sheet.setArguments(requestArgs(details));
             sheet.show(getChildFragmentManager(), "send-request");
         }
-
-        @Override protected void loadPhoto(String url, Consumer<Bitmap> done) { done.accept(null); }
     }
 
     private static void connect(Fragment screen, String matchId) {
@@ -278,13 +298,21 @@ public final class SampleScreens {
     }
 
     public static final class MyListing extends MyListingFragment {
+        @Override protected void loadPhoto(String name, Consumer<Bitmap> done) {
+            SamplePhotos.load(requireContext(), name, done);
+        }
+
         @Override protected boolean allowsSampleData() { return true; }
+
+        @Override protected boolean showsSampleNote() { return false; }
 
         @Override protected MyListingRepository createRepository() { return myListing; }
     }
 
     public static final class Post extends PostListingFragment {
         @Override protected boolean allowsSampleData() { return true; }
+
+        @Override protected boolean showsSampleNote() { return false; }
 
         @Override protected BuildingPickerDialog createPicker() { return new SampleBuildingPickerDialog(); }
 
@@ -293,6 +321,8 @@ public final class SampleScreens {
 
     public static final class Prices extends RoomPricesFragment {
         @Override protected boolean allowsSampleData() { return true; }
+
+        @Override protected boolean showsSampleNote() { return false; }
 
         @Override protected RoomRepository createRepository() { return SampleRoomPricesFragment.sample(); }
 
@@ -323,6 +353,19 @@ public final class SampleScreens {
         @Override protected UnitDataSource createDataSource() { return SampleUnitDataSource.INSTANCE; }
 
         @Override protected ProfileRepository createProfileRepository() { return SampleProfileRepository.INSTANCE; }
+
+        @Override protected Class<? extends ChoresActivity> choresScreen() { return SampleChoresActivity.class; }
+
+        @Override protected Class<? extends HouseRulesActivity> houseRulesScreen() {
+            return SampleHouseRulesActivity.class;
+        }
+
+        /** Back from Chores or House rules: the overview shows what changed there. */
+        @Override public void onStart() {
+            super.onStart();
+            UnitViewModel model = new ViewModelProvider(requireActivity()).get(UnitViewModel.class);
+            if (model.household() != null) { model.load(); }
+        }
 
         /** Fictional: 1.2 km from the Unit to the faculty. */
         @Override protected UnitCommuteGateway createCommuteGateway() {

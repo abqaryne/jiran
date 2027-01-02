@@ -21,7 +21,7 @@ import com.jiran.app.domain.household.HouseRules;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class HouseRulesActivity extends AppCompatActivity {
+public class HouseRulesActivity extends AppCompatActivity {
     public static final String HOME = "householdId";
     private ActivityHouseRulesBinding ui;
     private HouseRulesViewModel model;
@@ -38,7 +38,7 @@ public final class HouseRulesActivity extends AppCompatActivity {
             return insets;
         });
         id = getIntent().getStringExtra(HOME);
-        model = new ViewModelProvider(this).get(HouseRulesViewModel.class);
+        model = new ViewModelProvider(this).get(modelClass());
         ui.back.setOnClickListener(v -> finish());
         ui.retry.setOnClickListener(v -> model.watch(id));
         ui.add.setOnClickListener(v -> edit(-1, ""));
@@ -55,6 +55,11 @@ public final class HouseRulesActivity extends AppCompatActivity {
         model.stop();
         dismissEditor();
         super.onStop();
+    }
+
+    /** The sample app of debug builds (T3.1) changes only this. */
+    Class<? extends HouseRulesViewModel> modelClass() {
+        return HouseRulesViewModel.class;
     }
 
     private void dismissEditor() {

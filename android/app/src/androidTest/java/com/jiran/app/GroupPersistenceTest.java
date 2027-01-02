@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
@@ -18,6 +19,7 @@ import com.jiran.app.data.FirestoreUnitEvaluationRepository;
 import com.jiran.app.data.GroupRepository;
 import com.jiran.app.data.GroupRepository.Callback;
 import com.jiran.app.data.GroupRepository.Loaded;
+import com.jiran.app.data.Household;
 import com.jiran.app.data.UnitEvaluationRepository;
 import com.jiran.app.domain.group.GroupRules;
 import com.jiran.app.domain.group.RentGroup;
@@ -28,6 +30,7 @@ import com.jiran.app.domain.unit.UnitEvaluation;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import org.junit.Test;
@@ -119,6 +122,7 @@ public final class GroupPersistenceTest {
         signIn(BEN);
         assertNull("A Group of one dissolves", this.<Loaded>call(ben::load).group);
         anEvaluationOpensForTheGroupThatChoosesIt(amy, ben);
+        theGroupBecomesAHousehold(amy, ben);
         FirebaseAuth.getInstance().signOut();
         assertEquals("AUTH", failure(new FirestoreGroupRepository()::load));
     }
@@ -140,9 +144,22 @@ public final class GroupPersistenceTest {
         RentGroup shared = this.<Loaded>call(ben::load).group;
         assertEquals("Fictional evaluated", shared.target.name);
         assertTrue(GroupRules.addsUp(shared));
+        UnitEvaluationRepository.Loaded seen = evaluations(ben);
+        assertTrue("Not Ben's own", seen.evaluations.isEmpty());
+        assertTrue(seen.isShared(id));
+        assertEquals(shared.member(BEN).priceSen, seen.evaluation(id).roomOf(BEN).priceSen);
 
-        // Another Target Unit closes the Evaluation again, and so does leaving.
+        // When Ben picks another Unit, only Amy still reads her Evaluation, although she did nothing.
+        TargetUnit other = this.<List<TargetUnit>>call(ben::units).get(0);
+        this.<Loaded>call(back -> ben.save(GroupRules.target(shared, other), back));
+        assertThrows(ExecutionException.class, () -> chosenGroup(id));
+        assertNull(evaluations(ben).evaluation(id));
         signIn(AMY);
+        assertNotNull(chosenGroup(id));
+        RentGroup without = this.<Loaded>call(amy::load).group;
+        this.<Loaded>call(back -> amy.save(GroupRules.target(without, unit), back));
+
+        // Another Target Unit chosen by Amy also removes the link, and so does leaving.
         RentGroup now = this.<Loaded>call(amy::load).group;
         assertEquals(now.target.id, id);
         assertNotNull(chosenGroup(id));
@@ -155,9 +172,54 @@ public final class GroupPersistenceTest {
         assertNull(chosenGroup(id));
     }
 
+    /** E7.2: the same members and prices, without typing anything again. */
+    private void theGroupBecomesAHousehold(GroupRepository amy, GroupRepository ben) throws Exception {
+        signIn(AMY);
+        RentGroup empty = this.<Loaded>call(back -> amy.create("", 2, back)).group;
+        TargetUnit listing = this.<List<TargetUnit>>call(amy::units).get(0);
+        String code = this.<Loaded>call(back -> amy.save(GroupRules.target(empty, listing), back)).group.inviteCode;
+        signIn(BEN);
+        this.<Loaded>call(back -> ben.requestToJoin(code, back));
+        signIn(AMY);
+        this.<Loaded>call(amy::load);
+        RentGroup both = this.<Loaded>call(back -> amy.answer(BEN, true, back)).group;
+        assertEquals("CHANGED", failure(amy::startHousehold));
+        this.<Loaded>call(back -> amy.save(GroupRules.status(GroupRules.accept(both, AMY), AMY, MemberStatus.IN, ""), back));
+        signIn(BEN);
+        RentGroup seen = this.<Loaded>call(ben::load).group;
+        RentGroup ready = this.<Loaded>call(back -> ben.save(
+                GroupRules.status(GroupRules.accept(seen, BEN), BEN, MemberStatus.IN, ""), back)).group;
+        RentGroup confirmed = this.<Loaded>call(back -> ben.save(GroupRules.confirm(ready, AMY), back)).group;
+        assertNull(this.<Loaded>call(ben::startHousehold).group);
+        for (String uid : new String[] {AMY, BEN}) {
+            signIn(uid);
+            String id = Tasks.await(FirebaseFirestore.getInstance().document("users/" + uid + "/private/membership")
+                    .get(Source.SERVER), 30, TimeUnit.SECONDS).getString("householdId");
+            Household household = Tasks.await(FirebaseFirestore.getInstance().document("households/" + id)
+                    .get(Source.SERVER), 30, TimeUnit.SECONDS).toObject(Household.class);
+            assertEquals(AMY, household.hostUid);
+            assertEquals("Fictional group-unit", household.name);
+            assertNull("The Listing stays with its Host", household.listingId);
+            assertEquals(2, household.memberUids.size());
+            assertEquals(Long.valueOf(confirmed.member(uid).priceSen), household.roomPrices.get(uid));
+        }
+    }
+
     private static String chosenGroup(String evaluationId) throws Exception {
         return Tasks.await(FirebaseFirestore.getInstance().document("unitEvaluations/" + evaluationId)
                 .get(Source.SERVER), 30, TimeUnit.SECONDS).getString("groupId");
+    }
+
+    private static UnitEvaluationRepository.Loaded evaluations(GroupRepository groups) throws Exception {
+        CompletableFuture<UnitEvaluationRepository.Loaded> loaded = new CompletableFuture<>();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> new FirestoreUnitEvaluationRepository(groups).load(
+                new UnitEvaluationRepository.Callback<UnitEvaluationRepository.Loaded>() {
+                    @Override public void success(UnitEvaluationRepository.Loaded value) { loaded.complete(value); }
+                    @Override public void failure(UnitEvaluationRepository.Problem problem) {
+                        loaded.completeExceptionally(new AssertionError(problem));
+                    }
+                }));
+        return loaded.get(30, TimeUnit.SECONDS);
     }
 
     private static UnitEvaluation evaluation(String id) {

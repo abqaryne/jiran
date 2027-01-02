@@ -3,6 +3,7 @@ package com.jiran.app.data;
 import com.jiran.app.domain.group.RentGroup.Person;
 import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.domain.unit.UnitEvaluation;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,11 @@ public interface UnitEvaluationRepository {
         /** The student first, then the other members of their Group. */
         public final List<Person> people;
         public final List<UnitEvaluation> evaluations;
+        /**
+         * The Target Unit of the Group when it is an Evaluation, whoever made it, with the rooms and prices that the
+         * Group agrees on; otherwise null. Those change in the Group, not here.
+         */
+        public final UnitEvaluation shared;
         /** Estimated commute per Unit ID and then per member. A missing entry means there is no estimate. */
         public final Map<String, Map<String, CommuteSummary>> commutes;
 
@@ -29,7 +35,13 @@ public interface UnitEvaluationRepository {
 
         public Loaded(String myUid, List<Person> people, List<UnitEvaluation> evaluations,
                 Map<String, Map<String, CommuteSummary>> commutes, List<String> comparison, List<TargetUnit> listings) {
+            this(myUid, people, evaluations, null, commutes, comparison, listings);
+        }
+
+        public Loaded(String myUid, List<Person> people, List<UnitEvaluation> evaluations, UnitEvaluation shared,
+                Map<String, Map<String, CommuteSummary>> commutes, List<String> comparison, List<TargetUnit> listings) {
             this.myUid = myUid;
+            this.shared = shared;
             this.people = people;
             this.evaluations = evaluations;
             this.commutes = commutes;
@@ -45,7 +57,7 @@ public interface UnitEvaluationRepository {
                 unit.put(myUid, entry.getValue());
                 all.put(entry.getKey(), unit);
             }
-            return new Loaded(myUid, people, evaluations, all, comparison, listings);
+            return new Loaded(myUid, people, evaluations, shared, all, comparison, listings);
         }
 
         public TargetUnit listing(String id) {
@@ -55,7 +67,22 @@ public interface UnitEvaluationRepository {
             return null;
         }
 
+        public boolean isShared(String id) { return shared != null && shared.id.equals(id); }
+
+        /** The student's own Evaluations and the one of the Group, each once. */
+        public List<UnitEvaluation> all() {
+            List<UnitEvaluation> all = new ArrayList<>();
+            boolean found = shared == null;
+            for (UnitEvaluation unit : evaluations) {
+                found |= isShared(unit.id);
+                all.add(isShared(unit.id) ? shared : unit);
+            }
+            if (!found) { all.add(shared); }
+            return all;
+        }
+
         public UnitEvaluation evaluation(String id) {
+            if (isShared(id)) { return shared; }
             for (UnitEvaluation unit : evaluations) {
                 if (unit.id.equals(id)) { return unit; }
             }

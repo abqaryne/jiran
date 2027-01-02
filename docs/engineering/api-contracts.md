@@ -438,7 +438,7 @@ App: `WorkerUnitCommuteGateway` and `WorkerTransitRouteGateway.loadForUnit`. The
 
 The student's own trip from an Evaluation. Request `{"evaluationId":"e1"}` and nothing else; the response and errors are those of
 `POST /commute`. The start is the `lat` and `lng` of the Evaluation, which the app fills with the centre of its area. Only the creator and
-the members of its Group (`groupId`) may ask; anyone else, or an unknown Evaluation, gets 403 `access-denied`. 409 `area-required` means the
+the members of its Group (`groupId`), while it is their Target Unit, may ask; anyone else, or an unknown Evaluation, gets 403 `access-denied`. 409 `area-required` means the
 saved place cannot exist. App: `FirestoreUnitEvaluationRepository.commute`. There is no route map for an Evaluation.
 
 ## computeMatchScores — implemented local fixture interface, FR3.2
@@ -688,6 +688,18 @@ Contract: [schema sections 2.11-2.13](schema.md#211-collection-households). Java
 |---|---|
 | Dafi | Solo creation atomically writes Household + membership pointer. Joining/Group conversion remains server-only; transact each member pointer and roster together. Validate six-character code, initial expiry `createdAt + 7 days`, collision ambiguity and attempts. Follow schema leave-snapshot contract; E7.1 supplies deterministic balance calculation. |
 | Aaron | Built 23 Dec 2026, deployed but **paused** until Gathan's review: `backend/worker/scheduled.js` is made to run the cleanup every 10 minutes from 02:00 to 02:50 Kuala Lumpur time (Cron `*/10 18 * * *`, UTC) with the server key. The free plan allows 50 requests a run and each deleted expense or chore costs two, so a run stops at 48 and the next one continues. The log holds counts only. |
+
+### `POST /households/from-group` (E7.2, built 28 Dec 2026, live on 29 Dec 2026)
+
+Body `{"groupId"}`, sent by any member of a confirmed Group. Answer: `{"householdId","inviteCode","hostUid","memberUids"}`. One commit creates the Household, moves the pointer of every member and sets the Group to `dissolved`; it fails when the Group changed after it was read.
+
+| HTTP | `error` | When |
+|---|---|---|
+| 400 / 401 | `invalid-argument` / authentication | Wrong ID / no valid token |
+| 403 / 404 | `permission-denied` / `not-found` | Not a member / no such Group |
+| 409 | `failed-precondition` | Not confirmed, not accepted by all, or changed meanwhile |
+| 409 | `already-exists` | A member is in an active Household |
+| 429 | `resource-exhausted` | Too many attempts |
 
 Cleanup selects `status == closed AND closedAt <= cutoff` using the composite index in `firestore.indexes.json`. Subtract six UTC calendar months, clamping month-end. At most 25 Households per call; subsequent calls drain more. Delete top-level expenses/chores and **all** nested descendants (including missing intermediate documents) before the Household. Remove obsolete member pointers with update-time preconditions; preserve pointers to a new Household. `incomplete: true` means deletion budget reached; false does not guarantee the database queue is empty. Quota/precondition/database failures throw and preserve the parent for retry. Admin writers must never reopen or add descendants to closed Households. Deploy the index with Aaron's release, separately from this review-only work.
 

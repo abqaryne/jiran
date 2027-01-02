@@ -74,6 +74,14 @@ public class UnitFragment extends Fragment {
         return new WorkerUnitCommuteGateway();
     }
 
+    protected Class<? extends ChoresActivity> choresScreen() {
+        return ChoresActivity.class;
+    }
+
+    protected Class<? extends HouseRulesActivity> houseRulesScreen() {
+        return HouseRulesActivity.class;
+    }
+
     /** E4.4: the step-by-step public transport route from this Unit. */
     void openRoute(String householdId, String faculty) {
         NavHostFragment.findNavController(this).navigate(R.id.transitRouteFragment,
@@ -146,13 +154,13 @@ public class UnitFragment extends Fragment {
         binding.unitSubtabMoney.setOnClickListener(v -> selectSubTab(TAB_MONEY));
         binding.unitSubtabChores.setOnClickListener(v -> {
             if (model.household() != null) {
-                startActivity(new Intent(requireContext(), ChoresActivity.class)
+                startActivity(new Intent(requireContext(), choresScreen())
                         .putExtra(ChoresActivity.HOME, model.household().householdId));
             }
         });
         binding.unitSubtabRules.setOnClickListener(v -> {
             if (model.household() != null) {
-                startActivity(new Intent(requireContext(), HouseRulesActivity.class)
+                startActivity(new Intent(requireContext(), houseRulesScreen())
                         .putExtra(HouseRulesActivity.HOME, model.household().householdId));
             }
         });

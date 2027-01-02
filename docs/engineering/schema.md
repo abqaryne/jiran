@@ -414,7 +414,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 |---|---|---|---|---|
 | `evalId` | string | Yes | Creator (on create) | Unique evaluation ID. `PRD Section 8` |
 | `createdByUid` | string | Yes | Creator (on create) | Auth UID of creator. `[PROPOSED]` |
-| `groupId` | string | No | Creator / Member | Foreign key to `groups/{groupId}` if attached to a group. Private to creator/group members. `FR2.3`, `E9.1` |
+| `groupId` | string | No | Creator / Member | Foreign key to `groups/{groupId}` if attached to a group. Its members may read it only while the Group has it as `targetEvalId` and is not dissolved. `FR2.3`, `E9.1` |
 | `buildingName` | string | Yes | Creator | Building name (picked via place search / Cloudflare Worker place search proxy `[DRAFT]`). `FR2.3`, `E9.1` |
 | `areaId` | string | No | Creator | Foreign key to `areas/{areaId}`. `FR2.3` |
 | `lat` | number | Yes | Creator | Latitude for commute calculation. `FR2.3` |
@@ -442,6 +442,7 @@ Removed on 11 Nov 2026 (Ary): the area page and building reviews (old FR2.3, E9.
 | `name` | string | No | Member | Unit name typed by the creator when the Household is created directly (up to 100 characters). `FR5.1` `[PROPOSED]`, 11 Nov 2026 |
 | `areaId` | string | No | Member | Optional area, only for the commute to the faculty in the Unit tab. `FR5.1` `[PROPOSED]`, 11 Nov 2026 |
 | `listingId` | string | No | Member | Associated listing ID (if converted from a Jiran listing). `PRD Section 8` |
+| `roomPrices` | map<uid, number> | No | Server | Accepted Room price in sen per member when a Group became this Household; the default for the "Room price" split. Immutable to clients. `FR5.1`, `E7.2` `[PROPOSED]` |
 | `inviteCode` | string | Yes | Solo creator / Server | Six uppercase letters/digits generated securely. Immutable to clients. Initial validity is 7 days from `inviteCodeCreatedAt` (or `createdAt`); redemption/renewal are server-only. |
 | `inviteCodeCreatedAt` | timestamp | No | Server | Server timestamp when the current `inviteCode` was generated or renewed (7-day TTL). Immutable to clients. `FR5.1`, `E7.2` |
 | `rules` | array<map> | Yes | Server until FR5.3 | `[{ text: string, acceptedBy: array<string> }]`. Solo create initializes `[]`. Future editing must reset acceptance; client mutation currently denied. `FR5.3`, `E7.2` |
@@ -624,7 +625,7 @@ In compliance with the **Retention Principle of PDPA 2010** (personal data must 
 | Collection / Data | PRD / ASSUMPTIONS Value | Schema Retention Policy Value | Deletion Mechanism `[OPEN QUESTION]` | PDPA 2010 Justification `[DRAFT]` |
 |---|---|---|---|---|
 | `contractChecks` | **30 days** (PRD FR6.2 / Section 8, ASSUMPTIONS #8) | **30 days** | Aaron: nightly Worker run | Analysis result is temporary. Tenancy agreements contain highly confidential terms; 30 days allows sufficient time for student review before permanent purge. |
-| Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | Aaron: nightly Worker run (`backend/worker/scheduled.js`) | Evaluations not linked to a Group expire after 90 days as market prices change and search intent ends. |
+| Unattached `unitEvaluations` | **90 days** (PRD FR2.3 acceptance criteria, ASSUMPTIONS #8) | **90 days** | Aaron: nightly Worker run (`backend/worker/scheduled.js`) | Evaluations that are not the Target Unit of a Group expire after 90 days as market prices change and search intent ends. |
 | Closed `listings` | **30 days** (PRD FR2.2 acceptance criteria: listing closes after 30 days if not renewed; ASSUMPTIONS #8) | **30 days** after closing/expiry | `[OPEN QUESTION for Aaron]` | Inactive/closed listings are purged 30 days after closing unless renewed by Host, preventing stale search results. |
 | Photos of a draft Listing | Decided by Ary on 23 Dec 2026 (PR #75) | **30 days** after the last change of a draft that was never published | Aaron: nightly Worker run (`backend/worker/draft-photo-cleanup.js`) | Photos of a home that nobody else will see are not kept. The draft itself stays, without photos. |
 | `aiReports` | *Not specified in PRD* | *Not decided* | `[OPEN QUESTION for Gathan]` | The note is free text, so a student may type personal data even though the sheet asks them not to. |

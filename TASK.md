@@ -74,7 +74,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | ID | Milestone | Status | Category | Owner | Due | Title |
 |---|---|---|---|---|---|---|
 | [E0.1](TASKS/E0/E0.1.md) | E0 - Foundations and setup | done | process / infra | Aaron | 2 Nov | Repo and CI are healthy |
-| [E0.2](TASKS/E0/E0.2.md) | E0 - Foundations and setup | inprogress | infra | Aaron | 8 Nov | Firebase and the free server are ready; `jiran-api` and the Security Rules are live (last on 28 Dec 2026, from `main`, commit `479ba14`); 42 of 46 live checks with two test students passed; commute then passed 14 of 14 at its new address; left: the review of the nightly cleanup, one reminder on a real phone |
+| [E0.2](TASKS/E0/E0.2.md) | E0 - Foundations and setup | inprogress | infra | Aaron | 8 Nov | Firebase and the free server are ready; `jiran-api` and the Security Rules are live (last on 29 Dec 2026, from `main`, commit `09d01b3`); 42 of 46 live checks with two test students passed; commute then passed 14 of 14 at its new address; left: the review of the nightly cleanup, one reminder on a real phone |
 | [E0.3](TASKS/E0/E0.3.md) | E0 - Foundations and setup | qa | ui | Ary | 15 Nov | Design system and app shell |
 | [E0.4](TASKS/E0/E0.4.md) | E0 - Foundations and setup | done | process | Dafi | 30 Oct | Project management and docs |
 | [E0.5](TASKS/E0/E0.5.md) | E0 - Foundations and setup | qa | persistence / rules | Gathan | draft 8 Nov, merged 15 Nov | Data schema and rules; campus-day write removed, persistence QA pending |
@@ -85,7 +85,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E1.4](TASKS/E1/E1.4.md) | E1 - Starting and Profile Setup flows | qa | ui | Ary | 22 Nov | Home and the four tabs after sign-in; merged with [PR #17](https://github.com/abqaryne/jiran/pull/17), QA checks remain |
 | [E2.1](TASKS/E2/E2.1.md) | E2 - Host Listing flow | inprogress | ui / persistence | Gathan | 25 Nov | Pick the building and enter rent and deposit ([PR #15](https://github.com/abqaryne/jiran/pull/15); subtasks 1–5 and 8 local; Item 5 approved for PR; live/QA gaps remain) |
 | [E2.2](TASKS/E2/E2.2.md) | E2 - Host Listing flow | inreview | logic / ui | Gathan | 27 Nov | Rooms and prices with the price rule (PR #19); publication built, needs Gathan's review and a deployed Worker |
-| [E2.3](TASKS/E2/E2.3.md) | E2 - Host Listing flow | inprogress | ui / rules | Gathan | 29 Nov | My listing: renew, requests and mark occupied; Subtasks 1, 3 and 4 merged with [PR #20](https://github.com/abqaryne/jiran/pull/20) (8 Dec 2026); mark occupied is E5.3 |
+| [E2.3](TASKS/E2/E2.3.md) | E2 - Host Listing flow | inprogress | ui / rules | Gathan | 29 Nov | My listing: renew, requests and mark occupied; Subtasks 1, 3 and 4 merged with [PR #20](https://github.com/abqaryne/jiran/pull/20) (8 Dec 2026); mark occupied is E5.3. First Listing photo with fallback |
 | [E2.4](TASKS/E2/E2.4.md) | E2 - Host Listing flow | qa | data | Gathan | 29 Nov | Fictional seed listings; merged with [PR #21](https://github.com/abqaryne/jiran/pull/21) (8 Dec 2026), Aly QA pending |
 | [E3.1](TASKS/E3/E3.1.md) | E3 - Find a Room flow | inreview | ui | Gathan | 2 Dec | Rooms screen; monthly rent and separate one-way commute estimates |
 | [E3.2](TASKS/E3/E3.2.md) | E3 - Find a Room flow | inprogress | ui / logic | Gathan | 3 Dec | Filters; Room rent budget and one-way travel time |
@@ -94,10 +94,10 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E3.5](TASKS/E3/E3.5.md) | E3 - Find a Room flow | inprogress | ai | Ilham | 4 Dec | Plain-language AI search (budget instructions revised, survey requests pending) |
 | [E4.1](TASKS/E4/E4.1.md) | E4 - Room Details flow | qa | ui | Ary | 4 Dec | Room details; rent separate from per-trip commute |
 | [E4.2](TASKS/E4/E4.2.md) | E4 - Room Details flow | inprogress | ui | Ary | 7 Dec | Card on Room details calls the live server, which answered correctly on 28 Dec 2026; showing the travel steps on the card is open |
-| [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | qa | ui / rules | Ary | 7 Dec | Send a request to the Host; sheet built, opens from Room details (E4.1) |
+| [E4.3](TASKS/E4/E4.3.md) | E4 - Room Details flow | qa | ui / rules | Ary | 7 Dec | Send a request to the Host; sheet opens from Room details (E4.1) with the first Listing photo |
 | [E4.4](TASKS/E4/E4.4.md) | E4 - Room Details flow | qa | api / ui | Aaron | 14 Dec | Full transit map/timeline (P1): server route built; Ary's page calls it (PR #69, merged); both routes work live with a signed-in student (28 Dec 2026); a map on a phone is QA's check |
 | [E5.1](TASKS/E5/E5.1.md) | E5 - Request and Chat flow | inprogress | ui / rules | Ary | 7 Dec | Requests inbox and Connection |
-| [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | qa | ui / persistence | Ary | 9 Dec | Chat and viewing; agreement card open (Ary); photo route deployed (24 Dec 2026), not merged, not verified with a real photo |
+| [E5.2](TASKS/E5/E5.2.md) | E5 - Request and Chat flow | qa | ui / persistence | Ary | 9 Dec | Chat and viewing; agreement card open (Ary); inline photo preview with Open photo fallback, real photos not verified |
 | [E5.3](TASKS/E5/E5.3.md) | E5 - Request and Chat flow | qa | ui / logic | Ary | 9 Dec | Move-in confirmation; both steps built (Ary); the Household is created on the server (Dafi), tried live on 28 Dec 2026 |
 | [E5.4](TASKS/E5/E5.4.md) | E5 - Request and Chat flow | inreview | notification | Gathan | 13 Dec | Notifications (Row 3, the server part for requests and chat, by Ary in an open PR; not deployed) |
 | [E6.1](TASKS/E6/E6.1.md) | E6 - Match flow | qa | ui / persistence | Ary | 8 Dec | Compatibility questions ([PR #24](https://github.com/abqaryne/jiran/pull/24)) |
@@ -105,7 +105,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E6.3](TASKS/E6/E6.3.md) | E6 - Match flow | inprogress | ai | Ilham | 10 Dec | Match reasons (Android display built, rule sentences for launch, ratings dropped) |
 | [E6.4](TASKS/E6/E6.4.md) | E6 - Match flow | qa | ui | Ary | 11 Dec | Match list, match profile and connect |
 | [E7.1](TASKS/E7/E7.1.md) | E7 - Household flow (Unit tab) | inreview | logic | Dafi | start now, due 29 Nov | Balance and settle-up logic |
-| [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules; Row 1 merged with [PR #22](https://github.com/abqaryne/jiran/pull/22) (8 Dec 2026); Dafi's Row 2 is on `main` and live; the nightly cleanup is deployed but paused until Gathan's review |
+| [E7.2](TASKS/E7/E7.2.md) | E7 - Household flow (Unit tab) | inprogress | persistence / rules | Gathan | 8 Dec | Household data and rules; Row 1 merged with [PR #22](https://github.com/abqaryne/jiran/pull/22) (8 Dec 2026); Dafi's Row 2 is on `main` and live; a confirmed Group can start its Household (live since 29 Dec 2026); the nightly cleanup is deployed but paused until Gathan's review |
 | [E7.3](TASKS/E7/E7.3.md) | E7 - Household flow (Unit tab) | inreview | ui | Dafi | 12 Dec | Expenses and balances screens |
 | [E7.4](TASKS/E7/E7.4.md) | E7 - Household flow (Unit tab) | inreview | ui / logic | Dafi | 13 Dec | Move out |
 | [E7.5](TASKS/E7/E7.5.md) | E7 - Household flow (Unit tab) | inprogress | logic / ui | Aly | 13 Dec | Recurring chores |
@@ -115,7 +115,7 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [E8.3](TASKS/E8/E8.3.md) | E8 - Private Contract Check flow | inprogress | ui / rules | Ilham | 20 Dec | Upload and result screens (failure and privacy fixes on branch, rows 1 and 4 and live verification pending) |
 | [E8.4](TASKS/E8/E8.4.md) | E8 - Private Contract Check flow | inprogress | ai / ui | Ilham | 20 Dec | AI labels, reporting and local note recovery (rule-only Match writer) |
 | [E8.5](TASKS/E8/E8.5.md) | E8 - Private Contract Check flow | inprogress | ai / research | Ilham | 20 Dec | AI evaluation for the report ([tables](docs/team/ilham/e8.5-report.md) ready, AI review recorded, human reference checks pending) |
-| [E9.1](TASKS/E9/E9.1.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / logic | Gathan | 17 Dec | Evaluate any unit; saved in Firestore with the own commute, a Group can choose it as its Target Unit (E9.2); seeing the other members' Evaluations is open |
+| [E9.1](TASKS/E9/E9.1.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui / logic | Gathan | 17 Dec | Evaluate any unit; saved in Firestore with the own commute, a Group can choose it as its Target Unit (E9.2) and every member then opens it with their own trip; the new Rules and Worker are live since 29 Dec 2026 |
 | [E9.2](TASKS/E9/E9.2.md) | E9 - Evaluate Unit and Group flows (P1) | inreview | ui / persistence | Ary | 19 Dec | Group screens use the live server (Aaron, open PR); Rules and `POST /groups` are live; a signed-in student on the live server is `not verified` |
 | [E9.3](TASKS/E9/E9.3.md) | E9 - Evaluate Unit and Group flows (P1) | inprogress | ui | Ary | 20 Dec | Compare Units; saved Evaluations with Room prices and per-trip commute, Listings wait for E9.2 |
 | [E9.4](TASKS/E9/E9.4.md) | E9 - Evaluate Unit and Group flows (P1) | dropped | ui / persistence | Gathan | 20 Dec | Area page and building reviews: dropped on 11 Nov 2026 (no data before there are residents) |
@@ -129,9 +129,9 @@ P2 stories (shared commute groups, impact dashboard, UM planning dashboard, the 
 | [T2.1](TASKS/T2/T2.1.md) | T2 - Testing and quality | inprogress | qa | Aly | 15 Nov (plan), 27 Dec (run) | Test plan and integration tests |
 | [T2.2](TASKS/T2/T2.2.md) | T2 - Testing and quality | inprogress | qa | Aly | 27 Dec | NFR1: speed under load |
 | [T2.3](TASKS/T2/T2.3.md) | T2 - Testing and quality | inprogress | qa / rules | Gathan | 27 Dec | NFR2: 31×7 read matrix; local smoke passed (701 denied, 243 allowed); checklist screenshots pending |
-| [T2.4](TASKS/T2/T2.4.md) | T2 - Testing and quality | backlog | qa / research | Aly | 27 Dec | Usability test |
+| [T2.4](TASKS/T2/T2.4.md) | T2 - Testing and quality | inprogress | qa / research | Aly | 27 Dec | Usability test |
 | [T2.5](TASKS/T2/T2.5.md) | T2 - Testing and quality | backlog | qa | Aly | 27 Dec | Release check |
-| [T3.1](TASKS/T3/T3.1.md) | T3 - Video | inprogress | video | Ary | 20 Dec | Script and screen captures ([Ilham’s draft and captions](docs/team/ilham/t3.1.md)) |
-| [T3.2](TASKS/T3/T3.2.md) | T3 - Video | backlog | video | Aly | 2 Jan | Record, edit and final cut |
+| [T3.1](TASKS/T3/T3.1.md) | T3 - Video | inprogress | video | Ary | 20 Dec | Script and screen captures ([team script](docs/team/video-script.md) ready, [Ilham’s captions](docs/team/ilham/t3.1.md)); recordings are open |
+| [T3.2](TASKS/T3/T3.2.md) | T3 - Video | backlog | video | Dafi | 2 Jan | Record, edit and final cut |
 | [T4.1](TASKS/T4/T4.1.md) | T4 - Report and AI Usage Log | inprogress | docs | Dafi | 9 Jan | Report sections ([Ilham draft](docs/team/ilham/report-draft.md)) |
 | [T4.2](TASKS/T4/T4.2.md) | T4 - Report and AI Usage Log | inprogress | docs / process | Ilham | 9 Jan | AI Usage Log appendix (Appendix 2(b)) · [source index](docs/team/ilham/t4.2-review.md) ready, owner fields pending |

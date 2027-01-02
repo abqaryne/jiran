@@ -31,7 +31,7 @@ public class CompareAddFragment extends UnitScreenFragment {
         if (full) { banner(content, getString(R.string.compare_full), InfoBannerView.Kind.INFO); }
         text(content, getString(R.string.compare_add_section), R.style.TextAppearance_Jiran_Label, R.dimen.spacing_20);
         LinearLayout more = card(content);
-        for (UnitEvaluation unit : data.evaluations) {
+        for (UnitEvaluation unit : data.all()) {
             if (!data.comparison.contains(unit.id)) { addUnit(more, data, unit.id, false).rowAction.setEnabled(!full); }
         }
         entry(more, R.drawable.ic_calculate, R.string.evaluate_title, R.string.evaluate_entry, R.id.evaluateFormFragment,

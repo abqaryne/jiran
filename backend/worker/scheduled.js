@@ -22,39 +22,31 @@ async function cleanupContractChecks(post, now) {
 }
 
 const EVALUATION_PAGE = 25; // Firestore compares with at most 30 values in one query.
-const EVALUATION_PAGES = 5; // At most four requests each, so the Households keep their share of the run.
+const EVALUATION_PAGES = 5; // At most three requests each, so the Households keep their share of the run.
 
 /**
- * The expired evaluations of one page that no Group uses: neither through their groupId nor as a Group's target. The
- * targets are read in a transaction: a Group that picks one of them before the deletion makes that deletion fail.
+ * The expired evaluations of one page that are not the Target Unit of a Group. A dissolved Group and an old groupId keep
+ * nothing. The Groups are read in a transaction: a Group that picks one of them before the deletion makes it fail.
  */
-async function withoutGroup(post, root, page) {
-  const groupOf = doc => {
-    const id = doc.fields?.groupId?.stringValue;
-    return id && /^[A-Za-z0-9_-]{1,128}$/.test(id) ? `${root}/groups/${id}` : null; // Any other text names no Group.
-  };
-  const groups = [...new Set(page.map(groupOf).filter(Boolean))];
-  const existing = new Set(groups.length ? (await post('batchGet', {documents: groups, mask: {fieldPaths: ['targetEvalId']}}))
-    .filter(row => row.found).map(row => row.found.name) : []);
-  const free = page.filter(doc => !existing.has(groupOf(doc)));
-  if (!free.length) return {unused: free};
+async function withoutGroup(post, page) {
   const idOf = doc => doc.name.split('/').pop();
   const rows = await post('runQuery', {newTransaction: {readWrite: {}}, structuredQuery: {from: [{collectionId: 'groups'}],
-    where: {fieldFilter: {field: {fieldPath: 'targetEvalId'}, op: 'IN', value: {arrayValue: {values: free.map(doc => ({stringValue: idOf(doc)}))}}}}}});
+    where: {fieldFilter: {field: {fieldPath: 'targetEvalId'}, op: 'IN', value: {arrayValue: {values: page.map(doc => ({stringValue: idOf(doc)}))}}}}}});
   if (!rows[0]?.transaction) throw new Error();
-  const targets = new Set(documents(rows).map(group => group.fields.targetEvalId.stringValue));
-  return {unused: free.filter(doc => !targets.has(idOf(doc))), transaction: rows[0].transaction};
+  const targets = new Set(documents(rows).filter(group => group.fields.status?.stringValue !== 'dissolved')
+    .map(group => group.fields.targetEvalId.stringValue));
+  return {unused: page.filter(doc => !targets.has(idOf(doc))), transaction: rows[0].transaction};
 }
 
-/** Deletes unit evaluations past their expiresAt (90 days, schema 2.10) unless a Group uses them. */
-async function cleanupUnitEvaluations(post, root, now) {
+/** Deletes unit evaluations past their expiresAt (90 days, schema 2.10) unless a Group has them as its Target Unit. */
+async function cleanupUnitEvaluations(post, now) {
   let deleted = 0, cursor;
   for (let pages = 0; pages < EVALUATION_PAGES; pages++) {
     const page = documents(await post('runQuery', expiredQuery('unitEvaluations', 'expiresAt', now, {limit: EVALUATION_PAGE,
       orderBy: ['expiresAt', '__name__'].map(fieldPath => ({field: {fieldPath}, direction: 'ASCENDING'})),
       ...(cursor ? {startAt: {values: [cursor.fields.expiresAt, {referenceValue: cursor.name}], before: false}} : {})})));
-    const {unused, transaction} = page.length ? await withoutGroup(post, root, page) : {unused: []};
-    // The precondition keeps an evaluation that was changed, for example linked to a Group, since it was read.
+    const {unused, transaction} = page.length ? await withoutGroup(post, page) : {unused: []};
+    // The precondition keeps an evaluation that was changed, since it was read.
     // A commit without deletions gives the locks back.
     if (transaction) await post('commit', {transaction, writes: unused.map(doc => ({delete: doc.name, currentDocument: {updateTime: doc.updateTime}}))});
     deleted += unused.length;
@@ -95,7 +87,7 @@ function createScheduledCleanup({fetchImpl = (...args) => globalThis.fetch(...ar
       try { counts.deletedContractChecks = await cleanupContractChecks(post, now); } catch { failed = true; }
       let left = false;
       try {
-        const {deleted, complete} = await cleanupUnitEvaluations(post, root, now);
+        const {deleted, complete} = await cleanupUnitEvaluations(post, now);
         counts.deletedUnitEvaluations = deleted;
         left = !complete;
       } catch { failed = true; }

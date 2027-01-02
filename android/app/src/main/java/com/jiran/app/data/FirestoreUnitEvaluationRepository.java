@@ -24,11 +24,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 /**
- * E9.1 and E9.3 on Firestore. It shows the student's own Evaluations. Those of other members of a Group follow when the
- * Group screens use the server (E9.2). Listings in a comparison stay until the app closes.
+ * E9.1 and E9.3 on Firestore. It shows the student's own Evaluations and the one their Group chose as its Target Unit,
+ * which comes with the Group. Listings in a comparison stay until the app closes.
  */
 public final class FirestoreUnitEvaluationRepository implements UnitEvaluationRepository {
     private final GroupRepository groups;
@@ -69,18 +69,18 @@ public final class FirestoreUnitEvaluationRepository implements UnitEvaluationRe
             callback.failure(Problem.UNAVAILABLE);
             return;
         }
-        people(uid, people -> db.collection("unitEvaluations").whereEqualTo("createdByUid", uid).get(Source.SERVER)
+        group(uid, (people, shared) -> db.collection("unitEvaluations").whereEqualTo("createdByUid", uid).get(Source.SERVER)
                 .addOnCompleteListener(task -> {
                     if (!task.isSuccessful() || !uid.equals(uid())) {
                         callback.failure(Problem.NETWORK);
                         return;
                     }
-                    callback.success(loaded(uid, people, task.getResult().getDocuments()));
+                    callback.success(loaded(uid, people, shared, task.getResult().getDocuments()));
                 }));
     }
 
     /** Without a Group, or while Groups are not available, an Evaluation is only the student's. */
-    private void people(String uid, Consumer<List<Person>> then) {
+    private void group(String uid, BiConsumer<List<Person>, UnitEvaluation> then) {
         List<Person> people = new ArrayList<>(Collections.singletonList(new Person(uid, "", "")));
         groups.load(new GroupRepository.Callback<GroupRepository.Loaded>() {
             @Override public void success(GroupRepository.Loaded data) {
@@ -89,13 +89,13 @@ public final class FirestoreUnitEvaluationRepository implements UnitEvaluationRe
                         if (!member.person.uid.equals(uid)) { people.add(member.person); }
                     }
                 }
-                then.accept(people);
+                then.accept(people, EvaluationRules.shared(data.group));
             }
-            @Override public void failure(GroupRepository.Problem problem) { then.accept(people); }
+            @Override public void failure(GroupRepository.Problem problem) { then.accept(people, null); }
         });
     }
 
-    private Loaded loaded(String uid, List<Person> people, List<DocumentSnapshot> documents) {
+    private Loaded loaded(String uid, List<Person> people, UnitEvaluation shared, List<DocumentSnapshot> documents) {
         List<DocumentSnapshot> ordered = new ArrayList<>(documents);
         ordered.sort((a, b) -> time(a).compareTo(time(b)));
         List<UnitEvaluation> evaluations = new ArrayList<>();
@@ -110,13 +110,14 @@ public final class FirestoreUnitEvaluationRepository implements UnitEvaluationRe
                 // One broken document must not hide the others.
             }
         }
+        if (shared != null) { known.add(shared.id); }
         List<String> comparison = store.read(uid);
         comparison.retainAll(known);
         List<TargetUnit> compared = new ArrayList<>();
         for (String id : comparison) {
             if (listings.containsKey(id)) { compared.add(listings.get(id)); }
         }
-        return new Loaded(uid, people, evaluations, Collections.emptyMap(), comparison, compared);
+        return new Loaded(uid, people, evaluations, shared, Collections.emptyMap(), comparison, compared);
     }
 
     private static Timestamp time(DocumentSnapshot document) {

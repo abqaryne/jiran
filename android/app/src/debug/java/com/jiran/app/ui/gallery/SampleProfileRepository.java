@@ -21,7 +21,7 @@ final class SampleProfileRepository implements ProfileRepository {
 
     void reset() {
         phone.clear();
-        basics("Maya Lee", "female", "fsktm", 2);
+        basics("Mei Ling", "female", "fsktm", 2);
         pub.put("lifestyleTags", Arrays.asList("sleeps_early", "tidy", "non_smoker"));
         own.put("budgetMinSen", 40000L);
         own.put("budgetMaxSen", 60000L);

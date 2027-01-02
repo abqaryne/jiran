@@ -3,6 +3,8 @@ package com.jiran.app.ui.group;
 import android.view.View;
 import android.widget.LinearLayout;
 import androidx.appcompat.widget.PopupMenu;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.jiran.app.R;
 import com.jiran.app.data.GroupRepository;
@@ -12,8 +14,10 @@ import com.jiran.app.domain.group.GroupRules;
 import com.jiran.app.domain.group.RentGroup;
 import com.jiran.app.domain.group.RentGroup.Member;
 import com.jiran.app.domain.group.RentGroup.Status;
+import com.jiran.app.domain.group.TargetUnit;
 import com.jiran.app.ui.common.BadgeView;
 import com.jiran.app.ui.common.InfoBannerView;
+import com.jiran.app.ui.evaluate.UnitScreenFragment;
 
 /** E9.2 Your group (Figma 39:748): Target Unit, members with their status, join requests and the next step. */
 public class GroupFragment extends GroupScreenFragment {
@@ -41,6 +45,9 @@ public class GroupFragment extends GroupScreenFragment {
             target.rowEndIcon.setVisibility(View.VISIBLE);
             tap(target, () -> open(R.id.groupUnitFragment));
         }
+        if (group.target != null && group.target.source == TargetUnit.Source.EVALUATION) {
+            addEvaluation(content, group.target.id);
+        }
         header(content, group);
         for (Member member : group.members) { addMember(content, group, member); }
         if (!forming) {
@@ -48,7 +55,8 @@ public class GroupFragment extends GroupScreenFragment {
                     : getString(R.string.group_confirmed_body, name(group.member(group.signerUid))),
                     InfoBannerView.Kind.SUCCESS);
             banner(content, getString(R.string.group_host_note), InfoBannerView.Kind.INFO);
-            screen.groupFooter.setVisibility(View.GONE);
+            screen.groupSecondary.setVisibility(View.GONE);
+            primary(getString(R.string.group_start), true, this::askStart);
             return;
         }
         int spots = group.spotsLeft();
@@ -82,6 +90,15 @@ public class GroupFragment extends GroupScreenFragment {
             primary(getString(R.string.group_review_prices), true, () -> open(R.id.groupPricesFragment));
         }
         secondary(getString(R.string.compare_title), () -> open(R.id.compareFragment));
+    }
+
+    /** E9.1: every member may open the Evaluation while it is the Target Unit. */
+    private void addEvaluation(LinearLayout content, String id) {
+        ItemGroupRowBinding row = iconRow(content, R.drawable.ic_calculate, getString(R.string.group_evaluation),
+                getString(R.string.group_evaluation_detail));
+        row.getRoot().setBackground(null);
+        row.rowEndIcon.setVisibility(View.VISIBLE);
+        tap(row, () -> NavHostFragment.findNavController(this).navigate(R.id.evaluationFragment, UnitScreenFragment.args(id)));
     }
 
     private void header(LinearLayout content, RentGroup group) {
@@ -123,6 +140,23 @@ public class GroupFragment extends GroupScreenFragment {
             return true;
         });
         menu.show();
+    }
+
+    /** Everyone already accepted the prices and the signer, so any member may start it. */
+    private void askStart() {
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.group_start_title)
+                .setMessage(R.string.group_start_body).setNegativeButton(R.string.group_cancel, null)
+                .setPositiveButton(R.string.group_start, (dialog, which) -> model.startHousehold(this::openUnitTab))
+                .show();
+    }
+
+    private void openUnitTab() {
+        NavController navigation = NavHostFragment.findNavController(this);
+        navigation.popBackStack();
+        if (navigation.getCurrentDestination() == null
+                || navigation.getCurrentDestination().getId() != R.id.unitFragment) {
+            navigation.navigate(R.id.unitFragment);
+        }
     }
 
     private void askMax() {

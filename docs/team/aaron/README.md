@@ -11,7 +11,7 @@ This table is the current state; the sections below keep the history. Statuses a
 | T1.3 | Fill in the [e-hailing sheet](../../research/commute-input-evidence.md#sheet-for-the-e-hailing-check) | Aly and the team |
 | Timetable | Look for a new LRT file from 31 Dec 2026 and a new T815 file before 22 Jan 2027 ([steps](../../research/transit-coverage-2026-12-23.md#refresh-the-timetable)) | Aaron |
 | T3.1, T4.1 | Review the [drafts](report-drafts.md), record the segment (video due 2 Jan, report due 9 Jan) | Aaron |
-| T4.2 | Fill in the `TODO (owner)` fields of the [AI log](../../ai-log/aaron.md); hours in ClickUp | Aaron |
+| T4.2 | Fill in the `TODO (owner)` fields of the [AI log](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/aaron.md); hours in ClickUp | Aaron |
 
 ## Start here: prerequisites and master prompt
 
@@ -216,7 +216,7 @@ continuation commits remain on the feature branch until reviewed by PR.
 | **T1.3** Verify the assumed numbers | Dafi | #3 E-hailing fares, #9 Match score weights · 13 Nov; #4 Car cost, #5 Public transport (coverage 8 Nov, data 13 Nov); #6 CO₂ factors · 13 Nov, #11 Maps cost and quota · 8 Nov | [T1.3.md](../../../TASKS/T1/T1.3.md) | 13 Nov |
 | **E1.1** Sign up with a UM email and verify it | Ary | An unverified account can only reach the verify screen (done in the app by `StartRoute`; Aaron still to review) | [E1.1.md](../../../TASKS/E1/E1.1.md) | 19 Nov |
 | **E4.2** Commute options card | Ary | Response with one-way time/fare, basic transit instructions and CO₂ per trip; CO₂ factors from a published source (#6) | [E4.2.md](../../../TASKS/E4/E4.2.md) | 7 Dec |
-| **T3.1** Script and screen captures | Ary | Record your own screen capture and name the FRs you show; Technical implementation and AI data flow (1:30) | [T3.1.md](../../../TASKS/T3/T3.1.md) | 20 Dec |
+| **T3.1** Script and screen captures | Ary | Record your own screen capture and name the FRs you show; Technical implementation and AI data flow (1:20) | [T3.1.md](../../../TASKS/T3/T3.1.md) | 20 Dec |
 | **T4.1** Report sections | Dafi | 3 Architecture (350), 4 System implementation (400) | [T4.1.md](../../../TASKS/T4/T4.1.md) | 9 Jan |
 | **T4.2** AI Usage Log appendix (Appendix 2(b)) | Ilham | Keep your own `docs/ai-log/<name>.md` current, with exact prompts | [T4.2.md](../../../TASKS/T4/T4.2.md) | 9 Jan |
 
@@ -294,7 +294,7 @@ and [contract](../../engineering/api-contracts.md). Production formula approval 
 | Survey data: Grab fares | Aly (survey) | Config values to change later |
 
 ## Your parts in the graded deliverables
-- **Video:** the commute card in the demo, segment 4 technical implementation (1:30, with Ilham 20 s on the AI flow)
+- **Video:** the commute card in the demo, segment 4 technical implementation (1:20, with Ilham 23 s on the AI flow)
 - **Report:** section 3 Architecture and design (350 words), section 4 System implementation (400 words, you collect everyone's code segment)
 - **You also lead** the P0 code freeze on 13 Dec and review all Cloud Functions and Maps PRs
 

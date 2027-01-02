@@ -33,7 +33,7 @@ final class SampleChatRepository implements ChatRepository {
         long now = System.currentTimeMillis();
         chats.clear();
         messages.clear();
-        chats.put("sample-host", new Chat("sample-host", "sample-aisyah", "Aisyah", "Fictional Residensi, Block C", true));
+        chats.put("sample-host", new Chat("sample-host", "sample-aisyah", "Aisyah", "Residensi Pantai, Block C", true));
         chats.put("sample-match", new Chat("sample-match", "sample-nadia", "Nadia", null, true));
         chats.put("sample-ended", new Chat("sample-ended", "sample-rina", "Rina", null, false));
         long saturday = LocalDate.now().plusDays(3).atTime(LocalTime.of(10, 0))

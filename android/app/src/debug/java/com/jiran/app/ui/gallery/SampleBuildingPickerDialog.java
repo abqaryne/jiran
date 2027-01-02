@@ -10,10 +10,13 @@ public final class SampleBuildingPickerDialog extends BuildingPickerDialog {
     @Override
     protected AreaSource createAreaSource() {
         return callback -> callback.onLoaded(Arrays.asList(
-                new AreaOption("sample_a", "Sample area A", 0, 0),
-                new AreaOption("sample_b", "Sample area B", 1, 1)));
+                new AreaOption("sample_a", "Pantai Dalam", 0, 0),
+                new AreaOption("sample_b", "Kerinchi", 1, 1)));
     }
 
     @Override
     protected boolean isSamplePreview() { return true; }
+
+    @Override
+    protected boolean showsSampleNote() { return false; }
 }

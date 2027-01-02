@@ -1,6 +1,6 @@
 'use strict';
 // Disposable local fixture for GroupPersistenceTest: two fictional students with a Connection, one empty Unit, and the
-// Group route on 127.0.0.1:8787. It never accepts a live target. Run from backend:
+// Group and Household routes on 127.0.0.1:8787. It never accepts a live target. Run from backend:
 // firebase emulators:exec --project demo-jiran --only auth,firestore "node scripts/group-fixture.cjs <command for the device test>"
 const assert = require('node:assert/strict');
 const http = require('node:http');
@@ -12,6 +12,7 @@ const {initializeApp, deleteApp} = fromFunctions('firebase-admin/app');
 const {getAuth} = fromFunctions('firebase-admin/auth');
 const {getFirestore, Timestamp} = fromFunctions('firebase-admin/firestore');
 const {createGroupWorker} = require('../worker/groups');
+const {createHouseholdApi} = require('../worker/household-api');
 
 async function seed(app) {
   const db = getFirestore(app), now = Timestamp.now();
@@ -34,11 +35,12 @@ async function seed(app) {
 }
 
 function serve() {
-  const worker = createGroupWorker();
+  const groups = createGroupWorker(), households = createHouseholdApi();
   return new Promise(ready => {
     const server = http.createServer(async (request, response) => {
       const chunks = [];
       for await (const chunk of request) chunks.push(chunk);
+      const worker = request.url.startsWith('/households/') ? households : groups;
       const answer = await worker.fetch(new Request(`http://127.0.0.1:8787${request.url}`, {method: request.method,
         headers: request.headers, body: chunks.length ? Buffer.concat(chunks) : undefined}),
       {MODE: 'local', FIREBASE_PROJECT_ID: 'demo-jiran'});

@@ -118,8 +118,8 @@ function createCommuteWorker({fetchImpl = (...args) => globalThis.fetch(...args)
   }
 
   /**
-   * E9.1: an Evaluation of the caller or of a Group they are in. Rules let nobody else read it; the check here repeats
-   * that. The start is the area centre that the app saved with it.
+   * E9.1: an Evaluation of the caller, or the Target Unit of a Group they are in. Rules let nobody else read it; the
+   * check here repeats that. The start is the area centre that the app saved with it.
    */
   async function readEvaluation(request, gateway, uid) {
     const data = await jsonBody(request, 1024);
@@ -131,7 +131,8 @@ function createCommuteWorker({fetchImpl = (...args) => globalThis.fetch(...args)
       const groupId = unit.groupId?.stringValue;
       if (!isId(groupId)) fail(403, 'access-denied');
       const [group] = await readDocuments(gateway, ['groups/' + groupId], fetchImpl);
-      if (!group?.memberUids?.arrayValue?.values?.some(member => member.stringValue === uid)) fail(403, 'access-denied');
+      if (!group?.memberUids?.arrayValue?.values?.some(member => member.stringValue === uid)
+        || group.targetEvalId?.stringValue !== data.evaluationId || group.status?.stringValue === 'dissolved') fail(403, 'access-denied');
     }
     const target = facultyOf(user), start = originOf(unit);
     // The creator writes these numbers, so a place that cannot exist never reaches the routing service.

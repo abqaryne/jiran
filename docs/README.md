@@ -31,7 +31,7 @@ docs/
 │   ├── master-prompt.md  prompt to start an AI assistant on your story
 │   └── <name>/           one folder per person (aaron, ary, aly, dafi, gathan, ilham)
 │       └── README.md     personal task file; put your own notes in your own folder
-├── ai-log/         AI Usage Log (mandatory appendix of the report): README with the template, one file per person
+├── ai-log/         AI Usage Log (mandatory appendix of the report): README with the template; each member's own file is not in Git
 └── licenses/       licences of bundled third-party assets (Geist font, Material Symbols)
 ```
 
@@ -52,8 +52,8 @@ docs/
 | [team/aaron/report-drafts.md](team/aaron/report-drafts.md) | Assisted 350/400-word report drafts and 90-second demo script; needs human review |
 | [team/aaron/handoff.md](team/aaron/handoff.md) | Open decisions, owners and P0 freeze gates |
 | [Local load preparation](../backend/tests/load/README.md) | Reproducible 50/100-user Auth emulator scenarios, both measured results and production limits |
-| [ai-log/README.md](ai-log/README.md) | AI Usage Log: rules, template and one file per person (mandatory appendix) |
-| [ai-log/aaron-earlier-record.md](ai-log/aaron.md) | Aaron's earlier AI record |
+| [ai-log/README.md](ai-log/README.md) | AI Usage Log: rules and template; each member puts their own log in the report (mandatory appendix) |
+| [ai-log/aaron-earlier-record.md](https://github.com/abqaryne/jiran/blob/9809a39fb1832d6936e324c9c95111a2892f955d/docs/ai-log/aaron.md) | Aaron's earlier AI record |
 
 Rules for docs: shared documents go in the topic folders above; your own notes go in `team/<your name>/`, never in the root of `team/` or `docs/`. One topic per file, keep the PRD as the single source of truth, link to it instead of copying
 it, and write relative links so they work on GitHub and in the editor. When you move a file, fix its links.

@@ -2,7 +2,7 @@
 <!--
   Figma: Room card. One card per vacant Room. Two per row in search (use a GridLayoutManager with spanCount 2).
   Shows price, title, meta and sample disclosure. Travel time, fare and CO2 are on Room details only.
-  Set the photo with Glide/Coil. Bind: price, title, meta, isSample (also false on reuse).
+  RoomCardAdapter loads the photo. Bind: price, title, meta, isSample (also false on reuse).
 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -46,9 +46,9 @@
         android:id="@+id/save_button"
         android:layout_width="@dimen/touch_target_min"
         android:layout_height="@dimen/touch_target_min"
-        android:background="?attr/selectableItemBackgroundBorderless"
+        android:background="@drawable/bg_card_save"
         android:contentDescription="@string/rooms_save_room"
-        android:padding="@dimen/spacing_12"
+        android:padding="14dp"
         android:scaleType="centerInside"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="@id/photo"

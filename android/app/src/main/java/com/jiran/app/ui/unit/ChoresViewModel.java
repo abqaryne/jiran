@@ -12,25 +12,46 @@ import com.google.firebase.firestore.MetadataChanges;
 import com.jiran.app.data.Chore;
 import com.jiran.app.data.ChoreStore;
 import com.jiran.app.data.Household;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /** Never render a cached roster after membership has changed. */
-public final class ChoresViewModel extends ViewModel {
+public class ChoresViewModel extends ViewModel {
     enum State { LOADING, ERROR, READY }
     final MutableLiveData<State> state = new MutableLiveData<>(State.LOADING);
-    final String uid = FirebaseAuth.getInstance().getUid();
+    final String uid;
     private ListenerRegistration roster;
     private ListenerRegistration rows;
-    ChoreStore store;
+    private ChoreStore store;
     Household home;
     List<Chore> chores;
     boolean saving;
     final Map<String, String> initials = new HashMap<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable timeout = this::fail;
+
+    public ChoresViewModel() {
+        this(FirebaseAuth.getInstance().getUid());
+    }
+
+    ChoresViewModel(String uid) {
+        this.uid = uid;
+    }
+
+    boolean signedIn() {
+        return uid != null && uid.equals(FirebaseAuth.getInstance().getUid());
+    }
+
+    void add(String task, String frequency, List<String> order, LocalDate due) {
+        save(store.add(task, frequency, order, due));
+    }
+
+    void complete(Chore chore) {
+        save(store.complete(chore));
+    }
 
     void start(String id) {
         stop();
@@ -103,7 +124,7 @@ public final class ChoresViewModel extends ViewModel {
                 });
     }
 
-    void save(Task<Void> task) {
+    private void save(Task<Void> task) {
         saving = true;
         state.setValue(State.READY);
         task.addOnCompleteListener(result -> {

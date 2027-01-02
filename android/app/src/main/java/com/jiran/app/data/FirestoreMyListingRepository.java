@@ -110,13 +110,20 @@ public final class FirestoreMyListingRepository implements MyListingRepository {
                                         Long deposit = listing.get("depositSen") instanceof Long ? listing.getLong("depositSen") : null;
                                         callback.success(new Listing(id, listing.getString("buildingName"),
                                                 listing.getString("status"), expires.toDate().getTime(),
-                                                rent == null ? -1 : rent, deposit == null ? -1 : deposit, rows, incoming));
+                                                rent == null ? -1 : rent, deposit == null ? -1 : deposit,
+                                                firstPhoto(listing.get("photoUrls")), rows, incoming));
                                     } catch (IllegalArgumentException | ClassCastException error) {
                                         callback.failure(RoomRepository.Problem.INVALID);
                                     }
                                 }).addOnFailureListener(error -> fail(error, callback));
                     }).addOnFailureListener(error -> fail(error, callback));
         }).addOnFailureListener(error -> fail(error, callback));
+    }
+
+    private static String firstPhoto(Object value) {
+        if (!(value instanceof List<?>)) { return null; }
+        List<?> photos = (List<?>) value;
+        return !photos.isEmpty() && photos.get(0) instanceof String ? (String) photos.get(0) : null;
     }
 
     private static long updated(DocumentSnapshot doc) {
